@@ -1,6 +1,6 @@
 # APIリファレンス
 
-このリファレンスはv0.3.0のSDKを対象とします。Assetのスコープ、Scene保持、構造化診断は[v0.2.0への移行ガイド](migrate-0.2.0.md)も参照してください。
+このリファレンスはv0.3.0以降のソース版を対象とします。公開済みのv0.3.0では、非推奨の `onError` を引き続き使えます。Assetのスコープ、Scene保持、構造化診断は[v0.2.0への移行ガイド](migrate-0.2.0.md)も参照してください。
 
 `@simpludify/core`はDOMに依存しません。[型安全なAction入力](./specs/action-input.md)で論理ボタン／軸、キー割り当て、入力元の合成、更新境界を定義します。`@simpludify/web`はCoreを再exportし、Game、PixiRenderer、ブラウザ入力、DOM UI、スコープ付き標準CSSを追加します。すべてのモードオブジェクトに対応するUnion型をexportします。ルートワークスペースはprivateですが、Core/Webは公開用SDKパッケージです。公開済みレジストリSDKはv0.3.0です。
 
@@ -45,9 +45,9 @@ await game.run();
 | tokens      | 上書きなし                    | background/surface/text/muted/accent/fontの部分的上書き        |
 | seed        | automatic                     | 指定時は検証済みのuint32初期乱数seed                           |
 | maxDelta    | 0.05秒                        | Webフレームdeltaの正の上限                                     |
-| renderer    | PixiRenderer factory          | 所有されたHTMLElementを受け取り、RendererPortを返す            |
+| renderer    | PixiRenderer factory          | Game所有のHTMLElementを受け取り、WebRendererPortを返す         |
 | frames      | RAF driver                    | FrameDriverの要求／キャンセル。コールバックは非同期            |
-| onError     | console.error                 | バックグラウンド／UI／破棄処理の監視。致命的でないエラーを通知 |
+| logging     | `{ console: true }`           | 診断の購読とは独立にConsole出力を設定する                       |
 
 `Game.gamepads`は所有されたGamepadInputアダプターです。`bind(controller, { index, bindings, deadZone?, mapping? })`は、enabled/clear/dispose、assign、rebindを備えたcontroller所有のGamepadSourceを返します。デバイスのスナップショットとonChangeは、推定されたボタン表示名とは別にブラウザの実際の状態を公開します。[ゲームパッドAPI](./specs/gamepads.md)を参照してください。`ActionSource.enabled`、`KeyboardSource.enabled`、コントローラーごとの`keyboardEnabled`は、readerやActorを差し替えることなく既存の入力経路をゲートします。[入力元の契約](./specs/action-input.md#入力元の有効化とゲームパッドv014)を参照してください。
 
@@ -57,7 +57,7 @@ await game.run();
 
 `Game.bindViewport(ui, node): () => void`（v0.1.2以降公開）は、マウントされたGame所有のCanvas UIの専用レイアウト領域をワールドViewportに連動させます。解決済みbounds × UI scaleをCSSピクセルで適用し、描画とポインター変換の前に反映します。これはDPRや論理解像度から独立しています。既存のaspect/camera投影はそのまま機能します。UIごとに1つの連動が許可され、再割り当ては安全で、返された解除関数は冪等です。UIまたは領域ノードの破棄により連動は解除されます。準備中のUIは現在のSceneに影響を与えません。`setViewport`による手動フォールバックも維持され、連動解除時に復元されます。非表示・無効・サイズ0の領域はワールドの描画と入力を完全にクリップし、その空領域での変換はワールド上の意味を持ちません。スクロールしない専用スロットを使用してください。これは任意の入れ子マスクではありません。[SDK統合ラボ](../../examples/sdk-integration/README.md)を参照してください。
 
-`Game.whenReady`は観測された現在のプレゼンテーションを同期し、最新の要求に追従して、準備完了した状態を描画してからresolveします。破棄または差し替えられた要求はブロックを停止します。現在の失敗は、無関係な未完了ロードがあっても速やかにrejectします。過去の表示は実行時エラーでも維持されます。プレゼンテーションの破棄は`GAME_DISPOSED`でrejectします。これは独立した画面遷移や将来の代入を待つものではありません。[動的描画と画像待機](./specs/rendering.md)を参照してください。
+`Game.whenReady`は観測された現在のプレゼンテーションを同期し、最新の要求に追従して、準備完了した状態を描画してからresolveします。破棄または差し替えられた要求はブロックを停止します。現在の失敗は、無関係な未完了ロードがあっても速やかにrejectします。過去の表示は実行時エラーでも維持されます。プレゼンテーションの破棄は`GAME_DISPOSED`でrejectします。これは独立した画面遷移や将来の代入を待つものではありません。[動的描画と画像待機](./specs/rendering.md)を参照してください。 Sceneを保持する場合も、表示を取り外すと待機中の `whenReady()` は `GAME_DISPOSED` で終了します。セットアップや描画準備中に候補のSceneを破棄すると、その遷移は `SCENE_DISPOSED` で失敗し、次の要求を処理できます。
 
 `fixedStep?: { step?, maxSteps?, maxFrameDelta? }`を指定すると、Webで有界の固定ステップ蓄積を選択できます。省略時は可変RAFが既定です。`Game.playReplay(data, { scene, controllers, expectedMetadata? })`は、最初のScene factory内において、新しいEngineの最初のstepの前に再生を設定します。`stopReplay()`でこれを解除します。[Replayの契約と例](./specs/replay.md)を参照してください。
 
@@ -302,6 +302,8 @@ Webの`context.actions(definitions, bindings?)`は、factoryのSceneとGame入�
 
 `RendererPort`はinit()、prepare(scene)、resize(cssWidth, cssHeight, dpr)、dispose()を公開します。`PreparedScene`はrender(view)、任意のready()、dispose()を公開します。描画は生きた状態を読み取ります。カスタムアダプターはキャンセル、構造変更、および冪等なクリーンアップを処理しなければなりません。PixiRendererはRenderer内で解決されたURLによって画像を共有します。Visualは独立した外観と保留中／コミット済みのリースを保持します。最後の解放によってロードの中断または共有Texture/TextureSourceの破棄が行われます。診断機能は要求に応じてpresentations、visuals、textures、imageReferences、imageEntries、pendingImagesを返します。pendingImagesは待機中のVisualではなく、一意の基底ロード数をカウントします。[画像共有・URL同一性・準備完了](./specs/rendering.md)を参照してください。
 
+`WebRendererPort` はCoreの描画契約に3つの任意メソッドを追加します。Canvas UIには `prepareCanvasUI(ui, routing)`、仮想入力の表示には `prepareVirtualInput(input)` を実装します。戻り値の表示オブジェクトは取り外し時に破棄します。Canvasのレイアウト単位はホスト内のCSSピクセルです。`setWorldMask(scene, regions?)` は検証済みの領域のコピーを受け取り、保持中のSceneの設定を再表示時にも使います。要求した機能を描画側が実装していない場合は `RENDERER_CAPABILITY` が発生します。
+
 `EngineError`はcode/message/detailsおよびtoJSONを保持します。所有権／状態の診断には、ACTOR_OWNERSHIP、DUPLICATE_ACTOR、COMPONENT_OWNERSHIP、COMPONENT_MISSING、COMPONENT_DUPLICATE、COMPONENT_CYCLE、COMPONENT_REQUIRED、COMPONENT_PHASE、SCENE_STATE、SCENE_OWNERSHIP、TRANSITION_REENTRANT、STEP_REENTRANT、EVENT_REENTRANTが含まれます。破棄されたスコープは新しいリソースの取得を拒否します。ユーザーエラーは通常のError/AggregateErrorのままです。
 
 この実験的リビジョンでは、非推奨となった古いストレージAPIが意図的に削除されています。
@@ -324,7 +326,17 @@ Webの`context.actions(definitions, bindings?)`は、factoryのSceneとGame入�
 
 `game.logger.subscribe(handler, owner?)` は出力設定にかかわらず、重複を含む診断を受け取ります。戻り値で購読解除でき、`LifetimeOwner` を指定すると所有者の破棄にも連動します。コールバックの例外と同期的な再帰ログは診断の配信境界で処理します。Loggerは履歴を保存しません。
 
-診断は `code`、`source`、`fatal`、`details`、元の `cause` を保持できます。`fatal` は処理側の停止判断を表し、`logger.error()` 自体はゲームを停止しません。エンジンのConsoleと画面には安全な要約を表示します。従来の `GameOptions.onError` を使っていたコードは、`game.logger` を購読して構造化された診断や `cause` を扱えます。
+診断は `code`、`source`、`fatal`、`details`、元の `cause` を保持できます。`fatal` は処理側の停止判断を表し、`logger.error()` 自体はゲームを停止しません。エンジンのConsoleと画面には安全な要約を表示します。ソース版では `GameOptions.onError` を廃止しました。起動前に `game.logger` を購読し、`run()`、`changeScene()`、`whenReady()` のPromiseの拒否は各呼び出し元で処理します。次の例では準備中のエラーも受け取るので、別途処理する場合は `source` で絞り込んでください。
+
+```ts verify
+import { Game } from "@simpludify/web";
+
+const game = new Game({ logging: { console: false } });
+game.logger.subscribe((entry) => {
+  if (entry.level === "error") console.error(entry.source, entry.cause ?? entry.message);
+});
+await game.run();
+```
 
 ## Asset管理
 
@@ -338,7 +350,7 @@ actor.add(new Renderable({ source: hero.source }));
 
 `new Game({ assets: { cacheEntries, fallback } })` でキャッシュ件数と画像・音声・フォントのFallback URLを指定できます。`cacheEntries` は成功した未使用Assetの最大保持数です。既定値は16で、0では最後の参照が外れた時点で解放します。描画側も独立した参照を持ちます。画像のロード失敗時は設定された `assets.fallback.image`、または内蔵の市松模様を使います。JSONは利用可能な値が得られなければ拒否されます。正常画像が得られると管理対象のsourceを使うVisualを更新します。既定のRendererでは、同じURLの画像の初回ロードを暗黙ロードと共有できます。Fallbackや差し替えの反映には管理対象のsourceを使います。使用中のアトラスフレームが不正になる差し替えは確定前に拒否します。
 
-`handle.reload()` は現在の利用可能な値を維持しながら再読み込みします。通常失敗を一度だけ再試行するには `retry.once` に `"immediate"`、`{ delayMs }` または `{ until: promise }` を指定します。通信エラーやHTTP 408、429、5xxに対する `retry.network` は追加試行回数0〜5です。待機時間を含むロード期限の既定値は30秒です。進行中の処理を共有する場合は、その処理の方針を使います。明示的な再読み込みは通常ロードやバックグラウンド再試行を置き換え、並行する明示的な再読み込み同士は処理を共有します。Fallbackが利用可能になった時点で `ready` が解決し、再試行は背景で継続できます。
+`handle.reload()` は現在の利用可能な値を維持しながら再読み込みします。通常失敗を一度だけ再試行するには `retry.once` に `"immediate"`、`{ delayMs }` または `{ until: promise }` を指定します。通信エラーやHTTP 408、429、5xxに対する `retry.network` は追加試行回数0〜5です。待機時間を含むロード期限の既定値は30秒です。再試行の設定は要求時に確定します。待機用Promiseの拒否は直ちに捕捉し、その再試行が必要な場合に限り読み込みの失敗として扱います。進行中の処理を共有する場合は、その処理の方針を使います。明示的な再読み込みは通常ロードやバックグラウンド再試行を置き換え、並行する明示的な再読み込み同士は処理を共有します。Fallbackが利用可能になった時点で `ready` が解決し、再試行は背景で継続できます。
 
 `ready` はハンドルの初回結果を表すPromiseです。失敗後の再試行結果は `reload()` をawaitしてください。`handle.onChange(handler)` で確定した世代を購読できます。`value`、`status`、`error`、`loading` は現在の状態を示します。
 
@@ -437,10 +449,10 @@ const hits = collisions.raycastAll(segment, { includeTriggers: true });
 console.log(hits.map(({ distance, normal }) => ({ distance, normal })));
 ```
 
-- 既定では全レイヤーのSolidが対象です。`includeTriggers: true` でTriggerを含め、`targets: "colliders"` または `"tiles"` で対象を絞れます。`layers` は対象のレイヤービットと照合し、接触用のmaskは参照しません。`exclude` にはActor・Collider・Tilemapを指定できます。
+- 既定では全レイヤーのSolidが対象です。`includeTriggers: true` でTriggerを含め、`targets: "colliders"` または `"tiles"` で対象を絞れます。`layers` は対象のレイヤービットと照合し、接触用のmaskは参照しません。`exclude` にはActor・Collider・Tilemapを指定できます。配置用Actorを除外すると、その地形も対象から外れます。
 - 結果は交点、距離、外向きの法線、レイヤー、反応種別を返します。`kind` に応じてActorとCollider、またはTilemap、タイル座標、タイルIDと衝突設定を取得できます。隣り合うタイルも個別のヒットです。
 - 端点・辺・角の接触を含みます。内部から開始した場合は距離ゼロで法線が `null`、境界から開始した場合は外向きの法線を返します。矩形の角ではローカルX面を優先します。同距離ではColliderを持つActorのScene追加順、Tilemapの配置順とセルの行優先順で決まります。
-- 長さゼロの線分や、有効な方向で距離ゼロのRayは点として判定します。非有限値、ゼロ方向、負の距離は `INVALID_VALUE` です。無効・破棄済みの対象とゼロスケールのColliderは対象外です。Tilemapの表示状態は衝突設定に影響しません。
+- 長さゼロの線分や、有効な方向で距離ゼロのRayは点として判定します。非有限値、ゼロ方向、負の距離は `INVALID_VALUE` です。無効・破棄済みの対象とゼロスケールのColliderは対象外です。Tilemapの表示状態は衝突設定に影響しません。 TilemapLayerを無効化または取り外すと、レイと接触一覧の対象からすぐに外れます。どちらの探索方式でも、次の接触判定で有効な受信者にExitを通知し、取り外したレイヤーの索引を解放します。
 - 地形だけを遮蔽物とする視線判定なら `!collisions.raycast(segment, { targets: "tiles" })` で確認できます。Rayには幅がありません。キャラクターの通行幅、移動中の衝突、視界のルールはゲーム側で扱います。
 
 ## ワールド空間マスクと入力元の取得
@@ -479,6 +491,6 @@ await game.run("arena");
 console.log(game.lastInputDevice ?? "入力待ち");
 ```
 
-領域は設定時にコピーされます。形が変わるときは新しい領域を設定してください。マスクはTilemapを含むワールド描画に適用されます。背景、DOM／Canvas UI、入力の当たり判定、シミュレーションには影響しません。保持されたSceneはマスク設定も保持します。凹多角形を使う場合も、自己交差や穴のない輪郭を指定します。レイヤー別のマスク、反転、ぼかしはこのAPIの対象外です。
+Gameが領域を検証してからコピーを描画側へ渡します。形が変わるときは新しい領域を設定してください。マスクはTilemapを含むワールド描画に適用されます。背景、DOM／Canvas UI、入力の当たり判定、シミュレーションには影響しません。保持されたSceneはマスク設定も保持します。凹多角形を使う場合も、自己交差や穴のない輪郭を指定します。レイヤー別のマスク、反転、ぼかしはこのAPIの対象外です。
 
 読み取り専用の `game.lastInputDevice` は `ActiveInputDevice | undefined` 型で、初期値は `undefined` です。有効なキー割り当ての押下は `"keyboard"`、受理されたマウスの押下やスクロール、フォーカス中のワールド上で論理画面上8ピクセル以上の移動は `"mouse"` になります。受理されたタッチの開始は `"touch"` です。タッチ移動・終了・キャンセルでは切り替わりません。ゲームパッドは有効な割り当てがニュートラルを通過したあと、ボタンの押下またはデッドゾーン適用後の軸が0.12に達した時に `"gamepad"` になります。押し続けるだけでは更新しません。切断やフォーカス喪失で保持入力は解除され、最後の入力元は残ります。無効な割り当て、キーリピート、文字入力、プログラムによるActionとリプレイは記録しません。

@@ -48,7 +48,7 @@ Audio and Assets integration remains a priority; CI, onboarding and desktop feas
 
 ### CI and SDK consumer validation
 
-Regular CI builds one Core/Web candidate pair and tests it in independent npm projects. Linux and Windows verify package contents, public types, builds and the Vite starter. A pinned Run To Exit checkout builds once with the candidate, then runs Playwright across desktop, 320 px and 390 px in WebGL and Canvas2D. The distributable starter keeps a committed lockfile for a published SDK.
+Regular CI builds one Core/Web candidate pair and tests it in independent npm projects. Linux and Windows verify package contents, public types, builds and the Vite starter. An isolated copy of the pinned Run To Exit checkout receives the [logger migration](npm-publishing.md) and builds once with the candidate, then runs Playwright across desktop, 320 px and 390 px in WebGL and Canvas2D. The distributable starter keeps a committed lockfile for a published SDK.
 
 The [registry acceptance workflow](npm-publishing.md) verifies the exact published version separately. The [CI work report](../work-reports/2026-11-09-ci-sdk-candidates.md) records the coverage, execution times and the limits of CI download attribution.
 

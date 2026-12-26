@@ -8,6 +8,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking** — remove `GameOptions.onError`. Subscribe to `game.logger` before startup and inspect the diagnostic's `level`, `source`, `fatal` and `cause`. Continue to handle rejected promises at the call site.
+- Web renderer factories now return `WebRendererPort`. A plain `RendererPort` remains sufficient for world rendering. Custom adapters can implement Canvas UI, virtual controls and world masks independently. Missing optional features report `RENDERER_CAPABILITY`.
+- Excluding a Tilemap's placement Actor from a raycast also excludes its terrain.
+
+### Fixed
+
+- Capture asset retry settings before loading, observe rejected retry events immediately and deliver the initial loading state to new progress subscribers after a gap.
+- Disabled or detached Tilemap layers stop participating in contacts and raycasts. Detached layers release their collision indexes on the next pass.
+- Reject steps on a disposed Scene even while paused, before sampling input or advancing the step count.
+- Cancel outstanding setup and preparation waits when the candidate is disposed. Unmounting a presentation also ends its readiness waits, including for retained Scenes.
+- Release acquired resources on partial startup and keep releasing them if a cleanup callback throws. Prevent duplicate startup and drawing the outgoing Scene during activation.
+
 ## [0.3.0] - 2026-11-13
 
 [GitHub Release](https://github.com/oz-coden/Simpludify/releases/tag/v0.3.0) · [Publication record](docs/work-reports/2026-11-13-v0.3.0-world-queries.md#publication)

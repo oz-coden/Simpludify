@@ -5,6 +5,15 @@ import {
   type Logger,
   type SpriteFrame,
 } from "@simpludify/core";
+import {
+  AssetAttempts,
+  type AssetLoadOptions,
+  type AssetPolicy,
+  assetInteger,
+  assetPolicy,
+  invalidAsset,
+  timeoutFault,
+} from "./asset-policy";
 import { waitFor } from "./host-lifetime";
 import type { ImageLease } from "./shared-images";
 
@@ -22,21 +31,6 @@ export type AssetStatus =
   | "failed"
   | "released";
 
-export interface AssetRetry {
-  /** One retry for a non-network failure. A promise can represent a caller-owned event. */
-  readonly once?:
-    | "immediate"
-    | { readonly delayMs: number }
-    | { readonly until: PromiseLike<unknown> };
-  /** Additional attempts after network failures, from zero to five. */
-  readonly network?: number;
-  readonly networkDelayMs?: number;
-}
-export interface AssetLoadOptions {
-  readonly retry?: AssetRetry;
-  /** Deadline for the load and its retries, including any wait for a signal. */
-  readonly timeoutMs?: number;
-}
 export interface AssetRequest<K extends AssetKind = AssetKind>
   extends AssetLoadOptions {
   readonly kind: K;
@@ -106,57 +100,10 @@ interface Entry {
 }
 const cancelled = () =>
   new EngineError("ASSET_CANCELLED", "Asset use has been released");
-const invalid = (field: string) =>
-  new EngineError("INVALID_VALUE", `Invalid asset ${field}`);
-
-function timeoutFault(cause: unknown): EngineError {
-  if (cause instanceof EngineError && cause.code === "ASSET_TIMEOUT")
-    return cause;
-  return new EngineError(
-    "ASSET_TIMEOUT",
-    "Asset load deadline expired",
-    {},
-    { cause },
-  );
-}
-
-function numberIn(
-  value: number,
-  min: number,
-  max: number,
-  field: string,
-): number {
-  if (!Number.isSafeInteger(value) || value < min || value > max)
-    throw invalid(field);
-  return value;
-}
-
-function settings(options: AssetLoadOptions) {
-  const retry = options.retry;
-  const once = retry?.once;
-  if (once !== undefined && once !== "immediate") {
-    if (!once || typeof once !== "object") throw invalid("retry");
-    if ("delayMs" in once) numberIn(once.delayMs, 0, 300000, "retry delay");
-    else if (!("until" in once) || typeof once.until?.then !== "function")
-      throw invalid("retry event");
-  }
-  return {
-    timeoutMs: numberIn(options.timeoutMs ?? 30000, 1, 300000, "timeout"),
-    network: numberIn(retry?.network ?? 0, 0, 5, "network retries"),
-    networkDelayMs: numberIn(
-      retry?.networkDelayMs ?? 250,
-      0,
-      300000,
-      "network retry delay",
-    ),
-    once,
-  };
-}
-
 function assetURL(value: string | URL, base: string): string {
-  if (typeof value === "string" && !value.trim()) throw invalid("URL");
+  if (typeof value === "string" && !value.trim()) throw invalidAsset("URL");
   if (typeof value !== "string" && !(value instanceof URL))
-    throw invalid("URL");
+    throw invalidAsset("URL");
   try {
     const url = new URL(value, base);
     if (
@@ -164,27 +111,11 @@ function assetURL(value: string | URL, base: string): string {
       url.username ||
       url.password
     )
-      throw invalid("URL");
+      throw invalidAsset("URL");
     return url.href;
   } catch {
-    throw invalid("URL");
+    throw invalidAsset("URL");
   }
-}
-
-function pause(ms: number, signal: AbortSignal): Promise<void> {
-  if (signal.aborted) return Promise.reject(signal.reason);
-  if (!ms) return Promise.resolve();
-  return new Promise((resolve, reject) => {
-    const abort = () => {
-      clearTimeout(timer);
-      reject(signal.reason);
-    };
-    const timer = setTimeout(() => {
-      signal.removeEventListener("abort", abort);
-      resolve();
-    }, ms);
-    signal.addEventListener("abort", abort, { once: true });
-  });
 }
 
 function progress(entries: Iterable<Entry>): AssetProgress {
@@ -288,7 +219,7 @@ export class AssetHandle<K extends AssetKind> {
   async reload(options: AssetLoadOptions = {}): Promise<this> {
     if (this.cancelled.signal.aborted) throw cancelled();
     await waitFor(
-      this.store.start(this.entry, options, true),
+      this.store.start(this.entry, assetPolicy(options), true),
       this.cancelled.signal,
     );
     return this;
@@ -345,6 +276,7 @@ export class AssetScope implements LifetimeOwner {
 
   load<K extends AssetKind>(request: AssetRequest<K>): AssetHandle<K> {
     if (this.disposed) throw cancelled();
+    const policy = assetPolicy(request);
     const entry = this.store.entry(request);
     const existing = this.handles.get(entry);
     if (existing) return existing as AssetHandle<K>;
@@ -356,7 +288,7 @@ export class AssetScope implements LifetimeOwner {
     this.handles.set(entry, handle as AssetHandle<AssetKind>);
     drop = this.store.retain(entry, () => handle.release());
     if (entry.status === "loading" && !entry.task) {
-      void this.store.start(entry, request, false).catch(() => {});
+      void this.store.start(entry, policy, false).catch(() => {});
     } else this.store.changed();
     return handle;
   }
@@ -370,6 +302,7 @@ export class AssetScope implements LifetimeOwner {
     this.listeners.add(listener);
     return () => {
       this.listeners.delete(listener);
+      if (!this.listeners.size) this.previous = undefined;
     };
   }
 
@@ -423,7 +356,7 @@ export class AssetStore {
     private readonly base: string,
     options: AssetOptions = {},
   ) {
-    this.capacity = numberIn(
+    this.capacity = assetInteger(
       options.cacheEntries ?? 16,
       0,
       1024,
@@ -496,8 +429,7 @@ export class AssetStore {
   entry<K extends AssetKind>(request: AssetRequest<K>): Entry {
     if (this.dead) throw cancelled();
     if (!["image", "audio", "font", "json"].includes(request.kind))
-      throw invalid("kind");
-    settings(request);
+      throw invalidAsset("kind");
     const url = assetURL(request.url, this.base);
     const key = `${request.kind}\0${url}`;
     const existing = this.entries.get(key);
@@ -581,13 +513,8 @@ export class AssetStore {
     if (!entry.asset) throw entry.error ?? cancelled();
   }
 
-  start(
-    entry: Entry,
-    options: AssetLoadOptions,
-    reload: boolean,
-  ): Promise<void> {
+  start(entry: Entry, policy: AssetPolicy, reload: boolean): Promise<void> {
     if (this.dead || !entry.users.size) return Promise.reject(cancelled());
-    const policy = settings(options);
     const active = entry.task;
     if (active && (!reload || active.reload)) return active.promise;
     const controller = new AbortController();
@@ -685,14 +612,12 @@ export class AssetStore {
 
   private async load(
     entry: Entry,
-    policy: ReturnType<typeof settings>,
+    policy: AssetPolicy,
     reload: boolean,
     owner: AbortSignal,
   ): Promise<void> {
-    const deadline = AbortSignal.timeout(policy.timeoutMs);
-    const signal = AbortSignal.any([owner, deadline]);
-    let network = policy.network;
-    let once = policy.once;
+    const attempts = new AssetAttempts(policy, owner);
+    const { deadline, signal } = attempts;
     let failure: unknown;
     try {
       for (;;) {
@@ -702,7 +627,7 @@ export class AssetStore {
             this.adapter.load(entry.kind, entry.url, signal, reload),
             signal,
           );
-          if (!asset) throw invalid("adapter result");
+          if (!asset) throw invalidAsset("adapter result");
           if (signal.aborted) {
             this.release(asset);
             throw signal.reason;
@@ -726,19 +651,9 @@ export class AssetStore {
                 cause: failure,
               });
           }
-          if (signal.aborted) break;
-          if (fault instanceof EngineError && fault.code === "ASSET_NETWORK") {
-            if (!network) break;
-            network--;
-            await pause(policy.networkDelayMs, signal);
-          } else {
-            const retry = once;
-            once = undefined;
-            if (!retry) break;
-            if (retry !== "immediate")
-              if ("delayMs" in retry) await pause(retry.delayMs, signal);
-              else await waitFor(Promise.resolve(retry.until), signal);
-          }
+          const retry = attempts.retry(fault);
+          if (!retry) break;
+          await retry;
         }
       }
     } catch (cause) {

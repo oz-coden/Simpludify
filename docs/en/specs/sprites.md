@@ -56,7 +56,7 @@ Rectangles use a top-left origin, x right and y down. x/y are nonnegative safe i
 
 `get()` returns a reusable frozen image source directly assignable to `Renderable.source`. It adds `frame?: SpriteFrame` to the existing image source. Direct frame descriptions can also use `{kind:"rect",x,y,width,height}` or `{kind:"grid",index,frameWidth,frameHeight}`. Renderable copies/validates/freezes frames; equal descriptions remain revision no-ops. Frame Contain/Stretch fitting uses the cropped dimensions. Actor position, radians rotation, scales, tint, opacity, visibility, size and depth retain their existing behavior.
 
-Invalid definitions throw SPRITE_FRAME_INVALID; missing references and image-boundary mismatches throw SPRITE_FRAME_BOUNDS. Web reports a current invalid frame through onError and rejects `whenReady()`, retaining the previously committed display. Replace the source with a valid request to recover, including after the first frame failed. Failed candidate Scene preparation leaves the active Scene in place.
+Invalid definitions throw SPRITE_FRAME_INVALID; missing references and image-boundary mismatches throw SPRITE_FRAME_BOUNDS. Web reports a current invalid frame through `game.logger` and rejects `whenReady()`, retaining the previously committed display. Replace the source with a valid request to recover, including after the first frame failed. Failed candidate Scene preparation leaves the active Scene in place.
 
 ## Playback contract
 

@@ -19,6 +19,10 @@ A code-first TypeScript 2D game engine. Create a visible character, responsive U
 
 **Status: experimental Web engine with a composition-based Core.** The API can change before a stable release. Electron/Tauri/Android packaging is pending. The Core and Web SDK packages are published on npm as v0.3.0.
 
+ソース版では `GameOptions.onError` を廃止しました。起動前に `game.logger.subscribe()` で診断を受け取ってください。公開版との差分は [Unreleased](CHANGELOG.md#unreleased) にまとめています。
+
+The source tree has [unreleased changes](CHANGELOG.md#unreleased), including removal of `GameOptions.onError`. Subscribe to `game.logger` before startup.
+
 ## Latest release (v0.3.0)
 
 v0.3.0 adds three APIs for world queries, clipping and input activity while preserving existing game code. See the [changelog](CHANGELOG.md), [GitHub Release](https://github.com/oz-coden/Simpludify/releases/tag/v0.3.0) and [publication record](docs/work-reports/2026-11-13-v0.3.0-world-queries.md#publication).

@@ -1,6 +1,6 @@
 # API
 
-This reference covers the v0.3.0 SDK. For scoped Assets, retained Scenes and structured diagnostics, see the [v0.2.0 migration guide](migrate-0.2.0.md).
+This reference describes the source tree after v0.3.0. The published v0.3.0 packages still accept the deprecated `onError` option. For scoped Assets, retained Scenes and structured diagnostics, see the [v0.2.0 migration guide](migrate-0.2.0.md).
 
 `@simpludify/core` is DOM-free. [Typed Action input](./specs/action-input.md) defines logical buttons/axes, key bindings, source composition and input boundaries. `@simpludify/web` re-exports Core and supplies Game, PixiRenderer, browser input, DOM UI and scoped default CSS. All mode objects export corresponding union types. The root workspace is private; Core/Web are publishable SDK packages. The published registry SDK is v0.3.0.
 
@@ -45,9 +45,9 @@ Click or Tab into the game host to use movement keys. Game does not autofocus. W
 | tokens      | no overrides                  | Partial background/surface/text/muted/accent/font overrides          |
 | seed        | automatic                     | Optional validated uint32 initial seed                               |
 | maxDelta    | 0.05 seconds                  | Positive Web frame delta cap                                         |
-| renderer    | PixiRenderer factory          | Receives owned HTMLElement; returns RendererPort                     |
+| renderer    | PixiRenderer factory          | Receives the owned HTMLElement and returns a WebRendererPort          |
 | frames      | RAF driver                    | FrameDriver request/cancel; callbacks must be asynchronous           |
-| onError     | console.error                 | Background/UI/cleanup observer; nonfatal errors also reach an alert  |
+| logging     | `{ console: true }`           | Configures the Console sink independently of diagnostic subscriptions |
 
 `Game.gamepads` is the owned GamepadInput adapter. `bind(controller,{index,bindings,deadZone?,mapping?})` returns a controller-owned GamepadSource with enabled/clear/dispose, assign and rebind. Device snapshots and onChange expose browser facts separately from inferred button labels. See the [gamepad API](./specs/gamepads.md). `ActionSource.enabled`, `KeyboardSource.enabled` and per-controller `keyboardEnabled` gate existing input paths without replacing readers/Actors. See [source contracts](./specs/action-input.md#source-gating-and-gamepads-v014).
 
@@ -57,7 +57,7 @@ Game.scene(id, setup) registers a unique factory. `Game<'menu' | 'play'>` restri
 
 `Game.bindViewport(ui, node): () => void` (published since v0.1.2) binds the mounted Game-owned Canvas UI's dedicated layout region to the world viewport. It applies resolved bounds × UI scale in CSS pixels before drawing and pointer conversion, independent of DPR and logical resolution. The existing aspect/camera projection remains in effect. One binding per UI; replacement is safe and the returned unbind is idempotent. UI/region disposal unbinds. Staged UI does not affect the current Scene. `setViewport` maintains the manual fallback restored on unbind. Hidden/disabled/zero-size regions clip world paint/input completely; conversions in that empty region have no visible-world meaning. Use an unscrolled dedicated slot; this is not an arbitrary nested mask. See the [integration lab](../../examples/sdk-integration/README.md).
 
-Game.whenReady synchronizes the captured current presentation, follows its latest observed requests and renders prepared state before resolving. Superseded/removed requests stop blocking; current failures reject promptly even with unrelated unfinished loads. Old displays survive runtime failures. Presentation disposal rejects GAME_DISPOSED. This does not await independent navigation or future assignments. See [live rendering](./specs/rendering.md).
+Game.whenReady synchronizes the captured current presentation, follows its latest observed requests and renders prepared state before resolving. Superseded/removed requests stop blocking; current failures reject promptly even with unrelated unfinished loads. Old displays survive runtime failures. Unmounting rejects the captured wait with `GAME_DISPOSED`, even if the Scene is retained. Disposing a candidate during setup or renderer preparation rejects its transition with `SCENE_DISPOSED` and unblocks the next request. This does not await independent navigation or future assignments. See [live rendering](./specs/rendering.md).
 
 `fixedStep?: { step?, maxSteps?, maxFrameDelta? }` opts Web into bounded fixed stepping; variable stepping remains the default. `Game.playReplay(data, { scene, controllers, expectedMetadata? })` configures playback in the initial Scene factory, before the fresh Engine's first step; `stopReplay()` releases it. See the [complete contract and examples](./specs/replay.md).
 
@@ -305,6 +305,8 @@ Theme.Dark/Light and partial tokens override typography/colors. Color tokens mus
 
 RendererPort exposes init(), prepare(scene), resize(cssWidth, cssHeight, dpr) and dispose(). PreparedScene exposes render(view), optional ready() and dispose(). Rendering reads live state; custom adapters must handle cancellation, structural changes and idempotent cleanup. PixiRenderer shares images by resolved URL within the Renderer; Visuals retain independent appearance and pending/committed leases. Final release aborts loading or destroys the shared Texture/TextureSource. Diagnostics returns presentations, visuals, textures, imageReferences, imageEntries and pendingImages on demand; pendingImages counts unique underlying loads, not waiting Visuals. See [sharing, URL identity and readiness](./specs/rendering.md).
 
+`WebRendererPort` extends the Core contract with three independent, optional methods. Implement `prepareCanvasUI(ui, routing)` for Canvas UI and `prepareVirtualInput(input)` for visible virtual controls. Each returns a presentation disposed on unmount. Canvas layout uses host-local CSS pixels. Implement `setWorldMask(scene, regions?)` to accept validated copies of regions and preserve the setting across Scene retention. A missing capability raises `RENDERER_CAPABILITY` when requested.
+
 EngineError carries code/message/details and toJSON. Ownership/state diagnostics include ACTOR_OWNERSHIP, DUPLICATE_ACTOR, COMPONENT_OWNERSHIP, COMPONENT_MISSING, COMPONENT_DUPLICATE, COMPONENT_CYCLE, COMPONENT_REQUIRED, COMPONENT_PHASE, SCENE_STATE, SCENE_OWNERSHIP, TRANSITION_REENTRANT, STEP_REENTRANT and EVENT_REENTRANT. Disposed scopes reject new resource acquisition. User errors remain ordinary Errors/AggregateErrors. See architecture for commit-time error semantics.
 
 This experimental revision intentionally removes obsolete storage APIs:
@@ -327,7 +329,17 @@ This experimental revision also removes InputState, InputSource, InputReader, Ke
 
 `game.logger.subscribe(handler, owner?)` receives every top-level diagnostic regardless of those settings. It returns an unsubscribe function and can follow a `LifetimeOwner`. Diagnostic callbacks must return promptly. Errors from callbacks and synchronous recursive logging are isolated. The logger retains no history.
 
-Engine diagnostics can include `code`, `source`, `fatal`, `details` and the original `cause`. A fatal Game diagnostic indicates a terminal Game failure. Recoverable reports include failures returned to the caller while the current Scene remains active. Logging at error level leaves execution policy to the caller. Engine Console and alert output use safe summaries. To migrate from `GameOptions.onError`, subscribe to `game.logger` and handle the structured entry or its cause.
+Engine diagnostics can include `code`, `source`, `fatal`, `details` and the original `cause`. A fatal Game diagnostic indicates a terminal Game failure. Recoverable reports include failures returned to the caller while the current Scene remains active. Logging at error level leaves execution policy to the caller. Engine Console and alert output use safe summaries. The source tree removes `GameOptions.onError`. Subscribe before startup and handle rejections from `run()`, `changeScene()` and `whenReady()` at their call sites. The following subscription also receives preparation errors. Filter on `source` if those are handled separately.
+
+```ts verify
+import { Game } from "@simpludify/web";
+
+const game = new Game({ logging: { console: false } });
+game.logger.subscribe((entry) => {
+  if (entry.level === "error") console.error(entry.source, entry.cause ?? entry.message);
+});
+await game.run();
+```
 
 ## Assets
 
@@ -341,7 +353,7 @@ actor.add(new Renderable({ source: hero.source }));
 
 Configure `new Game({ assets: { cacheEntries, fallback } })` to control idle cache capacity and the custom image, audio and font fallback URLs. The default is 16, and 0 releases the last idle reference immediately. Visuals also hold their own references. Image load failures use the configured `assets.fallback.image` or an internal checkerboard. A JSON request rejects when no usable result exists. A recovered image updates visuals using the managed source, and a replacement that invalidates an in-use atlas frame is rejected before changing the current image. In the default renderer, an implicit URL and an explicit handle can share the initial image. Use the managed source for fallback and replacement notifications.
 
-`handle.reload()` requests a replacement while keeping the current usable result. To retry an ordinary failure once, use `retry.once: "immediate"`, `{ delayMs }` or `{ until: promise }`. `retry.network` accepts zero to five extra attempts after network failures and HTTP 408, 429 or 5xx. The default load deadline is 30 seconds, including retry waits. Joining work keeps the active request policy. An explicit reload replaces an ordinary load or background retry. Concurrent explicit reloads share the active reload. A usable fallback can resolve `ready` while retries continue. `ready` is the initial Promise for that handle. After a failure, await `reload()` to observe the new attempt. Subscribe with `handle.onChange(handler)` to follow committed generations. `value`, `status`, `error` and `loading` describe the current state.
+`handle.reload()` requests a replacement while keeping the current usable result. To retry an ordinary failure once, use `retry.once: "immediate"`, `{ delayMs }` or `{ until: promise }`. `retry.network` accepts zero to five extra attempts after network failures and HTTP 408, 429 or 5xx. The default load deadline is 30 seconds, including retry waits. Options are captured at the start of each request. An early rejection of the retry event is observed immediately and becomes the load failure only if that retry is needed. Joining work keeps the active request policy. An explicit reload replaces an ordinary load or background retry. Concurrent explicit reloads share the active reload. A usable fallback can resolve `ready` while retries continue. `ready` is the initial Promise for that handle. After a failure, await `reload()` to observe the new attempt. Subscribe with `handle.onChange(handler)` to follow committed generations. `value`, `status`, `error` and `loading` describe the current state.
 
 Use `assets.progress`, `assets.onProgress(handler)` and `handle.progress` for loading UI. The game scope counts active assets across its scopes and counts each shared asset once. A scope can represent an independent batch. Completed entries include terminal failures and usable fallbacks. The loading count includes background retries. `onProgress` returns an unsubscribe callback.
 
@@ -438,10 +450,10 @@ const hits = collisions.raycastAll(segment, { includeTriggers: true });
 console.log(hits.map(({ distance, normal }) => ({ distance, normal })));
 ```
 
-- By default, query Solid targets on all layers. Set `includeTriggers: true` to include triggers and `targets: "colliders"` or `"tiles"` to narrow the query. The `layers` bitset matches each target's layer. The target's contact mask does not participate. `exclude` accepts Actor, Collider and Tilemap references.
+- By default, query Solid targets on all layers. Set `includeTriggers: true` to include triggers and `targets: "colliders"` or `"tiles"` to narrow the query. The `layers` bitset matches each target's layer. The target's contact mask does not participate. `exclude` accepts Actor, Collider and Tilemap references. Excluding the placement Actor also skips its terrain.
 - A hit includes a world point, distance, outward normal, layer and response. The `kind` discriminant adds an Actor and Collider, or a Tilemap, tile coordinates, tile ID and policy. There is one entry per intersected target, including individual adjacent cells.
 - Endpoints, edges and corners count. Starting inside gives distance zero and a null normal. Starting on a boundary gives its outward normal. Box corner ties prefer the local X face. Equal distances prefer Collider Scene insertion order, then Tilemap placement order and row-major cell order.
-- A zero-length segment or a ray with zero distance and a valid direction acts as a point query. Nonfinite inputs, a zero ray direction and negative distances raise `INVALID_VALUE`. Disabled or disposed targets and zero-scale Colliders are skipped. Tilemap visibility is independent of collision.
+- A zero-length segment or a ray with zero distance and a valid direction acts as a point query. Nonfinite inputs, a zero ray direction and negative distances raise `INVALID_VALUE`. Disabled or disposed targets and zero-scale Colliders are skipped. Tilemap visibility is independent of collision. Disabled or detached Tilemap layers disappear from live queries and contact snapshots immediately. The next contact pass processes exits for eligible listeners and drops indexes for detached layers in both search modes.
 - For line of sight, use `!collisions.raycast(segment, { targets: "tiles" })` when only terrain can obstruct. A ray has zero thickness. Character clearance, swept motion and visibility rules belong to game logic.
 
 ## World-space rendering masks and input activity
@@ -480,6 +492,6 @@ await game.run("arena");
 console.log(game.lastInputDevice ?? "No input yet");
 ```
 
-The renderer copies the region data. Set a fresh mask when its shape changes. The mask affects world visuals including Tilemaps. It leaves the background, DOM and Canvas UI, hit testing and simulation alone. Retained Scenes keep their mask settings. Simple polygons can be concave. Use non-self-intersecting outlines without holes. The API provides a binary intersection with the viewport and a union within it. Per-layer, inverse and soft masks are outside this API.
+Game validates and copies the region data before passing it to the renderer. Set a fresh mask when its shape changes. The mask affects world visuals including Tilemaps. It leaves the background, DOM and Canvas UI, hit testing and simulation alone. Retained Scenes keep their mask settings. Simple polygons can be concave. Use non-self-intersecting outlines without holes. The API provides a binary intersection with the viewport and a union within it. Per-layer, inverse and soft masks are outside this API.
 
 `game.lastInputDevice` is a read-only value of type `ActiveInputDevice | undefined`. It starts unset. Accepted bound keydowns record `"keyboard"`. A routed mouse press or scroll records `"mouse"`, as does movement of at least eight logical screen pixels on the focused world surface. An accepted touch gesture start records `"touch"`. Release, cancel and touch motion do not switch devices. A neutral-armed, enabled gamepad binding records `"gamepad"` on a button activation or when an axis reaches 0.12 after its binding dead zone. A sustained actuation does not repeatedly claim the device. Focus loss and disconnection clear held input while retaining the last observation. Inactive bindings, key repeat, text editing, program Action sources and replay do not report activity. Read the value wherever the game chooses its own input prompts.

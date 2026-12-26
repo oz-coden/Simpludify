@@ -84,7 +84,7 @@ await game.run("stage");
 
 ## 4. 構造化された診断に移行する
 
-従来の `GameOptions.onError` は既存の実行時エラーを引き続き受け取りますが、非推奨です。新しいコードではGameを起動する前に `game.logger` を購読します。`run()` と `changeScene()` が返すPromiseの拒否は従来どおり呼び出し元で処理します。Console出力は購読者と独立して無効にできます。
+v0.2.0とv0.3.0では非推奨の `GameOptions.onError` が使えます。v0.3.0以降のソース版では削除しました。新しいコードではGameを起動する前に `game.logger` を購読します。`run()` と `changeScene()` が返すPromiseの拒否は従来どおり呼び出し元で処理します。Console出力は購読者と独立して無効にできます。
 
 ```ts verify
 import { Game, Lifetime } from "@simpludify/web";

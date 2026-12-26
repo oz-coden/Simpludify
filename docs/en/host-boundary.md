@@ -51,11 +51,11 @@ The [portable screen](../../examples/canvas-ui/portable-screen.ts) imports Core 
 4. Bridge logical focus and semantic activation to the platform. Feed key down/up into routing, release held keys on blur, and use Core focus traversal for scroll reveal. Provide a platform-specific text/IME helper when implementing an editable control; no such control is supplied by this change.
 5. Run Core unit tests and the portable UI fixture; add real renderer/font/input/resize/disposal tests on the target. A layout test alone is not proof of pixels, screen reader or IME behavior.
 
-Web currently checks an optional Canvas presentation capability on its renderer; a custom renderer without it still rejects `RENDERER_CAPABILITY`. Moving the model does not silently grant every custom RendererPort UI support.
+Web accepts a structural `WebRendererPort`. Implement only the features the application uses. Canvas UI, virtual input and masks are separate capabilities, and a missing capability raises `RENDERER_CAPABILITY` when requested. A world-only renderer can implement the base Core contract.
 
 ## Compatibility and escape hatches
 
-- Existing `@simpludify/core` and `@simpludify/web` package imports remain; no new npm dependencies or packages were added. Internal file paths changed and are not stable public entrypoints. Web probe forwarders contain exports only.
+- Existing `@simpludify/core` and `@simpludify/web` package imports remain; no new npm dependencies or packages were added. Internal file paths changed and are not stable public entrypoints.
 - Core `CanvasButton` callbacks and `CanvasNode.signal` use `CancellationSignal`: `aborted`, `onCancel(callback)` (returns unsubscribe), and `throwIfCancelled()`. The Web factory preserves callbacks receiving a native AbortSignal. Use `browserAbortSignal(node.signal)` when explicitly passing an owner's cancellation to fetch/DOM; the resulting native signal is aborted on owner disposal. Portable definitions should use Core imports.
 - `CanvasNode.ui` is a narrow ownership/invalidation interface. Retain the actual CanvasUI returned by `game.canvasUI` / scene `canvasUI` for focus, layout or diagnostics. `CanvasUI.scene` identifies its LifetimeOwner; code that assumes Scene-specific fields should retain its original Scene reference.
 - Scrolling defaults now enable content drag, inertia and automatic overlay bars. `CanvasScroll` owns its empty space (`pointerEvents: "auto"`). Use `dragScroll: false`, `inertia: false`, `scrollbar: "hidden"` or an explicit pointer policy where the previous passive behavior is required. Wheel selection respects the topmost hit's ancestor path; covered scroll panels no longer receive input through overlays.

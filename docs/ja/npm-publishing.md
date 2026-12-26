@@ -32,7 +32,7 @@ node scripts/publish-packages.mjs
 - `@simpludify/web` が依存関係としてCoreを正しく解決できること
 - デスクトップおよび狭小画面（390px, 320px）でのCSS、公開型、画像・JSONの明示ロード、UIコントロール、リソース解放が正常であること
 
-通常CIは現行ソースから候補を一組生成し、WindowsとLinuxの両方でパッケージとViteスターターを検証します。配布用スターターのlockfileは公開済みの版を固定します。候補検証では一時コピー内のSDK依存を差し替えてから `npm ci` を実行します。Run To Exitは固定したアプリのソースで型検査・単体テスト・本番ビルドを一度行い、同じビルドを3つの画面幅とWebGL・Canvas2Dで検証します。
+通常CIは現行ソースから候補を一組生成し、WindowsとLinuxの両方でパッケージとViteスターターを検証します。配布用スターターのlockfileは公開済みの版を固定します。候補検証では一時コピー内のSDK依存を差し替えてから `npm ci` を実行します。Run To Exitは固定したソースの一時コピーに `scripts/run-to-exit-logger.patch` を適用し、廃止したエラーコールバックをLoggerの購読に移行します。元のチェックアウトは変更しません。このコピーで型検査・単体テスト・本番ビルドを一度行い、同じビルドを3つの画面幅とWebGL・Canvas2Dで検証します。
 
 公開版を個別に確認する場合は、対象バージョンと一致するソースrefで **Verify published npm SDK** を実行します。ローカルでは該当ソースから `npm run test:packages:registry` と `npm run test:starter:registry` を実行します。それぞれ空のnpmキャッシュから検証を始めます。スターターの公開版の固定値が対象バージョンと異なる場合は、一時コピーのlockfileだけを更新します。
 

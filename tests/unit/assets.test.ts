@@ -393,3 +393,84 @@ it("normalizes a deadline spent on the custom fallback before committing the bui
     store.dispose();
   }
 });
+
+it("observes an early retry-event rejection even when the first load succeeds", async () => {
+  const event = deferred<void>();
+  const pending = deferred<AssetResource>();
+  const { assets, store } = fixture({
+    load: () => pending.promise,
+    fallback: async () => undefined,
+  });
+  const handle = assets.load({
+    kind: "json",
+    url: "/initial",
+    retry: { once: { until: event.promise } },
+  });
+  event.reject(new Error("unused retry failed"));
+  await new Promise<void>((resolve) => setImmediate(resolve));
+  pending.resolve(resource(42));
+  await handle.ready;
+  expect(handle.value).toBe(42);
+  store.dispose();
+});
+
+it("snapshots a retry event before the caller can replace it during loading", async () => {
+  const first = deferred<void>(),
+    replacement = deferred<void>();
+  const once = { until: first.promise };
+  const load = vi
+    .fn<AssetAdapter["load"]>()
+    .mockRejectedValueOnce(new Error("retry"))
+    .mockResolvedValueOnce(resource(25));
+  const { assets, store } = fixture({ load, fallback: async () => undefined });
+  const handle = assets.load({ kind: "json", url: "/event", retry: { once } });
+  once.until = replacement.promise;
+  first.resolve();
+  await new Promise<void>((resolve) => setImmediate(resolve));
+  try {
+    expect(load).toHaveBeenCalledTimes(2);
+    await handle.ready;
+    expect(handle.value).toBe(25);
+  } finally {
+    store.dispose();
+  }
+});
+
+it("announces a new loading phase after all progress observers have detached", async () => {
+  const { assets, store } = fixture(
+    {
+      load: async () => resource(1),
+      fallback: async () => undefined,
+    },
+    { cacheEntries: 0 },
+  );
+  const off = assets.onProgress(() => {});
+  const previous = assets.load({ kind: "json", url: "/old" });
+  off();
+  await previous.ready;
+  previous.release();
+  const states: string[] = [];
+  assets.onProgress(({ state }) => states.push(state));
+  const next = assets.load({ kind: "json", url: "/next" });
+  expect(states).toEqual(["loading"]);
+  await next.ready;
+  store.dispose();
+  expect(states.at(-1)).toBe("complete");
+});
+
+it("reports a rejected event when a failed request needs the retry", async () => {
+  const reason = new Error("event failed");
+  const load = vi
+    .fn<AssetAdapter["load"]>()
+    .mockRejectedValue(new Error("unavailable"));
+  const { assets, store } = fixture({ load, fallback: async () => undefined });
+  const handle = assets.load({
+    kind: "json",
+    url: "/failed",
+    retry: { once: { until: Promise.reject(reason) } },
+  });
+  await expect(handle.ready).rejects.toBe(reason);
+  expect(handle.error).toBe(reason);
+  expect(load).toHaveBeenCalledTimes(1);
+  store.dispose();
+});

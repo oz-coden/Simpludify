@@ -67,7 +67,7 @@ Rows must be a nonempty rectangle, read as rows[y][x]. Grid dimensions retain Gr
 
 `get`, `set`, `inBounds`, `width`, `height` use Grid contracts. Out-of-range/fractional coordinates throw GRID_BOUNDS; malformed/empty rows throw GRID_SIZE. Invalid frame definitions/references retain SpriteSheet errors. Positive finite cell dimensions and finite positions/depth are required; derived map extents must remain finite. No clipping/wrapping/silent invalid writes is performed. set validates before mutation; equal IDs and already-equal fills are revision no-ops. A fill is one bulk invalidation. `revision` tracks cell content only, not movement/visibility/depth.
 
-Numeric grid-frame upper bounds and decoded rectangle bounds cannot be known before image decoding. Web validates all unique IDs used in the map, including offscreen/hidden cells, before readiness succeeds. A runtime invalid edit rejects Game.whenReady and reaches onError, retaining the previous display until corrected; game logic keeps running. Failed staged preparation disposes its candidate and preserves the active Scene. Changing to a valid ID permits recovery. Data edits do not reload an already loaded sheet.
+Numeric grid-frame upper bounds and decoded rectangle bounds cannot be known before image decoding. Web validates all unique IDs used in the map, including offscreen/hidden cells, before readiness succeeds. A runtime invalid edit rejects Game.whenReady and reports a diagnostic through `game.logger`, retaining the previous display until corrected; game logic keeps running. Failed staged preparation disposes its candidate and preserves the active Scene. Changing to a valid ID permits recovery. Data edits do not reload an already loaded sheet.
 
 ## Tile/world/screen coordinates
 

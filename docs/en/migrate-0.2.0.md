@@ -84,7 +84,7 @@ await game.run("stage");
 
 ## 4. Move error reporting to structured diagnostics
 
-`GameOptions.onError` continues to receive its existing runtime errors and is deprecated. For new code, subscribe to `game.logger` before starting the game. Catch rejected `run()` and `changeScene()` calls as usual. The Console sink can be disabled independently of subscribers.
+Versions 0.2.0 and 0.3.0 retain the deprecated `GameOptions.onError` option. The source tree after v0.3.0 removes it. For new code, subscribe to `game.logger` before starting the game. Catch rejected `run()` and `changeScene()` calls as usual. The Console sink can be disabled independently of subscribers.
 
 ```ts verify
 import { Game, Lifetime } from "@simpludify/web";

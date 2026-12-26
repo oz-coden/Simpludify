@@ -1,15 +1,14 @@
 import "./style.css";
 
 export * from "@simpludify/core";
+export type { AssetLoadOptions, AssetRetry } from "./asset-policy";
 export type {
   AssetData,
   AssetHandle,
   AssetKind,
-  AssetLoadOptions,
   AssetOptions,
   AssetProgress,
   AssetRequest,
-  AssetRetry,
   AssetScope,
   AssetStatus,
   ImageAssetSource,
