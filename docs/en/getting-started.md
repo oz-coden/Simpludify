@@ -1,6 +1,6 @@
 # First game and getting started
 
-This guide covers **Simpludify 0.4.0**. Install Web or Core at 0.4.0 or select individual modules at 0.1.0. See [packages](specs/packages.md) and the [independent game guide](npm.md). Check [package compatibility](compatibility.md) before combining versions.
+This guide covers **Simpludify 0.5.0**. Check [compatibility](compatibility.md) for published package versions. See [packages](specs/packages.md) and the [independent game guide](npm.md). Check [package compatibility](compatibility.md) before combining versions.
 
 ## Requirements
 

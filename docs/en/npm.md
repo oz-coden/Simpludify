@@ -1,6 +1,6 @@
 # Start an independent npm SDK project
 
-Install **Simpludify 0.4.0** directly from npm in section 2 or generate a [Vite starter](../../templates/npm-vite/README.md) from a checkout in section 1. Check [package compatibility](compatibility.md) before combining versions.
+For **Simpludify 0.5.0**, use the [Vite starter](../../templates/npm-vite/README.md) from source in section 1. Section 2 uses the published SDK. Check [package compatibility](compatibility.md) before combining versions.
 
 ## 1. Requirements and packages
 

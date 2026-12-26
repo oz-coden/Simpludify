@@ -1,6 +1,6 @@
 # npm SDKからゲームを始める
 
-**Simpludify 0.4.0** は npm から直接導入できます（第2節）。リポジトリから [Vite スターター](../../templates/npm-vite/README.md) を生成する場合は第1節を参照してください。複数のパッケージを使う場合は[互換性](compatibility.md)を確認できます。
+**Simpludify 0.5.0** をソースから試す手順と公開済み SDK の導入方法を説明します。リポジトリから [Vite スターター](../../templates/npm-vite/README.md) を生成する場合は第1節を参照してください。複数のパッケージを使う場合は[互換性](compatibility.md)を確認できます。
 
 ## 1. 必要な環境とパッケージ
 

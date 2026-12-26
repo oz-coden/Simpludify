@@ -19,40 +19,44 @@ const reservations = new Set([
 const catalog = JSON.parse(
   readFileSync(new URL("./sdk-releases.json", import.meta.url), "utf8"),
 ).releases;
-export function planRegistration(name, metadata) {
-  assert(Object.hasOwn(packageVersions, name), "Unknown SDK name");
-  const known = catalog
-    .filter((entry) => entry.name === name && entry.channel === "npm")
-    .map((entry) => entry.version);
-  const existing = known.length > 0;
-  const version = packageVersions[name];
-  if (!existing) {
-    assert(
-      reservations.has(name),
-      "Review the bootstrap scope for this package",
-    );
-    assert.equal(version, "0.1.0");
-  }
-  const pkg = `@simpludify/${name}`;
-  if (metadata === null) {
-    assert(!existing, `Missing existing package ${pkg}`);
-    return { pkg, version, stage: true, existing };
-  }
-  assert.equal(metadata.name, pkg);
-  if (existing) {
-    assert(
-      known.every((v) => Object.hasOwn(metadata.versions, v)) &&
-        (known.includes(version) || !Object.hasOwn(metadata.versions, version)),
-      `Check releases for ${pkg}`,
-    );
-  } else {
-    assert.deepEqual(
-      Object.keys(metadata.versions),
-      ["0.0.0-stage"],
-      `Check releases for ${pkg}`,
-    );
-  }
-  return { pkg, version, stage: false, existing };
+export const planRegistration = registrationPlanner(catalog, packageVersions);
+export function registrationPlanner(releases, versions) {
+  return (name, metadata) => {
+    assert(Object.hasOwn(versions, name), "Unknown SDK name");
+    const known = releases
+      .filter((entry) => entry.name === name && entry.channel === "npm")
+      .map((entry) => entry.version);
+    const existing = known.length > 0;
+    const version = versions[name];
+    if (!existing) {
+      assert(
+        reservations.has(name),
+        "Review the bootstrap scope for this package",
+      );
+      assert.equal(version, "0.1.0");
+    }
+    const pkg = `@simpludify/${name}`;
+    if (metadata === null) {
+      assert(!existing, `Missing existing package ${pkg}`);
+      return { pkg, version, stage: true, existing };
+    }
+    assert.equal(metadata.name, pkg);
+    if (existing) {
+      assert(
+        known.every((v) => Object.hasOwn(metadata.versions, v)) &&
+          (known.includes(version) ||
+            !Object.hasOwn(metadata.versions, version)),
+        `Check releases for ${pkg}`,
+      );
+    } else {
+      assert.deepEqual(
+        Object.keys(metadata.versions),
+        ["0.0.0-stage"],
+        `Check releases for ${pkg}`,
+      );
+    }
+    return { pkg, version, stage: false, existing };
+  };
 }
 
 export function needsTrust({ pkg, existing }, entries) {

@@ -94,3 +94,23 @@ it("resolves the split npm release without pulling extra packages into standalon
     "conflict",
   );
 });
+
+it("resolves all 27 development packages while keeping the seven additions independent", () => {
+  const { records } = catalog();
+  const source = (name: string, version = "0.1.0") =>
+    record(name, version, {}, "source");
+  for (const name of [
+    "pathfinding",
+    "simulation",
+    "history",
+    "validation",
+    "persistence",
+    "network",
+    "session",
+  ]) {
+    expect(resolveSdk(records, [source(name)]).items).toHaveLength(1);
+  }
+  const { items } = resolveSdk(records, [source("web", "0.5.0")]);
+  expect(items).toHaveLength(27);
+  for (const { record: pkg } of items) expect(pkg.channel).toBe("source");
+});

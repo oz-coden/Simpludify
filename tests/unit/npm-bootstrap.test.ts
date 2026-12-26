@@ -13,9 +13,18 @@ const {
   checkStages,
   configure,
   needsTrust,
-  planRegistration,
+  planRegistration: liveRegistration,
+  registrationPlanner,
 } = bootstrap;
 
+// A registry refresh must not change the inputs of the first-release scenarios.
+const planRegistration = registrationPlanner(
+  [
+    { name: "grid", version: "0.1.0", channel: "npm" },
+    { name: "core", version: "0.4.0", channel: "npm" },
+  ],
+  { grid: "0.1.0", core: "0.5.0", history: "0.1.0", simulation: "0.1.0" },
+);
 const history = planRegistration("history", null);
 const simulation = planRegistration("simulation", {
   name: "@simpludify/simulation",
@@ -29,9 +38,19 @@ const published = JSON.parse(
 ).releases as { name: string; version: string }[];
 const core = planRegistration("core", {
   name: "@simpludify/core",
-  versions: Object.fromEntries(
-    published.filter((r) => r.name === "core").map((r) => [r.version, {}]),
-  ),
+  versions: { "0.4.0": {} },
+});
+it("protects every released name before and after refreshing the catalog", () => {
+  for (const name of new Set(published.map((entry) => entry.name)))
+    expect(() => liveRegistration(name, null)).toThrow();
+  const refreshed = registrationPlanner(
+    [{ name: "history", version: "0.1.0", channel: "npm" }],
+    { history: "0.1.0" },
+  );
+  expect(() => refreshed("history", null)).toThrow();
+  expect(
+    refreshed("history", { name: history.pkg, versions: { "0.1.0": {} } }),
+  ).toMatchObject({ existing: true, stage: false });
 });
 const publisher = {
   type: "github",
@@ -43,8 +62,7 @@ it("reserves only new names and never stages an SDK release", () => {
   expect(history.stage).toBe(true);
   expect(simulation.stage).toBe(false);
   expect(bootstrapVersion).toBe("0.0.0-bootstrap.0");
-  for (const name of new Set(published.map((entry) => entry.name)))
-    expect(() => planRegistration(name, null)).toThrow();
+
   expect(
     planRegistration("grid", {
       name: "@simpludify/grid",

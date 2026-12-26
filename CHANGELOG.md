@@ -8,6 +8,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.5.0]
+
+### Shared game services
+
+- Core and Web target 0.5.0. Seven standalone packages start at 0.1.0. The other 18 packages retain their published versions and exact dependency pins.
+- Search ordered graphs with BFS, Dijkstra or A* using `@simpludify/pathfinding`. Use `@simpludify/simulation` for discrete ticks and `@simpludify/history` for bounded snapshots and undo/redo.
+- Validate stored or received data with `@simpludify/validation`. Read and write versioned JSON with explicit migrations using `@simpludify/persistence`.
+- `@simpludify/network` supports in-process links and open text sockets. `@simpludify/session` tracks participation, authorization and revisioned state. Applications own identity, connection establishment and private state projections.
+- Web adds opt-in fullscreen and orientation requests, responsive layout notifications, safe-area styling and live simulation speed. See the [package contracts and examples](docs/en/specs/packages.md).
+
 ## [0.4.0] - 2026-12-26
 
 ### Modular SDK

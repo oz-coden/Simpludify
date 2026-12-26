@@ -1,6 +1,6 @@
 # SDK packages and dependencies
 
-**Simpludify 0.4.0** includes Core and Web 0.4.0 and 18 independently versioned packages at 0.1.0 on npm. See [installation](../npm.md) and [package compatibility](../compatibility.md).
+**Simpludify 0.5.0** includes Core and Web 0.5.0 and 25 independently versioned packages at 0.1.0. See [installation](../npm.md) and [package compatibility](../compatibility.md).
 
 The graph describes the source tree. Build local archives to try the development APIs below.
 
