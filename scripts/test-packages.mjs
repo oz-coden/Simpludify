@@ -36,9 +36,9 @@ const output = candidateDirectory;
 mkdirSync(output, { recursive: true });
 const temporary = mkdtempSync(join(tmpdir(), "simpludify-packed-"));
 const registryMode = process.argv.includes("--registry");
-const cache = registryMode
-  ? ["--cache", join(temporary, "registry-cache")]
-  : [];
+// A restored npm cache can contain responses from a previous loopback
+// registry on the same port. Each run must exercise its own candidate.
+const cache = ["--cache", join(temporary, "registry-cache")];
 const report = {
   mode: registryMode ? "public-registry" : "local-tarballs",
   temporary,
@@ -225,7 +225,8 @@ try {
         "install",
         "--ignore-scripts",
         ...installFlags,
-        ...(tarballs ? ["--offline"] : cache),
+        ...cache,
+        ...(tarballs ? ["--offline"] : []),
       ],
       isolated,
     );
@@ -268,7 +269,7 @@ try {
     writeSdkRegistry(local, blockedSdkRegistry);
     await run(
       npm,
-      ["install", "--ignore-scripts", "--offline", ...installFlags],
+      ["install", "--ignore-scripts", "--offline", ...installFlags, ...cache],
       local,
     );
     const lock = JSON.parse(
