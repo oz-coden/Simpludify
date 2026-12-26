@@ -37,11 +37,24 @@ npmのパッケージ設定（Settings → Trusted publishing）は全パッケ�
 | Allowed actions   | Direct `npm publish` enabled |
 
 
+## 分割パッケージの初回登録
+
+0.4.0 の対象となる main のコミットを新しく取得し、Node 24 と npm 11.21.3 を使います。依存関係のインストールは不要です。スコープ内で公開パッケージを作成できる、2要素認証を有効にした npm アカウントを使います。新しい発行元を登録してから2日以内に OIDC で初回公開できる日程で実施します。
+
+```sh
+npm run bootstrap:npm
+npm run bootstrap:npm -- --apply
+```
+
+1行目は公開情報の確認だけを行います。2行目は必要に応じて npm login を起動します。認証は手元で完了してください。書き込み前に既存の発行元と承認待ちの版を確認し、Core と Web は検証のみ行います。未登録の名前には package.json だけの `0.0.0-bootstrap.0` を `bootstrap` タグでステージします。[npm により名前と仮の版](https://docs.npmjs.com/staged-publishing/) `0.0.0-stage` が公開されます。新規18件のうち未設定の発行元を登録し、読み直して検証します。SDK 本体の送信や承認は行いません。
+
+npmjs.com で名前と版を確認し、**仮登録用のステージだけを Reject（却下）** してください。Approve（承認）は行いません。中断時は同じコマンドで再開できます。想定外の版や設定の競合は npm 側で確認し、失効した発行元は削除して再登録してください。認証情報は手元で管理します。
+
 ## 承認と手動公開ワークフロー
 
 1. main の対象 SHA と成功した同一 SHA の push CI を確認します。全パッケージの名前、版、アーカイブの整合性、ライセンス、型、CSS、タグと公開範囲を確認し、最終承認を得ます。新規パッケージの公開権限と Trusted Publisher 設定も個別に確認します。
 2. **Create approved SDK tag** で新規の `v<version>` を対象 SHA に作成します。確認欄は `create v<version> at <sha>` です。既存のタグは移動しません。
-3. 対象タグで **Publish experimental npm SDK** を手動実行します。確認欄は `publish all Simpludify SDK packages @<version>` です。検証済みのアーカイブとチェックサムをそのまま使い、依存先から順に公開して各 integrity を照合します。
+3. **Publish experimental npm SDK** を `main` から手動実行し、`tag` 欄に対象タグを指定します。確認欄は `publish all Simpludify SDK packages @<version>` です。検証済みのアーカイブとチェックサムをそのまま使い、依存先から順に公開して各 integrity を照合します。
 4. 独立したレジストリ検証で同じ版のパッケージとスターターを確認します。途中で失敗した場合は記録とレジストリを確認し、未完了の版を公開済みとして案内しません。再検証は同じソースと版で **Verify published npm SDK** を使います。
 5. 全件の検証後、公開案内と GitHub Release を同じタグにそろえます。個別の利用者リポジトリの更新は別作業です。
 

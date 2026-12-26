@@ -39,11 +39,24 @@ For **all SDK** packages, npm Settings → Trusted publishing must match:
 The [official Trusted Publishing guide](https://docs.npmjs.com/trusted-publishers/) was checked on 2026-11-02. It requires supported hosted runners, Node >=22.14 and npm >=11.5.1. Package settings need authenticated owner access; repository admin permission alone cannot confirm the current npm publisher settings. A successful previous OIDC release confirms historical operation, not current configuration. Do not change account security or collect credentials as part of a release.
 
 
+## One-time split package bootstrap
+
+Use a clean checkout of the approved 0.4.0 main revision with Node 24 and npm 11.21.3. No project installation is required. Use an npm account with 2FA and permission to create public packages in the scope. Plan the first OIDC publication within two days of creating each trust configuration.
+
+```sh
+npm run bootstrap:npm
+npm run bootstrap:npm -- --apply
+```
+
+The preview only checks public names. The second command uses npm login if needed. Complete npm prompts locally. It checks existing publishers and pending stages before writing. Core and Web are verification-only. Each missing name gets a manifest-only `0.0.0-bootstrap.0` stage tagged `bootstrap`. [npm creates a public placeholder](https://docs.npmjs.com/staged-publishing/) at `0.0.0-stage`. The script configures missing GitHub publishers on the 18 new names and reads them back. It never stages SDK archives or approves stages.
+
+**Reject only the bootstrap stages** on npmjs.com. Never approve them. Check the package and version first. If interrupted, rerun the same command. Investigate unexpected releases or conflicting settings in npm before retrying. Expired publishers require manual removal and recreation. Keep credentials on the maintainer's machine.
+
 ## Final approval and manual release
 
 1. Confirm the target main SHA and its successful main push CI. Inspect all names, versions, archive digests, licenses, declarations, CSS and scope. Check permissions and Trusted Publishing for each new name. Obtain explicit final approval for the complete set, commit and tag.
 2. Run **Create approved SDK tag** for a fresh `v<version>` on that SHA. Confirm with `create v<version> at <sha>`. Never move an existing tag.
-3. Dispatch **Publish experimental npm SDK** at that tag with `publish all Simpludify SDK packages @<version>`. The validation job checks the exact source, ancestry, version and CI. The publishing job checks OIDC, checksums and manifests, then publishes the validated archives in dependency order and verifies each integrity.
+3. Dispatch **Publish experimental npm SDK** from `main` with that tag as the `tag` input and `publish all Simpludify SDK packages @<version>`. The validation job checks the exact source, ancestry, version and CI. The publishing job checks OIDC, checksums and manifests, then publishes the validated archives in dependency order and verifies each integrity.
 4. Registry acceptance tests the matching packages and unmodified starter with fresh public installations. On partial publication, inspect the registry and stored digests before retrying. Never overwrite or unpublish a version. Use **Verify published npm SDK** on matching source for independent verification.
 5. After full acceptance, update release status and verify the GitHub Release for the immutable tag. Update downstream projects separately.
 

@@ -42,6 +42,7 @@
     "build:packages": "node scripts/build-packages.mjs",
     "test:packages": "node scripts/test-packages.mjs",
     "test:packages:registry": "node scripts/test-packages.mjs --registry",
+    "bootstrap:npm": "node scripts/bootstrap-npm.mjs",
     "pack:packages": "node scripts/pack-packages.mjs",
     "test:starter": "node scripts/test-starter.mjs",
     "test:starter:registry": "node scripts/test-starter.mjs --registry",
