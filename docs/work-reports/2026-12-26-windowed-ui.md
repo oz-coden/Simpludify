@@ -32,15 +32,15 @@ The [bounds and viewport revision](https://github.com/oz-coden/Simpludify/commit
 
 Run [benchmark-windowed-ui.mjs](../../scripts/benchmark-windowed-ui.mjs) from each clean checkout after installing dependencies, using the candidate script path for both. Three alternating pairs of fresh Node processes ran 10 warmups and 100 measured iterations each. Values below are medians of the three run medians. Every iteration checks the hit result.
 
-| Workload                                                                              |   Baseline  | Bounds revision |
-| ------------------------------------------------------------------------------------- | ----------: | --------------: |
-| Edit text inside a fixed 140 × 60 panel next to 5,000 siblings, then lay out and pick |    8.794 ms |        0.040 ms |
-| Boxes arranged per edit                                                               |       5,004 |               3 |
-| Index visits per edit                                                                 |      10,724 |              32 |
-| Ordinary 5,000-row list, layout index visits plus extra visits on first pick          |  0 + 10,718 |       5,717 + 0 |
-| Ordinary list, alternating jumps between the first and last pages                     |    1.755 ms |        1.902 ms |
-| Virtual list, 5,000 rows, same jumps                                                  | unavailable |        0.101 ms |
-| Virtual list, 1,000,000 rows, same jumps                                              | unavailable |        0.104 ms |
+| Workload                                                                              | Baseline    | Bounds revision |
+| ------------------------------------------------------------------------------------- | ----------- | --------------- |
+| Edit text inside a fixed 140 × 60 panel next to 5,000 siblings, then lay out and pick | 8.794 ms    | 0.040 ms        |
+| Boxes arranged per edit                                                               | 5,004       | 3               |
+| Index visits per edit                                                                 | 10,724      | 32              |
+| Ordinary 5,000-row list, layout index visits plus extra visits on first pick          | 0 + 10,718  | 5,717 + 0       |
+| Ordinary list, alternating jumps between the first and last pages                     | 1.755 ms    | 1.902 ms        |
+| Virtual list, 5,000 rows, same jumps                                                  | unavailable | 0.101 ms        |
+| Virtual list, 1,000,000 rows, same jumps                                              | unavailable | 0.104 ms        |
 
 The test viewport shows five 20-unit rows. Both virtual data sizes arranged seven nodes at each end (list, five rows and one neighbor) with eight index visits. At intermediate positions overscan can extend on both sides. An ordinary jump still projects all 5,001 nodes and visits 5,717 index entries. The single initial construction sample per run on the ordinary list rose from 58.4 to 114.2 ms, while the first hit fell from 5.66 to 0.22 ms. These samples followed very different amounts of full-tree work in the preceding edit loop. The extended script now repeats fresh construction and measures time through first pick, with the results below.
 
@@ -53,14 +53,14 @@ The test viewport shows five 20-unit rows. Both virtual data sizes arranged seve
 `CHROMIUM_PATH=/tmp/chromium node scripts/benchmark-canvas-ui-browser.mjs` ran Chromium 158.0.8127.0 at 1000 × 700, DPR 1, with SwiftShader WebGL and forced Canvas2D. This fixture wraps 5,000 regular buttons and a dynamic label. Edit, resize and draw are p50 over 20 samples. Mount, first gesture and shutdown are individual observations. All times are milliseconds.
 
 | Operation               | WebGL baseline | WebGL bounds | Canvas2D baseline | Canvas2D bounds |
-| ----------------------- | -------------: | -----------: | ----------------: | --------------: |
-| Initial presentation    |          663.8 |        254.9 |             740.2 |           283.5 |
-| Label edit and sync     |          20.75 |        17.20 |             17.65 |           13.85 |
-| Resize and sync         |          19.50 |        14.15 |             16.05 |           13.13 |
-| Draw submission         |           4.00 |         3.30 |              8.35 |            7.20 |
-| First synthetic gesture |           16.3 |         15.8 |              18.0 |            15.9 |
-| Synchronous disposal    |        2,684.4 |        186.5 |             252.8 |           156.1 |
-| Through release request |        2,684.4 |      2,515.1 |             252.8 |           156.2 |
+| ----------------------- | -------------- | ------------ | ----------------- | --------------- |
+| Initial presentation    | 663.8          | 254.9        | 740.2             | 283.5           |
+| Label edit and sync     | 20.75          | 17.20        | 17.65             | 13.85           |
+| Resize and sync         | 19.50          | 14.15        | 16.05             | 13.13           |
+| Draw submission         | 4.00           | 3.30         | 8.35              | 7.20            |
+| First synthetic gesture | 16.3           | 15.8         | 18.0              | 15.9            |
+| Synchronous disposal    | 2,684.4        | 186.5        | 252.8             | 156.1           |
+| Through release request | 2,684.4        | 2,515.1      | 252.8             | 156.2           |
 
 Both renderers retained 5,000 semantic buttons with 303 visible nodes. Cached text measurements fell from 5,001 to 301. Full synchronizations still visit the regular mounted tree. Synthetic input includes browser event routing and pending browser layout. No additional layout or synchronization occurred on idle frames. On WebGL the explicit context-loss call took 2,189.2 → 8.2 ms. Waiting for queued draws still takes time, and total elapsed time can rise (10 buttons took 1,081 → 3,534 ms). The WebGL2 fence polls with zero timeout and a 10-second deadline, subject to timer scheduling. Missing support or a timeout can still lead to a blocking release. `disposeAsync()` waits for the request, with no guarantee of native memory reclamation. This integration depends on the pinned Pixi registry and should be retested on upgrades.
 
@@ -69,3 +69,44 @@ Both renderers retained 5,000 semantic buttons with 303 visible nodes. Cached te
 The browser probe also revealed that a WebGL round trip left two empty slots in each of the Graphics and GraphicsContext registries. Both revisions went from 1 to 61 slots over 30 round trips while the live count returned to 1. The existing test checked only live graphics. The new assertion failed on desktop WebGL with 23 slots for 2 live objects after 21 Scene changes. Explicitly detaching the viewport clip and releasing its two owned entries via the same helper as the world mask and virtual controls fixed that test. The benchmark now checks both registries after every round trip. Full verification of this cleanup follows below.
 
 [CI for the bounds revision](https://github.com/oz-coden/Simpludify/actions/runs/51915464124) passed all 18 applicable jobs. The deployment jobs were skipped.
+
+## Verification of the [mask cleanup](https://github.com/oz-coden/Simpludify/commit/544f9b734f7bc3a5d40017e822095b6ac81c0026)
+
+### Fresh lists
+
+Run `node --expose-gc /path/to/candidate/scripts/benchmark-windowed-ui.mjs` in both checkouts. Each of three alternating pairs used 5 warmups and 20 new lists per configuration, collecting garbage before each construction outside the timed section. The table reports the median of each process's p50 in milliseconds. The combined column uses paired measurements. Separate medians need not add to the combined result. The jump column uses the original 10 warmups and 100 samples.
+
+| List                    | Mount | First pick | Through first pick | Jump  |
+| ----------------------- | ----- | ---------- | ------------------ | ----- |
+| Baseline ordinary 5,000 | 55.52 | 6.786      | 61.78              | 0.712 |
+| Ordinary 5,000          | 60.20 | 0.085      | 60.29              | 1.369 |
+| Virtual 5,000           | 0.485 | 0.063      | 0.549              | 0.111 |
+| Virtual 1,000,000       | 0.522 | 0.066      | 0.589              | 0.118 |
+
+With comparable warmup the ordinary list spends more time at creation and less on first pick, with a similar combined median. The ordinary jump still has linear cost. Its per-process medians ranged from 0.475 to 1.379 ms on the baseline and 0.569 to 2.014 ms on the candidate. Fixed-panel edits took 7.457 → 0.021 ms with the same 5,004 → 3 arrangement counts as before. Timing varies across runs. The traversal counts explain which paths scale with the visible window.
+
+### Browser and lifetime
+
+The same full browser benchmark passed all 30 round trips on each renderer. Every trip returned both Graphics registries to exactly one live entry and one slot on WebGL, zero on Canvas2D. Text, texture and semantic UI ownership returned to baseline. The 5,000-button WebGL run measured 613.6 ms for initial presentation, 171.9 ms for immediate disposal and 2,500.4 ms through explicit loss (13.7 ms in the loss call). Canvas2D measured 192.3, 165.9 and 165.9 ms respectively. Its edit and resize medians rose to 19.15 and 18.08 ms. The WebGL first gesture took 132.3 ms, even though index maintenance had fallen to zero. This outlier prompted a separate check.
+
+Three extra alternating pairs of isolated 5,000-button browser runs timed calls to `CanvasUI.pick` and `getBoundingClientRect` inside each synthetic gesture. The instrumented harness ran just this size in fresh pages for each backend. The numbers below are medians across the three processes in milliseconds and include wrapper overhead.
+
+| Measurement                          | WebGL baseline | WebGL final | Canvas2D baseline | Canvas2D final |
+| ------------------------------------ | -------------- | ----------- | ----------------- | -------------- |
+| Initial presentation                 | 751.0          | 687.1       | 919.2             | 544.6          |
+| First gesture after edits and resize | 33.7           | 21.0        | 31.4              | 14.0           |
+| Geometry reads within that gesture   | 19.8           | 15.1        | 20.5              | 9.7            |
+| UI picks within that gesture         | 6.2            | 0.6         | 3.7               | 0.4            |
+| Warm gesture                         | 0.35           | 0.40        | 0.30              | 0.30           |
+| Synchronous disposal                 | 1,111.7        | 151.3       | 260.3             | 143.4          |
+| Through release request              | 1,111.7        | 952.5       | 260.3             | 143.8          |
+
+The spike did not recur. Its cause is unresolved. In the three final WebGL runs the first gesture took 14.2–21.5 ms, of which geometry reads occupied 8.8–16.3 ms. Screen conversion still needs the host's current bounds after reflow or a CSS transform. The timing of the first input after DOM writes and the cost of queued software draws remain variable. All runs removed the 10,721 extra index visits on that first browser gesture. Only the instrumented runs above isolate these phases. The committed scripts provide the regular workload and counters.
+
+### Validation and integration
+
+- The local static site smoke test (`npm run test:site`) passed on the bounds build for 89 pages and 15 examples at each of 1440 × 900 and 390 × 844. Startup failure and forced Canvas2D fallbacks passed. The independent local differential harness matched the baseline snapshots for 900 nested layouts and 1,500 mutation steps. The final Core matched exhaustive results for 20,000 clipped point queries, 1,250 nearest rays and 1,250 ordered casts. These supplementary probes were local. Regression tests for update membership, ray candidates, traversal, row lifetime, focus, pointer input, renderer ownership and WebGL release are in the repository.
+- After mask cleanup, `CHROMIUM_PATH=/tmp/chromium npm run test:browser -- tests/browser/canvas-ui.spec.ts` with the filters `virtual rows|culls fully|patches a single|scroll-screen caching` and `destroys private Pixi` passed 16 and 4 cases respectively across desktop and narrow WebGL and Canvas2D. The [bounds CI](https://github.com/oz-coden/Simpludify/actions/runs/51915464124) ran 969 unit, 518 browser and 66 external game consumer tests. Linux and Windows package and starter jobs passed along with the root and project-base site checks.
+- The [mask revision CI](https://github.com/oz-coden/Simpludify/actions/runs/51916053880) and local `npm run check` flagged table padding in this report. Repeated formatting alternated the right-aligned header spacing. These tables now use default alignment. Formatting and the subsequent read-only check passed. The local rerun passed `npm run check`, all 969 unit tests in 77 files, the Web build and both production smoke viewports. No new runtime dependencies were introduced. [Branch CI](https://github.com/oz-coden/Simpludify/actions/workflows/ci.yml?query=branch%3Arefactor%2Fengine-boundaries) covers the report correction and the same engine code.
+
+For large fixed-height lists, use the [virtual list contract](../en/specs/canvas-ui.md#virtual-lists) and persist values outside evicted rows. Only mounted rows have DOM mirrors. Supply `nextFocusableRow` for sparse or display-only data because the default search can examine every logical row. Variable-height forms and screens requiring all semantic rows should use ordinary scrolling. Structural changes, changes above a fixed layout boundary, and moving a regular scrolling subtree can still require work proportional to the instantiated UI. An isolated fixed-size panel limits local geometry work. A virtual window change may still reflow other mounted panels. Main integration, deployment and release are outside this branch report.
