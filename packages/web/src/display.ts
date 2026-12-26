@@ -4,6 +4,9 @@ export interface FullscreenOptions {
   /** Optional orientation hint while this element owns fullscreen. */
   orientation?: "landscape" | "portrait";
 }
+// The browser has one lock per screen. A late completion must never
+// release a newer request, even if a different surface made it.
+const rotationOwners = new WeakMap<ScreenOrientation, symbol>();
 export function fullscreenControl(
   surface: HTMLElement,
   render: (state: FullscreenState, pending: boolean, failed: boolean) => void,
@@ -29,14 +32,35 @@ export function fullscreenControl(
   const orientation = doc.defaultView?.screen?.orientation as
     | (ScreenOrientation & { lock?: (mode: string) => Promise<void> })
     | undefined;
-  let locked = false;
-  function release() {
-    if (!locked) return;
-    locked = false;
+  let active: symbol | undefined;
+  function unlock(token: symbol) {
+    if (!orientation || rotationOwners.get(orientation) !== token) return;
+    rotationOwners.delete(orientation);
     try {
-      orientation?.unlock();
+      orientation.unlock();
     } catch {
       /* The browser can revoke a lock on exit. */
+    }
+  }
+  let held = false;
+  function release() {
+    if (active && held) unlock(active);
+    active = undefined;
+    held = false;
+  }
+  async function requestOrientation() {
+    if (!options.orientation || !orientation?.lock) return;
+    const token = Symbol();
+    active = token;
+    rotationOwners.set(orientation, token);
+    try {
+      await orientation.lock(options.orientation);
+      if (active !== token || doc.fullscreenElement !== surface) unlock(token);
+      else held = true;
+    } catch {
+      if (rotationOwners.get(orientation) === token)
+        rotationOwners.delete(orientation);
+      // A rejected orientation hint does not fail fullscreen.
     }
   }
   const changed = () => {
@@ -58,21 +82,8 @@ export function fullscreenControl(
             : surface.requestFullscreen({ navigationUI: "hide" });
         refresh();
         await result;
-        if (
-          !disposed &&
-          current === "windowed" &&
-          doc.fullscreenElement === surface &&
-          options.orientation &&
-          orientation?.lock
-        ) {
-          try {
-            await orientation.lock(options.orientation);
-            locked = true;
-            if (disposed || doc.fullscreenElement !== surface) release();
-          } catch {
-            /* Rotation is optional. Keep the actual layout usable either way. */
-          }
-        }
+        if (doc.fullscreenElement !== surface) release();
+        else if (!disposed && current === "windowed") void requestOrientation();
       } catch {
         failed = true;
       } finally {

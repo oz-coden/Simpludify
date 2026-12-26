@@ -16,6 +16,7 @@ export class StepClock {
   paused: boolean;
   private rate: number;
   private remainder = 0;
+  private correction = 0;
   constructor(options: StepClockOptions) {
     this.interval = positive(options.interval);
     this.maxSteps = positive(options.maxSteps ?? 8);
@@ -35,6 +36,7 @@ export class StepClock {
   }
   reset() {
     this.remainder = 0;
+    this.correction = 0;
   }
   step(tick: () => void) {
     this.paused = true;
@@ -44,13 +46,20 @@ export class StepClock {
   advance(seconds: number, tick: () => void): number {
     if (!Number.isFinite(seconds) || seconds < 0)
       throw new RangeError("Invalid elapsed time");
-    if (this.paused) return 0;
-    const elapsed = this.remainder + seconds * this.rate;
+    if (this.paused || seconds === 0) return 0;
+    // Compensate for the low bits lost while adding many short frames.
+    const increment = seconds * this.rate - this.correction;
+    const elapsed = this.remainder + increment;
     const ratio = elapsed / this.interval;
     if (!Number.isFinite(ratio) || ratio > Number.MAX_SAFE_INTEGER)
       throw new RangeError("Step overflow");
-    const whole = Math.floor(ratio + Number.EPSILON * Math.max(1, ratio));
+    const nearest = Math.round(ratio);
+    // Subtracting whole ticks can also accumulate drift. Bound snapping
+    // in units of a tick, independent of the size of a catch-up batch.
+    const whole = nearest - ratio <= 1e-12 ? nearest : Math.floor(ratio);
+    const correction = elapsed - this.remainder - increment;
     this.remainder = Math.max(0, elapsed - whole * this.interval);
+    this.correction = this.remainder === 0 ? 0 : correction;
     const count = Math.min(whole, this.maxSteps);
     let ran = 0;
     while (!this.paused && ran < count) {

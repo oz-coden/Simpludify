@@ -249,7 +249,8 @@ it("releases a delayed orientation lock after disposal", async () => {
   control.dispose();
   await task;
   expect(doc.defaultView.screen.orientation.unlock).toHaveBeenCalledTimes(1);
-  expect(render).toHaveBeenCalledTimes(2);
+  expect(render).toHaveBeenCalledTimes(3);
+  expect(render).toHaveBeenLastCalledWith("fullscreen", false, false);
 });
 it("reports layout only on mode changes and ignores queued work after disposal", () => {
   let notify: ResizeObserverCallback = () => {};
@@ -282,4 +283,178 @@ it("reports layout only on mode changes and ignores queued work after disposal",
   } finally {
     vi.unstubAllGlobals();
   }
+});
+
+it("delivers synchronous replies in FIFO order without growing the stack", () => {
+  const [a, b] = localPair<number>((x) => x);
+  const first: number[] = [],
+    second: number[] = [];
+  b.subscribe((n) => {
+    first.push(n);
+    if (n < 10000) b.send(n);
+  });
+  b.subscribe((n) => second.push(n));
+  a.subscribe((n) => a.send(n + 1));
+  a.send(1);
+  expect(first).toHaveLength(10000);
+  expect(second).toEqual(first);
+});
+it("isolates queued sends and skips removed listeners and pending messages on close", () => {
+  const [a, b] = localPair<{ n: number }>(structuredClone);
+  const seen: number[] = [];
+  b.subscribe(({ n }) => {
+    seen.push(n);
+    if (n === 1) {
+      const value = { n: 2 };
+      a.send(value);
+      value.n = 5;
+      off();
+    } else {
+      a.send({ n: 3 });
+      b.close();
+    }
+  });
+  const off = b.subscribe(() => seen.push(-1));
+  a.send({ n: 1 });
+  expect(seen).toEqual([1, 2]);
+});
+it("notifies both ends completely even if close listeners fail", () => {
+  const [a, b] = localPair<string>((x) => x);
+  const seen: string[] = [];
+  for (const [name, end] of [
+    ["a", a],
+    ["b", b],
+  ] as const) {
+    end.onClose(() => {
+      throw new Error(name);
+    });
+    end.onClose(() => seen.push(name));
+  }
+  expect(() => a.close()).toThrow(AggregateError);
+  b.close();
+  a.close();
+  expect(seen).toEqual(["a", "b"]);
+});
+it.each([60, 90, 120, 144, 240])(
+  "keeps ticks on fractional frame boundaries at %i Hz",
+  (hz) => {
+    for (const [interval, count] of [
+      [1, 13],
+      [0.65, 20],
+      [0.1, 130],
+      [1 / 60, 780],
+    ]) {
+      const clock = new StepClock({ interval });
+      let ticks = 0;
+      for (let i = 1; i <= hz * 13; i++) {
+        clock.advance(1 / hz, () => ticks++);
+        if ((i * count) % (hz * 13) === 0)
+          expect(ticks).toBe((i * count) / (hz * 13));
+      }
+      expect(clock.fraction).toBeLessThan(1e-10);
+    }
+  },
+);
+it("does not advance early or carry rounding through reset", () => {
+  const clock = new StepClock({ interval: 1 });
+  const tick = vi.fn();
+  expect(clock.advance(1 - 1e-10, tick)).toBe(0);
+  clock.reset();
+  expect(clock.advance(1e-10, tick)).toBe(0);
+  expect(clock.advance(1 - 1e-10, tick)).toBe(1);
+});
+it("isolates committed state with two copies per accepted command", () => {
+  const copy = vi.fn((s: { n: number }) => structuredClone(s));
+  const session = new CommandSession<{ n: number }, { n: number }>(
+    { n: 0 },
+    {
+      copy,
+      allow: (_, c) => c.n > 0,
+      apply: (_, c) => c,
+    },
+  );
+  session.join("a");
+  copy.mockClear();
+  const external = { n: 1 };
+  const result = session.dispatch("a", 1, external);
+  expect(copy).toHaveBeenCalledTimes(2);
+  if (!result.accepted) throw new Error();
+  external.n = 3;
+  result.state.n = 4;
+  expect(session.snapshot().state.n).toBe(1);
+});
+it("allows exit and re-entry while orientation is unresolved, ignoring superseded locks", async () => {
+  const finish: (() => void)[] = [];
+  const orientation = {
+    lock: () => new Promise<void>((resolve) => finish.push(resolve)),
+    unlock: vi.fn(),
+  };
+  const doc = Object.assign(new EventTarget(), {
+    fullscreenEnabled: true,
+    fullscreenElement: null as HTMLElement | null,
+    defaultView: { screen: { orientation } },
+    exitFullscreen: async () => {
+      doc.fullscreenElement = null;
+      doc.dispatchEvent(new Event("fullscreenchange"));
+    },
+  });
+  const surface = {
+    ownerDocument: doc,
+    requestFullscreen: async () => {
+      doc.fullscreenElement = surface;
+    },
+  } as unknown as HTMLElement;
+  const render = vi.fn();
+  const control = fullscreenControl(surface, render, {
+    orientation: "landscape",
+  });
+  const first = control.toggle();
+  await Promise.resolve();
+  expect(render).toHaveBeenLastCalledWith("fullscreen", false, false);
+  await first;
+  await control.toggle();
+  expect(render).toHaveBeenLastCalledWith("windowed", false, false);
+  await control.toggle();
+  finish[1]();
+  finish[0]();
+  await Promise.resolve();
+  expect(orientation.unlock).not.toHaveBeenCalled();
+  control.dispose();
+  expect(orientation.unlock).toHaveBeenCalledTimes(1);
+});
+
+it("keeps non-integral groups of frames aligned across multiple ticks", () => {
+  const clock = new StepClock({ interval: 0.333 });
+  const tick = vi.fn();
+  for (let i = 0; i < 999; i++) clock.advance(1 / 120, tick);
+  expect(tick).toHaveBeenCalledTimes(25);
+});
+it("keeps a single close error and still releases the transport", () => {
+  const error = new Error("cleanup");
+  const socket = Object.assign(new EventTarget(), {
+    readyState: 1,
+    close: vi.fn(),
+    send: vi.fn(),
+  });
+  const channel = textConnection(socket as unknown as WebSocket);
+  const last = vi.fn();
+  channel.onClose(() => {
+    throw error;
+  });
+  channel.onClose(last);
+  expect(() => channel.close()).toThrow(error);
+  expect(last).toHaveBeenCalledOnce();
+  expect(socket.close).toHaveBeenCalledOnce();
+});
+it("keeps the same order for every listener when a synchronous reply triggers a send", () => {
+  const [a, b] = localPair<number>((n) => n);
+  const order: number[] = [];
+  b.subscribe((n) => {
+    order.push(n);
+    if (n === 1) b.send(2);
+  });
+  b.subscribe((n) => order.push(10 * n));
+  a.subscribe((n) => a.send(n));
+  a.send(1);
+  expect(order).toEqual([1, 10, 2, 20]);
 });

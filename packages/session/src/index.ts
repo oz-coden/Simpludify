@@ -11,7 +11,8 @@ export type SessionResult<State> =
       ));
 export interface SessionRules<State, Command> {
   copy: (state: State) => State;
-  allow: (actor: string, command: Command, state: State) => boolean;
+  /** Pure predicate on the isolated draft subsequently passed to apply. */
+  allow: (actor: string, command: Command, state: Readonly<State>) => boolean;
   apply: (actor: string, command: Command, state: State) => State;
 }
 /** The authority supplies the authenticated actor separately from the wire command. */
@@ -58,16 +59,14 @@ export class CommandSession<State, Command> {
     try {
       if (!this.members.has(actor))
         return { accepted: false, reason: "unknown" };
-      const current = this.snapshot();
       if (revision !== this.revision)
-        return { ...current, accepted: false, reason: "stale" };
-      if (!this.rules.allow(actor, command, this.rules.copy(this.state)))
-        return { ...current, accepted: false, reason: "forbidden" };
-      const next = this.rules.copy(
-        this.rules.apply(actor, command, current.state),
-      );
-      const result = this.rules.copy(next);
-      this.state = next;
+        return { ...this.snapshot(), accepted: false, reason: "stale" };
+      const draft = this.rules.copy(this.state);
+      if (!this.rules.allow(actor, command, draft))
+        return { ...this.snapshot(), accepted: false, reason: "forbidden" };
+      const result = this.rules.apply(actor, command, draft);
+      // Commit a private copy even when a rule returned a command-owned value.
+      this.state = this.rules.copy(result);
       return { revision: ++this.revision, state: result, accepted: true };
     } finally {
       this.busy = false;

@@ -9,6 +9,10 @@ This directory contains persistent engineering reports, implementation logs, ver
 
 ---
 
+## Development checkpoints
+
+- [2026-12-27 v0.5.1 reliability and consumer costs](2026-12-27-v0.5.1-reliability.md)
+
 ## Release & publication records
 
 | Version    | Publication date (JST) | Report                                                                                  | Status & verification                                                                                                                                                                                              |

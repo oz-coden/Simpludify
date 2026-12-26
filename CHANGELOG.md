@@ -8,6 +8,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### 0.5.1 candidate
+
+- Core and Web target 0.5.1. Network, Session and Simulation target 0.1.1. The other 22 packages retain their exact versions.
+- Network queues reentrant frames per recipient. All close listeners and peer cleanup run before errors propagate.
+- Web re-enables fullscreen controls without waiting for optional orientation locks. A superseded request cannot release a newer lock.
+- StepClock compensates fractional frame accumulation and snaps near integer tick boundaries.
+- CommandSession shares an isolated draft between the pure permission predicate and the update rule. Accepted commands use two copier calls. The authority retains an isolated copy of the rule result.
+
 ## [0.5.0] - 2026-12-27
 
 ### Shared game services

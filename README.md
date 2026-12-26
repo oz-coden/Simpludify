@@ -1,8 +1,8 @@
 # Simpludify
 
-**Simpludify 0.5.0** · [互換性](docs/ja/compatibility.md) · [Compatibility](docs/en/compatibility.md) · [パッケージ構成](docs/ja/specs/packages.md) · [最初のゲーム](docs/ja/getting-started.md) · [Packages](docs/en/specs/packages.md) · [First game](docs/en/getting-started.md)
+**Simpludify 0.5.1** · [互換性](docs/ja/compatibility.md) · [Compatibility](docs/en/compatibility.md) · [パッケージ構成](docs/ja/specs/packages.md) · [最初のゲーム](docs/ja/getting-started.md) · [Packages](docs/en/specs/packages.md) · [First game](docs/en/getting-started.md)
 
-Install the [v0.5.0 SDK](https://github.com/oz-coden/Simpludify/releases/tag/v0.5.0) from npm or run the examples from this checkout.
+This checkout targets the 0.5.1 candidate. Install the published [v0.5.0 SDK](https://github.com/oz-coden/Simpludify/releases/tag/v0.5.0) from npm or run the examples from this checkout.
 
 [パッケージ別の仕様とコード例](docs/ja/specs/packages.md)では、経路探索、ステップ制御、履歴、保存、入力検証、通信、セッションの7機能と Web の画面制御を紹介しています。
 

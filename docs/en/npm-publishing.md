@@ -1,12 +1,12 @@
 # Experimental npm SDK publishing
 
-This guide covers **Simpludify 0.5.0**. [Release 0.4.0](../work-reports/2026-12-26-v0.4.0-publication.md) introduced independent package versions. The [SDK packages](specs/packages.md) are listed in dependency order in [sdk-packages.mjs](../../scripts/sdk-packages.mjs). A version bump does not publish a package. See the [0.3.0 release record](../work-reports/2026-11-13-v0.3.0-world-queries.md#publication).
+This guide covers **Simpludify 0.5.1**. [Release 0.4.0](../work-reports/2026-12-26-v0.4.0-publication.md) introduced independent package versions. The [SDK packages](specs/packages.md) are listed in dependency order in [sdk-packages.mjs](../../scripts/sdk-packages.mjs). A version bump does not publish a package. See the [0.3.0 release record](../work-reports/2026-11-13-v0.3.0-world-queries.md#publication).
 
 ## Prepare and verify
 
-Use Node.js 22.12 or later for development and Node.js 24 in CI. The release number identifies a tag and documentation snapshot. The 0.5.0 release includes Core and Web 0.5.0 and 25 other packages at 0.1.0. Publication verifies each package at its own manifest version and skips identical published archives.
+Use Node.js 22.12 or later for development and Node.js 24 in CI. The release number identifies a tag and documentation snapshot. The 0.5.1 candidate contains Core and Web 0.5.1, Network, Session and Simulation 0.1.1 and 22 unchanged packages at 0.1.0. Publication verifies each package at its own manifest version and skips identical published archives.
 
-Preview a change with `npm run version:sdk -- --dry-run grid=0.1.1 release=0.5.1`. Remove `--dry-run` to apply. Each changed exact dependency pin causes a single patch increment in its dependents, recursively. Supply explicit versions for API additions or breaking changes. The example also bumps Tilemap, Collision World, Core and Web. Random stays unchanged. Set `release` separately before tagging.
+Preview a change with `npm run version:sdk -- --dry-run grid=0.1.1 release=0.5.2`. Remove `--dry-run` to apply. Each changed exact dependency pin causes a single patch increment in its dependents, recursively. Supply explicit versions for API additions or breaking changes. The example also bumps Tilemap, Collision World, Core and Web. Random stays unchanged. Set `release` separately before tagging.
 
 ```sh
 npm ci

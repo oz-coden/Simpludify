@@ -9,17 +9,30 @@ export interface MessageConnection<T> {
 function endpoint<T>(write: (value: T) => void, disconnect: () => void) {
   const messages = new Set<(value: T) => void>(),
     closing = new Set<() => void>();
+  const inbox: T[] = [];
   let closed = false;
   function ensure() {
     if (closed) throw new Error("Connection closed");
   }
-  function end() {
+  function end(disconnectPeer = false) {
     if (closed) return;
     closed = true;
     messages.clear();
+    inbox.length = 0;
     const callbacks = [...closing];
     closing.clear();
-    for (const notify of callbacks) notify();
+    if (disconnectPeer) callbacks.push(disconnect);
+    const errors: unknown[] = [];
+    for (const notify of callbacks) {
+      try {
+        notify();
+      } catch (error) {
+        errors.push(error);
+      }
+    }
+    if (errors.length === 1) throw errors[0];
+    if (errors.length)
+      throw new AggregateError(errors, "Connection teardown failed");
   }
   const port: MessageConnection<T> = {
     get closed() {
@@ -40,20 +53,26 @@ function endpoint<T>(write: (value: T) => void, disconnect: () => void) {
       write(value);
     },
     close() {
-      if (!closed)
-        try {
-          end();
-        } finally {
-          disconnect();
-        }
+      end(true);
     },
   };
   return {
     port,
-    end,
+    end: () => end(),
     deliver(value: T) {
-      for (const listener of [...messages])
-        if (messages.has(listener)) listener(value);
+      if (closed) return;
+      // Only the outer delivery drains. A reply can enqueue another frame
+      // while listeners are still observing this one.
+      if (inbox.push(value) > 1) return;
+      try {
+        for (let i = 0; i < inbox.length; i++) {
+          const frame = inbox[i];
+          for (const listener of [...messages])
+            if (messages.has(listener)) listener(frame);
+        }
+      } finally {
+        inbox.length = 0;
+      }
     },
   };
 }

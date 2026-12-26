@@ -1,6 +1,6 @@
 # CoreとHostの責務境界
 
-このガイドは **Simpludify 0.5.0** を対象にしています。npm の公開状況は[互換性一覧](compatibility.md)で確認できます。[パッケージ一覧](specs/packages.md)と[独立したゲームの作成方法](npm.md)も参照してください。
+このガイドは **Simpludify 0.5.1** を対象にしています。npm の公開状況は[互換性一覧](compatibility.md)で確認できます。[パッケージ一覧](specs/packages.md)と[独立したゲームの作成方法](npm.md)も参照してください。
 
 依存方向は [SDK の仕様](specs/packages.md) と `scripts/sdk-packages.mjs` に記載しています。`npm run check` は型だけの参照も検査します。ブラウザのサービスは Web が持ち、他のパッケージは ES2022 の型だけで検査します。
 

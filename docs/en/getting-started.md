@@ -1,6 +1,6 @@
 # First game and getting started
 
-This guide covers **Simpludify 0.5.0**. Check [compatibility](compatibility.md) for published package versions. See [packages](specs/packages.md) and the [independent game guide](npm.md). Check [package compatibility](compatibility.md) before combining versions.
+This guide covers **Simpludify 0.5.1**. Check [compatibility](compatibility.md) for published package versions. See [packages](specs/packages.md) and the [independent game guide](npm.md). Check [package compatibility](compatibility.md) before combining versions.
 
 ## Requirements
 
