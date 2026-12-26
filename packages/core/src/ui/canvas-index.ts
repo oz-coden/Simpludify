@@ -7,7 +7,20 @@ import {
   scrollbarContains,
 } from "./scrollbar";
 
-type Item = { node: CanvasNode; bars: boolean };
+type Item = { node: CanvasNode; bars: boolean; active: boolean };
+
+// Local flags can prune entire groups. Inherited flags are checked on the
+// remaining hits so toggling a parent never has to rewrite all descendants.
+function active(node: CanvasNode, bars: boolean): boolean {
+  return (
+    node.enabled &&
+    !node.busy &&
+    node.presentation.opacity > 0 &&
+    (bars
+      ? node.style.pointerEvents !== "none" && node.style.scrollbar !== "hidden"
+      : node.style.pointerEvents === "auto")
+  );
+}
 type Range = { start: number; end: number; focus: number };
 type Hit = { node: CanvasNode; bar?: CanvasScrollbar };
 
@@ -21,6 +34,7 @@ export class CanvasIndex {
   private readonly ranges = new Map<CanvasNode, Range>();
   private readonly focus: CanvasNode[] = [];
   private readonly bounds: CanvasBoundsIndex;
+  private readonly changed = new Set<number>();
   constructor(
     root: CanvasNode,
     private readonly counters: {
@@ -30,10 +44,10 @@ export class CanvasIndex {
     },
   ) {
     this.append(root);
-    this.bounds = new CanvasBoundsIndex(
-      this.items.length,
-      (i) => this.items[i]?.node.bounds,
-    );
+    this.bounds = new CanvasBoundsIndex(this.items.length, (i) => {
+      const item = this.items[i];
+      return item?.active ? item.node.bounds : undefined;
+    });
     this.counters.indexVisits += this.bounds.fitVisits;
   }
 
@@ -42,10 +56,27 @@ export class CanvasIndex {
     this.counters.indexVisits++;
     const start = this.items.length;
     const focus = node.interactive ? this.focus.push(node) - 1 : -1;
-    this.items.push({ node, bars: false });
+    this.items.push({ node, bars: false, active: active(node, false) });
     for (const child of node.children) this.append(child);
-    if (node.style.scroll) this.items.push({ node, bars: true });
+    if (node.style.scroll)
+      this.items.push({ node, bars: true, active: active(node, true) });
     this.ranges.set(node, { start, end: this.items.length, focus });
+  }
+
+  refresh(node: CanvasNode): void {
+    const range = this.ranges.get(node);
+    if (!range) return;
+    this.refreshItem(range.start);
+    if (node.style.scroll) this.refreshItem(range.end - 1);
+  }
+
+  private refreshItem(i: number): void {
+    const item = this.items[i];
+    if (!item) return;
+    const next = active(item.node, item.bars);
+    if (next === item.active) return;
+    item.active = next;
+    this.changed.add(i);
   }
 
   refit(node: CanvasNode): void {
@@ -84,6 +115,12 @@ export class CanvasIndex {
     scale: number,
     viewport: UIBounds,
   ): Hit | undefined {
+    if (this.changed.size) {
+      const start = this.bounds.fitVisits;
+      this.bounds.refitItems(this.changed);
+      this.changed.clear();
+      this.counters.indexVisits += this.bounds.fitVisits - start;
+    }
     const before = this.bounds.queryVisits;
     const result = this.bounds.lastAt<Hit>(x, y, (i) => {
       const item = this.items[i];

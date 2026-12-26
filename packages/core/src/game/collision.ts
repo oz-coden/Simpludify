@@ -237,7 +237,7 @@ export class CollisionWorld {
         entry.index?.dispose();
         this.maps.delete(map);
       }
-    for (const actor of this.scene.actors) {
+    for (const actor of this.scene.actorsWith(Collider.type)) {
       const collider = actor.get(Collider.type);
       if (collider && !this.entries.has(collider))
         this.entries.set(collider, {
@@ -247,6 +247,8 @@ export class CollisionWorld {
           transform: actor.require(Transform.type),
           geometry: createGeometry(),
         });
+    }
+    for (const actor of this.scene.actorsWith(TilemapLayer.type)) {
       const layer = actor.get(TilemapLayer.type);
       if (layer && placed(this.scene, layer) && !this.maps.has(layer.map)) {
         const map = layer.map;

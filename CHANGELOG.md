@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
+- Raycasts and contact reconciliation reuse ordered Collider and Tilemap layer membership while reading current geometry and flags.
 - Scene dispatches each component phase only to participating Actors. Passive structural changes retain the current phase rosters.
 - Canvas UI indexes pointer and Tab queries in paint order, projects changed subtrees and shares scoped updates between Pixi and the accessibility mirror. Text changes with numeric width and height skip Flex. `clear()` detaches the current children as a batch before callbacks.
 - **Breaking** — remove `GameOptions.onError`. Subscribe to `game.logger` before startup and inspect the diagnostic's `level`, `source`, `fatal` and `cause`. Continue to handle rejected promises at the call site.

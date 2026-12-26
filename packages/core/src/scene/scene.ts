@@ -9,7 +9,7 @@ import { SimulationTimers } from "../foundation/timers";
 import { TweenScheduler } from "../foundation/tween";
 import type { InputSystem } from "../interaction/input";
 import type { Actor } from "./actor";
-import type { UpdateContext } from "./component";
+import type { ComponentType, UpdateContext } from "./component";
 import { UpdateRoster } from "./update-roster";
 
 /** Identity and input ownership only; Scene does not depend on the Engine implementation. */
@@ -33,6 +33,10 @@ export class Scene {
   private inputScope: InputSystem | undefined;
   private readonly members = new Map<string, Actor>();
   private roster: readonly Actor[] | undefined;
+  private readonly groups = new Map<
+    symbol,
+    { type: ComponentType; actors: readonly Actor[] }
+  >();
   private nextId = 0;
   private updatesDirty = false;
   private scheduled: UpdateRoster | undefined;
@@ -64,6 +68,27 @@ export class Scene {
   get actors(): readonly Actor[] {
     this.roster ??= [...this.members.values()];
     return this.roster;
+  }
+  /** @internal Lazy structural candidates, including disabled Actors. Geometry and
+   * eligibility remain live. Component insertion order cannot change Scene order. */
+  actorsWith(type: ComponentType): readonly Actor[] {
+    const previous = this.groups.get(type.id);
+    if (previous) return previous.actors;
+    const actors: Actor[] = [];
+    for (const actor of this.members.values())
+      if (actor.get(type)) actors.push(actor);
+    this.groups.set(type.id, { type, actors });
+    return actors;
+  }
+  /** @internal Change membership before attachment or destruction callbacks can query it. */
+  invalidateComponent(type: ComponentType): void {
+    this.groups.delete(type.id);
+  }
+  private membershipChanged(actor: Actor): void {
+    this.roster = undefined;
+    for (const [id, group] of this.groups)
+      if (actor.get(group.type)) this.groups.delete(id);
+    this.touch(actor.hasUpdates);
   }
   get events(): EventBus {
     this.assertAlive();
@@ -126,8 +151,7 @@ export class Scene {
       });
     actor.attachTo(this, id);
     this.members.set(id, actor);
-    this.roster = undefined;
-    this.touch(actor.hasUpdates);
+    this.membershipChanged(actor);
     return actor;
   }
   find(id: string): Actor | undefined {
@@ -144,8 +168,7 @@ export class Scene {
     )
       return false;
     this.members.delete(actor.id);
-    this.roster = undefined;
-    this.touch(actor.hasUpdates);
+    this.membershipChanged(actor);
     actor.destroyOwned();
     return true;
   }
@@ -310,6 +333,7 @@ export class Scene {
     this.engineOwner = undefined;
     this.inputScope = undefined;
     this.members.clear();
+    this.groups.clear();
     this.roster = [];
     this.touch(false);
     try {

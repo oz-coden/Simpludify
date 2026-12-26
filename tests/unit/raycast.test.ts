@@ -12,7 +12,7 @@ import {
   Tilemap,
   Transform,
 } from "@simpludify/core";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 
 function setup() {
   const scene = new Scene("query"),
@@ -234,4 +234,71 @@ it("visits a diagonal strip of a large tilemap and gives repeatable nearest and 
   });
   expect(probes - beforeHorizontal).toBe(1);
   expect(world.raycastAll(ray)).toEqual(first);
+});
+
+it("reuses ordered candidate groups across unrelated changes while positions and flags remain live", () => {
+  const { scene, world, add } = setup();
+  const passive = scene.add(new Actor());
+  const earlier = scene.add(new Actor());
+  earlier.add(new Transform({ x: 3, y: 0 }));
+  const hit = add(3, 0);
+  const read = vi.spyOn(passive, "get");
+  const ray = segment(0, 0, 10, 0);
+  expect(world.raycast(ray)?.kind).toBe("collider");
+  expect(read).toHaveBeenCalledTimes(2);
+  passive.add(new Transform());
+  const extra = scene.add(new Actor());
+  extra.add(new Transform());
+  extra.dispose();
+  read.mockClear();
+  hit.transform.x = 20;
+  expect(world.raycast(ray)).toBeUndefined();
+  hit.transform.x = 3;
+  hit.actor.enabled = false;
+  expect(world.raycastAll(ray)).toEqual([]);
+  hit.actor.enabled = true;
+  expect(world.raycastAll(ray)).toHaveLength(1);
+  expect(read).not.toHaveBeenCalled();
+  earlier.add(new Collider({ width: 2, height: 2, response: R.Solid }));
+  expect(world.raycast(ray)).toMatchObject({ actor: earlier });
+  expect(read).toHaveBeenCalledTimes(1);
+  earlier.remove(Collider.type);
+  expect(world.raycast(ray)).toMatchObject({ actor: hit.actor });
+  earlier.add(new Collider({ width: 2, height: 2, response: R.Solid }));
+  expect(world.raycast(ray)).toMatchObject({ actor: earlier });
+  scene.remove(earlier);
+  expect(world.raycast(ray)).toMatchObject({ actor: hit.actor });
+  scene.dispose();
+});
+
+it("observes attachment before its callback, rolls back failure and removes before destruction", () => {
+  const { scene, world } = setup();
+  const actor = scene.add(new Actor());
+  actor.add(new Transform({ x: 4, y: 0 }));
+  const ray = segment(0, 0, 10, 0);
+  const query = () => world.raycast(ray, { includeTriggers: true });
+  const seen: boolean[] = [];
+  class Live extends Collider {
+    protected override onAttach(): void {
+      seen.push(!!query());
+    }
+    protected override onDestroy(): void {
+      seen.push(!!query());
+    }
+  }
+  class Broken extends Collider {
+    protected override onAttach(): void {
+      seen.push(!!query());
+      throw Error("rollback");
+    }
+  }
+  expect(query()).toBeUndefined();
+  expect(() => actor.add(new Broken())).toThrow("rollback");
+  expect(query()).toBeUndefined();
+  actor.add(new Live());
+  expect(query()?.kind).toBe("collider");
+  actor.remove(Collider.type);
+  expect(query()).toBeUndefined();
+  expect(seen).toEqual([true, true, false]);
+  scene.dispose();
 });

@@ -115,6 +115,8 @@ Flex reflows the root after changes to structure, geometry, visibility, scale, h
 
 The first in-viewport pick or Tab traversal after reflow builds an ordered index in linear time and space. Point queries skip groups outside the pointer, then test actual clips and eligibility in reverse paint order. Tab starts near the current control and skips unavailable candidates. Overlapping groups and long runs of unavailable controls can still require linear work.
 
+Changes to local hit eligibility are batched until the next point query. Sparse changes refit affected ranges. A large batch can refit the entire index once. Ancestor eligibility is checked on the candidate path.
+
 `ui.diagnostics` separates `indexBuilds` and `indexVisits` (collection and bounds maintenance) from `hitTests` (queries), `hitVisits` (groups and entries tested), `focusVisits` (new Tab candidates) and `projectionVisits` (nodes projected). `PixiRenderer.canvasDiagnostics` reports `fullSyncs` and `syncVisits` (boxes delivered to paint and the semantic mirror, counted once). These counters describe CPU work and exclude GPU draw time.
 
 ## Responsive text and size constraints

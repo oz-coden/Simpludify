@@ -288,3 +288,32 @@ it("prunes earlier covers, retains overlapping paint order and refits across blo
     );
   }
 });
+
+it("batches local availability changes on overlapping controls without stale input or repeated index rebuilds", () => {
+  const scene = new Scene("overlap");
+  const nodes = buttons(1000);
+  const ui = new CanvasUI(scene, CanvasPanel(nodes));
+  const flush = () => ui.layout(200, 200, measure);
+  flush();
+  for (const node of nodes) node.setPresentation({ offsetY: -node.bounds.y });
+  flush();
+  const last = nodes.at(-1);
+  if (!last) throw Error("missing button");
+  expect(ui.hitTest(1, 1)).toBe(last);
+  const before = ui.diagnostics;
+  for (const node of nodes.slice(1)) node.enabled = false;
+  expect(ui.diagnostics.indexVisits).toBe(before.indexVisits);
+  expect(ui.hitTest(1, 1)).toBe(nodes[0]);
+  expect(ui.diagnostics.hitVisits - before.hitVisits).toBeLessThan(50);
+  expect(ui.diagnostics.indexVisits - before.indexVisits).toBeLessThan(1200);
+  last.enabled = true;
+  expect(ui.hitTest(1, 1)).toBe(last);
+  last.setPresentation({ opacity: 0 });
+  expect(ui.hitTest(1, 1)).toBe(nodes[0]);
+  last.setPresentation({ opacity: 1, offsetX: 80 });
+  flush();
+  expect(ui.hitTest(81, 1)).toBe(last);
+  expect(ui.hitTest(1, 1)).toBe(nodes[0]);
+  expect(ui.diagnostics.indexBuilds).toBe(1);
+  scene.dispose();
+});

@@ -39,7 +39,6 @@ export function cast(
     throw new EngineError("INVALID_VALUE", "includeTriggers must be boolean");
   if (layers === 0) return;
   // Keep this read independent of contact registration and solver scratch state.
-  const actors = scene.actors;
   const matches = ({
     layer,
     response,
@@ -51,7 +50,7 @@ export function cast(
   let nearest: RaycastHit | undefined;
   let limit = ray.length;
   if (targets !== "tiles") {
-    for (const actor of actors) {
+    for (const actor of scene.actorsWith(Collider.type)) {
       if (actor.disposed || !actor.enabled || exclude?.includes(actor))
         continue;
       const collider = actor.get(Collider.type);
@@ -85,7 +84,7 @@ export function cast(
     }
   }
   if (targets !== "colliders") {
-    for (const actor of actors) {
+    for (const actor of scene.actorsWith(TilemapLayer.type)) {
       const layer = actor.get(TilemapLayer.type);
       const map = layer?.map;
       if (

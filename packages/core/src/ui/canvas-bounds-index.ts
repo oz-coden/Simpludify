@@ -23,6 +23,14 @@ export class CanvasBoundsIndex {
     this.refit(0, count);
   }
 
+  /** Batch flag changes until a point query actually needs them. Cap repeated
+   * leaf-to-root work at the cost of one linear refit. */
+  refitItems(items: ReadonlySet<number>): void {
+    if (items.size * fanout * this.levels.length >= this.count)
+      this.refit(0, this.count);
+    else for (const i of items) this.refit(i, i + 1);
+  }
+
   refit(start: number, end: number): void {
     if (
       !Number.isSafeInteger(start) ||

@@ -415,6 +415,8 @@ CanvasLabelは文字列またはCanvasLabelOptions（textと任意の`role: "sta
 
 Sceneの `CollisionWorld` から、`raycast(query, options?)` で最近傍のヒットを、`raycastAll(query, options?)` で距離順の全ヒットを取得できます。ワールド座標の線分は `{ from, to }`、方向と最大距離を指定するRayは `{ origin, direction, maxDistance }` です。方向は内部で正規化され、距離はワールド単位です。静的・動的な矩形および円Colliderと、矩形Tilemapの衝突セルに対応します。問い合わせは現在のTransformとタイル設定を読み取るため、次のシミュレーション更新を待たずに使えます。
 
+最初の検索では対象の種類ごとにSceneのActorを調べます。以後のレイ判定と衝突判定は、ColliderとTilemapLayerそれぞれの候補一覧をScene登録順で共有します。該当する種類を追加・削除するとその一覧を破棄します。毎回の判定では現在の形状や有効状態を読み、候補数と通過する地形に応じた処理を行います。
+
 ```ts verify
 import {
   Actor,

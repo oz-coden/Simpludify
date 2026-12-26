@@ -416,6 +416,8 @@ CanvasLabel accepts a string or CanvasLabelOptions with `text` and optional `rol
 
 A Scene's `CollisionWorld` provides `raycast(query, options?)` for the nearest hit and `raycastAll(query, options?)` for a distance-ordered snapshot. Use `{ from, to }` for a finite world-space segment or `{ origin, direction, maxDistance }` for a direction and a maximum distance in world units. Direction is normalized internally. Static and dynamic box or circle Colliders and rectangular Tilemap collision cells use the same geometry as contacts. The query sees current state, including edits made before the next simulation step.
 
+The first use of each target type scans Scene membership. Repeated casts and collision reconciliation share insertion-ordered candidate lists for Colliders and Tilemap layers. Adding or removing that type invalidates its list. Each cast still tests current eligibility and geometry, with work proportional to the candidate count and intersected terrain.
+
 ```ts verify
 import {
   Actor,

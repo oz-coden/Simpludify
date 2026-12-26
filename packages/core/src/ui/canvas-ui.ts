@@ -278,8 +278,11 @@ export class CanvasUI implements LifetimeOwner {
       this.dirty = true;
       this.index = undefined;
       this.projectionRoots.clear();
-    } else if (change.kind === "project" && !this.dirty)
-      this.projectionRoots.add(change.node);
+    } else if ("node" in change) {
+      this.index?.refresh(change.node);
+      if (change.kind === "project" && !this.dirty)
+        this.projectionRoots.add(change.node);
+    }
     if (
       this.focusNode &&
       (this.focusNode.ui !== this || !this.focusNode.available)

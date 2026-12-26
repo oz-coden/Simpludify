@@ -154,6 +154,7 @@ export class Actor {
         "Cannot add a disposed component",
       );
     this.components.set(component.type.id, component);
+    this.owner?.invalidateComponent(component.type);
     this.attaching = true;
     try {
       component.attachTo(this);
@@ -165,6 +166,7 @@ export class Actor {
         );
     } catch (error) {
       this.components.delete(component.type.id);
+      this.owner?.invalidateComponent(component.type);
       throw error;
     } finally {
       this.attaching = false;
@@ -193,6 +195,7 @@ export class Actor {
           },
         );
     this.components.delete(type.id);
+    this.owner?.invalidateComponent(type);
     this.rebuild();
     component.destroyOwned();
     return true;
