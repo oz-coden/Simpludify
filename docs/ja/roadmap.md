@@ -50,7 +50,7 @@ Audio/Assetsを優先しつつ、CI改善・導入体験の検証・デスクト
 
 ### CI・SDK利用側検証
 
-通常CIは現行ソースからSDK の全パッケージを生成し、独立したnpmプロジェクトで検証します。LinuxとWindowsではパッケージの内容、公開型、ビルド、Viteスターターを確認します。固定したRun To Exitの一時コピーに[診断の移行](npm-publishing.md)を適用し、候補で一度ビルドしてからデスクトップ・320 px・390 pxの各画面幅でWebGLとCanvas2DのPlaywright試験を実行します。スターターの初回インストール時に lockfile を作成し、同じアーカイブでクリーンインストールを検証します。
+通常CIは現行ソースからSDK の全パッケージを生成し、独立したnpmプロジェクトで検証します。LinuxとWindowsではパッケージの内容、公開型、ビルド、Viteスターターを確認します。固定したRun To Exitの一時コピーを[配布候補](npm-publishing.md)で一度ビルドしてからデスクトップ・320 px・390 pxの各画面幅でWebGLとCanvas2DのPlaywright試験を実行します。スターターの初回インストール時に lockfile を作成し、同じアーカイブでクリーンインストールを検証します。
 
 [公開レジストリ検証](npm-publishing.md)では対象バージョンを個別に検証します。検証範囲・所要時間・npm取得数の推計と限界は[作業報告](../work-reports/2026-11-09-ci-sdk-candidates.md)に記録しています。
 

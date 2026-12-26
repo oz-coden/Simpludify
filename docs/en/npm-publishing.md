@@ -4,7 +4,7 @@ This guide covers **Simpludify 0.5.1**. [Release 0.4.0](../work-reports/2026-12-
 
 ## Prepare and verify
 
-Use Node.js 22.12 or later for development and Node.js 24 in CI. The release number identifies a tag and documentation snapshot. The 0.5.1 candidate contains Core and Web 0.5.1, Network, Session and Simulation 0.1.1 and 22 unchanged packages at 0.1.0. Publication verifies each package at its own manifest version and skips identical published archives.
+Use Node.js 22.12 or later for development and Node.js 24 in CI. The release number identifies a tag and documentation snapshot. The 0.5.1 release contains Core and Web 0.5.1, Network, Session and Simulation 0.1.1 and 22 unchanged packages at 0.1.0. Publication verifies each package at its own manifest version and skips identical published archives.
 
 Preview a change with `npm run version:sdk -- --dry-run grid=0.1.1 release=0.5.2`. Remove `--dry-run` to apply. Each changed exact dependency pin causes a single patch increment in its dependents, recursively. Supply explicit versions for API additions or breaking changes. The example also bumps Tilemap, Collision World, Core and Web. Random stays unchanged. Set `release` separately before tagging.
 
@@ -20,7 +20,7 @@ npm run test:starter -- --packed
 node scripts/publish-packages.mjs
 ```
 
-The last command is a dry run that checks the archives and registry. CI packs the complete set once for Linux and Windows. A NodeNext consumer checks Core without DOM types. An independent Vite consumer installs Web and resolves transitive packages through a scoped loopback registry. Starter tests use the original source unchanged with local archive dependencies in an isolated copy. The downstream game fixture applies a diagnostics migration to its pinned application source in a disposable copy and tests the same SDK archives.
+The last command is a dry run that checks the archives and registry. CI packs the complete set once for Linux and Windows. A NodeNext consumer checks Core without DOM types. An independent Vite consumer installs Web and resolves transitive packages through a scoped loopback registry. Starter tests use the original source unchanged with local archive dependencies in an isolated copy. The downstream game fixture tests the same SDK archives in a disposable copy of its pinned application source.
 
 ## Trusted Publisher identity
 

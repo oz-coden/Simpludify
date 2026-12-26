@@ -8,9 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-### 0.5.1 candidate
+## [0.5.1] - 2026-12-27
 
-- Core and Web target 0.5.1. Network, Session and Simulation target 0.1.1. The other 22 packages retain their exact versions.
+### Reliability and performance
+
+- Core and Web are available at 0.5.1. Network, Session and Simulation are available at 0.1.1. The other 22 packages retain their exact versions.
 - Network queues reentrant frames per recipient. All close listeners and peer cleanup run before errors propagate.
 - Web re-enables fullscreen controls without waiting for optional orientation locks. A superseded request cannot release a newer lock.
 - StepClock compensates fractional frame accumulation and snaps near integer tick boundaries.

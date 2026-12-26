@@ -52,7 +52,7 @@ Audio and Assets integration remains a priority; CI, onboarding and desktop feas
 
 ### CI and SDK consumer validation
 
-Regular CI builds all current SDK archives and tests it in independent npm projects. Linux and Windows verify package contents, public types, builds and the Vite starter. An isolated copy of the pinned Run To Exit checkout receives the [logger migration](npm-publishing.md) and builds once with the candidate, then runs Playwright across desktop, 320 px and 390 px in WebGL and Canvas2D. CI creates a lockfile on first install and verifies a clean reinstall with the same archives.
+Regular CI builds all current SDK archives and tests it in independent npm projects. Linux and Windows verify package contents, public types, builds and the Vite starter. An isolated copy of the pinned Run To Exit checkout builds once with the [candidate archives](npm-publishing.md), then runs Playwright across desktop, 320 px and 390 px in WebGL and Canvas2D. CI creates a lockfile on first install and verifies a clean reinstall with the same archives.
 
 The [registry acceptance workflow](npm-publishing.md) verifies the exact published version separately. The [CI work report](../work-reports/2026-11-09-ci-sdk-candidates.md) records the coverage, execution times and the limits of CI download attribution.
 
@@ -149,7 +149,7 @@ The [registry acceptance workflow](npm-publishing.md) verifies the exact publish
 
 ## Pending and limits
 
-Windows/Electron packaging and Windows executable smoke tests are pending. There is no portable executable guarantee or cross-language SDK. Compiled ESM/type SDK packages and external tarball validation are implemented; npm provides Core and Web 0.5.0 and individual packages at 0.1.0. Automated vendored-engine upgrades remain pending. See [npm distribution and publishing](npm-publishing.md).
+Windows/Electron packaging and Windows executable smoke tests are pending. There is no portable executable guarantee or cross-language SDK. Compiled ESM/type SDK packages and external tarball validation are implemented; npm provides Core and Web 0.5.1, Network, Session and Simulation 0.1.1 and 22 other packages at 0.1.0. Automated vendored-engine upgrades remain pending. See [npm distribution and publishing](npm-publishing.md).
 
 No impulse/angular rigid-body simulation or continuous collision detection, multiple cameras/viewports, infinite maps, automatic Scene serialization, hosted multiplayer, generic ECS, asset manifests or a visual editor is implemented. Actors/components are destroyed on removal; pooling is application-owned and Scene reactivation requires explicit retention. Dynamic images load asynchronously and can fail independently of logical Actors.
 

@@ -135,3 +135,27 @@ it("resolves Web 0.5.0 from npm and rejects a direct pin to the previous Core", 
     previous: { parent: { name: "web", version: "0.5.0" } },
   });
 });
+
+it("resolves the mixed 0.5.1 release and flags older service pins", () => {
+  const { records } = catalog();
+  const web = record("web", "0.5.1");
+  const patched = new Set(["network", "session", "simulation"]);
+  const { items } = resolveSdk(records, [web]);
+  expect(items).toHaveLength(27);
+  for (const { record: pkg } of items) {
+    expect(pkg.channel).toBe("npm");
+    const expected = ["web", "core"].includes(pkg.name)
+      ? "0.5.1"
+      : patched.has(pkg.name)
+        ? "0.1.1"
+        : "0.1.0";
+    expect(pkg.version).toBe(expected);
+  }
+  for (const name of patched)
+    expect(resolveSdk(records, [web, record(name, "0.1.0")]).error.kind).toBe(
+      "conflict",
+    );
+  expect(resolveSdk(records, [web, record("core", "0.5.0")]).error.kind).toBe(
+    "conflict",
+  );
+});
