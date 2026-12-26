@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.5.2] - 2026-12-27
+
 - Network 0.1.2 preserves queued messages after synchronous subscriber failures. Delivery skips removed listeners and defers new subscriptions until the next frame without copying the listener list. Core and Web 0.5.2 pin the updated dependency.
 
 ## [0.5.1] - 2026-12-27

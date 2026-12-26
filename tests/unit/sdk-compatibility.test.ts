@@ -159,3 +159,32 @@ it("resolves the mixed 0.5.1 release and flags older service pins", () => {
     "conflict",
   );
 });
+
+it("pins Network 0.1.2 through Web 0.5.2 and keeps the other services compatible", () => {
+  const { records } = catalog();
+  const web = record("web", "0.5.2");
+  const { items } = resolveSdk(records, [
+    web,
+    record("simulation", "0.1.1"),
+    record("session", "0.1.1"),
+  ]);
+  expect(items).toHaveLength(27);
+  const pins = Object.fromEntries(
+    items.map(
+      ({ record: pkg }: { record: { name: string; version: string } }) => [
+        pkg.name,
+        pkg.version,
+      ],
+    ),
+  );
+  expect(pins).toMatchObject({
+    web: "0.5.2",
+    core: "0.5.2",
+    network: "0.1.2",
+    session: "0.1.1",
+    simulation: "0.1.1",
+  });
+  for (const old of [record("core", "0.5.1"), record("network", "0.1.1")]) {
+    expect(resolveSdk(records, [web, old]).error.kind).toBe("conflict");
+  }
+});

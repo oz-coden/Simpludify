@@ -1,5 +1,5 @@
 {
-  "registryCheckedAt": "2026-12-26T16:48:02.101Z",
+  "registryCheckedAt": "2026-12-26T18:02:22.850Z",
   "releases": [
     {
       "name": "foundation",
@@ -45,6 +45,15 @@
       "external": {},
       "node": ">=22.12.0",
       "integrity": "sha512-Lt5aIZPHIy1+160Oe3Cwqnue8HDhTXjFXAnclr/+9hJ4+liTOxGWpv4y5g8f/Yw1+KnRqmSYqqeaRlkKX36T/Q=="
+    },
+    {
+      "name": "network",
+      "version": "0.1.2",
+      "channel": "npm",
+      "requires": {},
+      "external": {},
+      "node": ">=22.12.0",
+      "integrity": "sha512-sDpNNf0TmVsEAOEmJ7vs39WhvjS6fsMNfJA6u4pErwkTzbHmG4AQ3FKb/d3J8yp26yH/xtJqQaJ1EWYn0SNsuw=="
     },
     {
       "name": "network",
@@ -315,6 +324,40 @@
     },
     {
       "name": "core",
+      "version": "0.5.2",
+      "channel": "npm",
+      "requires": {
+        "ui": "0.1.0",
+        "grid": "0.1.0",
+        "time": "0.1.0",
+        "input": "0.1.0",
+        "scene": "0.1.0",
+        "motion": "0.1.0",
+        "random": "0.1.0",
+        "history": "0.1.0",
+        "network": "0.1.2",
+        "pointer": "0.1.0",
+        "runtime": "0.1.0",
+        "session": "0.1.1",
+        "spatial": "0.1.0",
+        "tilemap": "0.1.0",
+        "gameplay": "0.1.0",
+        "graphics": "0.1.0",
+        "animation": "0.1.0",
+        "character": "0.1.0",
+        "foundation": "0.1.0",
+        "simulation": "0.1.1",
+        "validation": "0.1.0",
+        "pathfinding": "0.1.0",
+        "persistence": "0.1.0",
+        "collision-world": "0.1.0"
+      },
+      "external": {},
+      "node": ">=22.12.0",
+      "integrity": "sha512-rvmZOtS7ke4C16bS6oDlxmxiyx77xSyXUFKVk89hnFoz2Qu8PGM8KG7+rmpzRXtXY7yeLOvQXBHXu5A+w573PA=="
+    },
+    {
+      "name": "core",
       "version": "0.5.1",
       "channel": "npm",
       "requires": {
@@ -506,6 +549,29 @@
       "external": {},
       "node": ">=22.12.0",
       "integrity": "sha512-IsWuwaPiu/yWg1PeG+SShMhb+GQx7L6UKEL8Mmg3719kwIg6wnvwB+OGK6KPjCoZtnBnd2j/og+/Y8MMDoD3ug=="
+    },
+    {
+      "name": "web",
+      "version": "0.5.2",
+      "channel": "npm",
+      "requires": {
+        "ui": "0.1.0",
+        "core": "0.5.2",
+        "time": "0.1.0",
+        "input": "0.1.0",
+        "scene": "0.1.0",
+        "pointer": "0.1.0",
+        "runtime": "0.1.0",
+        "spatial": "0.1.0",
+        "tilemap": "0.1.0",
+        "graphics": "0.1.0",
+        "foundation": "0.1.0"
+      },
+      "external": {
+        "pixi.js": "8.22.0"
+      },
+      "node": ">=22.12.0",
+      "integrity": "sha512-tdCR72AkoiTJlzYu1p0fa+uTBo93L3CTSVv8Cwjhodil9lYerzhFgcxAhhycBTPda2qIpxJ4nnZ08JYTL/GYeg=="
     },
     {
       "name": "web",

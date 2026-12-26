@@ -2,7 +2,7 @@
 
 **Simpludify 0.5.2** · [互換性](docs/ja/compatibility.md) · [Compatibility](docs/en/compatibility.md) · [パッケージ構成](docs/ja/specs/packages.md) · [最初のゲーム](docs/ja/getting-started.md) · [Packages](docs/en/specs/packages.md) · [First game](docs/en/getting-started.md)
 
-This checkout targets the 0.5.2 release candidate. Install the published [v0.5.1 SDK](https://github.com/oz-coden/Simpludify/releases/tag/v0.5.1) from npm or run the examples from this checkout.
+Install the published [v0.5.2 SDK](https://github.com/oz-coden/Simpludify/releases/tag/v0.5.2) from npm or run the examples from this checkout.
 
 [パッケージ別の仕様とコード例](docs/ja/specs/packages.md)では、経路探索、ステップ制御、履歴、保存、入力検証、通信、セッションの7機能と Web の画面制御を紹介しています。
 
@@ -23,7 +23,7 @@ A code-first TypeScript 2D game engine. Create a visible character, responsive U
 
 [Core / Hostの責務と移植性](docs/ja/host-boundary.md) · [作業報告・検証結果](docs/work-reports/README.md) · [変更履歴](CHANGELOG.md)
 
-**Status: experimental Web engine with a composition-based Core.** The API can change before a stable release. Electron/Tauri/Android packaging is pending. Core and Web are available on npm at 0.5.1. Network, Session and Simulation are at 0.1.1. The remaining 22 focused packages are at 0.1.0.
+**Status: experimental Web engine with a composition-based Core.** The API can change before a stable release. Electron/Tauri/Android packaging is pending. Core and Web are available on npm at 0.5.2. Network is at 0.1.2. Session and Simulation are at 0.1.1. The remaining 22 focused packages are at 0.1.0.
 
 v0.4.0 で `GameOptions.onError` を廃止しました。起動前に `game.logger.subscribe()` で診断を受け取ってください。詳しくは[変更履歴](CHANGELOG.md)を参照してください。
 
@@ -38,7 +38,7 @@ Use `@simpludify/web` for a browser game and `@simpludify/core` for the portable
 In a Vite project, install Web to get the browser runtime and the portable API. Follow the [npm guide](docs/en/npm.md) for the HTML and TypeScript entry points.
 
 ```sh
-npm install --save-exact @simpludify/web@0.5.1
+npm install --save-exact @simpludify/web@0.5.2
 ```
 
 For a standalone grid or random stream, run only the line you need.

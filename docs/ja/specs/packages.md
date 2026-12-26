@@ -1,6 +1,6 @@
 # SDK のパッケージ構成
 
-**Simpludify 0.5.2** の構成は Core と Web が 0.5.1、Network・Session・Simulation が 0.1.1、残る22個が 0.1.0 です。[導入手順](../npm.md)と[パッケージ互換性](../compatibility.md)も参照してください。
+**Simpludify 0.5.2** の構成は Core と Web が 0.5.2、Network が 0.1.2、Session・Simulation が 0.1.1、残る22個が 0.1.0 です。[導入手順](../npm.md)と[パッケージ互換性](../compatibility.md)も参照してください。
 
 ## 入口の選び方
 
