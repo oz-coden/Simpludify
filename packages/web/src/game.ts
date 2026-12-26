@@ -303,6 +303,14 @@ export class Game<SceneId extends string = string> {
   get presentationTweens(): TweenScheduler {
     return this.engine.scene.presentationTweens;
   }
+  /** Live simulation multiplier. Presentation and replay retain their own time base. */
+  get speed() {
+    return this.clock.speed;
+  }
+  set speed(value: number) {
+    this.assertAlive();
+    this.clock.speed = value;
+  }
   get paused(): boolean {
     return this.engine.paused;
   }

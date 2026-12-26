@@ -14,6 +14,7 @@ export interface ClockOptions {
   frames?: FrameDriver;
   fixedStep?: FixedStepOptions;
   maxDelta?: number;
+  speed?: number;
 }
 export interface PlaybackOptions {
   scene: Scene;
@@ -26,6 +27,13 @@ export class GameClock {
   private readonly frames: FrameDriver;
   private frame: number | undefined;
   private previousTime: number | undefined;
+  private rate = 1;
+  get speed() {
+    return this.rate;
+  }
+  set speed(value: number) {
+    this.rate = positive(value, "speed");
+  }
   private readonly maxDelta: number;
   private readonly fixed: FixedStepRunner | undefined;
   private playback: ReplayPlayer | undefined;
@@ -40,6 +48,7 @@ export class GameClock {
       request: (callback) => requestAnimationFrame(callback),
       cancel: (id) => cancelAnimationFrame(id),
     };
+    this.speed = options.speed ?? 1;
     this.maxDelta = positive(options.maxDelta ?? 0.05, "maxDelta");
     if (options.fixedStep)
       this.fixed = new FixedStepRunner(engine, options.fixedStep);
@@ -93,8 +102,8 @@ export class GameClock {
     const delta = Math.min(this.maxDelta, elapsed);
     if (this.playback)
       this.playback.advance(elapsed, this.fixed?.maxSteps ?? 8);
-    else if (this.fixed) this.fixed.advance(elapsed);
-    else this.engine.step(delta);
+    else if (this.fixed) this.fixed.advance(elapsed * this.speed);
+    else this.engine.step(delta * this.speed);
     if (!this.engine.disposed && !this.engine.scene.disposed)
       this.engine.scene.advancePresentation(delta);
     // Inertial scrolling detects long interruptions from real time.

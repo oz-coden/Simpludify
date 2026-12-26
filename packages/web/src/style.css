@@ -200,3 +200,15 @@
   clip-path: inset(50%);
   white-space: pre-wrap;
 }
+
+.simpludify-safe-area {
+  box-sizing: border-box;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+    env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+}
+.simpludify-safe-area > .simpludify {
+  min-height: 0;
+}
+.simpludify-safe-area > .simpludify > .s-ui {
+  padding: 1rem;
+}

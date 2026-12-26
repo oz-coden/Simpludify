@@ -1,0 +1,44 @@
+{
+  "name": "@simpludify/pathfinding",
+  "version": "0.1.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "description": "Graph search with BFS, Dijkstra and A*.",
+  "types": "./dist/index.d.ts",
+  "main": "./dist/index.js",
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/oz-coden/Simpludify.git",
+    "directory": "packages/pathfinding"
+  },
+  "homepage": "https://github.oz-coden.com/Simpludify/",
+  "bugs": {
+    "url": "https://github.com/oz-coden/Simpludify/issues"
+  },
+  "keywords": [
+    "2d",
+    "game-engine",
+    "typescript",
+    "experimental"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  }
+}

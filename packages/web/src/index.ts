@@ -24,6 +24,7 @@ export type {
 } from "./audio";
 export { browserAbortSignal, CanvasButton } from "./canvas-node";
 
+export * from "./display";
 export * from "./game";
 export type { GamepadInfo, GamepadLayout } from "./gamepad-layout";
 export { gamepadButtonLabel } from "./gamepad-layout";
