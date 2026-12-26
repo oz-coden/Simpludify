@@ -28,6 +28,8 @@ import {
   type WorldPoint,
   worldPoint,
 } from "@simpludify/core";
+import { BoundedValue, Cooldown } from "@simpludify/gameplay";
+import { tryConsumeWithCooldown } from "@simpludify/gameplay/presets";
 
 export const RoundStatus = {
   Playing: "playing",
@@ -53,28 +55,26 @@ export class Health extends Component {
   static readonly type: ComponentType<Health> =
     defineComponent<Health>("Health");
   readonly type = Health.type;
-  private current: number;
-  private cooldown = 0;
-  constructor(readonly maximum = 3) {
+  private readonly points: BoundedValue;
+  private readonly cooldown: Cooldown;
+  constructor(
+    readonly maximum: number,
+    now: () => number,
+  ) {
     super();
     if (!Number.isInteger(maximum) || maximum <= 0)
       throw new Error("Health must be a positive integer");
-    this.current = maximum;
+    this.cooldown = new Cooldown(1, now);
+    this.points = new BoundedValue(maximum, { max: maximum });
   }
   get hp(): number {
-    return this.current;
+    return this.points.value;
   }
   get invulnerable(): boolean {
-    return this.cooldown > 0;
+    return !this.cooldown.ready;
   }
   hit(): boolean {
-    if (this.current <= 0 || this.cooldown > 0) return false;
-    this.current--;
-    this.cooldown = 1;
-    return true;
-  }
-  update({ delta }: UpdateContext): void {
-    this.cooldown = Math.max(0, this.cooldown - delta);
+    return tryConsumeWithCooldown(this.points, 1, this.cooldown);
   }
 }
 export class Signal extends Component {
@@ -251,7 +251,7 @@ export class Round {
       }),
     );
     this.player.require(Renderable.type).zIndex = 10;
-    this.health = this.player.add(new Health(options.hp ?? 3));
+    this.health = this.player.add(new Health(options.hp ?? 3, () => this.time));
     this.player.add(
       new SignalMovement(this.controls.reader(SignalActions.Move)),
     );

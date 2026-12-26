@@ -24,6 +24,8 @@ import {
   Transform,
   type UpdateContext,
 } from "@simpludify/core";
+import { BoundedValue, Cooldown } from "@simpludify/gameplay";
+import { tryConsumeWithCooldown } from "@simpludify/gameplay/presets";
 
 export const arena = { width: 360, height: 540 } as const;
 export const RaidActions = defineActions({
@@ -52,9 +54,16 @@ export class Unit extends Component {
   age = 0;
   constructor(
     readonly kind: Kind,
-    public hp = 1,
+    private points: number | BoundedValue = 1,
   ) {
     super();
+  }
+  get hp(): number {
+    return typeof this.points === "number" ? this.points : this.points.value;
+  }
+  takeHit(): void {
+    if (typeof this.points === "number") this.points--;
+    else this.points.decrease(1);
   }
 }
 export const RaidChanged = defineEvent<{
@@ -237,14 +246,20 @@ export class Raid {
   readonly maximumHP: number;
   readonly waveSizes: readonly number[];
   readonly duration: number;
-  hp: number;
+  private readonly health: BoundedValue;
+  get hp(): number {
+    return this.health.value;
+  }
   score = 0;
   kills = 0;
   shotsFired = 0;
   spawned = 0;
   breaches = 0;
   elapsed = 0;
-  invulnerable = 0;
+  private readonly immunity = new Cooldown(1, () => this.elapsed);
+  get invulnerable(): number {
+    return this.immunity.remaining;
+  }
   wave = 1;
   waveSpawned = 0;
   intermission = 0;
@@ -257,13 +272,12 @@ export class Raid {
     options: RaidOptions = {},
   ) {
     this.maximumHP = options.hp ?? 5;
-    this.hp = this.maximumHP;
     this.waveSizes = [...(options.waveSizes ?? [6, 8, 10])];
     this.duration = options.duration ?? 75;
     const interval = options.spawnInterval ?? 0.7;
     if (
-      !Number.isInteger(this.hp) ||
-      this.hp < 1 ||
+      !Number.isSafeInteger(this.maximumHP) ||
+      this.maximumHP < 1 ||
       !this.waveSizes.length ||
       this.waveSizes.some((n) => !Number.isInteger(n) || n < 1) ||
       !Number.isFinite(interval) ||
@@ -274,6 +288,7 @@ export class Raid {
       throw new Error(
         "Raid needs positive HP, wave sizes, interval and duration",
       );
+    this.health = new BoundedValue(this.maximumHP, { max: this.maximumHP });
     this.controls = new ActionController(RaidActions, {
       scene,
       input,
@@ -301,7 +316,7 @@ export class Raid {
       "player",
       arena.width / 2,
       arena.height - 48,
-      this.hp,
+      this.health,
     );
     this.player.add(new Motion({ speed: 220 }));
     this.player.add(new ActionMovement(this.controls.reader(RaidActions.Move)));
@@ -345,7 +360,12 @@ export class Raid {
     );
     scene.onUpdate(() => this.completeStep());
   }
-  private create(kind: Kind, x: number, y: number, hp = 1): Actor {
+  private create(
+    kind: Kind,
+    x: number,
+    y: number,
+    hp: number | BoundedValue = 1,
+  ): Actor {
     const actor = new Actor();
     actor.add(new Transform({ x, y }));
     actor.add(new Unit(kind, hp));
@@ -447,7 +467,7 @@ export class Raid {
         // Consume first; removal suppresses later contacts from the same projectile.
         shot.dispose();
         const unit = otherActor.require(Unit.type);
-        unit.hp--;
+        unit.takeHit();
         if (unit.hp <= 0) {
           this.score +=
             unit.kind === "gunner" ? 220 : unit.kind === "drifter" ? 160 : 100;
@@ -491,24 +511,20 @@ export class Raid {
     return shot;
   }
   hit(): boolean {
-    if (this.status !== "playing" || this.invulnerable > 0 || this.hp <= 0)
-      return false;
-    this.hp--;
-    this.player.require(Unit.type).hp = this.hp;
-    this.invulnerable = 1;
-    return true;
+    return (
+      this.status === "playing" &&
+      tryConsumeWithCooldown(this.health, 1, this.immunity)
+    );
   }
   breach(): void {
     if (this.status === "playing") {
       this.breaches++;
-      this.hp = Math.max(0, this.hp - 1);
-      this.player.require(Unit.type).hp = this.hp;
+      this.health.decrease(1);
     }
   }
   advance(seconds: number): void {
     if (this.status !== "playing") return;
     this.elapsed += seconds;
-    this.invulnerable = Math.max(0, this.invulnerable - seconds);
     this.intermission = Math.max(0, this.intermission - seconds);
   }
   private completeStep(): void {

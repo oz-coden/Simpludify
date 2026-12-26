@@ -107,9 +107,14 @@ export function stageCandidate(project) {
   const file = join(project, "package.json");
   const manifest = readJson(file);
   // Exact local files keep a generated project portable across workspaces.
-  for (const name of sdkNames)
-    manifest.dependencies[`@simpludify/${name}`] =
+  manifest.overrides ??= {};
+  for (const name of sdkNames) {
+    const specifier = `@simpludify/${name}`;
+    manifest.dependencies[specifier] =
       `file:.sdk/${candidate[name].packed.filename}`;
+    // npm also resolves nested exact-version edges while building the ideal tree.
+    manifest.overrides[specifier] = `$${specifier}`;
+  }
   writeFileSync(file, `${JSON.stringify(manifest, null, 2)}\n`);
   return candidate;
 }

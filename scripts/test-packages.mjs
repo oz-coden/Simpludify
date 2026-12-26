@@ -98,11 +98,11 @@ try {
       for (const file of [
         "dist/index.js",
         "dist/index.d.ts",
-        "dist/index.js.map",
+        ...(name === "core" ? [] : ["dist/index.js.map"]),
         "LICENSE",
         "README.md",
       ])
-        assert(paths.includes(file));
+        assert(paths.includes(file), `${name} missing ${file}`);
       assert(
         !paths.some((path) =>
           /(?:test|benchmark|tsconfig|\.tsbuildinfo)/.test(path),
@@ -298,6 +298,20 @@ if (typeof Grid !== 'function' || !TileGeometry || !Tween) throw new Error('Miss
       : {}),
   });
   for (const name of sdkNames) {
+    // The Core entry consists entirely of external re-exports. Rollup has no original mappings.
+    if (name === "core") {
+      const entry = readFileSync(
+        join(web, "node_modules/@simpludify/core/dist/index.js"),
+        "utf8",
+      );
+      assert.match(entry, /export \* from/);
+      assert(
+        !entry
+          .replace(/^export \* from "@simpludify\/[a-z/-]+";\s*/gm, "")
+          .trim(),
+      );
+      continue;
+    }
     const map = JSON.parse(
       readFileSync(
         join(web, `node_modules/@simpludify/${name}/dist/index.js.map`),
