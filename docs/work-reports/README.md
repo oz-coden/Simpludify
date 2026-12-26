@@ -29,7 +29,6 @@ This directory contains persistent engineering reports, implementation logs, ver
 ### 2026-12-26
 
 - [Shared game services and browser presentation](2026-12-26-shared-game-services.md)
-
 - [Bootstrap stage lifetime](2026-12-26-bootstrap-lifetime.md)
 - [Interactive npm trust verification](2026-12-26-npm-trust-tty.md)
 - [npm split package bootstrap](2026-12-26-npm-bootstrap.md)

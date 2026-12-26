@@ -29,16 +29,16 @@ Runtime exceptions during updates do not roll back mutated state. Removing an Ac
 
 ## Unimplemented and unverified scope
 
-| Area                                | Current status                                                      |
-| ----------------------------------- | ------------------------------------------------------------------- |
-| Infinite maps & streaming           | Unimplemented. Tilemaps are bounded rectangular grids               |
-| Multiple cameras / viewports        | Unimplemented. A single active camera and viewport is supported     |
-| Asset manifests and streaming audio | Outside the v0.2.0 API. Audio is decoded into memory.               |
-| Networking & multiplayer            | Unimplemented. No transport, replication, or authority abstractions |
-| Polygon collision / SAT             | Unimplemented. Polygon tiles do not generate physics Colliders      |
-| Safari, Firefox, iOS/Android        | Unverified in automated CI. Automated tests target Chromium         |
-| WebGL context loss recovery         | Unhandled / unverified                                              |
-| Native desktop / mobile apps        | Unimplemented. No official Electron, Tauri, or native wrapper       |
+| Area                                | Current status                                                                            |
+| ----------------------------------- | ----------------------------------------------------------------------------------------- |
+| Infinite maps & streaming           | Unimplemented. Tilemaps are bounded rectangular grids                                     |
+| Multiple cameras / viewports        | Unimplemented. A single active camera and viewport is supported                           |
+| Asset manifests and streaming audio | Outside the v0.2.0 API. Audio is decoded into memory.                                     |
+| Networking & multiplayer            | Source preview has message links and revision checks. No hosted server or authentication. |
+| Polygon collision / SAT             | Unimplemented. Polygon tiles do not generate physics Colliders                            |
+| Safari, Firefox, iOS/Android        | Unverified in automated CI. Automated tests target Chromium                               |
+| WebGL context loss recovery         | Unhandled / unverified                                                                    |
+| Native desktop / mobile apps        | Unimplemented. No official Electron, Tauri, or native wrapper                             |
 
 ## Performance interpretation and benchmarks
 

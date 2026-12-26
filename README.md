@@ -1,8 +1,12 @@
 # Simpludify
 
-**Simpludify v0.4.0** · [互換性](docs/ja/compatibility.md) · [Compatibility](docs/en/compatibility.md) · [パッケージ構成](docs/ja/specs/packages.md) · [最初のゲーム](docs/ja/getting-started.md) · [Packages](docs/en/specs/packages.md) · [First game](docs/en/getting-started.md)
+**Simpludify 0.4.0** · [互換性](docs/ja/compatibility.md) · [Compatibility](docs/en/compatibility.md) · [パッケージ構成](docs/ja/specs/packages.md) · [最初のゲーム](docs/ja/getting-started.md) · [Packages](docs/en/specs/packages.md) · [First game](docs/en/getting-started.md)
 
 Install the [v0.4.0 SDK](https://github.com/oz-coden/Simpludify/releases/tag/v0.4.0) from npm or run the examples from this checkout.
+
+開発ブランチでは Core・Web 0.5.0 と独立した7機能を試せます。[開発版の仕様](docs/ja/specs/packages.md)には経路探索、ステップ制御、履歴、保存、入力検証、通信、セッションと Web の画面制御を掲載しています。
+
+The [source preview](docs/en/specs/packages.md) adds seven standalone packages and responsive display controls in Web. Build local archives to use these APIs before release.
 
 [![Core](https://img.shields.io/npm/v/@simpludify/core?label=core)](https://www.npmjs.com/package/@simpludify/core)
 [![Web](https://img.shields.io/npm/v/@simpludify/web?label=web)](https://www.npmjs.com/package/@simpludify/web)

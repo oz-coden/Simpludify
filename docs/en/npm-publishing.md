@@ -41,7 +41,7 @@ The [official Trusted Publishing guide](https://docs.npmjs.com/trusted-publisher
 
 ## One-time split package bootstrap
 
-Use a clean checkout of the approved 0.4.0 main revision with Node 24 and npm 11.21.3. No project installation is required. Use an npm account with 2FA and permission to create public packages in the scope. Plan the first OIDC publication within two days of creating each trust configuration.
+Use a clean checkout of the approved main revision for the target release with Node 24 and npm 11.21.3. No project installation is required. Use an npm account with 2FA and permission to create public packages in the scope. Plan the first OIDC publication within two days of creating each trust configuration.
 
 ```sh
 npx --yes npm@11.21.3 run bootstrap:npm
@@ -50,7 +50,7 @@ npx --yes npm@11.21.3 run bootstrap:npm -- --apply
 
 Use an interactive terminal without output redirection. In PowerShell use `npx.cmd`. The apply command pins npm because its trust output adapter relies on npm 11.21.3 output events. Press Enter at browser prompts even after login. Never share the login URL, codes or logs.
 
-The preview only checks public names. The second command uses npm login if needed. Complete npm prompts locally. It checks existing publishers and pending stages before writing. Core and Web are verification-only. Each missing name gets a manifest-only `0.0.0-bootstrap.0` stage tagged `bootstrap`. [npm creates a public placeholder](https://docs.npmjs.com/staged-publishing/) at `0.0.0-stage`. The script configures missing GitHub publishers on the 18 new names and reads them back. It never stages SDK archives or approves stages.
+The preview only checks public names. The second command uses npm login if needed. Complete npm prompts locally. It checks existing publishers and pending stages before writing. All previously published packages in the reviewed catalog are verification-only. Each missing name gets a manifest-only `0.0.0-bootstrap.0` stage tagged `bootstrap`. [npm creates a public placeholder](https://docs.npmjs.com/staged-publishing/) at `0.0.0-stage`. The script configures missing GitHub publishers on explicitly allowed new names and reads them back. It never stages SDK archives or approves stages.
 
 **Leave bootstrap stages pending until the real SDK versions pass registry acceptance. Never approve these stages.** [npm allows direct publication at a different version](https://docs.npmjs.com/cli/v11/commands/npm-stage/). After verification, check the names, versions and tags, then reject only remaining `0.0.0-bootstrap.0` stages tagged `bootstrap`.
 

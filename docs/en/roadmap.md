@@ -2,6 +2,8 @@
 
 This guide covers **Simpludify 0.4.0**. Install Web or Core at 0.4.0 or select individual modules at 0.1.0. See [packages](specs/packages.md) and the [independent game guide](npm.md).
 
+The [development packages](specs/packages.md) implement versioned JSON saves, message links, participant permissions and revisioned state. Applications select the state to save and handle authentication and server operation.
+
 English | [日本語](../ja/roadmap.md)
 
 Simpludify is an experimental, code-first, 2D-focused TypeScript engine. This document separates shipped capabilities, intended future work, and explicit non-goals. Priorities express product direction, not committed release dates or final API names. Concrete APIs, performance budgets, migration behavior, and target support must be validated in dedicated designs and sample games before implementation.
@@ -149,7 +151,7 @@ The [registry acceptance workflow](npm-publishing.md) verifies the exact publish
 
 Windows/Electron packaging and Windows executable smoke tests are pending. There is no portable executable guarantee or cross-language SDK. Compiled ESM/type SDK packages and external tarball validation are implemented; npm provides Core and Web 0.4.0 and individual packages at 0.1.0. Automated vendored-engine upgrades remain pending. See [npm distribution and publishing](npm-publishing.md).
 
-No impulse/angular rigid-body simulation or continuous collision detection, multiple cameras/viewports, infinite maps, save-game format, networking, generic ECS, asset manifests or a visual editor is implemented. Actors/components are destroyed on removal; pooling is application-owned and Scene reactivation requires explicit retention. Dynamic images load asynchronously and can fail independently of logical Actors.
+No impulse/angular rigid-body simulation or continuous collision detection, multiple cameras/viewports, infinite maps, automatic Scene serialization, hosted multiplayer, generic ECS, asset manifests or a visual editor is implemented. Actors/components are destroyed on removal; pooling is application-owned and Scene reactivation requires explicit retention. Dynamic images load asynchronously and can fail independently of logical Actors.
 
 Generic control-right management was reviewed and is not being introduced. Grid does not acquire control handles for stored values, and no control-right API is being added to existing Components. NDArray and sparse/infinite/chunked grids are outside the fixed 2D Grid scope.
 

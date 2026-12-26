@@ -2,6 +2,8 @@
 
 **Simpludify 0.4.0** includes Core and Web 0.4.0 and 18 independently versioned packages at 0.1.0 on npm. See [installation](../npm.md) and [package compatibility](../compatibility.md).
 
+The graph describes the source tree. Build local archives to try the development APIs below.
+
 ## Choose an entry
 
 - Use `@simpludify/web` to import Game, Character and UI together for a browser game.
@@ -129,3 +131,69 @@ The source graph above targets Core and Web 0.5.0 and seven additional packages 
 Use `fullscreenControl(surface, render, { orientation: "landscape" })` from Web. Call `toggle()` from a user action. Render receives actual state, pending and failure flags. Orientation is optional and may be denied. Dispose to release the lock and listeners. The host owns exit from fullscreen. Put `simpludify-safe-area` on the parent of the game with `viewport-fit=cover` in the viewport meta tag. Call `observeLayout(game.element, choose, apply)` to select a mode from usable CSS width and height on resize. Register the returned cleanup with the scene.
 
 `Game.speed` (also a constructor option) defaults to 1. Positive multipliers scale live variable steps after the frame clamp, or fixed-step input before the runner's own limits. Replay and presentation retain their own clocks. Use a separate StepClock for game-specific pacing when UI must stay at normal speed.
+
+### Step through a route and save the current cell
+
+Search a line of cells from 0 to 3 with BFS. Half a second advances two cells. Only integer positions from 0 to 3 are accepted when restoring.
+
+```ts verify
+import { findRoute } from "@simpludify/pathfinding";
+import { StepClock } from "@simpludify/simulation";
+import { SnapshotHistory } from "@simpludify/history";
+import { fields, integerIn } from "@simpludify/validation";
+import { SaveCodec } from "@simpludify/persistence";
+
+const route = findRoute<number>(0, 3, {
+  neighbors: (n) => [n - 1, n + 1].filter((x) => x >= 0 && x <= 3),
+});
+if (!route) throw new Error("No route");
+const trail = new SnapshotHistory<number>(4, (n) => n);
+trail.record(0);
+const clock = new StepClock({ interval: 0.25 });
+let next = 0;
+clock.advance(0.5, () => {
+  const cell = route.steps[next++];
+  if (cell !== undefined) trail.record(cell);
+});
+const save = new SaveCodec({
+  id: "route",
+  version: 1,
+  decode: fields({ cell: integerIn(0, 3) }),
+});
+const text = save.encode({ cell: trail.current ?? 0 });
+console.log(save.decode(text).cell, trail.undo()); // 2 1
+```
+
+### Bind a connection to an authorized participant
+
+The local host assigns the participant when it creates the connection. A repeat at the same revision is rejected. Handle validation failures and resynchronization in the host before using external connections.
+
+```ts verify
+import { localPair } from "@simpludify/network";
+import { CommandSession } from "@simpludify/session";
+import { fields, integerIn } from "@simpludify/validation";
+
+const [client, host] = localPair<string>((text) => text);
+const game = new CommandSession<number, number>(0, {
+  copy: (value) => value,
+  allow: (actor, amount) => actor === "a" && amount === 1,
+  apply: (_actor, amount, value) => value + amount,
+});
+game.join("a");
+const parse = fields({
+  revision: integerIn(0, Number.MAX_SAFE_INTEGER),
+  amount: integerIn(1, 5),
+});
+host.subscribe((text) => {
+  const { revision, amount } = parse(JSON.parse(text));
+  const result = game.dispatch("a", revision, amount);
+  console.log(result.accepted);
+});
+const message = JSON.stringify({
+  revision: game.snapshot().revision,
+  amount: 1,
+});
+client.send(message); // true
+client.send(message); // false
+client.close();
+```

@@ -2,6 +2,8 @@
 
 **Simpludify 0.4.0** では Core と Web を 0.4.0、ほかの18個を 0.1.0 として npm で提供しています。[導入手順](../npm.md)と[パッケージ互換性](../compatibility.md)も参照してください。
 
+依存表は開発版を示します。以下のコード例で追加機能を試すときはソースからローカル配布物を生成してください。
+
 ## 入口の選び方
 
 - ブラウザゲームなら `@simpludify/web` から Game、Character、UI をまとめて読み込めます。
@@ -129,3 +131,69 @@ energy.decrease(8); // 0
 `fullscreenControl(surface, render, { orientation: "landscape" })` の `toggle()` をユーザー操作から呼び出します。render には実際の状態、処理中、失敗の各情報が届きます。回転固定が拒否されても表示は続行します。dispose で固定と監視を解除します。全画面の終了はホストが管理します。viewport に `viewport-fit=cover` を設定し、ゲームの親に `simpludify-safe-area` クラスを付けます。`observeLayout(game.element, choose, apply)` はリサイズ時に利用可能な CSS ピクセルの幅と高さから表示モードを選びます。戻り値をシーン終了時に呼びます。
 
 `Game.speed` は起動時にも指定でき、既定は1倍です。正の倍率を可変ステップでは経過時間の制限後、固定ステップではランナーの制限前に適用します。リプレイと描画演出は独立した時間で進みます。UI の速度を保ってゲーム固有の進行を変える場合は StepClock を使います。
+
+### 経路を1マスずつ進めて保存する
+
+この例は直線上の0から3までを幅優先探索し、0.5秒で2マス進めます。復元する値は0〜3の整数に限定します。
+
+```ts verify
+import { findRoute } from "@simpludify/pathfinding";
+import { StepClock } from "@simpludify/simulation";
+import { SnapshotHistory } from "@simpludify/history";
+import { fields, integerIn } from "@simpludify/validation";
+import { SaveCodec } from "@simpludify/persistence";
+
+const route = findRoute<number>(0, 3, {
+  neighbors: (n) => [n - 1, n + 1].filter((x) => x >= 0 && x <= 3),
+});
+if (!route) throw new Error("No route");
+const trail = new SnapshotHistory<number>(4, (n) => n);
+trail.record(0);
+const clock = new StepClock({ interval: 0.25 });
+let next = 0;
+clock.advance(0.5, () => {
+  const cell = route.steps[next++];
+  if (cell !== undefined) trail.record(cell);
+});
+const save = new SaveCodec({
+  id: "route",
+  version: 1,
+  decode: fields({ cell: integerIn(0, 3) }),
+});
+const text = save.encode({ cell: trail.current ?? 0 });
+console.log(save.decode(text).cell, trail.undo()); // 2 1
+```
+
+### 接続と操作権限を分ける
+
+同じプロセス内で、接続を作った側が操作する人物を決めます。2回目の送信は同じリビジョンなので拒否されます。外部接続では検証エラーと再同期の通知をホストで処理してください。
+
+```ts verify
+import { localPair } from "@simpludify/network";
+import { CommandSession } from "@simpludify/session";
+import { fields, integerIn } from "@simpludify/validation";
+
+const [client, host] = localPair<string>((text) => text);
+const game = new CommandSession<number, number>(0, {
+  copy: (value) => value,
+  allow: (actor, amount) => actor === "a" && amount === 1,
+  apply: (_actor, amount, value) => value + amount,
+});
+game.join("a");
+const parse = fields({
+  revision: integerIn(0, Number.MAX_SAFE_INTEGER),
+  amount: integerIn(1, 5),
+});
+host.subscribe((text) => {
+  const { revision, amount } = parse(JSON.parse(text));
+  const result = game.dispatch("a", revision, amount);
+  console.log(result.accepted);
+});
+const message = JSON.stringify({
+  revision: game.snapshot().revision,
+  amount: 1,
+});
+client.send(message); // true
+client.send(message); // false
+client.close();
+```
