@@ -3,8 +3,8 @@ import { cleanupAll, Lifetime } from "../foundation/lifetime";
 import type { Point, Viewport } from "../graphics/coordinates";
 import type { ActionController, ActionInputValue, ActionSet } from "./actions";
 import type { InputAdapter, InputSystem } from "./input";
-import type { PointerInfo, ScenePointer } from "./scene-pointer";
 import type { PointerTargetProvider } from "./pointer-target";
+import type { PointerInfo, ScenePointer } from "./scene-pointer";
 import {
   checkVirtualOptions,
   type VirtualBinding,
