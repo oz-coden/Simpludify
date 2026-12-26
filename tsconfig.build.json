@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "declaration": true,
+    "emitDeclarationOnly": true,
+    "rootDir": "packages",
+    "outDir": "test-results/sdk-types",
+    "types": []
+  },
+  "include": ["packages/*/src/**/*.ts", "env.d.ts"]
+}

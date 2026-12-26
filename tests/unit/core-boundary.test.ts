@@ -1,92 +1,62 @@
 import { expect, it } from "vitest";
-// @ts-expect-error The CLI validator is a JavaScript tooling module.
-import { validateCoreDependency } from "../../scripts/core-boundary.mjs";
+// @ts-expect-error JavaScript tooling module.
+import { validatePortableDependency } from "../../scripts/core-boundary.mjs";
+// @ts-expect-error JavaScript tooling module.
+import { dependencyOrder, sdkNames } from "../../scripts/sdk-packages.mjs";
 
-it("rejects external and escaping relative imports even when type-only", () => {
-  for (const specifier of [
-    "pixi.js",
-    "node:fs",
-    "../../../web/src/game",
-    "../../../../outside",
-  ]) {
+it("rejects host imports, internal paths, reverse edges and cycles through entry points", () => {
+  for (const [name, specifier] of [
+    ["foundation", "node:fs"],
+    ["scene", "pixi.js"],
+    ["scene", "@simpludify/input"],
+    ["scene", "@simpludify/web"],
+    ["gameplay", "@simpludify/core"],
+    ["ui", "@simpludify/runtime"],
+    ["input", "@simpludify/pointer"],
+    ["input", "@simpludify/ui"],
+    ["tilemap", "@simpludify/collision"],
+    ["graphics", "@simpludify/scene/src/actor"],
+    ["core", "@simpludify/gameplay/private"],
+    ["pointer", "./pointer-routing"],
+    ["input", "./index"],
+    ["runtime", "../../web/src/game"],
+  ] as const)
     expect(() =>
-      validateCoreDependency(
-        "/repo/core",
-        "/repo/core/ui/model.ts",
+      validatePortableDependency(
+        name,
+        "/repo/src",
+        "/repo/src/module.ts",
         specifier,
-        true,
       ),
     ).toThrow("CORE_BOUNDARY");
-  }
 });
-it("enforces data/UI dependency directions while permitting Scene's type-only input ownership", () => {
-  expect(() =>
-    validateCoreDependency(
-      "/repo/core",
-      "/repo/core/scene/scene.ts",
-      "../interaction/input",
-      true,
-    ),
-  ).not.toThrow();
-  expect(() =>
-    validateCoreDependency(
-      "/repo/core",
-      "/repo/core/scene/scene.ts",
-      "../interaction/input",
-    ),
-  ).toThrow();
-  expect(() =>
-    validateCoreDependency(
-      "/repo/core",
-      "/repo/core/graphics/components.ts",
-      "../game/motion",
-    ),
-  ).toThrow();
-  expect(() =>
-    validateCoreDependency(
-      "/repo/core",
-      "/repo/core/ui/model.ts",
-      "../runtime/engine",
-    ),
-  ).toThrow();
-  expect(() =>
-    validateCoreDependency(
-      "/repo/core",
-      "/repo/core/ui/model.ts",
-      "../foundation/lifetime",
-    ),
-  ).not.toThrow();
-  expect(() =>
-    validateCoreDependency(
-      "C:\\repo\\core",
-      "C:\\repo\\core\\ui\\model.ts",
-      "..\\runtime\\engine",
-    ),
-  ).toThrow("CORE_BOUNDARY");
+it("permits public contracts in the direction of dependency", () => {
+  for (const [name, specifier] of [
+    ["core", "@simpludify/gameplay/presets"],
+    ["scene", "@simpludify/foundation"],
+    ["pointer", "./pointer-routing"],
+    ["collision", "@simpludify/tilemap"],
+  ] as const)
+    expect(() =>
+      validatePortableDependency(
+        name,
+        "/repo/src",
+        "/repo/src/index.ts",
+        specifier,
+      ),
+    ).not.toThrow();
 });
-
-it("keeps Scene events and gesture helpers independent of the router", () => {
-  for (const name of [
-    "scene-pointer",
-    "pointer-gesture",
-    "pointer-scroll",
-    "virtual-control",
-  ]) {
-    for (const typeOnly of [false, true])
-      expect(() =>
-        validateCoreDependency(
-          "/repo/core",
-          `/repo/core/interaction/${name}.ts`,
-          "./pointer-routing",
-          typeOnly,
-        ),
-      ).toThrow("CORE_BOUNDARY");
-  }
-  expect(() =>
-    validateCoreDependency(
-      "/repo/core",
-      "/repo/core/interaction/pointer-routing.ts",
-      "./pointer-gesture",
-    ),
-  ).not.toThrow();
+it("keeps independently usable packages free of host and unrelated features", () => {
+  expect(dependencyOrder(["web"])).toHaveLength(sdkNames.length);
+  expect(dependencyOrder(["gameplay"])).toEqual(["gameplay"]);
+  expect(dependencyOrder(["ui"])).toEqual(["foundation", "ui"]);
+  expect(dependencyOrder(["animation"])).toEqual([
+    "foundation",
+    "scene",
+    "graphics",
+    "animation",
+  ]);
+  for (const name of ["runtime", "input", "motion", "collision", "tilemap"])
+    expect(dependencyOrder([name])).not.toContain("ui");
+  expect(() => dependencyOrder(["unknown"])).toThrow();
 });

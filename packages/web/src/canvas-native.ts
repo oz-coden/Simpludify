@@ -1,13 +1,13 @@
+import { cleanupAll } from "@simpludify/foundation";
 import {
   type CanvasNativeSession,
   type CanvasNode,
   type CanvasTextSnapshot,
   type CanvasUI,
-  cleanupAll,
   defaultCanvasStyle,
   intersectUI,
   type UIBounds,
-} from "@simpludify/core";
+} from "@simpludify/ui";
 export interface NativeControlHost {
   traverse(reverse: boolean): boolean;
   wheel(event: WheelEvent): void;

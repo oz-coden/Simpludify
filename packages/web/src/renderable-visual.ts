@@ -1,14 +1,12 @@
+import { cleanupAll, EngineError } from "@simpludify/foundation";
 import {
-  type Actor,
-  cleanupAll,
-  EngineError,
   imageSize,
   Renderable,
-  type Scene,
   Shape,
   Transform,
   type VisualSource,
-} from "@simpludify/core";
+} from "@simpludify/graphics";
+import type { Actor, Scene } from "@simpludify/scene";
 import { type Container, Graphics, Sprite } from "pixi.js";
 import type { ImageLease } from "./shared-images";
 

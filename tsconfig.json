@@ -14,8 +14,8 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "types": ["node"],
     "paths": {
-      "@simpludify/core": ["./packages/core/src/index.ts"],
-      "@simpludify/web": ["./packages/web/src/index.ts"]
+      "@simpludify/gameplay/presets": ["./packages/gameplay/src/presets.ts"],
+      "@simpludify/*": ["./packages/*/src/index.ts"]
     }
   },
   "include": ["packages/**/*.ts", "examples/**/*.ts", "tests/**/*.ts", "*.ts"]

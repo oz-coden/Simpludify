@@ -1,4 +1,4 @@
-import { type InputSystem, isKeyCode } from "@simpludify/core";
+import { type InputSystem, isKeyCode } from "@simpludify/input";
 import {
   blocksGameKeyboard,
   focusGameSurface,

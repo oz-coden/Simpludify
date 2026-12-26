@@ -1,9 +1,5 @@
-import {
-  EngineError,
-  Scene,
-  type SceneRetention,
-  SceneState,
-} from "@simpludify/core";
+import { EngineError } from "@simpludify/foundation";
+import { Scene, type SceneRetention, SceneState } from "@simpludify/scene";
 import type { AssetScope } from "./assets";
 import { waitFor } from "./host-lifetime";
 import type { SceneSession, SceneSetup } from "./scene-session";

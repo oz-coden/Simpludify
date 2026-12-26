@@ -22,8 +22,8 @@ import {
   CanvasButton,
   CanvasHoldButton,
   CanvasPanel,
-} from "../../packages/core/src/ui/canvas-node";
-import { CanvasUI } from "../../packages/core/src/ui/canvas-ui";
+} from "../../packages/ui/src/canvas-node";
+import { CanvasUI } from "../../packages/ui/src/canvas-ui";
 
 const data = (id = 1, x = 10, y = 10, inside = true): PointerInfo => ({
   pointerId: id,

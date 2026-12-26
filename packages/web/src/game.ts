@@ -1,32 +1,35 @@
 import {
-  type ActionBindings,
-  type ActionController,
-  type ActionSet,
-  type Actor,
-  type Camera,
-  type CanvasNode,
-  type CanvasUI,
-  type CanvasUIOptions,
-  Engine,
   EngineError,
-  type InputCapture,
-  type InputCaptureOptions,
   Logger,
   type LoggerOptions,
-  type ReplayPlayer,
-  type Scene,
-  type ScenePointer,
-  type SceneRetention,
-  SceneState,
+  type TweenScheduler,
+} from "@simpludify/foundation";
+import {
+  type Camera,
   type ScreenPoint,
   screenToWorld,
-  type TweenScheduler,
   type Viewport,
   type ViewTransform,
-  type VirtualInput,
   type WorldPoint,
   worldToScreen,
-} from "@simpludify/core";
+} from "@simpludify/graphics";
+import type {
+  ActionBindings,
+  ActionController,
+  ActionSet,
+  InputCapture,
+  InputCaptureOptions,
+  ScenePointer,
+  VirtualInput,
+} from "@simpludify/input";
+import { Engine, type ReplayPlayer } from "@simpludify/runtime";
+import {
+  type Actor,
+  type Scene,
+  type SceneRetention,
+  SceneState,
+} from "@simpludify/scene";
+import type { CanvasNode, CanvasUI, CanvasUIOptions } from "@simpludify/ui";
 import { browserAssetAdapter, createImagePool } from "./asset-loaders";
 import {
   type AssetHandle,

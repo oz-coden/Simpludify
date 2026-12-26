@@ -1,4 +1,4 @@
-import { EngineError } from "@simpludify/core";
+import { EngineError } from "@simpludify/foundation";
 import { Texture } from "pixi.js";
 import type { AssetAdapter, AssetKind, AssetResource } from "./assets";
 import {

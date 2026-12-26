@@ -221,7 +221,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7.0.1
-      # Pin application source and its toolchain. The isolated lock replaces both SDK entries.
+      # Pin application source and its toolchain. The isolated lock replaces all SDK entries.
       - uses: actions/checkout@v7.0.1
         with:
           repository: oz-coden/Run-To-Exit

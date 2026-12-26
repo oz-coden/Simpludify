@@ -1,5 +1,5 @@
+import { EngineError } from "@simpludify/foundation";
 import {
-  EngineError,
   InputCapture,
   type InputCaptureOptions,
   InputCaptureState,
@@ -9,9 +9,8 @@ import {
   isMouseButton,
   type KeyCode,
   type MouseButton,
-  type Scene,
-  SceneState,
-} from "@simpludify/core";
+} from "@simpludify/input";
+import { type Scene, SceneState } from "@simpludify/scene";
 import type { GamepadState } from "./gamepads";
 import { blocksGameKeyboard } from "./ui-keyboard";
 

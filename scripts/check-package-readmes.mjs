@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { sdkNames } from "./sdk-packages.mjs";
 
 export function checkPackageReadme(manifest, text) {
   assert(
@@ -11,7 +12,7 @@ export function checkPackageReadme(manifest, text) {
     `${manifest.name}: README install command must match manifest`,
   );
   for (const match of text.matchAll(
-    /@simpludify\/(?:core|web)@(\d+\.\d+\.\d+(?:-[\w.-]+)?)/g,
+    /@simpludify\/[a-z-]+@(\d+\.\d+\.\d+(?:-[\w.-]+)?)/g,
   ))
     assert.equal(
       match[1],
@@ -26,7 +27,7 @@ export function checkPackageReadme(manifest, text) {
   );
 }
 export function checkPackageReadmes() {
-  for (const name of ["core", "web"]) {
+  for (const name of sdkNames) {
     const dir = new URL(`../packages/${name}/`, import.meta.url);
     checkPackageReadme(
       JSON.parse(readFileSync(new URL("package.json", dir), "utf8")),

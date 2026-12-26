@@ -3,7 +3,7 @@ import {
   EngineError,
   type LifetimeOwner,
   type Logger,
-} from "@simpludify/core";
+} from "@simpludify/foundation";
 import type { AssetHandle, AssetStore } from "./assets";
 
 export interface AudioGroupOptions {

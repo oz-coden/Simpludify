@@ -1,14 +1,11 @@
-import type { CanvasUI, PointerRouting, VirtualInput } from "@simpludify/core";
-import {
-  type Actor,
-  cleanupAll,
-  EngineError,
-  GeometryTilemapLayer,
-  type PreparedScene,
-  Renderable,
-  type Scene,
-  TilemapLayer,
-} from "@simpludify/core";
+import { cleanupAll, EngineError } from "@simpludify/foundation";
+import { Renderable } from "@simpludify/graphics";
+import type { VirtualInput } from "@simpludify/input";
+import type { PointerRouting } from "@simpludify/pointer";
+import type { PreparedScene } from "@simpludify/runtime";
+import type { Actor, Scene } from "@simpludify/scene";
+import { GeometryTilemapLayer, TilemapLayer } from "@simpludify/tilemap";
+import type { CanvasUI } from "@simpludify/ui";
 import {
   Application,
   Container,

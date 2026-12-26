@@ -1,19 +1,18 @@
+import { EngineError, type TweenScheduler } from "@simpludify/foundation";
 import {
   type ActionBindings,
   ActionController,
   type ActionSet,
-  type Actor,
+  type InputSystem,
+  ScenePointer,
+  VirtualInput,
+} from "@simpludify/input";
+import type { Actor, Scene, SceneRetention } from "@simpludify/scene";
+import {
   type CanvasNode,
   CanvasUI,
   type CanvasUIOptions,
-  EngineError,
-  type InputSystem,
-  type Scene,
-  ScenePointer,
-  type SceneRetention,
-  type TweenScheduler,
-  VirtualInput,
-} from "@simpludify/core";
+} from "@simpludify/ui";
 import type { AssetScope } from "./assets";
 import type { UINode } from "./ui";
 

@@ -6,7 +6,7 @@ on:
         description: Existing validated main tag matching the SDK version
         required: true
       confirmation:
-        description: "Type: publish @simpludify/core@VERSION and @simpludify/web@VERSION"
+        description: "Type: publish all Simpludify SDK packages @VERSION"
         required: true
 permissions:
   contents: read
@@ -37,7 +37,7 @@ jobs:
         run: |
           version=$(node --input-type=module -e 'import {sdkVersion} from "./scripts/sdk-version.mjs"; console.log(sdkVersion)')
           test "$RELEASE_TAG" = "v$version"
-          test "$CONFIRMATION" = "publish @simpludify/core@$version and @simpludify/web@$version"
+          test "$CONFIRMATION" = "publish all Simpludify SDK packages @$version"
           sha=$(git rev-parse "refs/tags/$RELEASE_TAG^{commit}")
           git merge-base --is-ancestor "$sha" origin/main
           test "$sha" = "$GITHUB_SHA"
@@ -102,7 +102,7 @@ jobs:
           overwrite: true
           name: npm-sdk-validation
           path: test-results/packages
-      - name: Publish exact validated archives, Core first
+      - name: Publish exact validated archives, dependencies first
         env:
           RELEASE_TAG: ${{ inputs.tag }}
         run: |

@@ -1,0 +1,48 @@
+{
+  "name": "@simpludify/graphics",
+  "version": "0.4.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "description": "Transforms, renderable data, sprites, cameras and coordinate conversion.",
+  "types": "./dist/index.d.ts",
+  "main": "./dist/index.js",
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/oz-coden/Simpludify.git",
+    "directory": "packages/graphics"
+  },
+  "homepage": "https://github.oz-coden.com/Simpludify/",
+  "bugs": {
+    "url": "https://github.com/oz-coden/Simpludify/issues"
+  },
+  "keywords": [
+    "2d",
+    "game-engine",
+    "typescript",
+    "experimental"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "dependencies": {
+    "@simpludify/foundation": "0.4.0",
+    "@simpludify/scene": "0.4.0"
+  }
+}

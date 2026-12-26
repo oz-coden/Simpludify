@@ -1,9 +1,9 @@
+import { cleanupAll } from "@simpludify/foundation";
 import {
   type CanvasNode,
   canvasHoverHighlight,
   canvasSliderGeometry,
-  cleanupAll,
-} from "@simpludify/core";
+} from "@simpludify/ui";
 import { Container, Graphics, Text } from "pixi.js";
 import type { CanvasBars, CanvasBox, CanvasFrame } from "./canvas-frame";
 

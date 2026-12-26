@@ -1,13 +1,12 @@
-import type { InputSystem, MouseSource, PointerInfo } from "@simpludify/core";
 import {
   containsScreenPoint,
-  isMouseButton,
-  MouseButton,
-  PointerRouting,
   screenPoint,
   type ViewTransform,
   type WorldPoint,
-} from "@simpludify/core";
+} from "@simpludify/graphics";
+import type { InputSystem, MouseSource, PointerInfo } from "@simpludify/input";
+import { isMouseButton, MouseButton } from "@simpludify/input";
+import { PointerRouting } from "@simpludify/pointer";
 import { blocksGameKeyboard, focusGameSurface } from "./ui-keyboard";
 
 interface PointerProjection {

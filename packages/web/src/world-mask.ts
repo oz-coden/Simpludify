@@ -1,4 +1,5 @@
-import { EngineError, type Point } from "@simpludify/core";
+import { EngineError } from "@simpludify/foundation";
+import type { Point } from "@simpludify/graphics";
 
 /** Rectangles use a world-space top-left. Circles use a world-space center. */
 export type WorldMaskRegion =

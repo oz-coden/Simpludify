@@ -1,15 +1,14 @@
+import { EngineError, positive } from "@simpludify/foundation";
 import {
   type Engine,
-  EngineError,
   type FixedStepOptions,
   FixedStepRunner,
   type FrameDriver,
   type JsonValue,
-  positive,
   type ReplayControllers,
   ReplayPlayer,
-  type Scene,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
+import type { Scene } from "@simpludify/scene";
 
 export interface ClockOptions {
   frames?: FrameDriver;

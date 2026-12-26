@@ -1,6 +1,6 @@
 {
   "name": "@simpludify/core",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "exports": {
     ".": {
@@ -9,7 +9,7 @@
     },
     "./package.json": "./package.json"
   },
-  "description": "Host-independent simulation, geometry, animation and UI models for the experimental Simpludify 2D engine.",
+  "description": "Host-independent entry point for the complete Simpludify simulation SDK.",
   "types": "./dist/index.d.ts",
   "main": "./dist/index.js",
   "files": [
@@ -40,5 +40,19 @@
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
+  },
+  "dependencies": {
+    "@simpludify/animation": "0.4.0",
+    "@simpludify/collision": "0.4.0",
+    "@simpludify/foundation": "0.4.0",
+    "@simpludify/gameplay": "0.4.0",
+    "@simpludify/graphics": "0.4.0",
+    "@simpludify/input": "0.4.0",
+    "@simpludify/motion": "0.4.0",
+    "@simpludify/pointer": "0.4.0",
+    "@simpludify/runtime": "0.4.0",
+    "@simpludify/scene": "0.4.0",
+    "@simpludify/tilemap": "0.4.0",
+    "@simpludify/ui": "0.4.0"
   }
 }

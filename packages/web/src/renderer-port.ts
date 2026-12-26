@@ -1,11 +1,8 @@
-import type {
-  CanvasNode,
-  CanvasUI,
-  PointerRouting,
-  RendererPort,
-  Scene,
-  VirtualInput,
-} from "@simpludify/core";
+import type { VirtualInput } from "@simpludify/input";
+import type { PointerRouting } from "@simpludify/pointer";
+import type { RendererPort } from "@simpludify/runtime";
+import type { Scene } from "@simpludify/scene";
+import type { CanvasNode, CanvasUI } from "@simpludify/ui";
 import type { WorldMaskRegion } from "./world-mask";
 
 /** Host-local CSS pixels. A retained UI can acquire a new presentation. */

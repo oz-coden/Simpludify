@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
+import { sdkNames } from "./sdk-packages.mjs";
 
 const version = process.argv[2];
 assert(
@@ -13,24 +14,26 @@ const write = (path, value) => writeFileSync(new URL(path, root), value);
 const writeJSON = (path, value) =>
   write(path, `${JSON.stringify(value, null, 2)}\n`);
 const previous = json("package.json").version;
-for (const path of [
-  "package.json",
-  "packages/core/package.json",
-  "packages/web/package.json",
-]) {
-  const manifest = json(path);
-  manifest.version = version;
-  if (path === "packages/web/package.json")
-    manifest.dependencies["@simpludify/core"] = version;
-  writeJSON(path, manifest);
-}
 const lock = json("package-lock.json");
 lock.version = version;
-for (const path of ["", "packages/core", "packages/web"])
-  lock.packages[path].version = version;
-lock.packages["packages/web"].dependencies["@simpludify/core"] = version;
+for (const dir of ["", ...sdkNames.map((name) => `packages/${name}`)]) {
+  const file = dir ? `${dir}/package.json` : "package.json";
+  const manifest = json(file);
+  manifest.version = version;
+  lock.packages[dir].version = version;
+  for (const name of Object.keys(manifest.dependencies ?? {})) {
+    if (!name.startsWith("@simpludify/")) continue;
+    manifest.dependencies[name] = version;
+    lock.packages[dir].dependencies[name] = version;
+  }
+  writeJSON(file, manifest);
+}
+const starter = "templates/npm-vite/package.json";
+const template = json(starter);
+template.dependencies["@simpludify/web"] = version;
+writeJSON(starter, template);
 writeJSON("package-lock.json", lock);
-const source = "packages/core/src/foundation/version.ts";
+const source = "packages/foundation/src/version.ts";
 write(
   source,
   read(source).replace(
@@ -38,7 +41,7 @@ write(
     `ENGINE_VERSION = "${version}"`,
   ),
 );
-for (const name of ["core", "web"]) {
+for (const name of sdkNames) {
   const path = `packages/${name}/README.md`;
   write(path, read(path).replaceAll(previous, version));
 }

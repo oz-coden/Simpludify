@@ -1,8 +1,5 @@
-import {
-  cleanupAll,
-  type VirtualControl,
-  type VirtualInput,
-} from "@simpludify/core";
+import { cleanupAll } from "@simpludify/foundation";
+import type { VirtualControl, VirtualInput } from "@simpludify/input";
 import { Container, Graphics } from "pixi.js";
 
 import type { VirtualInputPresentation } from "./renderer-port";

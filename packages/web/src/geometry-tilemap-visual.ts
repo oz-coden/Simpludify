@@ -1,8 +1,6 @@
-import {
-  cleanupAll,
-  type GeometryTilemap,
-  type ViewTransform,
-} from "@simpludify/core";
+import { cleanupAll } from "@simpludify/foundation";
+import type { ViewTransform } from "@simpludify/graphics";
+import type { GeometryTilemap } from "@simpludify/tilemap";
 import { Container, Graphics } from "pixi.js";
 
 /** Visible-cell Graphics with no image/UV contract; no full Grid walk per frame. */

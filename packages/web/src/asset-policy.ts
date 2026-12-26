@@ -1,4 +1,4 @@
-import { EngineError } from "@simpludify/core";
+import { EngineError } from "@simpludify/foundation";
 import { waitFor } from "./host-lifetime";
 
 export interface AssetRetry {

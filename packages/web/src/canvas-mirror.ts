@@ -1,10 +1,10 @@
+import { cleanupAll } from "@simpludify/foundation";
+import type { PointerRouting } from "@simpludify/pointer";
 import {
   CanvasBoundsIndex,
   type CanvasNode,
   type CanvasUI,
-  cleanupAll,
-  type PointerRouting,
-} from "@simpludify/core";
+} from "@simpludify/ui";
 import { CanvasButtonMirror } from "./canvas-button";
 import type { CanvasFrame } from "./canvas-frame";
 import {

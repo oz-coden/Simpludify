@@ -17,7 +17,6 @@ import { chromium } from "playwright";
 import { build, preview, createServer as viteServer } from "vite";
 import {
   assertInstalledSdk,
-  blockedSdkRegistry,
   candidateDirectory,
   installFlags,
   publicRegistry,
@@ -109,6 +108,9 @@ try {
           /(?:test|benchmark|tsconfig|\.tsbuildinfo)/.test(path),
         ),
       );
+      if (name === "gameplay")
+        for (const f of ["dist/presets.d.ts", "dist/presets.js"])
+          assert(paths.includes(f));
       if (name === "web") {
         assert(paths.includes("dist/style.css"));
         assert.equal(pkg.dependencies["@simpludify/core"], sdkVersion);
@@ -130,8 +132,53 @@ try {
       }),
     );
   }
-  writeSdkRegistry(core, registryMode ? publicRegistry : blockedSdkRegistry);
-  if (registryMode) writeSdkRegistry(web, publicRegistry);
+  const requested = [];
+  let candidateRegistry;
+  if (tarballs) {
+    registry = createServer((request, response) => {
+      requested.push(request.url);
+      const path = decodeURIComponent(request.url);
+      const name = sdkNames.find(
+        (name) => path === `/@simpludify/${name}` || path === `/${name}.tgz`,
+      );
+      if (!name || request.method !== "GET") {
+        response.writeHead(404).end();
+        return;
+      }
+      const entry = tarballs[name];
+      const pkg = JSON.parse(
+        readFileSync(`packages/${name}/package.json`, "utf8"),
+      );
+      if (path.endsWith(".tgz")) {
+        response.setHeader("Content-Type", "application/octet-stream");
+        response.end(entry.data);
+        return;
+      }
+      response.setHeader("Content-Type", "application/json");
+      response.end(
+        JSON.stringify({
+          name: pkg.name,
+          "dist-tags": { latest: sdkVersion },
+          versions: {
+            [sdkVersion]: {
+              ...pkg,
+              dist: {
+                tarball: `http://127.0.0.1:${registry.address().port}/${name}.tgz`,
+                integrity: entry.packed.integrity,
+              },
+            },
+          },
+        }),
+      );
+    });
+    await new Promise((done) => registry.listen(0, "127.0.0.1", done));
+    candidateRegistry = `http://127.0.0.1:${registry.address().port}`;
+    writeSdkRegistry(web, `${candidateRegistry}/`);
+    writeSdkRegistry(core, `${candidateRegistry}/`);
+  } else {
+    writeSdkRegistry(core, publicRegistry);
+    writeSdkRegistry(web, publicRegistry);
+  }
   const coreSpec = registryMode
     ? `@simpludify/core@${sdkVersion}`
     : tarballs.core.path;
@@ -142,7 +189,15 @@ try {
   );
   assert(!existsSync(join(core, "node_modules/@simpludify/web")));
   assert(!existsSync(join(core, "node_modules/pixi.js")));
-  const coreProgram = `import {Engine, Actor, Transform, Grid, TileGeometry, Tween, ENGINE_VERSION, Action, ActionController, defineActions, ScenePointer, VirtualInput, VirtualRegions, PointerRouting, screenPoint, worldPoint, InputCapture, InputCaptureState, InputDevice, MouseButton} from '@simpludify/core';
+  const coreProgram = `import { BoundedValue, Cooldown } from '@simpludify/gameplay';
+import { tryConsumeWithCooldown } from '@simpludify/gameplay/presets';
+import { Actor as SceneActor } from '@simpludify/scene';
+import { SpriteAnimation as Animation } from '@simpludify/animation';
+import { SpriteAnimation } from '@simpludify/core';
+if (Actor !== SceneActor || Animation!==SpriteAnimation) throw new Error("Duplicate SDK identity");
+const balance=new BoundedValue(2,{max:2});
+if (!tryConsumeWithCooldown(balance,1,new Cooldown(1,()=>0)) || balance.value!==1) throw new Error('Gameplay package');
+import {Engine, Actor, Transform, Grid, TileGeometry, Tween, ENGINE_VERSION, Action, ActionController, defineActions, ScenePointer, VirtualInput, VirtualRegions, PointerRouting, screenPoint, worldPoint, InputCapture, InputCaptureState, InputDevice, MouseButton} from '@simpludify/core';
 if (ENGINE_VERSION !== '${sdkVersion}') throw new Error('Wrong packed engine version');
 const engine = new Engine(); const actor = new Actor(); actor.add(new Transform()); engine.scene.add(actor);
 const A = defineActions({Move:Action.axis2D()}); const controls = new ActionController(A,{scene:engine.scene,input:engine.input});
@@ -193,48 +248,7 @@ if (typeof Grid !== 'function' || !TileGeometry || !Tween) throw new Error('Miss
   checks(
     "Core-only install, browser-free Node import/lifecycle and NodeNext public types",
   );
-  let candidateRegistry;
   if (tarballs) {
-    const requested = [];
-    registry = createServer((request, response) => {
-      requested.push(request.url);
-      const path = decodeURIComponent(request.url);
-      const name = sdkNames.find(
-        (name) => path === `/@simpludify/${name}` || path === `/${name}.tgz`,
-      );
-      if (!name || request.method !== "GET") {
-        response.writeHead(404).end();
-        return;
-      }
-      const entry = tarballs[name];
-      const pkg = JSON.parse(
-        readFileSync(`packages/${name}/package.json`, "utf8"),
-      );
-      if (path.endsWith(".tgz")) {
-        response.setHeader("Content-Type", "application/octet-stream");
-        response.end(entry.data);
-        return;
-      }
-      response.setHeader("Content-Type", "application/json");
-      response.end(
-        JSON.stringify({
-          name: pkg.name,
-          "dist-tags": { latest: sdkVersion },
-          versions: {
-            [sdkVersion]: {
-              ...pkg,
-              dist: {
-                tarball: `http://127.0.0.1:${registry.address().port}/${name}.tgz`,
-                integrity: entry.packed.integrity,
-              },
-            },
-          },
-        }),
-      );
-    });
-    await new Promise((done) => registry.listen(0, "127.0.0.1", done));
-    candidateRegistry = `http://127.0.0.1:${registry.address().port}`;
-    writeSdkRegistry(web, `${candidateRegistry}/`);
     await run(
       npm,
       [
@@ -276,8 +290,8 @@ if (typeof Grid !== 'function' || !TileGeometry || !Tween) throw new Error('Miss
     resolved: (name) =>
       registryMode
         ? publicSdkUrl(name)
-        : name === "core"
-          ? `${candidateRegistry}/core.tgz`
+        : name !== "web"
+          ? `${candidateRegistry}/${name}.tgz`
           : webLock.packages[""].dependencies["@simpludify/web"],
     ...(tarballs
       ? { integrity: (name) => tarballs[name].packed.integrity }
@@ -319,15 +333,6 @@ if (typeof Grid !== 'function' || !TileGeometry || !Tween) throw new Error('Miss
     web,
   );
   cpSync("tests/package-fixture", web, { recursive: true });
-  if (registryMode && sdkVersion === "0.1.6") {
-    const entry = join(web, "main.ts");
-    const source = readFileSync(entry, "utf8");
-    assert(
-      source.includes("game.changeScene("),
-      "Expected the candidate restart",
-    );
-    writeFileSync(entry, source.replace("game.changeScene(", "game.goTo("));
-  }
   writeFileSync(
     join(web, "explicit-css.ts"),
     'import "@simpludify/web/style.css";\n',

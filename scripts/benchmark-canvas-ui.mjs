@@ -36,10 +36,10 @@ try {
     PointerDown,
   } = await server.ssrLoadModule("/packages/core/src/index.ts");
   const { CanvasButton, CanvasPanel, CanvasRow } = await server.ssrLoadModule(
-    "/packages/core/src/ui/canvas-node.ts",
+    "/packages/ui/src/canvas-node.ts",
   );
   const { CanvasUI } = await server.ssrLoadModule(
-    "/packages/core/src/ui/canvas-ui.ts",
+    "/packages/ui/src/canvas-ui.ts",
   );
   const measure = () => ({ width: 30, height: 20 });
   function setup(count) {

@@ -10,13 +10,14 @@ import {
   writeFileSync,
 } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
+import { sdkNames } from "./sdk-packages.mjs";
 import { sdkVersion } from "./sdk-version.mjs";
 
 export const candidateDirectory = resolve(
   import.meta.dirname,
   "../test-results/packages",
 );
-export const sdkNames = ["core", "web"];
+export { sdkNames };
 export const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
 
 export function readCandidate() {
@@ -67,10 +68,10 @@ export function assertInstalledSdk(
   assert.deepEqual(
     Object.keys(lock.packages)
       .filter((path) =>
-        /(?:^|\/)node_modules\/@simpludify\/(?:core|web)$/.test(path),
+        /(?:^|\/)node_modules\/@simpludify\/[a-z-]+$/.test(path),
       )
       .sort(),
-    sdkNames.map(sdkLocation),
+    sdkNames.map(sdkLocation).sort(),
     "Lockfile must contain one physical entry per SDK package",
   );
   for (const name of sdkNames) {
@@ -97,23 +98,31 @@ export function assertInstalledSdk(
 export const publicSdkUrl = (name, version = sdkVersion) =>
   `${publicRegistry}@simpludify/${name}/-/${name}-${version}.tgz`;
 
-export async function installCandidateProject(project) {
+export function stageCandidate(project) {
   const candidate = readCandidate();
   mkdirSync(join(project, ".sdk"));
   for (const { path, packed } of Object.values(candidate))
     copyFileSync(path, join(project, ".sdk", packed.filename));
 
-  // Both tarballs are explicit in the temporary lock. A scope lookup would indicate
-  // that npm cannot satisfy an SDK edge from the archives being tested.
+  const file = join(project, "package.json");
+  const manifest = readJson(file);
+  // Exact local files keep a generated project portable across workspaces.
+  for (const name of sdkNames)
+    manifest.dependencies[`@simpludify/${name}`] =
+      `file:.sdk/${candidate[name].packed.filename}`;
+  writeFileSync(file, `${JSON.stringify(manifest, null, 2)}\n`);
+  return candidate;
+}
+
+export async function installCandidateProject(project) {
+  const candidate = stageCandidate(project);
   writeSdkRegistry(project, blockedSdkRegistry);
   const resolved = (name) => `file:.sdk/${candidate[name].packed.filename}`;
   await runConsumerNpm(project, [
     "install",
     "--package-lock-only",
     "--ignore-scripts",
-    "--save-exact",
     ...installFlags,
-    ...sdkNames.map(resolved),
   ]);
   await runConsumerNpm(project, ["ci", ...installFlags]);
   assertInstalledSdk(project, {

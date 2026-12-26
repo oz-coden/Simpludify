@@ -31,7 +31,7 @@ const environment = {
   cpu: cpus()[0]?.model,
   engineSourceCommit: execFileSync(
     "git",
-    ["log", "-1", "--format=%H", "--", "packages/core", "packages/web"],
+    ["log", "-1", "--format=%H", "--", "packages"],
     { encoding: "utf8" },
   ).trim(),
 };

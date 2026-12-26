@@ -10,7 +10,8 @@ import {
 } from "node:path";
 import { SyntaxKind as K } from "typescript/unstable/ast";
 import { API } from "typescript/unstable/sync";
-import { validateCoreDependency } from "./core-boundary.mjs";
+import { validatePortableDependency } from "./core-boundary.mjs";
+import { layers, sdkNames, sdkSource } from "./sdk-packages.mjs";
 
 const pixiModules = new Set([
   "renderer",
@@ -60,7 +61,9 @@ export function validateWebDependency(root, file, specifier) {
   const fail = () => {
     throw new Error(`WEB_BOUNDARY: ${file}: ${specifier}`);
   };
-  if (specifier === "@simpludify/core") return;
+  const sdk = sdkSource(specifier);
+  if (sdk && layers.web.includes(sdk) && (sdk !== "core" || from === "index"))
+    return;
   if (specifier === "pixi.js" && pixiModules.has(from)) return;
   if (!specifier.startsWith("./") && !specifier.startsWith("../")) fail();
   const target = relative(root, resolve(dirname(file), specifier));
@@ -151,7 +154,7 @@ export function rejectCycles(graph, packageName) {
   for (const file of graph.keys()) visit(file);
 }
 
-function validatePackage(program, name, validate) {
+function validatePackage(program, name) {
   const root = resolve("packages", name, "src");
   const files = new Set(
     readdirSync(root, { recursive: true })
@@ -159,12 +162,16 @@ function validatePackage(program, name, validate) {
       .map((file) => join(root, file)),
   );
   const graph = new Map();
+  const imports = new Set();
   for (const file of files) {
     const source = program.getSourceFile(file);
     if (!source) throw new Error(`Unchecked module: ${file}`);
     const edges = [];
     for (const { specifier, typeOnly } of dependencies(source)) {
-      validate(root, file, specifier, typeOnly);
+      if (name === "web") validateWebDependency(root, file, specifier);
+      else validatePortableDependency(name, root, file, specifier);
+      const sdk = sdkSource(specifier);
+      if (sdk) imports.add(sdk);
       if (typeOnly || !specifier.startsWith(".") || specifier.endsWith(".css"))
         continue;
       const path = resolve(dirname(file), specifier).replace(
@@ -182,6 +189,9 @@ function validatePackage(program, name, validate) {
     }
     graph.set(file, edges);
   }
+  for (const dep of layers[name])
+    if (!imports.has(dep))
+      throw new Error(`Unused dependency: ${name} -> ${dep}`);
   rejectCycles(graph, name.toUpperCase());
   console.log(
     `${name}: ${files.size} modules, ${[...graph.values()].reduce((count, edges) => count + edges.length, 0)} runtime edges`,
@@ -198,8 +208,7 @@ export function validateModules() {
     });
     try {
       const { program } = snapshot.getDefaultProjectForFile(entry);
-      validatePackage(program, "core", validateCoreDependency);
-      validatePackage(program, "web", validateWebDependency);
+      for (const name of sdkNames) validatePackage(program, name);
     } finally {
       snapshot.dispose();
     }

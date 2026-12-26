@@ -19,17 +19,17 @@ export const workspaceConfig = {
         ),
       },
       {
-        find: /^@simpludify\/core$/,
+        find: /^@simpludify\/gameplay\/presets$/,
         replacement: resolve(
           import.meta.dirname,
-          "../packages/core/src/index.ts",
+          "../packages/gameplay/src/presets.ts",
         ),
       },
       {
-        find: /^@simpludify\/web$/,
+        find: /^@simpludify\/([a-z-]+)$/,
         replacement: resolve(
           import.meta.dirname,
-          "../packages/web/src/index.ts",
+          "../packages/$1/src/index.ts",
         ),
       },
     ],

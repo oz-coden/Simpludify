@@ -7,8 +7,8 @@ import {
   CanvasLabel,
   CanvasPanel,
   CanvasRow,
-} from "../../packages/core/src/ui/canvas-node";
-import { CanvasUI } from "../../packages/core/src/ui/canvas-ui";
+} from "../../packages/ui/src/canvas-node";
+import { CanvasUI } from "../../packages/ui/src/canvas-ui";
 
 const metrics = (n: { text: string }) => ({
   width: n.text.length * 10,

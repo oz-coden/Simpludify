@@ -1,3 +1,4 @@
+import { dependencyOrder } from "./sdk-packages.mjs";
 import "./sdk-version.mjs";
 import "./check-package-readmes.mjs";
 import { execFileSync } from "node:child_process";
@@ -15,9 +16,14 @@ import { build } from "vite";
 const root = resolve(import.meta.dirname, "..");
 process.chdir(root);
 const selected = process.argv.slice(2);
-if (selected.some((name) => !["core", "web"].includes(name)))
-  throw new Error("Usage: node scripts/build-packages.mjs [core|web]");
-const targets = selected.length ? selected : ["core", "web"];
+const targets = dependencyOrder(selected.length ? selected : undefined);
+const types = "test-results/sdk-types";
+rmSync(types, { recursive: true, force: true });
+execFileSync(
+  process.execPath,
+  ["node_modules/typescript/bin/tsc", "-p", "tsconfig.build.json"],
+  { stdio: "inherit" },
+);
 function declarations(directory) {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     const path = join(directory, entry.name);
@@ -53,15 +59,7 @@ function declarations(directory) {
 for (const name of targets) {
   const directory = `packages/${name}`;
   rmSync(`${directory}/dist`, { recursive: true, force: true });
-  execFileSync(
-    process.execPath,
-    [
-      "node_modules/typescript/bin/tsc",
-      "-p",
-      `${directory}/tsconfig.build.json`,
-    ],
-    { stdio: "inherit" },
-  );
+  cpSync(`${types}/${name}/src`, `${directory}/dist`, { recursive: true });
   declarations(`${directory}/dist`);
   await build({
     configFile: false,
@@ -72,14 +70,20 @@ for (const name of targets) {
       sourcemap: true,
       minify: false,
       lib: {
-        entry: `${directory}/src/index.ts`,
+        entry:
+          name === "gameplay"
+            ? {
+                index: `${directory}/src/index.ts`,
+                presets: `${directory}/src/presets.ts`,
+              }
+            : `${directory}/src/index.ts`,
         formats: ["es"],
-        fileName: "index",
+        fileName: (_format, entry) => `${entry}.js`,
         cssFileName: "style",
       },
       rollupOptions: {
         external: (id) =>
-          id === "@simpludify/core" ||
+          id.startsWith("@simpludify/") ||
           id === "pixi.js" ||
           id.startsWith("pixi.js/"),
         output: name === "web" ? { banner: 'import "./style.css";' } : {},

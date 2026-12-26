@@ -3,8 +3,8 @@ import {
   Lifetime,
   type LifetimeOwner,
   type Logger,
-  type SpriteFrame,
-} from "@simpludify/core";
+} from "@simpludify/foundation";
+import type { SpriteFrame } from "@simpludify/graphics";
 import {
   AssetAttempts,
   type AssetLoadOptions,

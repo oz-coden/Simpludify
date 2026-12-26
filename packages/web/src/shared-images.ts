@@ -1,8 +1,5 @@
-import {
-  EngineError,
-  type SpriteFrame,
-  spriteFrameBounds,
-} from "@simpludify/core";
+import { EngineError } from "@simpludify/foundation";
+import { type SpriteFrame, spriteFrameBounds } from "@simpludify/graphics";
 import { Rectangle, Texture } from "pixi.js";
 
 /** Internal ownership boundary: the loader owns a Texture and its TextureSource. */

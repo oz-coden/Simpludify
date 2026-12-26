@@ -1,11 +1,7 @@
-import { resolve } from "node:path";
 import { defineConfig } from "vitest/config";
+// @ts-expect-error The shared Vite configuration is a JavaScript module.
+import { workspaceConfig } from "./scripts/workspace-vite.mjs";
 export default defineConfig({
-  resolve: {
-    alias: {
-      "@simpludify/core": resolve("packages/core/src/index.ts"),
-      "@simpludify/web": resolve("packages/web/src/index.ts"),
-    },
-  },
+  ...workspaceConfig,
   test: { include: ["tests/unit/**/*.test.ts"] },
 });

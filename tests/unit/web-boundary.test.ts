@@ -21,6 +21,7 @@ it("limits native dependencies and keeps host services independent of Pixi and G
     ["renderer-port", "./canvas-visual"],
     ["presentation", "pixi.js"],
     ["game", "node:fs"],
+    ["game", "@simpludify/core"],
     ["game", "electron"],
     ["renderer", "./game-view"],
     ["game", "../src-other/index"],
@@ -38,7 +39,8 @@ it("limits native dependencies and keeps host services independent of Pixi and G
     ["presentation", "./renderer-port"],
     ["navigation", "./scene-session"],
     ["renderer", "pixi.js"],
-    ["scene-session", "@simpludify/core"],
+    ["scene-session", "@simpludify/scene"],
+    ["index", "@simpludify/core"],
   ] as const)
     expect(() =>
       validateWebDependency(root, join(root, `${from}.ts`), to),

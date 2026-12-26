@@ -1,0 +1,50 @@
+{
+  "name": "@simpludify/runtime",
+  "version": "0.4.0",
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "description": "Simulation driver, fixed steps, frame ports and deterministic replay.",
+  "types": "./dist/index.d.ts",
+  "main": "./dist/index.js",
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "sideEffects": false,
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/oz-coden/Simpludify.git",
+    "directory": "packages/runtime"
+  },
+  "homepage": "https://github.oz-coden.com/Simpludify/",
+  "bugs": {
+    "url": "https://github.com/oz-coden/Simpludify/issues"
+  },
+  "keywords": [
+    "2d",
+    "game-engine",
+    "typescript",
+    "experimental"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "dependencies": {
+    "@simpludify/foundation": "0.4.0",
+    "@simpludify/graphics": "0.4.0",
+    "@simpludify/input": "0.4.0",
+    "@simpludify/scene": "0.4.0"
+  }
+}

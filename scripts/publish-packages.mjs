@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { sdkNames } from "./sdk-packages.mjs";
 import { sdkVersion } from "./sdk-version.mjs";
 
 const root = resolve(import.meta.dirname, "..");
@@ -65,7 +66,7 @@ async function metadata(name) {
   return await response.json();
 }
 try {
-  const entries = ["core", "web"].map((name) => {
+  const entries = sdkNames.map((name) => {
     const packed = JSON.parse(
       readFileSync(`${output}/${name}-pack.json`, "utf8"),
     )[0];
@@ -104,7 +105,7 @@ try {
       path,
     };
   });
-  // Check both versions before the first irreversible operation.
+  // Check every package version before the first irreversible operation.
   for (const entry of entries) {
     const existing = await metadata(entry.name);
     if (existing)

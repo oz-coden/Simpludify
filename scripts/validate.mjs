@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { validateModules } from "./module-graph.mjs";
+import { sdkNames } from "./sdk-packages.mjs";
 import { sdkVersion } from "./sdk-version.mjs";
 
 validateModules();
@@ -19,7 +20,7 @@ for (const file of [
   "docs/ja/architecture.md",
 ])
   if (!existsSync(file)) throw new Error(`FILE_MISSING: ${file}`);
-for (const folder of ["core", "web"]) {
+for (const folder of sdkNames) {
   const pkg = JSON.parse(
     readFileSync(`packages/${folder}/package.json`, "utf8"),
   );

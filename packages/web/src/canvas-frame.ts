@@ -5,7 +5,7 @@ import {
   canvasScrollbars,
   intersectUI,
   type UIBounds,
-} from "@simpludify/core";
+} from "@simpludify/ui";
 
 export interface CanvasTextSize {
   readonly text: string;

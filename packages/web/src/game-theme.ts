@@ -1,4 +1,4 @@
-import { EngineError } from "@simpludify/core";
+import { EngineError } from "@simpludify/foundation";
 import { Theme, Themes, type ThemeTokens } from "./ui";
 
 export function resolveTheme(options: {

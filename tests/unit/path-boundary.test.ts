@@ -11,7 +11,7 @@ import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect, it } from "vitest";
 // @ts-expect-error JavaScript tooling module.
-import { validateCoreDependency } from "../../scripts/core-boundary.mjs";
+import { validatePortableDependency } from "../../scripts/core-boundary.mjs";
 // @ts-expect-error JavaScript tooling module.
 import { isPathInside, physicalPath } from "../../scripts/path-boundary.mjs";
 // @ts-expect-error JavaScript tooling module.
@@ -31,38 +31,22 @@ it("compares POSIX and Windows drive, UNC and parent boundaries by segment", () 
       false,
     );
     expect(isPathInside(root, `${root}-sibling`, paths)).toBe(false);
+    const file = paths.join(root, "model.ts");
     expect(() =>
-      validateCoreDependency(
-        root,
-        paths.join(root, "ui/model.ts"),
-        "../foundation/lifetime",
-        false,
-        paths,
-      ),
+      validatePortableDependency("ui", root, file, "./layout", paths),
     ).not.toThrow();
     for (const target of [
       "../runtime/engine",
       "../../../outside",
-      "../../core-other/ui/model",
+      "../core-other/model",
+      "@simpludify/runtime",
     ]) {
       expect(() =>
-        validateCoreDependency(
-          root,
-          paths.join(root, "ui/model.ts"),
-          target,
-          false,
-          paths,
-        ),
+        validatePortableDependency("ui", root, file, target, paths),
       ).toThrow("CORE_BOUNDARY");
     }
     expect(() =>
-      validateCoreDependency(
-        root,
-        paths.join(root, "toString/model.ts"),
-        "../ui/model",
-        false,
-        paths,
-      ),
+      validatePortableDependency("toString", root, file, "./model", paths),
     ).toThrow("CORE_BOUNDARY");
   }
   expect(isPathInside("C:\\repo", "D:\\repo", path.win32)).toBe(false);

@@ -1,4 +1,4 @@
-import { cleanupAll } from "@simpludify/core";
+import { cleanupAll } from "@simpludify/foundation";
 import { registerGameButton } from "./ui-keyboard";
 export const Layout = { Column: "column", Row: "row", Grid: "grid" } as const;
 export type Layout = (typeof Layout)[keyof typeof Layout];

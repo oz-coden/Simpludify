@@ -14,15 +14,15 @@ import {
   createGeometry,
   type GeometryEntry,
   updateGeometry,
-} from "../../packages/core/src/game/collision-geometry";
-import { correctPositions } from "../../packages/core/src/game/collision-response";
+} from "../../packages/collision/src/collision-geometry";
+import { correctPositions } from "../../packages/collision/src/collision-response";
 import {
   exposedFaces,
   TileFace,
   tileGeometry,
   tileRange,
   tileResponseManifold,
-} from "../../packages/core/src/game/tile-collision-geometry";
+} from "../../packages/collision/src/tile-collision-geometry";
 
 const sheet = SpriteSheet.grid("unloaded.png", {
   frameWidth: 16,

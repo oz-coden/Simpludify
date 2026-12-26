@@ -3,7 +3,7 @@ import {
   canvasControlText,
   defaultCanvasStyle,
   wrapCanvasText,
-} from "@simpludify/core";
+} from "@simpludify/ui";
 import { CanvasTextMetrics, TextStyle } from "pixi.js";
 import type { CanvasMetrics, CanvasTextSize } from "./canvas-frame";
 

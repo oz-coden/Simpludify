@@ -1,18 +1,16 @@
+import { EngineError, positive } from "@simpludify/foundation";
 import {
   Aspect,
   Camera,
-  type CanvasNode,
-  type CanvasUI,
   createViewTransform,
-  EngineError,
   type LogicalResolution,
-  positive,
-  type RendererPort,
   type ScreenPoint,
   screenPoint,
   type Viewport,
   type ViewTransform,
-} from "@simpludify/core";
+} from "@simpludify/graphics";
+import type { RendererPort } from "@simpludify/runtime";
+import type { CanvasNode, CanvasUI } from "@simpludify/ui";
 
 export interface ViewOptions {
   resolution?: LogicalResolution;

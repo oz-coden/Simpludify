@@ -1,13 +1,17 @@
 import {
+  defineEvent,
+  EngineError,
+  EventBus,
+  Lifetime,
+  type LifetimeOwner,
+} from "@simpludify/foundation";
+import {
   type ActionController,
   type ActionSet,
   type ActionSource,
   type ActionToken,
   type CheckedGamepadBinding,
   checkedGamepadBindings,
-  defineEvent,
-  EngineError,
-  EventBus,
   type GamepadAxisBinding,
   type GamepadBindings,
   type GamepadButtonBinding,
@@ -16,9 +20,7 @@ import {
   gamepadIndex,
   type InputAdapter,
   type InputSystem,
-  Lifetime,
-  type LifetimeOwner,
-} from "@simpludify/core";
+} from "@simpludify/input";
 import { type GamepadInfo, inferredGamepadLayout } from "./gamepad-layout";
 
 /** Structural polling boundary also usable by deterministic tests/custom Web hosts. */

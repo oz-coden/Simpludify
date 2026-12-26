@@ -1,12 +1,6 @@
 #!/usr/bin/env node
 import { spawnSync } from "node:child_process";
-import {
-  cpSync,
-  existsSync,
-  mkdirSync,
-  readFileSync,
-  writeFileSync,
-} from "node:fs";
+import { cpSync, existsSync } from "node:fs";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isPathInside, physicalPath } from "./path-boundary.mjs";
@@ -57,10 +51,7 @@ try {
   if (command === "check") {
     noArgs();
     run("node_modules/typescript/bin/tsc", ["--noEmit"]);
-    run("node_modules/typescript/bin/tsc", [
-      "-p",
-      "packages/core/tsconfig.json",
-    ]);
+    run("node_modules/typescript/bin/tsc", ["-p", "tsconfig.portable.json"]);
     run("node_modules/@biomejs/biome/bin/biome", ["check", "."]);
     run("scripts/validate.mjs", []);
     run("scripts/licenses.mjs", ["--check"]);
@@ -166,39 +157,20 @@ try {
         "Choose a destination outside the repository",
         2,
       );
-    mkdirSync(output, { recursive: true });
-    for (const path of [
-      "third-party",
-      "benchmarks",
-      "packages",
-      "scripts",
-      "examples",
-      "tsconfig.json",
-      "env.d.ts",
-      "biome.json",
-      "vitest.config.ts",
-      "playwright.config.ts",
-      "tests",
-      "LICENSE",
-      "README.md",
-      "docs",
-      "AGENTS.md",
-      ".gitignore",
-      "package-lock.json",
-    ]) {
-      cpSync(join(root, path), join(output, path), { recursive: true });
-    }
-    const manifest = JSON.parse(
-      readFileSync(join(root, "package.json"), "utf8"),
-    );
-    writeFileSync(
-      join(output, "package.json"),
-      `${JSON.stringify(manifest, null, 2)}\n`,
-    );
+    run("scripts/pack-packages.mjs", []);
+    const { stageCandidate } = await import("./sdk-candidate.mjs");
+    cpSync(join(root, "templates/npm-vite"), output, {
+      recursive: true,
+      filter: (source) =>
+        !/[\\/](?:node_modules|dist|\.sdk)(?:[\\/]|$)/.test(
+          source.slice(root.length),
+        ),
+    });
+    stageCandidate(output);
     ok({ output });
     if (!json)
       console.log(
-        `Created ${output}\nNext: cd into the directory, run npm ci, then npm run dev.`,
+        `Created ${output}\nNext: cd into the directory, run npm install, then npm run dev.`,
       );
   } else
     fail(

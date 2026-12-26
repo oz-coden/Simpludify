@@ -1,6 +1,6 @@
 {
   "name": "@simpludify/web",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "type": "module",
   "exports": {
     ".": {
@@ -13,11 +13,7 @@
     },
     "./package.json": "./package.json"
   },
-  "dependencies": {
-    "@simpludify/core": "0.3.0",
-    "pixi.js": "8.22.0"
-  },
-  "description": "Browser host, PixiJS rendering and input for the experimental Simpludify 2D engine.",
+  "description": "Browser host, PixiJS rendering, DOM overlays and the full Simpludify SDK.",
   "types": "./dist/index.d.ts",
   "main": "./dist/index.js",
   "files": [
@@ -53,5 +49,17 @@
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
+  },
+  "dependencies": {
+    "@simpludify/core": "0.4.0",
+    "@simpludify/foundation": "0.4.0",
+    "@simpludify/graphics": "0.4.0",
+    "@simpludify/input": "0.4.0",
+    "@simpludify/pointer": "0.4.0",
+    "@simpludify/runtime": "0.4.0",
+    "@simpludify/scene": "0.4.0",
+    "@simpludify/tilemap": "0.4.0",
+    "@simpludify/ui": "0.4.0",
+    "pixi.js": "8.22.0"
   }
 }

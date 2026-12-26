@@ -1,9 +1,9 @@
+import type { CancellationSignal } from "@simpludify/foundation";
 import {
-  type CancellationSignal,
   type CanvasNode,
   type CanvasStyle,
   CanvasButton as CoreCanvasButton,
-} from "@simpludify/core";
+} from "@simpludify/ui";
 
 /** Bridge owner cancellation to browser APIs such as fetch. */
 export function browserAbortSignal(signal: CancellationSignal): AbortSignal {

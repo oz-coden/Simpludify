@@ -35,21 +35,7 @@ const run = (args) => runConsumerNpm(project, args);
 const starterVersion = readJson(join(project, "package.json")).dependencies[
   "@simpludify/web"
 ];
-assert.match(
-  starterVersion,
-  /^\d+\.\d+\.\d+$/,
-  "Starter must pin a published SDK version",
-);
-const starterLock = readJson(join(project, "package-lock.json"));
-for (const name of sdkNames) {
-  const entry = starterLock.packages[`node_modules/@simpludify/${name}`];
-  assert.equal(
-    entry.version,
-    starterVersion,
-    "Starter lock must match its published SDK pin",
-  );
-  assert.equal(entry.resolved, publicSdkUrl(name, starterVersion));
-}
+assert.equal(starterVersion, sdkVersion, "Starter must use the current SDK");
 const manifest = { name: "@simpludify/web", version: sdkVersion };
 for (const bad of [
   "Experimental v0.1.0\nnpm install @simpludify/web@0.1.0",
@@ -59,17 +45,13 @@ for (const bad of [
 if (registryMode) {
   writeSdkRegistry(project, publicRegistry);
   const cache = ["--cache", join(project, ".npm-cache")];
-  if (starterVersion !== sdkVersion) {
-    await run([
-      "install",
-      "--package-lock-only",
-      "--ignore-scripts",
-      "--save-exact",
-      ...installFlags,
-      ...cache,
-      `@simpludify/web@${sdkVersion}`,
-    ]);
-  }
+  await run([
+    "install",
+    "--package-lock-only",
+    "--ignore-scripts",
+    ...installFlags,
+    ...cache,
+  ]);
   await run(["ci", ...installFlags, ...cache]);
   assertInstalledSdk(project, { resolved: publicSdkUrl });
 } else {
@@ -77,21 +59,10 @@ if (registryMode) {
     await runConsumerNpm(root, ["run", "pack:packages"]);
   await installCandidateProject(project);
 }
-if (
-  starterVersion === "0.1.6" &&
-  (!registryMode || sdkVersion !== starterVersion)
-) {
-  const entry = join(project, "main.ts");
-  const source = readFileSync(entry, "utf8");
-  assert(
-    source.includes('game.goTo("play")'),
-    "Expected the 0.1.6 starter restart",
-  );
-  writeFileSync(
-    entry,
-    source.replace('game.goTo("play")', 'game.changeScene("play")'),
-  );
-}
+assert.equal(
+  readFileSync(join(project, "main.ts"), "utf8"),
+  readFileSync(join(root, "templates/npm-vite/main.ts"), "utf8"),
+);
 await run(["run", "check"]);
 await run(["run", "build", "--", "--base", "/starter-test/"]);
 const notices = readFileSync(
@@ -99,8 +70,7 @@ const notices = readFileSync(
   "utf8",
 );
 for (const pkg of [
-  `@simpludify/core@${sdkVersion}`,
-  `@simpludify/web@${sdkVersion}`,
+  ...sdkNames.map((name) => `@simpludify/${name}@${sdkVersion}`),
   "pixi.js@",
   "@pixi/colord@2.9.6",
   "0d16e3b7ab0a4bcb42e6682712cc124af5f7ce9d",

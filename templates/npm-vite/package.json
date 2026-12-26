@@ -14,7 +14,7 @@
     "licenses": "node scripts/licenses.mjs"
   },
   "dependencies": {
-    "@simpludify/web": "0.1.6"
+    "@simpludify/web": "0.4.0"
   },
   "devDependencies": {
     "typescript": "7.0.2",

@@ -1,11 +1,11 @@
+import { cleanupAll } from "@simpludify/foundation";
+import type { PointerRouting } from "@simpludify/pointer";
 import {
   type CanvasNode,
   type CanvasUI,
-  cleanupAll,
   intersectUI,
-  type PointerRouting,
   type UIBounds,
-} from "@simpludify/core";
+} from "@simpludify/ui";
 import { registerGameButton } from "./ui-keyboard";
 
 /** Keyboard and accessibility behavior for one pointer-transparent semantic button. */
