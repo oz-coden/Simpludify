@@ -16,14 +16,14 @@ async function backAndCheck(page: Page): Promise<void> {
     { polling: 50 },
   );
   expect(
-    await page.evaluate(async (sample) => {
-      const d = (await import(sample)).portableDemo;
+    await page.evaluate(() => {
+      const d = window.portableScreen();
       return {
         disposed: d.ui.disposed,
         nodes: d.ui.diagnostics.nodes,
         subscriptions: d.ui.diagnostics.subscriptions,
       };
-    }, sample),
+    }),
   ).toEqual({ disposed: true, nodes: 0, subscriptions: 0 });
 }
 for (const fallback of [false, true]) {
@@ -82,7 +82,14 @@ for (const fallback of [false, true]) {
       });
       await page.evaluate(async (sample) => {
         window.demo.dispose();
-        await import(sample);
+        // Keep the live module binding. Sampling the UI after a manually flushed
+        // frame should require no dynamic import or extra asynchronous work.
+        const lab = await import(sample);
+        window.portableScreen = () => {
+          if (!lab.portableDemo)
+            throw Error("The portable Scene has not mounted");
+          return lab.portableDemo;
+        };
       }, sample);
       await pressControl(page, "UI list lab");
       await page.waitForFunction(
@@ -96,32 +103,35 @@ for (const fallback of [false, true]) {
       page,
     }) => {
       await pressControl(page, "Entry 1");
-      await expect
-        .poll(() =>
-          page.evaluate(
-            async (sample) =>
-              (await import(sample)).portableDemo.screen.status.text,
-            sample,
-          ),
-        )
-        .toBe("Selected 1");
+      expect(
+        await page.evaluate(() => window.portableScreen().screen.status.text),
+      ).toBe("Selected 1");
       // Tab crosses the clipped viewport boundary and reveals later entries.
-      for (let i = 0; i < 11; i++) {
+      for (let i = 0; i < 10; i++) {
         await page.keyboard.press("Tab");
         await flushFrame(page);
       }
+      await page.keyboard.press("Tab");
+      const selection = await page.evaluate(() => {
+        window.flushPortableFrames();
+        const { screen, ui } = window.portableScreen();
+        const item = screen.list.children[11];
+        if (!item) throw Error("Missing final list entry");
+        const row = item.bounds,
+          view = screen.list.bounds;
+        return {
+          focused: ui.focusedNode === item,
+          scrollY: screen.list.scrollY,
+          revealed:
+            row.y >= view.y && row.y + row.height <= view.y + view.height,
+        };
+      });
+      expect(selection.focused).toBe(true);
+      expect(selection.scrollY).toBeGreaterThan(0);
+      expect(selection.revealed).toBe(true);
       await expect(
         page.getByRole("button", { name: "Entry 12", exact: true }),
       ).toBeFocused();
-      await expect
-        .poll(() =>
-          page.evaluate(
-            async (sample) =>
-              (await import(sample)).portableDemo.screen.list.scrollY,
-            sample,
-          ),
-        )
-        .toBeGreaterThan(0);
       await page.keyboard.press("Space");
       await flushFrame(page);
       await pressControl(page, "Remove selected");
@@ -139,38 +149,31 @@ for (const fallback of [false, true]) {
       ).toHaveCount(1);
       await pressControl(page, "Reverse");
       await pressControl(page, "Scroll up");
-      await page.evaluate(async (sample) => {
-        const d = (await import(sample)).portableDemo;
+      const point = await page.evaluate(() => {
+        const d = window.portableScreen();
         d.screen.list.scrollTo(0, 0);
-      }, sample);
-      const point = await page.evaluate(async (sample) => {
-        const d = (await import(sample)).portableDemo,
-          b = d.screen.list.bounds,
+        const b = d.screen.list.bounds,
           r = window.canvasDemo.game.element.getBoundingClientRect();
         return { x: r.x + b.x + 20, y: r.y + b.y + 20 };
-      }, sample);
+      });
       await page.mouse.move(point.x, point.y);
       await page.mouse.wheel(0, 120);
       await flushFrame(page);
       await expect
         .poll(() =>
-          page.evaluate(
-            async (sample) =>
-              (await import(sample)).portableDemo.screen.list.scrollY,
-            sample,
-          ),
+          page.evaluate(() => window.portableScreen().screen.list.scrollY),
         )
         .toBeGreaterThan(0);
       // Host resize reuses the same portable tree and recalculates scroll bounds.
+      const before = await page.evaluate(
+        () => window.portableScreen().ui.diagnostics.layouts,
+      );
       await page.setViewportSize({ width: 500, height: 700 });
       await expect
         .poll(() =>
-          page.evaluate(async (sample) => {
-            const d = (await import(sample)).portableDemo;
-            return d.ui.diagnostics.layouts;
-          }, sample),
+          page.evaluate(() => window.portableScreen().ui.diagnostics.layouts),
         )
-        .toBeGreaterThan(1);
+        .toBeGreaterThan(before);
       await backAndCheck(page);
     });
   });
@@ -179,5 +182,8 @@ for (const fallback of [false, true]) {
 declare global {
   interface Window {
     flushPortableFrames(): void;
+    portableScreen(): NonNullable<
+      typeof import("../../examples/canvas-ui/main").portableDemo
+    >;
   }
 }
