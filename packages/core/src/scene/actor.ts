@@ -71,7 +71,9 @@ export class Actor {
   }
   set enabled(value: boolean) {
     this.assertAlive();
+    if (this.on === value) return;
     this.on = value;
+    if (this.hasUpdates) this.owner?.queueCapture(this);
   }
   get events(): EventBus {
     this.assertAlive();
@@ -235,7 +237,10 @@ export class Actor {
     this.updatePlan = update ?? emptyPlan;
     this.integratePlan = integrate ?? emptyPlan;
     this.latePlan = late ?? emptyPlan;
-    this.owner?.touch(phasesChanged);
+    if (this.owner) {
+      this.owner.touch(phasesChanged);
+      if (phasesChanged || this.hasUpdates) this.owner.queueCapture(this);
+    }
   }
   /** @internal */ attachTo(scene: Scene, id: string): void {
     this.assertAlive();

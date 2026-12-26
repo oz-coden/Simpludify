@@ -32,7 +32,6 @@ export class CanvasUI implements LifetimeOwner {
     hitVisits: 0,
     focusVisits: 0,
   };
-  private readonly baseBounds = new WeakMap<CanvasNode, UIBounds>();
   private readonly moving = new Set<CanvasNode>();
   private projections = 0;
   private width = -1;
@@ -313,10 +312,9 @@ export class CanvasUI implements LifetimeOwner {
         height / this.factor,
         measure,
       );
-      this.captureLayout(this.root);
       this.width = width;
       this.height = height;
-      this.projectScroll(this.root, 0, 0);
+      for (const node of visits.projectionRoots) this.projectScroll(node, 0, 0);
       this.dirty = false;
       this.layouts++;
       this.visits += visits.nodes;
@@ -342,42 +340,9 @@ export class CanvasUI implements LifetimeOwner {
     if (geometry) this.invalidate({ kind: "frame" });
     return true;
   }
-  private captureLayout(node: CanvasNode): void {
-    const b = node.bounds;
-    this.baseBounds.set(node, b);
-    let x = 0,
-      y = 0;
-    for (const child of node.children) {
-      if (!child.visible || child.disposed) continue;
-      if (node.style.scroll) {
-        x = Math.max(
-          x,
-          child.bounds.x +
-            child.bounds.width -
-            b.x -
-            b.width +
-            node.style.padding,
-        );
-        y = Math.max(
-          y,
-          child.bounds.y +
-            child.bounds.height -
-            b.y -
-            b.height +
-            node.style.padding,
-        );
-      }
-      this.captureLayout(child);
-    }
-    node.setScrollRange(
-      node.style.scroll && node.style.scroll !== "vertical" ? x : 0,
-      node.style.scroll && node.style.scroll !== "horizontal" ? y : 0,
-    );
-  }
   private projectScroll(node: CanvasNode, dx: number, dy: number): void {
     if (node.disposed || !node.visible) return;
-    const b = this.baseBounds.get(node);
-    if (!b) return;
+    const b = node.layoutBounds;
     this.projectionVisits++;
     const x = b.x - dx + node.presentation.offsetX,
       y = b.y - dy + node.presentation.offsetY;

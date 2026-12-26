@@ -10,7 +10,6 @@ const input = ComponentPhase.Input,
 /** Membership is fixed until the next step. Actors own the captured components
  * and recheck membership, disposal and enabled state before invoking them. */
 export class UpdateRoster {
-  private readonly participants: Actor[] = [];
   private readonly phases: Record<ComponentPhase, Actor[]> = {
     [input]: [],
     [update]: [],
@@ -20,14 +19,9 @@ export class UpdateRoster {
   constructor(members: Iterable<Actor>) {
     for (const actor of members) {
       if (!actor.hasUpdates) continue;
-      this.participants.push(actor);
       for (const phase of phases)
         if (actor.hasUpdatesIn(phase)) this.phases[phase].push(actor);
     }
-  }
-
-  capture(): void {
-    for (const actor of this.participants) actor.beginStep();
   }
 
   run(context: UpdateContext): void {

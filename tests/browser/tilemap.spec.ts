@@ -296,9 +296,13 @@ for (const fallback of [false, true])
       );
       expect(start).toBe("explorer");
       await page.keyboard.down("KeyD");
-      await expect
-        .poll(() => page.evaluate(() => window.tilemapDemo.game.camera.x))
-        .toBeGreaterThan(5);
+      // Observe the threshold in the page on animation frames. Cross-process
+      // polling can skip the entire interval after a slow software-rendered frame.
+      await page.waitForFunction(
+        () => window.tilemapDemo.game.camera.x > 5,
+        undefined,
+        { timeout: 10_000 },
+      );
       // Keep a physical movement key held across a real sample DOM action.
       const beforeClick = await page.evaluate(
         () =>

@@ -104,3 +104,36 @@ it("keeps phase membership stable through passive edits and additions to an exis
   expect(run).toHaveBeenCalledTimes(6);
   engine.dispose();
 });
+
+it("captures changed plans and eligibility once without rescanning stable Actors", () => {
+  const engine = new Engine(),
+    scene = engine.scene;
+  const first = scene.add(new Actor());
+  const later = scene.add(new Actor({ enabled: false }));
+  const capture = vi.spyOn(later, "beginStep");
+  const run = vi.fn();
+  first.add(
+    new Task(ComponentPhase.Input, () => {
+      if (!later.disposed) later.enabled = true;
+    }),
+  );
+  later.add(new Task(ComponentPhase.Update, run));
+  engine.step(0);
+  expect(run).not.toHaveBeenCalled();
+  engine.step(0);
+  engine.step(0);
+  expect(capture).toHaveBeenCalledTimes(2);
+  expect(run).toHaveBeenCalledTimes(2);
+  later.enabled = false;
+  later.add(new Task(ComponentPhase.Update, run));
+  engine.step(0);
+  expect(capture).toHaveBeenCalledTimes(3);
+  expect(run).toHaveBeenCalledTimes(2);
+  engine.step(0);
+  expect(run).toHaveBeenCalledTimes(4);
+  later.enabled = false;
+  later.dispose();
+  engine.step(0);
+  expect(capture).toHaveBeenCalledTimes(4);
+  engine.dispose();
+});

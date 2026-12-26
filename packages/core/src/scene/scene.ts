@@ -38,6 +38,7 @@ export class Scene {
   private nextId = 0;
   private updatesDirty = false;
   private scheduled: UpdateRoster | undefined;
+  private readonly pendingCaptures = new Set<Actor>();
   private readonly postUpdates = new Set<(seconds: number) => void>();
   private postPlan: readonly ((seconds: number) => void)[] = [];
   private version = 0;
@@ -146,6 +147,7 @@ export class Scene {
       });
     actor.attachTo(this, id);
     this.members.set(id, actor);
+    if (actor.hasUpdates) this.queueCapture(actor);
     this.membershipChanged(actor);
     return actor;
   }
@@ -163,9 +165,15 @@ export class Scene {
     )
       return false;
     this.members.delete(actor.id);
+    this.pendingCaptures.delete(actor);
     this.membershipChanged(actor);
     actor.destroyOwned();
     return true;
+  }
+  /** @internal Queue immutable plan references and step-start eligibility together.
+   * Changes during dispatch never overwrite the current step's captured state. */
+  queueCapture(actor: Actor): void {
+    this.pendingCaptures.add(actor);
   }
   /** @internal The public structural revision includes passive components. */
   touch(phasesChanged: boolean): void {
@@ -300,7 +308,10 @@ export class Scene {
       this.scheduled = new UpdateRoster(this.members.values());
       this.updatesDirty = false;
     }
-    this.scheduled?.capture();
+    if (this.pendingCaptures.size) {
+      for (const actor of this.pendingCaptures) actor.beginStep();
+      this.pendingCaptures.clear();
+    }
   }
   /** @internal */ step(context: UpdateContext): void {
     this.scheduled?.run(context);
@@ -329,6 +340,7 @@ export class Scene {
     this.inputScope = undefined;
     this.members.clear();
     this.components.clear();
+    this.pendingCaptures.clear();
     this.roster = [];
     this.touch(false);
     try {

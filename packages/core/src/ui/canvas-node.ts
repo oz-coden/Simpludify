@@ -252,6 +252,8 @@ export class CanvasNode implements LifetimeOwner {
     width: 0,
     height: 0,
   });
+  /** @internal Flex position before presentation and scroll offsets. */
+  layoutBounds: UIBounds = this.boundsValue;
   private offsetX = 0;
   private offsetY = 0;
   private maximumX = 0;

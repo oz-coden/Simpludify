@@ -317,3 +317,40 @@ it("batches local availability changes on overlapping controls without stale inp
   expect(ui.diagnostics.indexBuilds).toBe(1);
   scene.dispose();
 });
+
+it("takes base rectangles from Flex, projecting only offset branches after clamping", () => {
+  const scene = new Scene("reflow");
+  const child = button(0);
+  const panel = CanvasScroll([child, ...buttons(3)], {
+    width: 80,
+    height: 40,
+    shrink: 0,
+  });
+  const root = CanvasPanel([panel, ...buttons(120)]);
+  const ui = new CanvasUI(scene, root);
+  const flush = (w: number) => ui.layout(w, 500, measure);
+  flush(400);
+  expect(ui.diagnostics.projectionVisits).toBe(0);
+  expect(panel.maxScrollY).toBe(40);
+  panel.scrollTo(0, 40);
+  child.setPresentation({ offsetY: 3 });
+  panel.setStyle({ height: 60 });
+  flush(410);
+  expect(panel.scrollY).toBe(20);
+  expect(child.bounds.y).toBe(-17);
+  expect(ui.diagnostics.projectionVisits).toBe(5);
+  panel.setStyle({ scroll: "horizontal" });
+  flush(420);
+  expect(panel.maxScrollY).toBe(0);
+  expect(panel.scrollY).toBe(0);
+  expect(child.bounds.y).toBe(3);
+  const prior = ui.diagnostics.projectionVisits;
+  flush(430);
+  expect(ui.diagnostics.projectionVisits - prior).toBe(1);
+  expect(child.bounds.y).toBe(3);
+  child.setPresentation({ offsetY: 0 });
+  flush(430);
+  expect(child.bounds.y).toBe(0);
+  expect(ui.hitTest(1, 1)).toBe(child);
+  scene.dispose();
+});

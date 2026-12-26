@@ -56,8 +56,13 @@ try {
     CollisionResponse,
     Transform,
   } = await server.ssrLoadModule("/packages/core/src/index.ts");
-  let visits = 0;
+  let visits = 0,
+    captures = 0;
   class CountedActor extends Actor {
+    beginStep() {
+      captures++;
+      super.beginStep();
+    }
     updatePhase(phase, context) {
       visits++;
       super.updatePhase(phase, context);
@@ -84,10 +89,14 @@ try {
     }
     visits = 0;
     engine.step(0);
+    const dispatches = visits;
+    captures = 0;
+    const ms = sample(350, 120, () => engine.step(1 / 60));
     result.steps.push({
       phases,
-      dispatches: visits,
-      ms: sample(350, 120, () => engine.step(1 / 60)),
+      dispatches,
+      stableCaptures: captures / 470,
+      ms,
     });
     assert.equal(task.ticks, 471);
     engine.dispose();

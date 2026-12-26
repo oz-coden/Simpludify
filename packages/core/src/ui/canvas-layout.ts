@@ -50,7 +50,12 @@ export function layoutCanvas(
   width: number,
   height: number,
   measure: MeasureText,
-): { nodes: number; intrinsicVisits: number; constrainVisits: number } {
+): {
+  nodes: number;
+  intrinsicVisits: number;
+  constrainVisits: number;
+  projectionRoots: readonly CanvasNode[];
+} {
   finite(width);
   finite(height);
   let visited = 0,
@@ -308,6 +313,9 @@ export function layoutCanvas(
     }
     return lines;
   };
+  // Keep the unprojected rectangle where it is produced. Descendants of a
+  // moving ancestor will be projected together once scroll ranges are clamped.
+  const projectionRoots: CanvasNode[] = [];
   const arrange = (
     node: CanvasNode,
     x: number,
@@ -315,6 +323,7 @@ export function layoutCanvas(
     w: number,
     h: number,
     depth: number,
+    parentMoves: boolean,
   ) => {
     if (depth > 64)
       throw new EngineError(
@@ -329,6 +338,14 @@ export function layoutCanvas(
       width: finite(w),
       height: finite(h),
     });
+    node.layoutBounds = node.boundsValue;
+    const moves =
+      parentMoves ||
+      node.presentation.offsetX !== 0 ||
+      node.presentation.offsetY !== 0 ||
+      node.scrollX !== 0 ||
+      node.scrollY !== 0;
+    if (moves && !parentMoves) projectionRoots.push(node);
     if (node.kind !== "panel") return;
     const row = s.direction === "row",
       cw = Math.max(0, w - 2 * s.padding),
@@ -337,7 +354,9 @@ export function layoutCanvas(
       cross = row ? ch : cw;
     const lines = linesFor(node, cw, ch, depth);
     if (!s.wrap) (lines[0] as Line).cross = cross;
-    let lineOffset = 0;
+    let lineOffset = 0,
+      overflowX = 0,
+      overflowY = 0;
     for (const line of lines) {
       const left = Math.max(
         0,
@@ -376,11 +395,28 @@ export function layoutCanvas(
           row ? i.main : i.cross,
           row ? i.cross : i.main,
           depth + 1,
+          moves,
         );
+        if (s.scroll) {
+          const child = i.node.layoutBounds;
+          overflowX = Math.max(
+            overflowX,
+            child.x + child.width - x - w + s.padding,
+          );
+          overflowY = Math.max(
+            overflowY,
+            child.y + child.height - y - h + s.padding,
+          );
+        }
         offset += i.main + gap;
       }
       lineOffset += line.cross + s.gap;
     }
+    if (s.scroll || node.maxScrollX || node.maxScrollY)
+      node.setScrollRange(
+        s.scroll === "vertical" ? 0 : overflowX,
+        s.scroll === "horizontal" ? 0 : overflowY,
+      );
   };
   natural(root, 0);
   arrange(
@@ -393,8 +429,9 @@ export function layoutCanvas(
       limits(root, "Height", height),
     ),
     0,
+    false,
   );
-  return { nodes: visited, intrinsicVisits, constrainVisits };
+  return { nodes: visited, intrinsicVisits, constrainVisits, projectionRoots };
 }
 export function containsUI(box: UIBounds, x: number, y: number): boolean {
   return (
