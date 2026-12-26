@@ -1,11 +1,12 @@
 import {
+  type CanvasInvalidation,
   type CanvasNode,
   type CanvasUI,
   cleanupAll,
   defaultCanvasStyle,
   type PointerRouting,
 } from "@simpludify/core";
-import { resolveCanvasFrame } from "./canvas-frame";
+import { CanvasFrames } from "./canvas-frame";
 import { CanvasTextMeasure } from "./canvas-measure";
 import { CanvasMirror } from "./canvas-mirror";
 import { CanvasPaint, type CanvasPaintResources } from "./canvas-paint";
@@ -17,7 +18,11 @@ export class CanvasVisual implements CanvasPresentation {
   private readonly paint: CanvasPaint;
   private readonly mirror: CanvasMirror;
   private readonly subscriptions: Array<() => void> = [];
-  private dirty = true;
+  private readonly frames = new CanvasFrames();
+  private readonly changes = new Set<CanvasNode>();
+  private full = true;
+  private syncVisits = 0;
+  private fullSyncs = 0;
   private dead = false;
   private syncs = 0;
   constructor(
@@ -26,8 +31,12 @@ export class CanvasVisual implements CanvasPresentation {
     routing: PointerRouting,
     resources: CanvasPaintResources,
   ) {
-    const invalidate = () => {
-      this.dirty = true;
+    const invalidate = (change: CanvasInvalidation = { kind: "frame" }) => {
+      if (change.kind === "input") return;
+      if (!("node" in change)) {
+        this.full = true;
+        this.changes.clear();
+      } else if (!this.full) this.changes.add(change.node);
     };
     this.paint = new CanvasPaint(resources);
     this.mirror = new CanvasMirror(
@@ -53,11 +62,13 @@ export class CanvasVisual implements CanvasPresentation {
       ...this.paint.diagnostics,
       buttons: this.mirror.buttons,
       syncs: this.syncs,
+      syncVisits: this.syncVisits,
+      fullSyncs: this.fullSyncs,
       textMetrics: this.metrics.size,
     };
   }
   beforeResolutionChange(): void {
-    this.dirty = true;
+    this.full = true;
     this.paint.beforeResolutionChange();
   }
   focus(node: CanvasNode): void {
@@ -70,25 +81,40 @@ export class CanvasVisual implements CanvasPresentation {
       defaultCanvasStyle.fontFamily;
     if (this.metrics.defaultFont !== family) {
       this.metrics.defaultFont = family;
-      this.ui.invalidate(true);
+      this.ui.invalidate({ kind: "layout" });
     }
     const layout = this.ui.layout(width, height, this.metrics.measure);
-    if (!this.dirty && !layout) return;
-    this.dirty = false;
+    if (!this.full && !this.changes.size && !layout) return;
+    const changes =
+      this.full || !this.changes.size ? undefined : new Set(this.changes);
+    this.changes.clear();
+    this.full = false;
     try {
-      const frame = resolveCanvasFrame(this.ui, width, height, this.metrics);
-      this.metrics.prune(frame.boxes);
+      const frame = this.frames.resolve(
+        this.ui,
+        width,
+        height,
+        this.metrics,
+        changes,
+      );
+      if (!frame.partial) {
+        this.metrics.prune(frame.boxes);
+        this.fullSyncs++;
+      }
+      this.syncVisits += frame.boxes.size;
       this.paint.update(frame);
       this.mirror.update(frame);
       this.syncs++;
     } catch (error) {
-      this.dirty = true;
+      this.full = true;
       throw error;
     }
   }
   dispose(): void {
     if (this.dead) return;
     this.dead = true;
+    this.frames.clear();
+    this.changes.clear();
     cleanupAll(
       [
         ...this.subscriptions.splice(0),

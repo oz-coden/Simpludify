@@ -92,6 +92,8 @@ export class PixiRenderer implements WebRendererPort {
       visibleNodes = 0,
       buttons = 0,
       syncs = 0,
+      syncVisits = 0,
+      fullSyncs = 0,
       textMetrics = 0;
     for (const p of this.canvasPresentations) {
       const d = p.diagnostics;
@@ -99,6 +101,8 @@ export class PixiRenderer implements WebRendererPort {
       visibleNodes += d.visibleNodes;
       buttons += d.buttons;
       syncs += d.syncs;
+      syncVisits += d.syncVisits;
+      fullSyncs += d.fullSyncs;
       textMetrics += d.textMetrics;
     }
     return {
@@ -107,6 +111,8 @@ export class PixiRenderer implements WebRendererPort {
       visibleNodes,
       buttons,
       syncs,
+      syncVisits,
+      fullSyncs,
       textMetrics,
     };
   }

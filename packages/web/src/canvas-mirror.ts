@@ -1,4 +1,5 @@
 import {
+  CanvasBoundsIndex,
   type CanvasNode,
   type CanvasUI,
   cleanupAll,
@@ -60,6 +61,8 @@ export class CanvasMirror implements NativeControlHost {
   private readonly entries = new Map<CanvasNode, Entry>();
   private readonly events = new AbortController();
   private mounted = false;
+  private controlCount = 0;
+  private covers: CanvasBoundsIndex | undefined;
   private mirroredFocus: CanvasNode | undefined;
   constructor(
     private readonly ui: CanvasUI,
@@ -75,10 +78,7 @@ export class CanvasMirror implements NativeControlHost {
     this.element.setAttribute("aria-label", "Game controls");
   }
   get buttons(): number {
-    let count = 0;
-    for (const entry of this.entries.values())
-      if (entry.kind !== "label") count++;
-    return count;
+    return this.controlCount;
   }
   private mount(): void {
     const { signal } = this.events;
@@ -191,6 +191,12 @@ export class CanvasMirror implements NativeControlHost {
   }
   update(frame: CanvasFrame): void {
     if (!this.mounted) this.mount();
+    if (!frame.partial) {
+      const { covers } = frame;
+      this.covers = frame.hasEditors
+        ? new CanvasBoundsIndex(covers.length, (i) => covers[i])
+        : undefined;
+    }
     const buttons: HTMLElement[] = [];
     let restoreNativeFocus: CanvasNode | undefined;
     for (const box of frame.boxes.values()) {
@@ -204,12 +210,14 @@ export class CanvasMirror implements NativeControlHost {
       ) {
         if (document.activeElement === entry.element) restoreNativeFocus = node;
         this.entries.delete(node);
+        this.controlCount--;
         remove(entry);
         entry = undefined;
       }
       if (!entry) {
         entry = this.create(node);
         this.entries.set(node, entry);
+        if (entry.kind !== "label") this.controlCount++;
         this.element.append(entry.element);
       }
       buttons.push(entry.element);
@@ -231,14 +239,18 @@ export class CanvasMirror implements NativeControlHost {
           node,
           this.ui,
           clip,
-          frame.covers,
-          firstCover,
+          this.covers?.overlaps(node.bounds, firstCover) ?? [],
         );
+    }
+    if (frame.partial) {
+      this.syncFocus(undefined);
+      return;
     }
     const removed: Array<() => void> = [];
     for (const [node, entry] of this.entries)
       if (!frame.boxes.has(node)) {
         this.entries.delete(node);
+        if (entry.kind !== "label") this.controlCount--;
         removed.push(() => remove(entry));
       }
     cleanupAll(removed, "Canvas mirror removal failed");
@@ -279,6 +291,8 @@ export class CanvasMirror implements NativeControlHost {
   dispose(): void {
     const entries = [...this.entries.values()];
     this.entries.clear();
+    this.covers = undefined;
+    this.controlCount = 0;
     cleanupAll(
       [
         () => this.events.abort(),

@@ -4,18 +4,15 @@ import {
   Lifetime,
   type LifetimeOwner,
 } from "../foundation/lifetime";
+import { CanvasIndex, clipPath } from "./canvas-index";
 import {
   containsUI,
   intersectUI,
   layoutCanvas,
   type MeasureText,
 } from "./canvas-layout";
-import type { CanvasNode, UIBounds } from "./canvas-node";
-import {
-  type CanvasScrollbar,
-  canvasScrollbars,
-  scrollbarContains,
-} from "./scrollbar";
+import type { CanvasInvalidation, CanvasNode, UIBounds } from "./canvas-node";
+import type { CanvasScrollbar } from "./scrollbar";
 export interface CanvasUIOptions {
   /** Host CSS pixels per UI unit, independent of Camera and DPR. Default 1. */ scale?: number;
 }
@@ -26,20 +23,27 @@ export class CanvasUI implements LifetimeOwner {
   private factor: number;
   private dirty = true;
   private measure: MeasureText | undefined;
-  private projectionDirty = true;
+  private readonly projectionRoots = new Set<CanvasNode>();
+  private projectionVisits = 0;
+  private index: CanvasIndex | undefined;
+  private readonly work = {
+    indexBuilds: 0,
+    indexVisits: 0,
+    hitVisits: 0,
+    focusVisits: 0,
+  };
   private readonly baseBounds = new WeakMap<CanvasNode, UIBounds>();
   private readonly moving = new Set<CanvasNode>();
   private projections = 0;
   private width = -1;
   private height = -1;
-  private readonly listeners = new Set<() => void>();
+  private readonly listeners = new Set<(change: CanvasInvalidation) => void>();
   private removeScene: (() => void) | undefined;
   private visits = 0;
   private layouts = 0;
   private intrinsicVisits = 0;
   private constrainVisits = 0;
   private hits = 0;
-  private hitVisits = 0;
   private nodes = 0;
   private errors: (error: unknown) => void = () => {};
   constructor(
@@ -74,7 +78,7 @@ export class CanvasUI implements LifetimeOwner {
     if (next !== this.factor) {
       this.stopMotion();
       this.factor = next;
-      this.invalidate(true);
+      this.invalidate({ kind: "layout" });
     }
   }
   get diagnostics() {
@@ -87,7 +91,8 @@ export class CanvasUI implements LifetimeOwner {
       constrainVisits: this.constrainVisits,
       nodes: this.nodes,
       hitTests: this.hits,
-      hitVisits: this.hitVisits,
+      projectionVisits: this.projectionVisits,
+      ...this.work,
       subscriptions: this.listeners.size,
     };
   }
@@ -104,7 +109,9 @@ export class CanvasUI implements LifetimeOwner {
       /* Observers cannot block release. */
     }
   }
-  /** @internal */ subscribe(listener: () => void): () => void {
+  /** @internal */ subscribe(
+    listener: (change: CanvasInvalidation) => void,
+  ): () => void {
     if (this.disposed)
       throw new EngineError("OWNER_DISPOSED", "UI has been disposed");
     this.listeners.add(listener);
@@ -119,7 +126,7 @@ export class CanvasUI implements LifetimeOwner {
   focus(node?: CanvasNode): void {
     if (this.disposed)
       throw new EngineError("OWNER_DISPOSED", "UI has been disposed");
-    this.syncFocusLayout();
+    if (node) this.syncFocusLayout();
     if (node && !this.canFocus(node))
       throw new EngineError(
         "UI_OWNERSHIP",
@@ -145,25 +152,23 @@ export class CanvasUI implements LifetimeOwner {
   /** Ordered traversal, including offscreen controls. Undefined leaves focus at the boundary. */
   focusNext(reverse = false): CanvasNode | undefined {
     this.syncFocusLayout();
-    const order: CanvasNode[] = [];
-    this.walk((node) => {
-      if (this.canFocus(node)) order.push(node);
-    });
-    const index = this.focusNode ? order.indexOf(this.focusNode) : -1;
-    const node =
-      order[
-        index < 0
-          ? reverse
-            ? order.length - 1
-            : 0
-          : index + (reverse ? -1 : 1)
-      ];
+    if (this.disposed || !this.measure) return undefined;
+    const node = this.ordered().next(this.focusNode, reverse, (item) =>
+      this.canFocus(item),
+    );
     if (node) this.focus(node);
     return node;
   }
+  private ordered(): CanvasIndex {
+    if (!this.index) {
+      this.index = new CanvasIndex(this.root, this.work);
+      this.work.indexBuilds++;
+    }
+    return this.index;
+  }
   /** Reuse the Host's last metrics after a dynamic form/list mutation. */
   private syncFocusLayout(): void {
-    if (this.measure && (this.dirty || this.projectionDirty))
+    if (this.measure && (this.dirty || this.projectionRoots.size))
       this.layout(this.width, this.height, this.measure);
   }
   /** Project scroll reveal before testing clips; static clipped controls must not trap Tab. */
@@ -236,11 +241,6 @@ export class CanvasUI implements LifetimeOwner {
     for (const node of targets) if (node.scrollBy(dx, dy)) return true;
     return false;
   }
-  /** @internal Offset-only invalidation; Flex/text measurements remain cached. */
-  scrollChanged(_node: CanvasNode): void {
-    this.projectionDirty = true;
-    this.invalidate();
-  }
   /** @internal Maintain only live animated nodes, never a per-frame scan of the tree. */
   motionChanged(node: CanvasNode, active: boolean): void {
     if (active) this.moving.add(node);
@@ -272,8 +272,14 @@ export class CanvasUI implements LifetimeOwner {
       node.advanceScroll(seconds);
     }
   }
-  /** @internal */ invalidate(layout = false): void {
+  /** @internal */ invalidate(change: CanvasInvalidation): void {
     if (this.disposed) return;
+    if (change.kind === "layout") {
+      this.dirty = true;
+      this.index = undefined;
+      this.projectionRoots.clear();
+    } else if (change.kind === "project" && !this.dirty)
+      this.projectionRoots.add(change.node);
     if (
       this.focusNode &&
       (this.focusNode.ui !== this || !this.focusNode.available)
@@ -284,8 +290,10 @@ export class CanvasUI implements LifetimeOwner {
         this.moving.delete(node);
         node.stopScroll();
       }
-    if (layout) this.dirty = true;
-    cleanupAll([...this.listeners], "UI invalidation failed");
+    cleanupAll(
+      Array.from(this.listeners, (listener) => () => listener(change)),
+      "UI invalidation failed",
+    );
   }
   /** @internal Rendering supplies exact text metrics; unchanged frames do no layout. */
   layout(width: number, height: number, measure: MeasureText): boolean {
@@ -293,8 +301,9 @@ export class CanvasUI implements LifetimeOwner {
     this.measure = measure;
     const geometry =
       this.dirty || this.width !== width || this.height !== height;
-    if (!geometry && !this.projectionDirty) return false;
+    if (!geometry && !this.projectionRoots.size) return false;
     if (geometry) {
+      this.index = undefined;
       const visits = layoutCanvas(
         this.root,
         width / this.factor,
@@ -304,17 +313,30 @@ export class CanvasUI implements LifetimeOwner {
       this.captureLayout(this.root);
       this.width = width;
       this.height = height;
+      this.projectScroll(this.root, 0, 0);
       this.dirty = false;
       this.layouts++;
       this.visits += visits.nodes;
       this.intrinsicVisits += visits.intrinsicVisits;
       this.constrainVisits += visits.constrainVisits;
       this.nodes = visits.nodes;
+    } else {
+      for (const node of rootsOf(this.projectionRoots)) {
+        const ancestors: CanvasNode[] = [];
+        for (let p = node.parent; p; p = p.parent) ancestors.push(p);
+        let dx = 0,
+          dy = 0;
+        for (const p of ancestors.reverse()) {
+          dx = dx + p.scrollX - p.presentation.offsetX;
+          dy = dy + p.scrollY - p.presentation.offsetY;
+        }
+        this.projectScroll(node, dx, dy);
+        this.index?.refit(node);
+      }
     }
-    this.projectScroll(this.root, 0, 0);
-    this.projectionDirty = false;
+    this.projectionRoots.clear();
     this.projections++;
-    if (geometry) this.invalidate();
+    if (geometry) this.invalidate({ kind: "frame" });
     return true;
   }
   private captureLayout(node: CanvasNode): void {
@@ -353,6 +375,7 @@ export class CanvasUI implements LifetimeOwner {
     if (node.disposed || !node.visible) return;
     const b = this.baseBounds.get(node);
     if (!b) return;
+    this.projectionVisits++;
     const x = b.x - dx + node.presentation.offsetX,
       y = b.y - dy + node.presentation.offsetY;
     if (!Number.isFinite(x) || !Number.isFinite(y))
@@ -410,6 +433,7 @@ export class CanvasUI implements LifetimeOwner {
   walk(
     visit: (node: CanvasNode, clip: UIBounds) => void,
     after?: (node: CanvasNode, clip: UIBounds) => void,
+    changes?: ReadonlySet<CanvasNode>,
   ): void {
     if (this.disposed) return;
     const walk = (node: CanvasNode, clip: UIBounds) => {
@@ -422,12 +446,18 @@ export class CanvasUI implements LifetimeOwner {
       for (const child of node.children) walk(child, c);
       after?.(node, c);
     };
-    walk(this.root, {
+    const viewport = {
       x: 0,
       y: 0,
       width: Math.max(0, this.width / this.factor),
       height: Math.max(0, this.height / this.factor),
-    });
+    };
+    if (!changes) walk(this.root, viewport);
+    else
+      for (const root of rootsOf(changes)) {
+        if (root.ui !== this) continue;
+        walk(root, root.parent ? clipPath(root.parent, viewport) : viewport);
+      }
   }
   /** Scroll keyboard commands remain scoped to the focused native/portable control. */
   scrollKey(node: CanvasNode, code: string): boolean {
@@ -463,39 +493,14 @@ export class CanvasUI implements LifetimeOwner {
   /** One ordered hit pass covers content and post-subtree overlay bars. */
   pick(x: number, y: number): { node?: CanvasNode; bar?: CanvasScrollbar } {
     this.hits++;
-    let result: { node?: CanvasNode; bar?: CanvasScrollbar } = {};
-    const walk = (node: CanvasNode, clip: UIBounds) => {
-      this.hitVisits++;
-      if (
-        node.disposed ||
-        !node.visible ||
-        !node.enabled ||
-        node.busy ||
-        node.presentation.opacity === 0 ||
-        node.style.pointerEvents === "none" ||
-        !containsUI(clip, x, y)
-      )
-        return;
-      const c =
-        node.style.clip || node.style.scroll
-          ? intersectUI(clip, node.bounds)
-          : clip;
-      if (!containsUI(c, x, y)) return;
-      if (node.style.pointerEvents === "auto" && containsUI(node.bounds, x, y))
-        result = { node };
-      for (const child of node.children) walk(child, c);
-      for (const bar of canvasScrollbars(node))
-        if (scrollbarContains(bar, x, y, this.factor, c))
-          result = { node, bar };
+    const viewport = {
+      x: 0,
+      y: 0,
+      width: this.width / this.factor,
+      height: this.height / this.factor,
     };
-    if (!this.disposed)
-      walk(this.root, {
-        x: 0,
-        y: 0,
-        width: Math.max(0, this.width / this.factor),
-        height: Math.max(0, this.height / this.factor),
-      });
-    return result;
+    if (this.disposed || !containsUI(viewport, x, y)) return {};
+    return this.ordered().pick(x, y, this.factor, viewport) ?? {};
   }
   dispose(): void {
     if (this.disposed) return;
@@ -510,6 +515,8 @@ export class CanvasUI implements LifetimeOwner {
         () => this.root.dispose(),
         () => this.removeScene?.(),
         () => {
+          this.index = undefined;
+          this.projectionRoots.clear();
           this.listeners.clear();
           this.removeScene = undefined;
           this.nodes = 0;
@@ -519,5 +526,14 @@ export class CanvasUI implements LifetimeOwner {
       ],
       "Canvas UI cleanup failed",
     );
+  }
+}
+
+/** Nested changes are visited once, from their outermost changed ancestor. */
+function* rootsOf(nodes: ReadonlySet<CanvasNode>) {
+  for (const node of nodes) {
+    let p = node.parent;
+    while (p?.visible && !nodes.has(p)) p = p.parent;
+    if (!p) yield node;
   }
 }

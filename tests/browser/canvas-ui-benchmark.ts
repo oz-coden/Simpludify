@@ -149,6 +149,8 @@ export async function browserWorkload(count: number) {
     game.setViewport();
     draw.push(performance.now() - start);
   }
+  const beforeSync = renderer.canvasDiagnostics;
+  let coldGestureMs = 0;
   const beforeDeliveries = game.pointerDiagnostics.deliveries;
   const beforePointer = ui.diagnostics,
     button = buttons[0];
@@ -173,7 +175,9 @@ export async function browserWorkload(count: number) {
     for (let j = 0; j < 5; j++)
       window.dispatchEvent(new PointerEvent("pointermove", p));
     window.dispatchEvent(new PointerEvent("pointerup", { ...p, buttons: 0 }));
-    if (i >= 10) pointer.push(performance.now() - start);
+    const elapsed = performance.now() - start;
+    if (i === 0) coldGestureMs = elapsed;
+    if (i >= 10) pointer.push(elapsed);
   }
   if (game.pointerDiagnostics.deliveries - beforeDeliveries !== 30 * 8)
     throw Error("Synthetic benchmark did not route all pointer events");
@@ -218,6 +222,12 @@ export async function browserWorkload(count: number) {
     idleExtraSyncs,
     syncs,
     counts,
+    coldGestureMs,
+    gestureIndexBuilds: afterPointer.indexBuilds - beforePointer.indexBuilds,
+    gestureIndexVisits: afterPointer.indexVisits - beforePointer.indexVisits,
+    gestureFullSyncs: counts.fullSyncs - beforeSync.fullSyncs,
+    gestureSyncVisits: counts.syncVisits - beforeSync.syncVisits,
+    gestureSyncs: counts.syncs - beforeSync.syncs,
     candidatesPerGesture:
       (afterPointer.hitVisits - beforePointer.hitVisits) / 30,
     hitTestsPerGesture: (afterPointer.hitTests - beforePointer.hitTests) / 30,

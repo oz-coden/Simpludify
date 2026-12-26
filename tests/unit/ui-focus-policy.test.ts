@@ -181,5 +181,5 @@ it("ignores presentation invalidation while disposal callbacks release a focused
   expect(() => scene.dispose()).not.toThrow();
   expect(ui.focusedNode).toBeUndefined();
   expect(ui.diagnostics.nodes).toBe(0);
-  expect(() => ui.invalidate(true)).not.toThrow();
+  expect(() => ui.invalidate({ kind: "layout" })).not.toThrow();
 });

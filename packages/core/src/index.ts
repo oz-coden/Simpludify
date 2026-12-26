@@ -58,6 +58,7 @@ export * from "./runtime/replay";
 export * from "./scene/actor";
 export * from "./scene/component";
 export * from "./scene/scene";
+export { CanvasBoundsIndex } from "./ui/canvas-bounds-index";
 export * from "./ui/canvas-control";
 export * from "./ui/canvas-editor";
 export * from "./ui/canvas-input";

@@ -2,16 +2,6 @@ import {
   Cancellation,
   type CancellationSignal,
 } from "../foundation/cancellation";
-import type { CanvasActivation, CanvasControlPort } from "./canvas-control";
-export interface CanvasNodeOwner {
-  readonly disposed: boolean;
-  readonly scene?: LifetimeOwner;
-  invalidate(layout?: boolean): void;
-  report(error: unknown): void;
-  scrollChanged(node: CanvasNode): void;
-  motionChanged(node: CanvasNode, active: boolean): void;
-}
-
 import { EngineError } from "../foundation/diagnostics";
 import { EventBus } from "../foundation/events";
 import {
@@ -19,6 +9,21 @@ import {
   Lifetime,
   type LifetimeOwner,
 } from "../foundation/lifetime";
+import type { CanvasActivation, CanvasControlPort } from "./canvas-control";
+
+/** @internal A local paint, a moved subtree, or a change to Flex geometry. */
+export type CanvasMutation = "paint" | "project" | "layout";
+/** @internal A no-op scroll command still needs to cancel active captures. */
+export type CanvasInvalidation =
+  | { readonly kind: "input" | "layout" | "frame" }
+  | { readonly kind: "paint" | "project"; readonly node: CanvasNode };
+export interface CanvasNodeOwner {
+  readonly disposed: boolean;
+  readonly scene?: LifetimeOwner;
+  invalidate(change: CanvasInvalidation): void;
+  report(error: unknown): void;
+  motionChanged(node: CanvasNode, active: boolean): void;
+}
 
 export type UISize = number | `${number}%`;
 export type UIAlign = "start" | "center" | "end" | "stretch";
@@ -226,6 +231,7 @@ export class CanvasNode implements LifetimeOwner {
   readonly signal: CancellationSignal;
   private readonly abort = new Cancellation();
   private list: readonly CanvasNode[] = Object.freeze([]);
+  private pendingDisposal = false;
   private parentNode: CanvasNode | undefined;
   /** @internal Only a root can be claimed by a Scene UI. */ owner:
     | CanvasNodeOwner
@@ -280,7 +286,7 @@ export class CanvasNode implements LifetimeOwner {
     this.command++;
     this.stopScroll();
     const changed = this.setScrollPosition(x, y);
-    if (!changed) this.ui?.invalidate();
+    if (!changed) this.ui?.invalidate({ kind: "input" });
     return changed;
   }
   scrollBy(x: number, y: number): boolean {
@@ -302,7 +308,7 @@ export class CanvasNode implements LifetimeOwner {
     if (nx === this.offsetX && ny === this.offsetY) return false;
     this.offsetX = nx;
     this.offsetY = ny;
-    this.ui?.scrollChanged(this);
+    this.ui?.invalidate({ kind: "project", node: this });
     return true;
   }
   /** @internal UI units/second. Exponential decay rate 8/s, cutoff 10, cap 3000. */
@@ -428,7 +434,7 @@ export class CanvasNode implements LifetimeOwner {
       next.offsetY !== this.presentationValue.offsetY;
     if (!moved && next.opacity === this.presentationValue.opacity) return;
     this.presentationValue = Object.freeze(next);
-    this.changed(false, moved);
+    this.changed(moved ? "project" : "paint");
   }
   /** @internal Scoped adapter observations; not a second input/event system. */
   observeMutation(callback: () => void): () => void {
@@ -440,7 +446,7 @@ export class CanvasNode implements LifetimeOwner {
     };
   }
   get disposed(): boolean {
-    return this.lifetime.disposed;
+    return this.pendingDisposal || this.lifetime.disposed;
   }
   get parent(): CanvasNode | undefined {
     return this.parentNode;
@@ -510,6 +516,7 @@ export class CanvasNode implements LifetimeOwner {
     return true;
   }
   onDispose(callback: () => void): () => void {
+    this.assertAlive();
     return this.lifetime.onDispose(callback);
   }
   private assertAlive(): void {
@@ -524,7 +531,7 @@ export class CanvasNode implements LifetimeOwner {
     if (!value) this.stopScroll();
     if (key === "visible") this.shown = value;
     else this.active = value;
-    this.changed(key === "visible");
+    this.changed(key === "visible" ? "layout" : "paint");
   }
   setStyle(value: CanvasStyle): void {
     this.assertAlive();
@@ -566,7 +573,7 @@ export class CanvasNode implements LifetimeOwner {
     if (next.scroll !== this.config.scroll || !next.inertia || !next.dragScroll)
       this.stopScroll();
     this.config = next;
-    this.changed(layout);
+    this.changed(layout ? "layout" : "paint");
   }
   setText(text: string): void {
     this.assertAlive();
@@ -574,7 +581,13 @@ export class CanvasNode implements LifetimeOwner {
       throw new EngineError("INVALID_UI", "UI text must be a string");
     if (text === this.captionValue) return;
     this.captionValue = text;
-    this.changed(true);
+    // Flex never reads a leaf's text when both dimensions are explicit UI units.
+    this.changed(
+      typeof this.config.width !== "number" ||
+        typeof this.config.height !== "number"
+        ? "layout"
+        : "paint",
+    );
   }
   /** Appending claims and eventually disposes children; nodes cannot belong to two trees. */
   add(...nodes: CanvasNode[]): this {
@@ -595,7 +608,7 @@ export class CanvasNode implements LifetimeOwner {
     }
     for (const node of nodes) node.parentNode = this;
     this.list = Object.freeze([...this.list, ...nodes]);
-    this.changed(true);
+    this.changed("layout");
     return this;
   }
   /** Reorder an existing child without disposal, subscriptions or identity changes. */
@@ -615,14 +628,26 @@ export class CanvasNode implements LifetimeOwner {
     const next = this.list.filter((n) => n !== node);
     next.splice(index, 0, node);
     this.list = Object.freeze(next);
-    this.changed(true);
+    this.changed("layout");
     return this;
   }
   /** Dispose every child, continuing even when cleanup handlers throw. */
   clear(): void {
     this.assertAlive();
+    const children = this.list;
+    if (!children.length) return;
+    // Detach the whole snapshot before callbacks. A callback may add new children,
+    // but cannot reclaim a sibling whose disposal is already scheduled.
+    this.list = Object.freeze([]);
+    for (const child of children) {
+      child.parentNode = undefined;
+      child.pendingDisposal = true;
+    }
     cleanupAll(
-      this.list.map((node) => () => node.dispose()),
+      [
+        () => this.changed("layout"),
+        ...children.map((node) => () => node.dispose()),
+      ],
       "UI children cleanup failed",
     );
   }
@@ -632,12 +657,10 @@ export class CanvasNode implements LifetimeOwner {
     node.dispose();
     return true;
   }
-  /** @internal */ changed(layout = false, projection = false): void {
+  /** @internal */ changed(kind: CanvasMutation = "paint"): void {
     this.paintRevision++;
-    const invalidate = () => {
-      if (projection) this.ui?.scrollChanged(this);
-      else this.ui?.invalidate(layout);
-    };
+    const invalidate = () =>
+      this.ui?.invalidate(kind === "layout" ? { kind } : { kind, node: this });
     if (this.mutationObservers?.size)
       cleanupAll(
         [invalidate, ...this.mutationObservers],
@@ -681,22 +704,23 @@ export class CanvasNode implements LifetimeOwner {
     }
   }
   dispose(): void {
-    if (this.disposed) return;
+    if (this.lifetime.disposed) return;
     const ui = this.ui;
     this.stopScroll();
     const children = this.list;
     this.list = Object.freeze([]);
     if (this.parentNode) {
-      this.parentNode.list = Object.freeze(
-        this.parentNode.list.filter((n) => n !== this),
-      );
+      if (this.parentNode.list.length)
+        this.parentNode.list = Object.freeze(
+          this.parentNode.list.filter((n) => n !== this),
+        );
       this.parentNode = undefined;
     }
     cleanupAll(
       [
         () => this.lifetime.dispose(),
         () => this.abort.cancel(),
-        () => ui?.invalidate(true),
+        () => ui?.invalidate({ kind: "layout" }),
         () => this.setHeld(false),
         ...children.map((n) => () => n.dispose()),
         () => this.events.dispose(),

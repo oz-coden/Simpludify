@@ -85,9 +85,9 @@ Tab/Shift-Tab reveals focused content. Arrow keys, PageUp/PageDown, Home and End
 
 ## Layout and rendering cost
 
-Offset changes invalidate **projection**, not Flex. Unscrolled frozen layout boxes are retained weakly; a flush projects new bounds from current ancestor offsets without measuring text or resolving sizes. Structure/text/font/size/scale changes still use full layout. Frozen public bounds, focus reveal, masks, native mirrors and hit tests share those projected coordinates.
+Offset changes invalidate **projection** for the changed subtree. Each flush starts at the outermost changed ancestors, applies accumulated offsets to the original layout boxes and refits the corresponding index ranges. Siblings outside those subtrees keep their bounds. Structure, intrinsic text, font, size and scale changes still use full layout. Frozen public bounds, focus reveal, masks, native mirrors and hit tests share those projected coordinates.
 
-The renderer caches paint/style and mask signatures separately from translation. Moving content does not rebuild its background geometry or TextStyle, and unchanged clips do not rebuild masks. Bars redraw when their geometry/appearance changes. Projection/presentation traversal still visits the tree; this is not virtualization or an O(1) rendering guarantee.
+The renderer caches paint/style and mask signatures separately from translation. Moving content does not rebuild its background geometry or TextStyle, and unchanged clips do not rebuild masks. Bars redraw when their geometry/appearance changes. Every descendant of a moving scroller still receives coordinates, including offscreen items. A root scroller therefore retains full projection cost. A change to editor occlusion, scrollbar layers or cache eligibility can also trigger a complete Web sync.
 
 See [scroll measurements](../../benchmarks/scroll-performance.md) for exact workloads and limitations. `diagnostics.layouts`, `scrollProjections` and `activeMomentum` distinguish layout, position flushes and active animation.
 

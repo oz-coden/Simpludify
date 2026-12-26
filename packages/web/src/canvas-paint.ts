@@ -31,16 +31,14 @@ interface Entry {
 export class CanvasPaint {
   readonly display = new Container();
   private readonly entries = new Map<CanvasNode, Entry>();
+  private visibleNodes = 0;
   private cacheResolution: number | undefined;
   constructor(private readonly resources: CanvasPaintResources) {
     this.display.eventMode = "none";
     this.display.zIndex = 1;
   }
   get diagnostics() {
-    let visibleNodes = 0;
-    for (const entry of this.entries.values())
-      if (entry.display.visible) visibleNodes++;
-    return { nodes: this.entries.size, visibleNodes };
+    return { nodes: this.entries.size, visibleNodes: this.visibleNodes };
   }
   private clearCache(): void {
     if (this.cacheResolution === undefined) return;
@@ -59,6 +57,7 @@ export class CanvasPaint {
     const display = new Container(),
       background = new Graphics(),
       mask = new Graphics();
+    display.visible = false;
     display.addChild(background);
     this.display.addChild(display, mask);
     mask.renderable = false;
@@ -75,20 +74,31 @@ export class CanvasPaint {
     let order = 0;
     for (const layer of frame.layers) {
       if (layer.kind === "bars") {
-        this.drawBars(layer, order++);
+        this.drawBars(layer, frame.partial ? undefined : order++);
       } else {
         const entry = this.entries.get(layer.node) ?? this.create(layer.node);
-        this.display.setChildIndex(entry.display, order++);
-        this.display.setChildIndex(entry.mask, order++);
+        if (!frame.partial) {
+          if (this.display.children[order] !== entry.display)
+            this.display.setChildIndex(entry.display, order);
+          order++;
+          if (this.display.children[order] !== entry.mask)
+            this.display.setChildIndex(entry.mask, order);
+          order++;
+        }
         if (entry.scrollbar) entry.scrollbar.visible = false;
         if (entry.signature === layer.signature) continue;
         this.drawNode(entry, layer);
         entry.signature = layer.signature;
       }
     }
+    if (frame.partial) {
+      if (this.cacheResolution !== undefined) this.display.updateCacheTexture();
+      return;
+    }
     const removed: Array<() => void> = [];
     for (const [node, entry] of this.entries)
       if (!frame.boxes.has(node)) {
+        if (entry.display.visible) this.visibleNodes--;
         this.entries.delete(node);
         removed.push(() => this.releaseEntry(entry));
       }
@@ -115,6 +125,8 @@ export class CanvasPaint {
     const { node, clip, visible, clipped, enabled, fontFamily } = box;
     const b = node.bounds;
     entry.display.position.set(b.x, b.y);
+    if (entry.display.visible !== visible)
+      this.visibleNodes += visible ? 1 : -1;
     entry.display.visible = visible;
     entry.display.alpha = box.opacity;
     entry.display.mask = clipped ? entry.mask : null;
@@ -256,7 +268,7 @@ export class CanvasPaint {
     }
   }
 
-  private drawBars({ box, bars }: CanvasBars, order: number): void {
+  private drawBars({ box, bars }: CanvasBars, order?: number): void {
     const { node, clip } = box;
     const entry = this.entries.get(node);
     if (!entry) return;
@@ -267,7 +279,8 @@ export class CanvasPaint {
     }
     const display = entry.scrollbar;
     if (!display) return;
-    this.display.setChildIndex(display, order);
+    if (order !== undefined && this.display.children[order] !== display)
+      this.display.setChildIndex(display, order);
 
     display.visible = box.visible;
     display.mask = entry.display.mask;
@@ -340,6 +353,7 @@ export class CanvasPaint {
   dispose(): void {
     const entries = [...this.entries.values()];
     this.entries.clear();
+    this.visibleNodes = 0;
     cleanupAll(
       [
         ...entries.map((e) => () => this.releaseEntry(e)),

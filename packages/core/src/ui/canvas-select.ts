@@ -1,7 +1,7 @@
 import { EngineError } from "../foundation/diagnostics";
 import type { CanvasActivation, CanvasControlModel } from "./canvas-control";
 import { CanvasInputNode } from "./canvas-input";
-import type { CanvasStyle } from "./canvas-node";
+import type { CanvasMutation, CanvasStyle } from "./canvas-node";
 import {
   type CanvasNativeControl,
   type CanvasNativeSession,
@@ -155,9 +155,9 @@ export class CanvasSelectNode<T> extends CanvasInputNode<T | undefined> {
     this.session = session;
     return session;
   }
-  override changed(layout = false): void {
+  override changed(kind: CanvasMutation = "paint"): void {
     if (!this.available) this.session?.cancel();
-    super.changed(layout);
+    super.changed(kind);
   }
 }
 export function CanvasSelect<T>(

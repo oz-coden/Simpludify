@@ -49,6 +49,88 @@ for (const fallback of [false, true])
       await page.waitForFunction(() => !!window.demo);
     });
     test.afterEach(() => expect(errors).toEqual([]));
+    test("patches a single fixed-size control and a scrolled branch without visiting siblings", async ({
+      page,
+    }) => {
+      await boot(page);
+      const result = await page.evaluate(async (url) => {
+        const { CanvasButton, CanvasScroll, CanvasLabel } = (await import(
+          url
+        )) as typeof import("@simpludify/web");
+        const f = window.canvasProbe;
+        const child = CanvasButton("old", () => {}, {
+          background: 0x880000,
+          width: 150,
+          height: 52,
+          shrink: 0,
+        });
+        const list = CanvasScroll(
+          [child, CanvasLabel("more", { height: 200, shrink: 0 })],
+          { width: 170, height: 90, shrink: 0 },
+        );
+        f.root.root.clear();
+        f.root.root.add(
+          list,
+          ...Array.from({ length: 100 }, (_, i) =>
+            CanvasLabel(`extra ${i}`, { height: 16, width: 140, shrink: 0 }),
+          ),
+        );
+        f.step();
+        const initial = f.renderer.canvasDiagnostics,
+          layouts = f.root.diagnostics.layouts;
+        const oldButton = f.game.element.querySelector(
+          ".s-canvas-accessibility button",
+        );
+        child.setText("new");
+        child.setStyle({ background: 0x006600 });
+        f.step();
+        const pixel = f.pixel(child.bounds.x + 5, child.bounds.y + 6);
+        const changed = f.renderer.canvasDiagnostics;
+        list.scrollTo(0, 0);
+        f.step();
+        const afterCommand = f.renderer.canvasDiagnostics;
+        f.root.focus(child);
+        f.step();
+        const focused = f.renderer.canvasDiagnostics;
+        const active =
+          !!oldButton &&
+          document.activeElement === oldButton &&
+          oldButton.textContent === "new";
+        list.scrollBy(0, 12);
+        const before = f.root.diagnostics;
+        f.step();
+        const scrolled = f.renderer.canvasDiagnostics;
+        const out = {
+          pixel,
+          active,
+          total: initial.nodes,
+          layout: f.root.diagnostics.layouts - layouts,
+          full: scrolled.fullSyncs - initial.fullSyncs,
+          edit: changed.syncVisits - initial.syncVisits,
+          noop: afterCommand.syncVisits - changed.syncVisits,
+          focus: focused.syncVisits - afterCommand.syncVisits,
+          scroll: scrolled.syncVisits - focused.syncVisits,
+          projected:
+            f.root.diagnostics.projectionVisits - before.projectionVisits,
+          errors: f.errors,
+        };
+        f.game.dispose();
+        return out;
+      }, `/@fs/${process.cwd()}/packages/web/src/index.ts`);
+      expect(result).toEqual({
+        pixel: [0, 102, 0],
+        active: true,
+        total: 104,
+        layout: 0,
+        full: 0,
+        edit: 1,
+        noop: 0,
+        focus: 1,
+        scroll: 3,
+        projected: 3,
+        errors: [],
+      });
+    });
     test("culls fully clipped draws while preserving semantic text and focus reveal", async ({
       page,
     }) => {

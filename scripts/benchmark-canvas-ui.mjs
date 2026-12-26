@@ -100,12 +100,15 @@ try {
       inside: true,
     };
     const before = f.ui.diagnostics;
+    let coldGestureMs = 0;
     for (let i = 0; i < 110; i++) {
       const start = performance.now();
       f.routing.down(p);
       for (let j = 0; j < 5; j++) f.routing.move(p);
       f.routing.up(p);
-      if (i >= 10) pointer.push(performance.now() - start);
+      const elapsed = performance.now() - start;
+      if (i === 0) coldGestureMs = elapsed;
+      if (i >= 10) pointer.push(elapsed);
     }
     assert.equal(down, 110);
     const after = f.ui.diagnostics;
@@ -136,6 +139,10 @@ try {
       idleCallMs: summarize(staticCalls),
       singleTextEditAndLayoutMs: summarize(edit),
       gesture7InputEventsMs: summarize(pointer),
+      coldGestureMs,
+      gestureIndexBuilds: after.indexBuilds - before.indexBuilds,
+      gestureIndexVisits: after.indexVisits - before.indexVisits,
+      editLayouts: before.layouts - beforeStatic.layouts,
       gestureHitTests: (after.hitTests - before.hitTests) / 110,
       gestureHitVisits: (after.hitVisits - before.hitVisits) / 110,
       layoutCounters: after,

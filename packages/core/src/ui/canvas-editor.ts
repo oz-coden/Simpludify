@@ -3,7 +3,11 @@ import { defineEvent } from "../foundation/events";
 import type { LifetimeOwner } from "../foundation/lifetime";
 import type { CanvasActivation, CanvasControlModel } from "./canvas-control";
 import { CanvasInputNode } from "./canvas-input";
-import type { CanvasNodeKind, CanvasStyle } from "./canvas-node";
+import type {
+  CanvasMutation,
+  CanvasNodeKind,
+  CanvasStyle,
+} from "./canvas-node";
 import {
   type CanvasNativeControl,
   type CanvasNativeSession,
@@ -190,8 +194,8 @@ export abstract class CanvasTextEditorNode<T> extends CanvasInputNode<T> {
   cancel(): void {
     this.session?.cancel();
   }
-  override changed(layout = false): void {
+  override changed(kind: CanvasMutation = "paint"): void {
     if (!this.available) this.session?.cancel();
-    super.changed(layout);
+    super.changed(kind);
   }
 }

@@ -387,7 +387,7 @@ game.audio.group("music").volume = 0.6;
 
 [Tilemap](./specs/tilemap.md)は、マップごとに1つの既存Actor/TilemapLayer配置をラップするファサードです。Grid/行データをコピーし、型付けされたタイルID、set/fill、タイル／ワールド変換、平行移動、深度／可視性を公開します。Webはカリングされた増分可視セルレンダラーと共有シートリースを所有します。任意の[地形衝突](./specs/tilemap-collision.md)は、同じCollisionWorldをID既定値／セル上書きおよび専用のTileContactイベントと共に使用します。セルごとのActor/Componentは追加されません。
 
-Canvasパネルは、破棄を伴わない`move(child, finalIndex)`および集約クリーンアップを伴う`clear()`もサポートします。CanvasUIは論理フォーカスとスクロール境界を所有します。[Canvas契約](./specs/canvas-ui.md)および[Host境界](host-boundary.md)でスクロール範囲、厳密なテキストメトリクス、ネイティブAbortSignal互換性、移植可能なCancellationSignalを扱っています。
+Canvasパネルは、破棄を伴わない`move(child, finalIndex)`および集約クリーンアップを伴う`clear()`もサポートします。`clear()` は呼び出し時の子を一括で切り離してからクリーンアップを実行します。破棄待ちの子は再利用できません。コールバック内で新たに追加した子は残ります。CanvasUIは論理フォーカスとスクロール境界を所有します。[Canvas契約](./specs/canvas-ui.md)および[Host境界](host-boundary.md)でスクロール範囲、厳密なテキストメトリクス、ネイティブAbortSignal互換性、移植可能なCancellationSignalを扱っています。
 
 CanvasScrollはノードごとのdragScroll/inertia/scrollbar/dragThreshold、直接のつまみ操作、キーボードスクロールをサポートします。[スクロール契約](./specs/scrolling.md)で既定値、タイムスタンプ、Coreのadvance(seconds)、実行時変更、キャンセルを扱っています。オフセットのみの更新はFlexを繰り返さずにキャッシュされたレイアウトを投影します。
 

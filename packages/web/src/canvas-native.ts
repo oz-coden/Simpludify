@@ -347,21 +347,9 @@ export function clipNativeRegions(
   ui: CanvasUI,
   clip: UIBounds,
   covers: readonly UIBounds[],
-  firstCover: number,
 ): void {
   let regions: UIBounds[] = [intersectUI(node.bounds, clip)];
-  for (let i = firstCover; i < covers.length; i++) {
-    const cover = covers[i];
-    if (!cover) continue;
-    if (
-      cover.width <= 0 ||
-      cover.height <= 0 ||
-      cover.y >= node.bounds.y + node.bounds.height ||
-      cover.x >= node.bounds.x + node.bounds.width ||
-      cover.y + cover.height <= node.bounds.y ||
-      cover.x + cover.width <= node.bounds.x
-    )
-      continue;
+  for (const cover of covers) {
     const next: UIBounds[] = [];
     for (const region of regions) {
       const cut = intersectUI(region, cover);
