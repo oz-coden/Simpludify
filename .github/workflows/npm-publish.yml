@@ -76,7 +76,8 @@ jobs:
   publish:
     needs: validate
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # Up to six minutes of registry visibility checks per package, plus uploads.
+    timeout-minutes: 150
     permissions:
       contents: read
       id-token: write

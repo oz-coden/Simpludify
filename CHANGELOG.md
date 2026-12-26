@@ -8,9 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-### Modular SDK (0.4.0 development)
+## [0.4.0] - 2026-12-26
 
-- Core and Web target 0.4.0. The other 18 packages start at 0.1.0 and have independent versions. Each dependency specifies its exact required version.
+### Modular SDK
+
+- Core and Web are available at 0.4.0. The other 18 packages start at 0.1.0 and have independent versions. Each dependency specifies its exact required version.
 - Grid and Random are standalone packages. Catch `GridError` and `RandomError` for validation and disposal failures in those APIs. Existing diagnostic codes are preserved.
 - **Breaking** — Replay format 2 stores a simulation revision separately from the storage format. Playback rejects format 1 and incompatible simulation revisions. `ENGINE_VERSION` identifies Core and no longer controls playback.
 - Split simulation, UI, input routing, rendering data, terrain, collisions and host services into [independent packages](docs/en/specs/packages.md). Core and Web provide convenience entry points.

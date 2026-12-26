@@ -1,8 +1,8 @@
 # APIリファレンス
 
-このリファレンスは[0.4.0 開発版の各パッケージ](specs/packages.md)を対象とします。公開済みのv0.3.0では、非推奨の `onError` を引き続き使えます。Assetのスコープ、Scene保持、構造化診断は[v0.2.0への移行ガイド](migrate-0.2.0.md)も参照してください。
+このリファレンスは[0.4.0 のパッケージ構成](specs/packages.md)を対象とします。v0.4.0 で `GameOptions.onError` を廃止しました。診断は起動前に `game.logger.subscribe()` で購読します。Assetのスコープ、Scene保持、構造化診断は[v0.2.0への移行ガイド](migrate-0.2.0.md)も参照してください。
 
-`@simpludify/core`はDOMに依存しません。[型安全なAction入力](./specs/action-input.md)で論理ボタン／軸、キー割り当て、入力元の合成、更新境界を定義します。`@simpludify/web`はCoreを再exportし、Game、PixiRenderer、ブラウザ入力、DOM UI、スコープ付き標準CSSを追加します。すべてのモードオブジェクトに対応するUnion型をexportします。ルートワークスペースはprivateですが、Core/Webは公開用SDKパッケージです。公開済みレジストリSDKはv0.3.0です。
+`@simpludify/core`はDOMに依存しません。[型安全なAction入力](./specs/action-input.md)で論理ボタン／軸、キー割り当て、入力元の合成、更新境界を定義します。`@simpludify/web`はCoreを再exportし、Game、PixiRenderer、ブラウザ入力、DOM UI、スコープ付き標準CSSを追加します。すべてのモードオブジェクトに対応するUnion型をexportします。ルートワークスペースはprivateですが、SDK の20パッケージは npm から導入できます。
 
 ## 2次元固定サイズデータ（Grid）
 

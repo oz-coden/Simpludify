@@ -1,8 +1,8 @@
 # Simpludify
 
-**0.4.0 開発版** · [互換性](docs/ja/compatibility.md) · [Compatibility](docs/en/compatibility.md) · [パッケージ構成](docs/ja/specs/packages.md) · [最初のゲーム](docs/ja/getting-started.md) · [Packages](docs/en/specs/packages.md) · [First game](docs/en/getting-started.md)
+**Simpludify v0.4.0** · [互換性](docs/ja/compatibility.md) · [Compatibility](docs/en/compatibility.md) · [パッケージ構成](docs/ja/specs/packages.md) · [最初のゲーム](docs/ja/getting-started.md) · [Packages](docs/en/specs/packages.md) · [First game](docs/en/getting-started.md)
 
-Build the modular SDK from this checkout. The [v0.3.0 release](https://github.com/oz-coden/Simpludify/releases/tag/v0.3.0) on npm predates these packages.
+Install the [v0.4.0 SDK](https://github.com/oz-coden/Simpludify/releases/tag/v0.4.0) from npm or run the examples from this checkout.
 
 [![Core](https://img.shields.io/npm/v/@simpludify/core?label=core)](https://www.npmjs.com/package/@simpludify/core)
 [![Web](https://img.shields.io/npm/v/@simpludify/web?label=web)](https://www.npmjs.com/package/@simpludify/web)
@@ -19,17 +19,32 @@ A code-first TypeScript 2D game engine. Create a visible character, responsive U
 
 [Core / Hostの責務と移植性](docs/ja/host-boundary.md) · [作業報告・検証結果](docs/work-reports/README.md) · [変更履歴](CHANGELOG.md)
 
-**Status: experimental Web engine with a composition-based Core.** The API can change before a stable release. Electron/Tauri/Android packaging is pending. The Core and Web SDK packages are published on npm as v0.3.0.
+**Status: experimental Web engine with a composition-based Core.** The API can change before a stable release. Electron/Tauri/Android packaging is pending. Core and Web are available on npm at 0.4.0. The 18 focused packages start at 0.1.0.
 
-ソース版では `GameOptions.onError` を廃止しました。起動前に `game.logger.subscribe()` で診断を受け取ってください。公開版との差分は [Unreleased](CHANGELOG.md#unreleased) にまとめています。
+v0.4.0 で `GameOptions.onError` を廃止しました。起動前に `game.logger.subscribe()` で診断を受け取ってください。詳しくは[変更履歴](CHANGELOG.md)を参照してください。
 
-The source tree has [unreleased changes](CHANGELOG.md#unreleased), including removal of `GameOptions.onError`. Subscribe to `game.logger` before startup.
+Version 0.4.0 removes `GameOptions.onError`. Subscribe to `game.logger` before startup. See the [changelog](CHANGELOG.md) for migration details.
 
 ## Choose an entry point
 
 Use `@simpludify/web` for a browser game and `@simpludify/core` for the portable SDK. For a smaller dependency set, import a [focused package](docs/en/specs/packages.md) such as `@simpludify/runtime` or `@simpludify/gameplay`. Package versions are independent. Exact dependency pins keep one copy of each component type. For a standalone board or a reproducible simulation stream, use `@simpludify/grid` or `@simpludify/random`. Both have zero dependencies.
 
 ## Quick start
+
+In a Vite project, install Web to get the browser runtime and the portable API. Follow the [npm guide](docs/en/npm.md) for the HTML and TypeScript entry points.
+
+```sh
+npm install --save-exact @simpludify/web@0.4.0
+```
+
+For a standalone grid or random stream, run only the line you need.
+
+```sh
+npm install --save-exact @simpludify/grid@0.1.0
+npm install --save-exact @simpludify/random@0.1.0
+```
+
+### Run a repository example
 
 Use Node.js **22.12 or later** and npm. Node 24 is used by the initial CI configuration. The verified rendering path uses WebGL in a modern browser with ResizeObserver and ES2022 support; Chromium is the automated browser test target. Other browsers have not yet been verified. The pinned Pixi version can select a fallback renderer; Character startup, Triangle and Prism Raid have Canvas2D fixtures, while general fallback compatibility remains unverified.
 

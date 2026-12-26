@@ -1,6 +1,6 @@
 # Platform limits and implemented scope
 
-This guide targets the **0.4.0 development workspace**. Use the source checkout for the modular SDK. See [packages](specs/packages.md) and the [independent game guide](npm.md).
+This guide covers **Simpludify 0.4.0**. Install Web or Core at 0.4.0 or select individual modules at 0.1.0. See [packages](specs/packages.md) and the [independent game guide](npm.md).
 
 During the 0.x phase, APIs can evolve before reaching 1.0 stability. Use public package roots and exact versions with a committed lockfile.
 

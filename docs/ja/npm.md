@@ -1,6 +1,6 @@
 # npm SDKからゲームを始める
 
-**0.4.0 開発版**では、リポジトリのソースから [Vite スターター](../../templates/npm-vite/README.md) を作成します。分割後の API を使う場合はこの方法を選んでください。npm の公開済み 0.3.0 を使う手順は第 2 節にあります。 [パッケージ互換性](compatibility.md)で版の組み合わせを確認できます。
+**Simpludify 0.4.0** は npm から直接導入できます（第2節）。リポジトリから [Vite スターター](../../templates/npm-vite/README.md) を生成する場合は第1節を参照してください。複数のパッケージを使う場合は[互換性](compatibility.md)を確認できます。
 
 ## 1. 必要な環境とパッケージ
 
@@ -15,7 +15,7 @@
 
 ブラウザゲームではWebだけをインストールすれば使えます。CommonJS、Node/SSR上でのWeb起動、Electron/Tauriの配布ツール、エディター、画像素材、リポジトリ専用CLIは含みません。
 
-### 開発版をそのまま使う
+### ソースからスターターを生成する
 
 このガイドと同じ版のリポジトリのルートから実行します。
 
@@ -31,9 +31,9 @@ npm run dev
 
 ブラウザを使わずに一部の機能だけ使う場合は、[パッケージを指定して作成](specs/packages.md)できます。
 
-## 2. 公開済み 0.3.0 で手動作成する場合
+## 2. 公開済み 0.4.0 で手動作成する場合
 
-既存の公開版用の手順です。開発版で作成したプロジェクトではこの節をスキップしてください。
+第1節でスターターを生成した場合はこの節をスキップしてください。
 
 ```sh
 mkdir my-game
@@ -41,7 +41,7 @@ cd my-game
 npm init -y
 npm pkg set type=module
 npm pkg set scripts.dev=vite scripts.build="tsc --noEmit && vite build" scripts.preview="vite preview"
-npm install --save-exact @simpludify/web@0.3.0
+npm install --save-exact @simpludify/web@0.4.0
 npm install --save-dev vite typescript
 ```
 

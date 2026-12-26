@@ -1,6 +1,6 @@
 # Core modules and Host contracts
 
-This guide targets the **0.4.0 development workspace**. Use the source checkout for the modular SDK. See [packages](specs/packages.md) and the [independent game guide](npm.md).
+This guide covers **Simpludify 0.4.0**. Install Web or Core at 0.4.0 or select individual modules at 0.1.0. See [packages](specs/packages.md) and the [independent game guide](npm.md).
 
 The [SDK contract](specs/packages.md) and `scripts/sdk-packages.mjs` define package boundaries. The check command validates type-only dependencies and verifies every portable package against ES2022 without browser or Node ambient types.
 

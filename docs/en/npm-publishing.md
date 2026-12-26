@@ -1,6 +1,6 @@
 # Experimental npm SDK publishing
 
-0.4.0 is a development version. The [SDK packages](specs/packages.md) are listed in dependency order in [sdk-packages.mjs](../../scripts/sdk-packages.mjs). A version bump does not publish a package. See the [0.3.0 release record](../work-reports/2026-11-13-v0.3.0-world-queries.md#publication).
+[Release 0.4.0](../work-reports/2026-12-26-v0.4.0-publication.md) introduced independent package versions. The [SDK packages](specs/packages.md) are listed in dependency order in [sdk-packages.mjs](../../scripts/sdk-packages.mjs). A version bump does not publish a package. See the [0.3.0 release record](../work-reports/2026-11-13-v0.3.0-world-queries.md#publication).
 
 ## Prepare and verify
 

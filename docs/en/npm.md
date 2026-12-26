@@ -1,6 +1,6 @@
 # Start an independent npm SDK project
 
-For the **0.4.0 development SDK**, create a [Vite starter](../../templates/npm-vite/README.md) from the source workspace. Use this route for the modular APIs. Section 2 covers an existing 0.3.0 registry installation. Check [package compatibility](compatibility.md) before combining versions.
+Install **Simpludify 0.4.0** directly from npm in section 2 or generate a [Vite starter](../../templates/npm-vite/README.md) from a checkout in section 1. Check [package compatibility](compatibility.md) before combining versions.
 
 ## 1. Requirements and packages
 
@@ -15,7 +15,7 @@ For the **0.4.0 development SDK**, create a [Vite starter](../../templates/npm-v
 
 For browser games, installing `@simpludify/web` is sufficient. It does not bundle CommonJS, Node/SSR Web runners, Electron/Tauri packaging tools, visual editors, or sample assets.
 
-### Use the development SDK
+### Generate a starter from source
 
 Run these commands from the repository root at the version above.
 
@@ -31,9 +31,9 @@ Edit `main.ts` and use `index.html` for the host element and page size. The proj
 
 For a smaller project, [select just the packages you need](specs/packages.md).
 
-## 2. Manually set up the published 0.3.0 release
+## 2. Manually set up the published 0.4.0 release
 
-Skip this section if you generated the development starter. These commands target the registry release.
+Skip this section if you generated the starter in section 1. These commands target the registry release.
 
 ```sh
 mkdir my-game
@@ -41,7 +41,7 @@ cd my-game
 npm init -y
 npm pkg set type=module
 npm pkg set scripts.dev=vite scripts.build="tsc --noEmit && vite build" scripts.preview="vite preview"
-npm install --save-exact @simpludify/web@0.3.0
+npm install --save-exact @simpludify/web@0.4.0
 npm install --save-dev vite typescript
 ```
 

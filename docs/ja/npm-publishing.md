@@ -1,6 +1,6 @@
 # npm SDKの公開と運用
 
-0.4.0 は開発版です。公開対象は [SDK の全パッケージ](specs/packages.md) です。依存順と対象名の正本は [sdk-packages.mjs](../../scripts/sdk-packages.mjs) です。現在のソースが npm に公開されていることを意味しません。[0.3.0 の記録](../work-reports/2026-11-13-v0.3.0-world-queries.md#publication)も参照できます。
+[0.4.0](../work-reports/2026-12-26-v0.4.0-publication.md) からパッケージごとにバージョンを管理しています。公開対象は [SDK の全パッケージ](specs/packages.md) です。依存順と対象名の正本は [sdk-packages.mjs](../../scripts/sdk-packages.mjs) です。最新の公開版は[互換性一覧](compatibility.md)で確認できます。[0.3.0 の記録](../work-reports/2026-11-13-v0.3.0-world-queries.md#publication)も参照できます。
 
 ## リリース準備と検証手順
 

@@ -1,6 +1,6 @@
 # CoreとHostの責務境界
 
-このガイドは **0.4.0 開発版**を対象にしています。分割版はソースから利用できます。[パッケージ一覧](specs/packages.md)と[独立したゲームの作成方法](npm.md)も参照してください。
+このガイドは **Simpludify 0.4.0** を対象にしています。npm から Core と Web は 0.4.0、個別の機能は 0.1.0 で導入できます。[パッケージ一覧](specs/packages.md)と[独立したゲームの作成方法](npm.md)も参照してください。
 
 依存方向は [SDK の仕様](specs/packages.md) と `scripts/sdk-packages.mjs` に記載しています。`npm run check` は型だけの参照も検査します。ブラウザのサービスは Web が持ち、他のパッケージは ES2022 の型だけで検査します。
 

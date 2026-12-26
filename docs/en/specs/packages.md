@@ -1,6 +1,6 @@
 # SDK packages and dependencies
 
-**0.4.0 development workspace**. Use the [starter instructions](../npm.md) to try the modular SDK. The published 0.3.0 release predates this split. Check [package compatibility](../compatibility.md) before combining versions.
+**Simpludify 0.4.0** includes Core and Web 0.4.0 and 18 independently versioned packages at 0.1.0 on npm. See [installation](../npm.md) and [package compatibility](../compatibility.md).
 
 ## Choose an entry
 
@@ -8,7 +8,16 @@
 - Use `@simpludify/core` to get the full portable SDK. This entry re-exports portable APIs and exposes its own version.
 - For a smaller installation, select packages such as `@simpludify/runtime` and `@simpludify/motion`. Neither requires Canvas UI, Web or PixiJS. Declare every package you import directly.
 
-## Try selected packages
+## Install individual packages from npm
+
+Run the lines you need in an existing project. Grid and Random each have zero dependencies.
+
+```sh
+npm install --save-exact @simpludify/grid@0.1.0
+npm install --save-exact @simpludify/random@0.1.0
+```
+
+## Try selected packages from source
 
 After `npm ci` at the repository root, create an ESM project in a new directory. The last command prints `5`.
 
