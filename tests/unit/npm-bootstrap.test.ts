@@ -1,4 +1,4 @@
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it, vi } from "vitest";
@@ -16,14 +16,22 @@ const {
   planRegistration,
 } = bootstrap;
 
-const grid = planRegistration("grid", null);
-const random = planRegistration("random", {
-  name: "@simpludify/random",
+const history = planRegistration("history", null);
+const simulation = planRegistration("simulation", {
+  name: "@simpludify/simulation",
   versions: { "0.0.0-stage": {} },
 });
+const published = JSON.parse(
+  readFileSync(
+    new URL("../../scripts/sdk-releases.json", import.meta.url),
+    "utf8",
+  ),
+).releases as { name: string; version: string }[];
 const core = planRegistration("core", {
   name: "@simpludify/core",
-  versions: { "0.3.0": {} },
+  versions: Object.fromEntries(
+    published.filter((r) => r.name === "core").map((r) => [r.version, {}]),
+  ),
 });
 const publisher = {
   type: "github",
@@ -32,32 +40,48 @@ const publisher = {
   permissions: ["createPackage"],
 };
 it("reserves only new names and never stages an SDK release", () => {
-  expect(grid.stage).toBe(true);
-  expect(random.stage).toBe(false);
+  expect(history.stage).toBe(true);
+  expect(simulation.stage).toBe(false);
   expect(bootstrapVersion).toBe("0.0.0-bootstrap.0");
-  expect(() => planRegistration("core", null)).toThrow();
+  for (const name of new Set(published.map((entry) => entry.name)))
+    expect(() => planRegistration(name, null)).toThrow();
+  expect(
+    planRegistration("grid", {
+      name: "@simpludify/grid",
+      versions: { "0.1.0": {} },
+    }),
+  ).toMatchObject({ existing: true, stage: false });
   expect(() =>
-    planRegistration("grid", { name: grid.pkg, versions: { "0.1.0": {} } }),
+    planRegistration("core", {
+      name: "@simpludify/core",
+      versions: { "0.3.0": {} },
+    }),
+  ).toThrow();
+  expect(() =>
+    planRegistration("history", {
+      name: history.pkg,
+      versions: { "0.1.0": {} },
+    }),
   ).toThrow();
   expect(() => planRegistration("other", null)).toThrow();
 });
 it("accepts only the bootstrap stage for this package", () => {
   const stage = {
-    packageName: grid.pkg,
+    packageName: history.pkg,
     version: bootstrapVersion,
     tag: "bootstrap",
   };
-  checkStages(grid, [stage]);
+  checkStages(history, [stage]);
   for (const change of [
-    { version: grid.version },
+    { version: history.version },
     { tag: "latest" },
-    { packageName: random.pkg },
+    { packageName: simulation.pkg },
   ])
-    expect(() => checkStages(grid, [{ ...stage, ...change }])).toThrow();
+    expect(() => checkStages(history, [{ ...stage, ...change }])).toThrow();
 });
 it("protects existing trust settings and detects conflicts", () => {
-  expect(needsTrust(grid, [])).toBe(true);
-  expect(needsTrust(random, [])).toBe(true);
+  expect(needsTrust(history, [])).toBe(true);
+  expect(needsTrust(simulation, [])).toBe(true);
   expect(needsTrust(core, [publisher])).toBe(false);
   expect(() => needsTrust(core, [])).toThrow();
   for (const change of [
@@ -67,14 +91,14 @@ it("protects existing trust settings and detects conflicts", () => {
     { type: "gitlab" },
     { permissions: ["createStagedPackage"] },
   ])
-    expect(() => needsTrust(grid, [{ ...publisher, ...change }])).toThrow();
+    expect(() => needsTrust(history, [{ ...publisher, ...change }])).toThrow();
   const output = JSON.stringify(publisher);
-  expect(() => needsTrust(grid, output + output)).toThrow();
-  expect(() => needsTrust(grid, [publisher, publisher])).toThrow();
+  expect(() => needsTrust(history, output + output)).toThrow();
+  expect(() => needsTrust(history, [publisher, publisher])).toThrow();
 });
 it("checks all existing settings before writing and resumes after interruption", async () => {
   const log = vi.spyOn(console, "log").mockImplementation(() => {});
-  const registered = new Set([core.pkg, random.pkg]);
+  const registered = new Set([core.pkg, simulation.pkg]);
   const cli = {
     stage: vi.fn(),
     check: vi.fn(),
@@ -82,36 +106,36 @@ it("checks all existing settings before writing and resumes after interruption",
     trust: vi.fn((pkg: string) => registered.add(pkg)),
   };
   const run = (first: unknown) =>
-    configure([first, random, core], cli, async () => {});
+    configure([first, simulation, core], cli, async () => {});
   cli.check
     .mockImplementationOnce(() => {})
     .mockImplementationOnce(() => {
       throw new Error("conflict");
     });
-  await expect(run(grid)).rejects.toThrow("conflict");
+  await expect(run(history)).rejects.toThrow("conflict");
   expect(cli.stage).not.toHaveBeenCalled();
   expect(cli.trust).not.toHaveBeenCalled();
   cli.trust.mockImplementationOnce(() => {
     throw new Error("interrupted");
   });
-  await expect(run(grid)).rejects.toThrow("interrupted");
-  await run({ ...grid, stage: false });
-  await run({ ...grid, stage: false });
+  await expect(run(history)).rejects.toThrow("interrupted");
+  await run({ ...history, stage: false });
+  await run({ ...history, stage: false });
   const message = log.mock.calls.at(-1)?.[0];
   log.mockRestore();
   expect(message).toContain(
     "Keep 0.0.0-bootstrap.0 stages pending until the SDK release is verified",
   );
   expect(message).toContain("Never approve");
-  expect(cli.stage.mock.calls).toEqual([[grid.pkg]]);
-  expect(cli.trust.mock.calls).toEqual([[grid.pkg], [grid.pkg]]);
+  expect(cli.stage.mock.calls).toEqual([[history.pkg]]);
+  expect(cli.trust.mock.calls).toEqual([[history.pkg], [history.pkg]]);
 });
 
 it("keeps npm authentication separate from verified publisher results", async () => {
   const cwd = mkdtempSync(join(tmpdir(), "npm trust fixture "));
   const cli = join(cwd, "npm-cli.js");
   const list = () =>
-    listPublishers(cli, cwd, grid.pkg, "https://registry.invalid/");
+    listPublishers(cli, cwd, history.pkg, "https://registry.invalid/");
   try {
     const prompt =
       'process.emit("output", "buffer", {title:"Authenticate",url:"private"});';

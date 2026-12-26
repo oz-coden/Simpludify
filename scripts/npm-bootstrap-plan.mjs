@@ -1,19 +1,38 @@
 import assert from "node:assert/strict";
-import { packageVersions, sdkVersion } from "./sdk-version.mjs";
+import { readFileSync } from "node:fs";
+import { packageVersions } from "./sdk-version.mjs";
 
 export const repository = "oz-coden/Simpludify";
 export const workflow = "npm-publish.yml";
 export const bootstrapVersion = "0.0.0-bootstrap.0";
 
+// A missing registry record alone must never authorize a reservation.
+const reservations = new Set([
+  "history",
+  "network",
+  "pathfinding",
+  "persistence",
+  "session",
+  "simulation",
+  "validation",
+]);
+const catalog = JSON.parse(
+  readFileSync(new URL("./sdk-releases.json", import.meta.url), "utf8"),
+).releases;
 export function planRegistration(name, metadata) {
-  const existing = name === "core" || name === "web";
-  assert.equal(
-    sdkVersion,
-    "0.4.0",
-    "Review the bootstrap scope for this release",
-  );
+  assert(Object.hasOwn(packageVersions, name), "Unknown SDK name");
+  const known = catalog
+    .filter((entry) => entry.name === name && entry.channel === "npm")
+    .map((entry) => entry.version);
+  const existing = known.length > 0;
   const version = packageVersions[name];
-  assert.equal(version, existing ? "0.4.0" : "0.1.0");
+  if (!existing) {
+    assert(
+      reservations.has(name),
+      "Review the bootstrap scope for this package",
+    );
+    assert.equal(version, "0.1.0");
+  }
   const pkg = `@simpludify/${name}`;
   if (metadata === null) {
     assert(!existing, `Missing existing package ${pkg}`);
@@ -22,7 +41,8 @@ export function planRegistration(name, metadata) {
   assert.equal(metadata.name, pkg);
   if (existing) {
     assert(
-      metadata.versions["0.3.0"] && !metadata.versions[version],
+      known.every((v) => Object.hasOwn(metadata.versions, v)) &&
+        (known.includes(version) || !Object.hasOwn(metadata.versions, version)),
       `Check releases for ${pkg}`,
     );
   } else {

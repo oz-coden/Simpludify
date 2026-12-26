@@ -22,7 +22,6 @@ assert(
   args.length === 0 || (args.length === 1 && args[0] === "--apply"),
   "Usage: npm run bootstrap:npm [-- --apply]",
 );
-assert.equal(sdkNames.length, 20);
 
 async function inspect(name) {
   const response = await fetch(`${registry}@simpludify%2f${name}`, {
