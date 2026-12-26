@@ -17,6 +17,7 @@ import {
   TileContactExit,
   TileContactStay,
   Tilemap,
+  TilemapLayer,
   Transform,
 } from "@simpludify/core";
 import { describe, expect, it } from "vitest";
@@ -510,3 +511,41 @@ describe("terrain pass boundaries and recovery", () => {
     engine.dispose();
   });
 });
+
+for (const tileSearch of ["cells", "rectangles"] as const) {
+  it(`shares live tile placement eligibility between queries and contacts (${tileSearch})`, () => {
+    const { engine, scene, world, add } = setup({ tileSearch });
+    const owner = scene.actors[0];
+    if (!owner) throw new Error("Missing placement");
+    const layer = owner.require(TilemapLayer.type);
+    const { collider } = add(16, 16, {
+      width: 4,
+      height: 4,
+      response: R.Trigger,
+    });
+    const events = phases(collider);
+    const query = { from: { x: 16, y: 16 }, to: { x: 16, y: 16 } };
+    engine.step(0);
+    expect(world.tileContactsFor(collider)).toHaveLength(1);
+    expect(world.raycast(query)?.kind).toBe("tile");
+    layer.enabled = false;
+    expect(world.raycast(query)).toBeUndefined();
+    expect(world.tileContactsFor(collider)).toEqual([]);
+    engine.step(0);
+    layer.enabled = true;
+    expect(world.raycastAll(query, { exclude: [owner] })).toEqual([]);
+    engine.step(0);
+    owner.remove(TilemapLayer.type);
+    engine.step(0);
+    expect(world.raycast(query)).toBeUndefined();
+    expect(world.tileDiagnostics.maps).toBe(0);
+    expect(world.tileIndexDiagnostics.chunks).toBe(0);
+    expect(events.map((e) => e.phase)).toEqual([
+      "enter",
+      "exit",
+      "enter",
+      "exit",
+    ]);
+    engine.dispose();
+  });
+}

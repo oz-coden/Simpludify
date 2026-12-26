@@ -139,6 +139,10 @@ export class Engine {
         "STEP_REENTRANT",
         "Cannot step during an update or transition",
       );
+    if (this.active.disposed)
+      throw new EngineError("SCENE_STATE", "Cannot step a disposed scene", {
+        sceneId: this.active.id,
+      });
     if (
       !this.suspended &&
       (this.active.state === SceneState.Preparing ||

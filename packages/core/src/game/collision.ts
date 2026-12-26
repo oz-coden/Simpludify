@@ -1,44 +1,27 @@
 import { EngineError } from "../foundation/diagnostics";
-import type { EventType } from "../foundation/events";
 import { Lifetime } from "../foundation/lifetime";
-import { type Tilemap, TilemapLayer } from "../game/tilemap";
 import { Transform } from "../graphics/components";
-import type { Actor } from "../scene/actor";
 import { type Scene, SceneState } from "../scene/scene";
-import {
-  Collider,
-  CollisionResponse,
-  CollisionShape,
-  type Contact,
-  ContactEnter,
-  ContactExit,
-  ContactStay,
-} from "./collider";
+import { Collider, CollisionResponse, type Contact } from "./collider";
 import { CollisionBody } from "./collision-body";
-import {
-  contactPhase,
-  type Mutable,
-  observeContact,
-} from "./collision-contact";
 import {
   contactManifold,
   createGeometry,
-  type Geometry,
   type Manifold,
   updateGeometry,
 } from "./collision-geometry";
-import { allowsPair, collisionBits, pairResponse } from "./collision-policy";
+import { allowsPair, pairResponse } from "./collision-policy";
 import { correctPositions } from "./collision-response";
 import {
-  intersectRay,
-  queryRay,
-  type RaycastHit,
-  type RaycastOptions,
-  type RaycastQuery,
-  rayHitGeometry,
-  type TileRaycastHit,
-  visitRayTiles,
-} from "./raycast";
+  collidable,
+  type Entry,
+  eligible,
+  type MapEntry,
+  placed,
+  tileShape,
+} from "./collision-targets";
+import { ContactPairs, comparePairs, type Pair } from "./contact-pairs";
+import type { RaycastHit, RaycastOptions, RaycastQuery } from "./raycast";
 import {
   exposedFaces,
   tileGeometry,
@@ -47,13 +30,9 @@ import {
   tileResponseManifold,
 } from "./tile-collision-geometry";
 import { TileCollisionIndex } from "./tile-collision-index";
-import {
-  type TileContact,
-  TileContactEnter,
-  TileContactExit,
-  TileContactStay,
-} from "./tile-contact";
-import type { ResolvedTileCollision } from "./tilemap-collision";
+import type { TileContact } from "./tile-contact";
+import { type Tilemap, TilemapLayer } from "./tilemap";
+import { cast } from "./world-raycast";
 
 export * from "./collider";
 export * from "./collision-body";
@@ -66,50 +45,6 @@ export type {
 } from "./raycast";
 export * from "./tile-contact";
 
-interface Entry {
-  readonly id: number;
-  readonly collider: Collider;
-  readonly actor: Actor;
-  readonly transform: Transform;
-  readonly geometry: Geometry;
-}
-interface MapEntry {
-  readonly id: number;
-  readonly map: Tilemap<string>;
-  /** Geometry records exist only for observed cells, shared by their contact pairs. */
-  readonly targets: Map<number, TileTarget>;
-  readonly index?: TileCollisionIndex;
-}
-interface TileTarget {
-  readonly owner: MapEntry;
-  readonly index: number;
-  readonly x: number;
-  readonly y: number;
-  readonly collider: { readonly shape: typeof CollisionShape.Box };
-  readonly geometry: Geometry;
-  policy: ResolvedTileCollision;
-  users: number;
-}
-interface PairState {
-  seen: number;
-  aEntered: boolean;
-  bEntered: boolean;
-}
-interface ActorPair extends PairState {
-  readonly kind: "actor";
-  readonly a: Entry;
-  readonly b: Entry;
-  readonly aContact: Mutable<Contact>;
-  readonly bContact: Mutable<Contact>;
-}
-interface TilePair extends PairState {
-  readonly kind: "tile";
-  readonly a: Entry;
-  readonly b: TileTarget;
-  readonly aContact: Mutable<TileContact>;
-  previous: TileContact | undefined;
-}
-type Pair = ActorPair | TilePair;
 export interface CollisionWorldOptions {
   /** Direct cells suit small Actors; rectangles cache equal-policy 16x16 chunks. */
   tileSearch?: "cells" | "rectangles";
@@ -117,26 +52,14 @@ export interface CollisionWorldOptions {
   tolerance?: number;
 }
 const sceneWorlds = new WeakMap<Scene, CollisionWorld>();
-const actorEvents = {
-  enter: ContactEnter,
-  stay: ContactStay,
-  exit: ContactExit,
-};
-const tileEvents = {
-  enter: TileContactEnter,
-  stay: TileContactStay,
-  exit: TileContactExit,
-};
-const tileShape = { shape: CollisionShape.Box } as const;
 /** One Scene-owned candidate/response/contact pipeline, with typed delivery at its boundary. */
 export class CollisionWorld {
   private readonly lifetime = new Lifetime();
   private readonly entries = new Map<Collider, Entry>();
   private readonly maps = new Map<Tilemap<string>, MapEntry>();
-  private readonly pairs = new Map<Entry, Map<Entry | TileTarget, Pair>>();
+  private readonly contacts: ContactPairs;
   private readonly sorted: Entry[] = [];
   private readonly activeMaps: MapEntry[] = [];
-  private readonly delivery: Pair[] = [];
   private readonly solving: Pair[] = [];
   private readonly manifold: Manifold = { normalX: 0, normalY: 0, depth: 0 };
   private readonly scratchTile = {
@@ -156,12 +79,9 @@ export class CollisionWorld {
   private revision = -1;
   private serial = 0;
   private mapSerial = 0;
-  private pass = 0;
   private stepping = false;
-  private contactCount = 0;
   private candidates = 0;
   private tests = 0;
-  private tileCount = 0;
   private tileCandidates = 0;
   private policyRejected = 0;
   private tileTests = 0;
@@ -173,6 +93,7 @@ export class CollisionWorld {
     readonly scene: Scene,
     options: CollisionWorldOptions = {},
   ) {
+    this.contacts = new ContactPairs(scene);
     this.tileSearch = options.tileSearch ?? "cells";
     if (this.tileSearch !== "cells" && this.tileSearch !== "rectangles")
       throw new EngineError(
@@ -212,7 +133,8 @@ export class CollisionWorld {
     query: RaycastQuery,
     options?: RaycastOptions,
   ): RaycastHit | undefined {
-    return this.cast(query, options);
+    this.assertAlive();
+    return cast(this.scene, query, options);
   }
   /** One first hit per target, sorted by distance then stable world order. */
   raycastAll(
@@ -220,131 +142,22 @@ export class CollisionWorld {
     options?: RaycastOptions,
   ): readonly RaycastHit[] {
     const hits: RaycastHit[] = [];
-    this.cast(query, options, hits);
+    this.assertAlive();
+    cast(this.scene, query, options, hits);
     return hits.sort((a, b) => a.distance - b.distance);
   }
-  private cast(
-    query: RaycastQuery,
-    {
-      layers = 0xffffffff,
-      includeTriggers = false,
-      targets = "all",
-      exclude,
-    }: RaycastOptions = {},
-    hits?: RaycastHit[],
-  ): RaycastHit | undefined {
+  private assertAlive(): void {
     if (this.disposed)
       throw new EngineError(
         "COLLISION_WORLD_DISPOSED",
         "Collision world has been disposed",
       );
-    const ray = queryRay(query);
-    collisionBits(layers, "layers", true);
-    if (targets !== "all" && targets !== "colliders" && targets !== "tiles")
-      throw new EngineError("INVALID_VALUE", "Unknown raycast targets");
-    if (typeof includeTriggers !== "boolean")
-      throw new EngineError("INVALID_VALUE", "includeTriggers must be boolean");
-    if (layers === 0) return;
-    // Keep this read independent of contact registration and solver scratch state.
-    const actors = this.scene.actors;
-    const matches = ({
-      layer,
-      response,
-    }: Pick<ResolvedTileCollision, "layer" | "response">) =>
-      (layer & layers) !== 0 &&
-      (includeTriggers || response === CollisionResponse.Solid);
-    const hit = { distance: 0, nx: 0, ny: 0 };
-    const geometry = createGeometry();
-    let nearest: RaycastHit | undefined;
-    let limit = ray.length;
-    if (targets !== "tiles") {
-      for (const actor of actors) {
-        if (actor.disposed || !actor.enabled || exclude?.includes(actor))
-          continue;
-        const collider = actor.get(Collider.type);
-        if (
-          !collider?.enabled ||
-          collider.disposed ||
-          !matches(collider) ||
-          exclude?.includes(collider) ||
-          !updateGeometry({
-            actor,
-            collider,
-            transform: actor.require(Transform.type),
-            geometry,
-          }) ||
-          !intersectRay(ray, collider.shape, geometry, limit, hit) ||
-          (!hits && nearest && hit.distance >= limit)
-        )
-          continue;
-        const result = {
-          kind: "collider" as const,
-          actor,
-          collider,
-          ...rayHitGeometry(ray, hit, collider),
-        };
-        if (hits) hits.push(result);
-        else {
-          nearest = result;
-          limit = hit.distance;
-          if (limit === 0) return nearest;
-        }
-      }
-    }
-    if (targets !== "colliders") {
-      for (const actor of actors) {
-        const layer = actor.get(TilemapLayer.type);
-        const map = layer?.map;
-        if (
-          !map ||
-          !layer.enabled ||
-          !this.mapEligible(map) ||
-          !map.hasCollision ||
-          exclude?.includes(map)
-        )
-          continue;
-        const mapHits = hits ? ([] as TileRaycastHit[]) : undefined;
-        visitRayTiles(ray, map, limit, (x, y, bound) => {
-          const policy = map.getCollision(x, y);
-          if (!policy || !matches(policy)) return bound;
-          tileGeometry(map, x, y, geometry);
-          if (!intersectRay(ray, CollisionShape.Box, geometry, bound, hit))
-            return bound;
-          if (!hits && nearest && hit.distance === nearest.distance) {
-            if (
-              nearest.kind !== "tile" ||
-              nearest.map !== map ||
-              nearest.tile.y < y ||
-              (nearest.tile.y === y && nearest.tile.x < x)
-            )
-              return bound;
-          }
-          const result: TileRaycastHit = {
-            kind: "tile",
-            map,
-            tile: { space: "tile", x, y },
-            tileId: map.get(x, y),
-            policy,
-            ...rayHitGeometry(ray, hit, policy),
-          };
-          if (mapHits) mapHits.push(result);
-          else nearest = result;
-          return hits ? bound : hit.distance;
-        });
-        if (mapHits && hits) {
-          mapHits.sort((a, b) => a.tile.y - b.tile.y || a.tile.x - b.tile.x);
-          for (const result of mapHits) hits.push(result);
-        }
-        if (!hits && nearest) limit = nearest.distance;
-      }
-    }
-    return nearest;
   }
   /** Actor broad-phase counters retain their existing meaning; terrain is separate below. */
   get diagnostics() {
     return {
       colliders: this.entries.size,
-      contacts: this.contactCount,
+      contacts: this.contacts.contactCount,
       candidates: this.candidates,
       narrowTests: this.tests,
     };
@@ -364,7 +177,7 @@ export class CollisionWorld {
       candidateCells: this.tileCandidates,
       policyRejected: this.policyRejected,
       narrowTests: this.tileTests,
-      contacts: this.tileCount,
+      contacts: this.contacts.tileCount,
       corrections: this.tileCorrections,
       responseTests: this.tileResponseTests,
       unresolved: this.tileUnresolved,
@@ -400,58 +213,14 @@ export class CollisionWorld {
     };
   }
   contactsFor(collider: Collider): readonly Contact[] {
-    const contacts: Contact[] = [];
-    for (const group of this.pairs.values())
-      for (const pair of group.values())
-        if (
-          pair.kind === "actor" &&
-          pair.seen === this.pass &&
-          this.valid(pair)
-        ) {
-          if (pair.a.collider === collider) contacts.push({ ...pair.aContact });
-          else if (pair.b.collider === collider)
-            contacts.push({ ...pair.bContact });
-        }
-    return contacts;
+    return this.contacts.contactsFor(collider);
   }
   tileContactsFor(collider: Collider): readonly TileContact[] {
-    const entry = this.entries.get(collider),
-      contacts: TileContact[] = [];
-    if (entry)
-      for (const pair of this.pairs.get(entry)?.values() ?? [])
-        if (pair.kind === "tile" && pair.seen === this.pass && this.valid(pair))
-          contacts.push({ ...pair.aContact });
-    return contacts;
+    return this.contacts.tileContactsFor(this.entries.get(collider));
   }
   private inverseMass(entry: Entry): number {
     const body = entry.actor.get(CollisionBody.type);
     return body?.enabled ? body.inverseMass : 0;
-  }
-  private eligible(entry: Entry): boolean {
-    return (
-      !entry.collider.disposed &&
-      entry.collider.enabled &&
-      !entry.actor.disposed &&
-      entry.actor.enabled &&
-      entry.actor.scene === this.scene &&
-      entry.actor.get(Collider.type) === entry.collider
-    );
-  }
-  private mapEligible(map: Tilemap<string>): boolean {
-    return (
-      !map.disposed &&
-      map.enabled &&
-      map.collisionEnabled &&
-      map.scene === this.scene
-    );
-  }
-  private valid(pair: Pair): boolean {
-    return (
-      this.eligible(pair.a) &&
-      (pair.kind === "actor"
-        ? this.eligible(pair.b)
-        : this.mapEligible(pair.b.owner.map))
-    );
   }
   private reconcile(): void {
     if (this.revision === this.scene.revision) return;
@@ -463,9 +232,9 @@ export class CollisionWorld {
         entry.actor.get(Collider.type) !== collider
       )
         this.entries.delete(collider);
-    for (const [map] of this.maps)
-      if (map.disposed || map.scene !== this.scene) {
-        this.maps.get(map)?.index?.dispose();
+    for (const [map, entry] of this.maps)
+      if (!placed(this.scene, entry.layer)) {
+        entry.index?.dispose();
         this.maps.delete(map);
       }
     for (const actor of this.scene.actors) {
@@ -478,9 +247,11 @@ export class CollisionWorld {
           transform: actor.require(Transform.type),
           geometry: createGeometry(),
         });
-      const map = actor.get(TilemapLayer.type)?.map;
-      if (map && !this.maps.has(map))
+      const layer = actor.get(TilemapLayer.type);
+      if (layer && placed(this.scene, layer) && !this.maps.has(layer.map)) {
+        const map = layer.map;
         this.maps.set(map, {
+          layer,
           id: ++this.mapSerial,
           map,
           targets: new Map(),
@@ -488,156 +259,20 @@ export class CollisionWorld {
             ? { index: new TileCollisionIndex(map) }
             : {}),
         });
-    }
-  }
-  private group(a: Entry): Map<Entry | TileTarget, Pair> {
-    let group = this.pairs.get(a);
-    if (!group) {
-      group = new Map();
-      this.pairs.set(a, group);
-    }
-    return group;
-  }
-  private actorPair(a: Entry, b: Entry): ActorPair {
-    let sign = 1;
-    if (a.id > b.id) {
-      const swap = a;
-      a = b;
-      b = swap;
-      sign = -1;
-    }
-    const group = this.group(a);
-    let pair = group.get(b) as ActorPair | undefined;
-    if (!pair) {
-      pair = {
-        kind: "actor",
-        a,
-        b,
-        seen: this.pass,
-        aEntered: false,
-        bEntered: false,
-        aContact: {
-          normalX: 0,
-          normalY: 0,
-          depth: 0,
-          response: CollisionResponse.Trigger,
-          resolved: false,
-          self: a.collider,
-          other: b.collider,
-          selfActor: a.actor,
-          otherActor: b.actor,
-        },
-        bContact: {
-          normalX: 0,
-          normalY: 0,
-          depth: 0,
-          response: CollisionResponse.Trigger,
-          resolved: false,
-          self: b.collider,
-          other: a.collider,
-          selfActor: b.actor,
-          otherActor: a.actor,
-        },
-      };
-      group.set(b, pair);
-      this.contactCount++;
-    }
-    observeContact(
-      pair,
-      this.pass,
-      this.manifold,
-      pairResponse(a.collider, b.collider),
-      sign,
-    );
-    return pair;
-  }
-  private tilePair(
-    a: Entry,
-    owner: MapEntry,
-    x: number,
-    y: number,
-    policy: ResolvedTileCollision,
-  ): TilePair {
-    const index = y * owner.map.width + x;
-    let target = owner.targets.get(index);
-    if (!target) {
-      target = {
-        owner,
-        index,
-        x,
-        y,
-        collider: tileShape,
-        geometry: createGeometry(),
-        policy,
-        users: 0,
-      };
-      owner.targets.set(index, target);
-    }
-    target.policy = policy;
-    tileGeometry(owner.map, x, y, target.geometry);
-    const group = this.group(a);
-    let pair = group.get(target) as TilePair | undefined;
-    const response = pairResponse(a.collider, policy);
-    if (!pair) {
-      pair = {
-        kind: "tile",
-        a,
-        b: target,
-        seen: this.pass,
-        aEntered: false,
-        bEntered: false,
-        previous: undefined,
-        aContact: {
-          normalX: 0,
-          normalY: 0,
-          depth: 0,
-          response,
-          resolved: false,
-          self: a.collider,
-          selfActor: a.actor,
-          map: owner.map,
-          tileX: x,
-          tileY: y,
-          tileId: owner.map.get(x, y),
-          policy,
-        },
-      };
-      group.set(target, pair);
-      target.users++;
-      this.tileCount++;
-    }
-    if (pair.seen !== this.pass && pair.aContact.response !== response) {
-      if (pair.aEntered) pair.previous = { ...pair.aContact };
-      pair.aEntered = false;
-    }
-    observeContact(pair, this.pass, this.manifold, response);
-    pair.aContact.tileId = owner.map.get(x, y);
-    pair.aContact.policy = policy;
-    return pair;
-  }
-  private remove(pair: Pair): void {
-    const group = this.pairs.get(pair.a);
-    if (group?.delete(pair.b)) {
-      if (pair.kind === "actor") this.contactCount--;
-      else {
-        this.tileCount--;
-        if (--pair.b.users === 0) pair.b.owner.targets.delete(pair.b.index);
       }
     }
-    if (!group?.size) this.pairs.delete(pair.a);
   }
   private capture(): void {
     this.sorted.length = 0;
     for (const entry of this.entries.values())
-      if (this.eligible(entry) && updateGeometry(entry))
+      if (eligible(this.scene, entry) && updateGeometry(entry))
         this.sorted.push(entry);
     this.sorted.sort(
       (a, b) => a.geometry.minX - b.geometry.minX || a.id - b.id,
     );
     this.activeMaps.length = 0;
     for (const entry of this.maps.values())
-      if (this.mapEligible(entry.map) && entry.map.hasCollision)
-        this.activeMaps.push(entry);
+      if (collidable(this.scene, entry.layer)) this.activeMaps.push(entry);
   }
   private scanActors(solidOnly: boolean): void {
     for (let i = 0; i < this.sorted.length; i++) {
@@ -658,7 +293,7 @@ export class CollisionWorld {
           continue;
         this.tests++;
         if (contactManifold(a, b, this.manifold, this.tolerance)) {
-          const pair = this.actorPair(a, b);
+          const pair = this.contacts.actorPair(a, b, this.manifold);
           if (solidOnly) this.solving.push(pair);
           else if (
             solid &&
@@ -732,7 +367,7 @@ export class CollisionWorld {
     tileGeometry(owner.map, x, y, this.scratchTile.geometry);
     if (!contactManifold(a, this.scratchTile, this.manifold, this.tolerance))
       return;
-    const pair = this.tilePair(a, owner, x, y, policy);
+    const pair = this.contacts.tilePair(this.manifold, a, owner, x, y, policy);
     if (solidOnly) this.solving.push(pair);
     else if (
       solid &&
@@ -742,16 +377,6 @@ export class CollisionWorld {
       this.unresolved++;
       this.tileUnresolved++;
     }
-  }
-  private compare(a: Pair, b: Pair): number {
-    if (a.kind !== b.kind) return a.kind === "actor" ? -1 : 1;
-    if (a.kind === "actor" && b.kind === "actor")
-      return a.a.id - b.a.id || a.b.id - b.b.id;
-    if (a.kind === "tile" && b.kind === "tile")
-      return (
-        a.a.id - b.a.id || a.b.owner.id - b.b.owner.id || a.b.index - b.b.index
-      );
-    return 0;
   }
   private correct(pair: Pair): boolean {
     updateGeometry(pair.a);
@@ -787,85 +412,8 @@ export class CollisionWorld {
     }
     return moved;
   }
-  private notify<T>(
-    collider: Collider,
-    type: EventType<T>,
-    contact: T,
-    errors: unknown[],
-  ): void {
-    try {
-      collider.notify(type, contact);
-    } catch (error) {
-      errors.push(error);
-    }
-  }
-  private deliver(errors: unknown[]): void {
-    this.delivery.length = 0;
-    for (const group of this.pairs.values())
-      for (const pair of group.values()) this.delivery.push(pair);
-    this.delivery.sort((a, b) => this.compare(a, b));
-    for (const pair of this.delivery) {
-      if (this.disposed) break;
-      if (pair.kind === "tile" && pair.previous) {
-        const previous = pair.previous;
-        pair.previous = undefined;
-        if (!pair.a.collider.disposed)
-          this.notify(pair.a.collider, TileContactExit, previous, errors);
-        if (this.disposed) break;
-      }
-      const active = pair.seen === this.pass && this.valid(pair);
-      const phase = contactPhase(pair.aEntered, active);
-      if (!active) {
-        this.remove(pair);
-        if (pair.aEntered && !pair.a.collider.disposed) {
-          if (pair.kind === "actor")
-            this.notify(
-              pair.a.collider,
-              actorEvents[phase],
-              pair.aContact,
-              errors,
-            );
-          else
-            this.notify(
-              pair.a.collider,
-              tileEvents[phase],
-              pair.aContact,
-              errors,
-            );
-        }
-        if (
-          !this.disposed &&
-          pair.kind === "actor" &&
-          pair.bEntered &&
-          !pair.b.collider.disposed
-        )
-          this.notify(pair.b.collider, ContactExit, pair.bContact, errors);
-        continue;
-      }
-      pair.aEntered = true;
-      if (pair.kind === "actor")
-        this.notify(pair.a.collider, actorEvents[phase], pair.aContact, errors);
-      else
-        this.notify(pair.a.collider, tileEvents[phase], pair.aContact, errors);
-      if (this.disposed || !this.valid(pair)) continue;
-      if (pair.kind === "actor") {
-        const bPhase = contactPhase(pair.bEntered, true);
-        pair.bEntered = true;
-        this.notify(
-          pair.b.collider,
-          actorEvents[bPhase],
-          pair.bContact,
-          errors,
-        );
-      }
-    }
-  }
   step(): void {
-    if (this.disposed)
-      throw new EngineError(
-        "COLLISION_WORLD_DISPOSED",
-        "Collision world has been disposed",
-      );
+    this.assertAlive();
     if (this.stepping)
       throw new EngineError(
         "COLLISION_REENTRANT",
@@ -877,7 +425,7 @@ export class CollisionWorld {
         "Contact detection requires an active scene",
       );
     this.stepping = true;
-    this.pass++;
+    this.contacts.begin();
     this.regionTests = this.regionNarrowTests = 0;
     this.candidates =
       this.tests =
@@ -893,7 +441,6 @@ export class CollisionWorld {
       this.tileCorrections =
       this.tileUnresolved =
         0;
-    const errors: unknown[] = [];
     try {
       this.reconcile();
       this.capture(); // Validate all Actor geometry before any translation.
@@ -908,7 +455,7 @@ export class CollisionWorld {
           this.solving.length = 0;
           this.scanActors(true);
           this.scanTiles(true);
-          this.solving.sort((a, b) => this.compare(a, b));
+          this.solving.sort(comparePairs);
           let changed = false;
           this.solverPasses++;
           for (const pair of this.solving)
@@ -920,16 +467,10 @@ export class CollisionWorld {
       // Triggers sample final positions; encountered Solid pairs remain observed for this pass.
       this.scanActors(false);
       this.scanTiles(false);
-      this.deliver(errors);
-      if (errors.length)
-        throw new AggregateError(errors, "Contact handlers failed");
+      this.contacts.deliver();
     } finally {
       this.stepping = false;
-      this.sorted.length =
-        this.activeMaps.length =
-        this.solving.length =
-        this.delivery.length =
-          0;
+      this.sorted.length = this.activeMaps.length = this.solving.length = 0;
     }
   }
   dispose(): void {
@@ -940,14 +481,9 @@ export class CollisionWorld {
       this.entries.clear();
       for (const entry of this.maps.values()) entry.index?.dispose();
       this.maps.clear();
-      this.pairs.clear();
-      this.sorted.length =
-        this.activeMaps.length =
-        this.solving.length =
-        this.delivery.length =
-          0;
+      this.contacts.dispose();
+      this.sorted.length = this.activeMaps.length = this.solving.length = 0;
       this.tileCells.length = 0;
-      this.contactCount = this.tileCount = 0;
     }
   }
 }

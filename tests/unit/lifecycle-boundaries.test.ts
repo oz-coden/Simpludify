@@ -107,3 +107,19 @@ it("preserves repeating timer phase across 144Hz, long steps, pause and cancella
   expect(count).toBe(6002);
   engine.dispose();
 });
+
+it("rejects paused steps on a disposed Scene before sampling adapters or counting the step", () => {
+  const engine = new Engine();
+  engine.step(0);
+  engine.pause();
+  engine.scene.dispose();
+  expect(() => engine.step(1)).toThrowError(
+    expect.objectContaining({ code: "SCENE_STATE" }),
+  );
+  expect(engine.stepCount).toBe(1);
+  engine.activate(new Scene("next"));
+  engine.resume();
+  engine.step(1);
+  expect(engine.stepCount).toBe(2);
+  engine.dispose();
+});

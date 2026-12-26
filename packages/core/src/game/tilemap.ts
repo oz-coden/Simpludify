@@ -119,6 +119,10 @@ export class Tilemap<Name extends string = never> {
     scene.add(this.owner);
     return this;
   }
+  /** @internal Identify the placement even if another Actor references this map. */
+  ownsLayer(layer: TilemapLayer): boolean {
+    return this.owner.get(TilemapLayer.type) === layer;
+  }
   get scene(): Scene | undefined {
     return this.owner.scene;
   }
