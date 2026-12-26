@@ -26,7 +26,8 @@ for (const name of sdkNames) {
   const expected = Object.fromEntries(
     layers[name].map((dep) => [`@simpludify/${dep}`, sdkVersion]),
   );
-  if (name === "web") expected["pixi.js"] = manifest.dependencies["pixi.js"];
+  if (name === "web")
+    expected["pixi.js"] = lock.packages["node_modules/pixi.js"].version;
   assert.deepEqual(
     manifest.dependencies ?? {},
     expected,

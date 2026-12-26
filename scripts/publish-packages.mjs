@@ -3,6 +3,7 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
+import { publishedArchive } from "./published-archive.mjs";
 import { sdkNames } from "./sdk-packages.mjs";
 import { sdkVersion } from "./sdk-version.mjs";
 
@@ -57,14 +58,6 @@ const record = {
   packages: [],
 };
 const pause = (ms) => new Promise((done) => setTimeout(done, ms));
-async function metadata(name) {
-  const url = `https://registry.npmjs.org/${encodeURIComponent(name)}/${sdkVersion}`;
-  const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
-  if (response.status === 404) return undefined;
-  if (!response.ok)
-    throw new Error(`Registry request failed: ${response.status} ${name}`);
-  return await response.json();
-}
 try {
   const entries = sdkNames.map((name) => {
     const packed = JSON.parse(
@@ -106,17 +99,9 @@ try {
     };
   });
   // Check every package version before the first irreversible operation.
+  for (const entry of entries) await publishedArchive(entry);
   for (const entry of entries) {
-    const existing = await metadata(entry.name);
-    if (existing)
-      assert.equal(
-        existing.dist.integrity,
-        entry.integrity,
-        `Existing ${entry.name}@${sdkVersion} differs: never overwrite or silently skip it`,
-      );
-  }
-  for (const entry of entries) {
-    const existing = await metadata(entry.name);
+    const existing = await publishedArchive(entry);
     const item = {
       ...entry,
       status: existing ? "already-published-identical" : "not-published",
@@ -144,7 +129,7 @@ try {
       // npm may scan a new version for several minutes after accepting the publish.
       const visibleBy = Date.now() + 6 * 60_000;
       do {
-        result = await metadata(entry.name);
+        result = await publishedArchive(entry);
         if (result || Date.now() >= visibleBy) break;
         await pause(5000);
       } while (Date.now() < visibleBy);
@@ -152,7 +137,6 @@ try {
         result,
         `Publication not visible for ${entry.name}; inspect registry before retry`,
       );
-      assert.equal(result.dist.integrity, entry.integrity);
       item.status = "published-verified";
     }
     console.log(`${entry.name}@${entry.version}: ${item.status}`);

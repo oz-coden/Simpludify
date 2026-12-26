@@ -34,6 +34,7 @@ if (process.argv.includes("--expect-published")) {
       (r) => r.name === record.name && r.version === record.version,
     );
     assert(published, `Missing release for ${record.name}@${record.version}`);
+    assert.equal(published.node, record.node);
     assert.deepEqual(published.requires, record.requires);
     assert.deepEqual(published.external, record.external);
   }

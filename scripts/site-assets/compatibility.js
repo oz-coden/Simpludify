@@ -93,6 +93,7 @@ function message(error) {
 function update() {
   const roots = [primary.selected(), other.selected()].filter(Boolean);
   const url = new URL(location.href);
+  const originalQuery = url.search;
   for (const p of [primary, other]) {
     const r = p.selected();
     if (r) {
@@ -103,7 +104,8 @@ function update() {
       url.searchParams.delete(p.versionKey);
     }
   }
-  history.replaceState(null, "", url);
+  if (originalQuery !== url.search)
+    history.replaceState(history.state, "", url);
   const alternate = new URL(language.href);
   alternate.search = url.search;
   language.href = alternate.href;
@@ -154,6 +156,7 @@ function update() {
         parent
           ? t(`${parent.name} から`, `via ${parent.name}`)
           : t("選択", "selected"),
+        ...(record.node && !parent ? [`Node.js ${record.node}`] : []),
         ...deps,
       ].join(" · "),
     );

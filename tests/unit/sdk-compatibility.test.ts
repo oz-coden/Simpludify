@@ -1,13 +1,10 @@
 import { expect, it } from "vitest";
 // @ts-expect-error Build tools are native ESM.
-import {
-  catalog,
-  registryRows,
-  sdkRecord,
-} from "../../scripts/sdk-catalog.mjs";
+import * as sdk from "../../scripts/sdk-catalog.mjs";
 // @ts-expect-error This is the same pure resolver bundled in Pages.
 import { resolveSdk } from "../../scripts/site-assets/resolve-sdk.js";
 
+const { catalog, registryRows, sdkRecord } = sdk;
 const record = (
   name: string,
   version: string,

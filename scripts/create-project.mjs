@@ -1,8 +1,7 @@
-import { cpSync, mkdirSync, writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { stageCandidate } from "./sdk-candidate.mjs";
-
-const starter = resolve(import.meta.dirname, "../templates/npm-vite");
+import { copyStarter } from "./starter-files.mjs";
 
 export function createProject(output, modules) {
   // Reserve a new directory even if another process created the path during packing.
@@ -13,13 +12,7 @@ export function createProject(output, modules) {
     writeFileSync(join(output, "package.json"), JSON.stringify(manifest));
     writeFileSync(join(output, ".gitignore"), "node_modules/\n");
   } else {
-    cpSync(starter, output, {
-      recursive: true,
-      filter: (source) =>
-        !/[\\/](?:node_modules|dist|\.sdk)(?:[\\/]|$)/.test(
-          source.slice(starter.length),
-        ),
-    });
+    copyStarter(output);
   }
   return stageCandidate(output, modules);
 }

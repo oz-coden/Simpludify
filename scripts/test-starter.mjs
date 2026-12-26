@@ -1,11 +1,5 @@
 import assert from "node:assert/strict";
-import {
-  cpSync,
-  existsSync,
-  mkdtempSync,
-  readFileSync,
-  writeFileSync,
-} from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { chromium } from "playwright";
@@ -24,13 +18,11 @@ import {
   writeSdkRegistry,
 } from "./sdk-candidate.mjs";
 import { sdkVersion } from "./sdk-version.mjs";
+import { copyStarter } from "./starter-files.mjs";
 
 const root = resolve(import.meta.dirname, ".."),
   project = mkdtempSync(join(tmpdir(), "simpludify-starter-"));
-cpSync(join(root, "templates/npm-vite"), project, {
-  recursive: true,
-  filter: (source) => !/[\\/](?:node_modules|dist)(?:[\\/]|$)/.test(source),
-});
+copyStarter(project);
 const registryMode = process.argv.includes("--registry");
 const run = (args) => runConsumerNpm(project, args);
 const starterVersion = readJson(join(project, "package.json")).dependencies[

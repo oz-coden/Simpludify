@@ -90,8 +90,14 @@ export function assertInstalledSdk(
     const manifest = readJson(join(path, "package.json"));
     assert.equal(manifest.name, `@simpludify/${name}`);
     assert.equal(manifest.version, version);
-    if (name === "web")
-      assert.equal(manifest.dependencies["@simpludify/core"], version);
+    const source = readJson(
+      resolve(import.meta.dirname, "../packages", name, "package.json"),
+    );
+    assert.deepEqual(
+      manifest.dependencies ?? {},
+      source.dependencies ?? {},
+      `${name}: installed dependency pins`,
+    );
   }
 }
 
