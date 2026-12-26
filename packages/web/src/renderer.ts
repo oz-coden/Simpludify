@@ -36,6 +36,12 @@ import { TilemapVisual } from "./tilemap-visual";
 import { VirtualInputVisual } from "./virtual-input-visual";
 import type { WorldMaskRegion } from "./world-mask";
 
+const visualTypes = [
+  Renderable.type,
+  TilemapLayer.type,
+  GeometryTilemapLayer.type,
+] as const;
+
 export class PixiRenderer implements WebRendererPort {
   private readonly app = new Application();
   private readonly worldMasks = new WeakMap<
@@ -380,8 +386,9 @@ export class PixiRenderer implements WebRendererPort {
     };
     const reconcile = () => {
       if (disposed || scene.disposed) return;
-      if (revision === scene.revision) return;
-      revision = scene.revision;
+      const current = scene.componentRevision(visualTypes);
+      if (revision === current) return;
+      revision = current;
       depthDirty = true;
       for (const [actor, entry] of visuals)
         if (!entry.valid) {

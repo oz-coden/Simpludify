@@ -26,10 +26,20 @@ test("reconciles dynamic render components and releases removed/pending visuals"
       },
     });
     await game.run();
+    // A passive edit on another Actor should not rediscover the entire world.
+    const sentinel = game.add(new Actor());
+    const read = sentinel.get.bind(sentinel);
+    let probes = 0;
+    sentinel.get = (type) => {
+      probes++;
+      return read(type);
+    };
     const actor = game.add(new Actor());
     await game.whenReady();
     const invisible = renderer?.diagnostics.visuals;
     actor.add(new Transform({ x: 100, y: 100 }));
+    await game.whenReady();
+    const unrelatedProbes = probes;
     actor.add(new Renderable());
     await game.whenReady();
     const visible = renderer?.diagnostics.visuals;
@@ -100,6 +110,7 @@ test("reconciles dynamic render components and releases removed/pending visuals"
     game.dispose();
     const disposed = renderer?.diagnostics;
     return {
+      unrelatedProbes,
       invisible,
       visible,
       removed,
@@ -111,6 +122,7 @@ test("reconciles dynamic render components and releases removed/pending visuals"
     };
   }, sdk);
   expect(result).toEqual({
+    unrelatedProbes: 0,
     invisible: 0,
     visible: 1,
     removed: 0,

@@ -10,6 +10,7 @@ import { TweenScheduler } from "../foundation/tween";
 import type { InputSystem } from "../interaction/input";
 import type { Actor } from "./actor";
 import type { ComponentType, UpdateContext } from "./component";
+import { ComponentIndex } from "./component-index";
 import { UpdateRoster } from "./update-roster";
 
 /** Identity and input ownership only; Scene does not depend on the Engine implementation. */
@@ -33,10 +34,7 @@ export class Scene {
   private inputScope: InputSystem | undefined;
   private readonly members = new Map<string, Actor>();
   private roster: readonly Actor[] | undefined;
-  private readonly groups = new Map<
-    symbol,
-    { type: ComponentType; actors: readonly Actor[] }
-  >();
+  private readonly components = new ComponentIndex();
   private nextId = 0;
   private updatesDirty = false;
   private scheduled: UpdateRoster | undefined;
@@ -72,22 +70,19 @@ export class Scene {
   /** @internal Lazy structural candidates, including disabled Actors. Geometry and
    * eligibility remain live. Component insertion order cannot change Scene order. */
   actorsWith(type: ComponentType): readonly Actor[] {
-    const previous = this.groups.get(type.id);
-    if (previous) return previous.actors;
-    const actors: Actor[] = [];
-    for (const actor of this.members.values())
-      if (actor.get(type)) actors.push(actor);
-    this.groups.set(type.id, { type, actors });
-    return actors;
+    return this.components.candidates(type, this.members);
+  }
+  /** @internal Compare successive reads for the same fixed set of types. */
+  componentRevision(types: readonly ComponentType[]): number {
+    return this.components.revision(types);
   }
   /** @internal Change membership before attachment or destruction callbacks can query it. */
   invalidateComponent(type: ComponentType): void {
-    this.groups.delete(type.id);
+    this.components.invalidate(type);
   }
   private membershipChanged(actor: Actor): void {
     this.roster = undefined;
-    for (const [id, group] of this.groups)
-      if (actor.get(group.type)) this.groups.delete(id);
+    this.components.membershipChanged(actor);
     this.touch(actor.hasUpdates);
   }
   get events(): EventBus {
@@ -172,7 +167,7 @@ export class Scene {
     actor.destroyOwned();
     return true;
   }
-  /** @internal Structural revision also tracks passive components for render and collision. */
+  /** @internal The public structural revision includes passive components. */
   touch(phasesChanged: boolean): void {
     this.version++;
     if (phasesChanged) this.updatesDirty = true;
@@ -333,7 +328,7 @@ export class Scene {
     this.engineOwner = undefined;
     this.inputScope = undefined;
     this.members.clear();
-    this.groups.clear();
+    this.components.clear();
     this.roster = [];
     this.touch(false);
     try {

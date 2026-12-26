@@ -51,6 +51,7 @@ export interface CollisionWorldOptions {
   iterations?: number;
   tolerance?: number;
 }
+const collisionTypes = [Collider.type, TilemapLayer.type] as const;
 const sceneWorlds = new WeakMap<Scene, CollisionWorld>();
 /** One Scene-owned candidate/response/contact pipeline, with typed delivery at its boundary. */
 export class CollisionWorld {
@@ -223,8 +224,9 @@ export class CollisionWorld {
     return body?.enabled ? body.inverseMass : 0;
   }
   private reconcile(): void {
-    if (this.revision === this.scene.revision) return;
-    this.revision = this.scene.revision;
+    const revision = this.scene.componentRevision(collisionTypes);
+    if (this.revision === revision) return;
+    this.revision = revision;
     for (const [collider, entry] of this.entries)
       if (
         collider.disposed ||

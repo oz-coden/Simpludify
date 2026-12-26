@@ -14,10 +14,11 @@ import {
   EventBus,
   Lifetime,
   Motion,
+  Renderable,
   Scene,
   Transform,
 } from "@simpludify/core";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { keyboard } from "../helpers/keyboard";
 
 function setup() {
@@ -410,4 +411,34 @@ describe("contact failure recovery", () => {
     expect(world.diagnostics.contacts).toBe(1);
     engine.dispose();
   });
+});
+
+it("tracks only collision membership across visual edits, attachment and removal", () => {
+  const { engine, scene, world } = setup();
+  const { actor } = add(scene);
+  const candidates = vi.spyOn(scene, "actorsWith");
+  engine.step(0);
+  candidates.mockClear();
+  actor.add(new Renderable());
+  const detached = new Actor();
+  detached.add(new Transform());
+  detached.add(new Collider());
+  const passive = scene.add(new Actor());
+  passive.add(new Transform());
+  engine.step(0);
+  expect(candidates).not.toHaveBeenCalled();
+  expect(world.diagnostics.contacts).toBe(0);
+  scene.add(detached);
+  engine.step(0);
+  expect(world.diagnostics.contacts).toBe(1);
+  candidates.mockClear();
+  actor.remove(Renderable.type);
+  passive.dispose();
+  engine.step(0);
+  expect(candidates).not.toHaveBeenCalled();
+  expect(world.diagnostics.contacts).toBe(1);
+  detached.dispose();
+  engine.step(0);
+  expect(world.diagnostics.contacts).toBe(0);
+  engine.dispose();
 });
