@@ -1,6 +1,6 @@
 {
   "name": "@simpludify/core",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "type": "module",
   "exports": {
     ".": {
@@ -52,7 +52,7 @@
     "@simpludify/history": "0.1.0",
     "@simpludify/input": "0.1.0",
     "@simpludify/motion": "0.1.0",
-    "@simpludify/network": "0.1.1",
+    "@simpludify/network": "0.1.2",
     "@simpludify/pathfinding": "0.1.0",
     "@simpludify/persistence": "0.1.0",
     "@simpludify/pointer": "0.1.0",

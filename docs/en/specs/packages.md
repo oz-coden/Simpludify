@@ -1,6 +1,6 @@
 # SDK packages and dependencies
 
-**Simpludify 0.5.1** targets Core and Web 0.5.1, Network, Session and Simulation 0.1.1, and the remaining 22 packages at 0.1.0. See [installation](../npm.md) and [package compatibility](../compatibility.md).
+**Simpludify 0.5.2** targets Core and Web 0.5.1, Network, Session and Simulation 0.1.1, and the remaining 22 packages at 0.1.0. See [installation](../npm.md) and [package compatibility](../compatibility.md).
 
 ## Choose an entry
 
@@ -121,7 +121,7 @@ Each of these seven packages works independently. For pathfinding alone, run `np
 - `history` exports `SnapshotHistory(capacity, copy)`. Record the initial state first. Undo and redo return a copy or undefined at a boundary. Recording after undo discards later states. Only immutable snapshots may use an identity copier.
 - `validation` provides `recordValue`, exact `fields`, bounded `listOf`, `integerIn` and `oneOf` for parsed JSON. A `ValidationError` includes the failing path. The game defines its own allowed IDs and rules.
 - `persistence` exports `SaveCodec` for synchronous getItem/setItem stores. Use an id, positive integer version, a validating decoder for JSON data and migrations keyed by source version. Missing saves return null. Invalid or newer saves, missing migrations and storage failures throw. Default maximum length is 1,048,576 UTF-16 code units. Loading never rewrites data.
-- `network` provides synchronous `localPair(copy)` and `textConnection(openSocket)`. Each owns its link. Unsubscribe listeners or close the connection on disposal. Binary frames close text connections. The host handles connection setup, identity and retries. A nested send to a busy receiver queues behind the current frame. Closing drops queued frames. Close listeners and peer teardown complete before a single error or an AggregateError propagates.
+- `network` provides synchronous `localPair(copy)` and `textConnection(openSocket)`. Each owns its link. Unsubscribe listeners or close the connection on disposal. Binary frames close text connections. The host handles connection setup, identity and retries. A nested send to a busy receiver queues behind the current frame. Closing drops queued frames. Close listeners and peer teardown complete before a single error or an AggregateError propagates. Removed listeners stop immediately. New registrations start with the next frame. Synchronous subscriber exceptions are reported to the outer delivery after eligible listeners and queued frames have run, preserving one exception or combining several in an AggregateError.
 - `session` exports `CommandSession`. The authority binds the acting participant to a verified connection, validates the command and dispatches against a revision. Joining, leaving and accepted commands increment the revision. A stale member receives the latest snapshot. Use pure rules and an isolating copier. Project private state before sending it to a client. The pure `allow` predicate reads the same isolated draft that `apply` may then edit. Dispatch returns the rule result and commits a private copy, using two copier calls on acceptance. Identity copying requires deeply immutable state throughout.
 
 ### Browser presentation

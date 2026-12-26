@@ -1,6 +1,6 @@
 {
   "name": "@simpludify/web",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "type": "module",
   "exports": {
     ".": {
@@ -51,7 +51,7 @@
     "registry": "https://registry.npmjs.org/"
   },
   "dependencies": {
-    "@simpludify/core": "0.5.1",
+    "@simpludify/core": "0.5.2",
     "@simpludify/foundation": "0.1.0",
     "@simpludify/graphics": "0.1.0",
     "@simpludify/input": "0.1.0",

@@ -1,6 +1,6 @@
 # 設計思想とアーキテクチャ
 
-このガイドは **Simpludify 0.5.1** を対象にしています。npm の公開状況は[互換性一覧](compatibility.md)で確認できます。[パッケージ一覧](specs/packages.md)と[独立したゲームの作成方法](npm.md)も参照してください。
+このガイドは **Simpludify 0.5.2** を対象にしています。npm の公開状況は[互換性一覧](compatibility.md)で確認できます。[パッケージ一覧](specs/packages.md)と[独立したゲームの作成方法](npm.md)も参照してください。
 
 Simpludifyは、同期的なDOM非依存シミュレーションと、非同期の準備・描画・入力イベント・DOM UIを所有するブラウザホストを明確に分離します。以降の「Core」は移植可能な機能全体を指します。`@simpludify/core` は各パッケージの API を再公開し、実行ループは `@simpludify/runtime`、ブラウザとの接続は `@simpludify/web` が担当します。Electron、AIサービス、汎用ECSスケジューラなどはCoreに含まれません。最小の行数や最大の機能数を目標にせず、理解しやすく、一貫していて、柔軟で保守しやすいAPIを優先します。
 

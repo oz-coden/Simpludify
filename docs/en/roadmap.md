@@ -1,6 +1,6 @@
 # Implementation status
 
-This guide covers **Simpludify 0.5.1**. Check [compatibility](compatibility.md) for published package versions. See [packages](specs/packages.md) and the [independent game guide](npm.md).
+This guide covers **Simpludify 0.5.2**. Check [compatibility](compatibility.md) for published package versions. See [packages](specs/packages.md) and the [independent game guide](npm.md).
 
 The [standalone packages](specs/packages.md) implement versioned JSON saves, message links, participant permissions and revisioned state. Applications select the state to save and handle authentication and server operation.
 

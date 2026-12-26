@@ -1,6 +1,6 @@
 # English documentation
 
-This guide covers **Simpludify 0.5.1**. Check [compatibility](compatibility.md) for published package versions. See [packages](specs/packages.md) and the [independent game guide](npm.md).
+This guide covers **Simpludify 0.5.2**. Check [compatibility](compatibility.md) for published package versions. See [packages](specs/packages.md) and the [independent game guide](npm.md).
 
 ## Start here
 

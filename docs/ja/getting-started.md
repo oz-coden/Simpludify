@@ -1,6 +1,6 @@
 # 導入と最初のゲーム
 
-このガイドは **Simpludify 0.5.1** を対象にしています。npm の公開状況は[互換性一覧](compatibility.md)で確認できます。[パッケージ一覧](specs/packages.md)と[独立したゲームの作成方法](npm.md)も参照してください。 [パッケージ互換性](compatibility.md)で版の組み合わせを確認できます。
+このガイドは **Simpludify 0.5.2** を対象にしています。npm の公開状況は[互換性一覧](compatibility.md)で確認できます。[パッケージ一覧](specs/packages.md)と[独立したゲームの作成方法](npm.md)も参照してください。 [パッケージ互換性](compatibility.md)で版の組み合わせを確認できます。
 
 ## 必要な環境
 

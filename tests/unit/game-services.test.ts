@@ -458,3 +458,46 @@ it("keeps the same order for every listener when a synchronous reply triggers a 
   a.send(1);
   expect(order).toEqual([1, 10, 2, 20]);
 });
+
+it("finishes the frame and synchronous replies before reporting subscriber errors", () => {
+  const [a, b] = localPair<number>((n) => n);
+  const seen: number[] = [];
+  const errors = [new Error("first"), new Error("second")];
+  a.subscribe((n) => a.send(n + 1));
+  b.subscribe((n) => {
+    if (n === 1) b.send(n);
+    if (n <= 2) throw errors[n - 1];
+  });
+  b.subscribe((n) => seen.push(n));
+  let caught: unknown;
+  try {
+    a.send(1);
+  } catch (error) {
+    caught = error;
+  }
+  a.send(3);
+  expect(seen).toEqual([1, 2, 3]);
+  expect(caught).toBeInstanceOf(AggregateError);
+  expect((caught as AggregateError).errors).toEqual(errors);
+});
+
+it("defers re-subscriptions to the next frame and preserves a single error", () => {
+  const [a, b] = localPair<number>((n) => n);
+  const seen: number[] = [];
+  const observe = (n: number) => {
+    seen.push(n);
+  };
+  const failure = new Error("listener");
+  b.subscribe((n) => {
+    if (n !== 1) return;
+    off();
+    b.subscribe(observe);
+    a.send(2);
+    throw failure;
+  });
+  const off = b.subscribe(observe);
+  expect(() => a.send(1)).toThrow(failure);
+  off();
+  a.send(3);
+  expect(seen).toEqual([2, 3]);
+});

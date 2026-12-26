@@ -7,8 +7,10 @@ export interface MessageConnection<T> {
   close(): void;
 }
 function endpoint<T>(write: (value: T) => void, disconnect: () => void) {
-  const messages = new Set<(value: T) => void>(),
-    closing = new Set<() => void>();
+  type Listener = (value: T) => void;
+  const messages = new Map<Listener, { listener: Listener; id: number }>();
+  let generation = 0;
+  const closing = new Set<() => void>();
   const inbox: T[] = [];
   let closed = false;
   function ensure() {
@@ -40,8 +42,11 @@ function endpoint<T>(write: (value: T) => void, disconnect: () => void) {
     },
     subscribe(listener) {
       ensure();
-      messages.add(listener);
-      return () => messages.delete(listener);
+      const entry = messages.get(listener) ?? { listener, id: ++generation };
+      messages.set(listener, entry);
+      return () => {
+        if (messages.get(listener) === entry) messages.delete(listener);
+      };
     },
     onClose(listener) {
       if (closed) listener();
@@ -64,14 +69,33 @@ function endpoint<T>(write: (value: T) => void, disconnect: () => void) {
       // Only the outer delivery drains. A reply can enqueue another frame
       // while listeners are still observing this one.
       if (inbox.push(value) > 1) return;
+      let errors: unknown[] | undefined;
       try {
-        for (const frame of inbox) {
-          for (const listener of [...messages])
-            if (messages.has(listener)) listener(frame);
+        for (let i = 0; i < inbox.length; i++) {
+          const frame = inbox[i] as T;
+          // Map iterators skip removals and append new registrations. Stop
+          // at the first addition, including a removed and re-added callback.
+          const cutoff = generation;
+          for (const { listener, id } of messages.values()) {
+            if (id > cutoff) break;
+            try {
+              listener(frame);
+            } catch (error) {
+              errors ??= [];
+              errors.push(error);
+            }
+          }
+          // Release consumed frames during long synchronous reply chains.
+          if (i >= 63 && i + 1 >= inbox.length / 2) {
+            inbox.splice(0, i + 1);
+            i = -1;
+          }
         }
       } finally {
         inbox.length = 0;
       }
+      if (errors?.length === 1) throw errors[0];
+      if (errors) throw new AggregateError(errors, "Message delivery failed");
     },
   };
 }

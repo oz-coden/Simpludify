@@ -1,6 +1,6 @@
 # APIリファレンス
 
-このリファレンスは[0.5.1 のパッケージ構成](specs/packages.md)を対象とします。v0.4.0 で `GameOptions.onError` を廃止しました。診断は起動前に `game.logger.subscribe()` で購読します。Assetのスコープ、Scene保持、構造化診断は[v0.2.0への移行ガイド](migrate-0.2.0.md)も参照してください。
+このリファレンスは[0.5.2 のパッケージ構成](specs/packages.md)を対象とします。v0.4.0 で `GameOptions.onError` を廃止しました。診断は起動前に `game.logger.subscribe()` で購読します。Assetのスコープ、Scene保持、構造化診断は[v0.2.0への移行ガイド](migrate-0.2.0.md)も参照してください。
 
 [パッケージ別仕様とコード例](specs/packages.md) では、単体の7機能に加え、Web の `Game.speed`、`observeLayout`、`fullscreenControl`、`simpludify-safe-area` を扱います。
 
