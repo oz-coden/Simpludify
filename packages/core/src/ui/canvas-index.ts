@@ -1,6 +1,7 @@
 import { CanvasBoundsIndex } from "./canvas-bounds-index";
 import { containsUI, intersectUI } from "./canvas-layout";
 import type { CanvasNode, UIBounds } from "./canvas-node";
+import { CanvasVirtualListNode } from "./canvas-virtual-list";
 import {
   type CanvasScrollbar,
   canvasScrollbars,
@@ -31,36 +32,53 @@ type Hit = { node: CanvasNode; bar?: CanvasScrollbar };
  */
 export class CanvasIndex {
   private readonly items: Item[] = [];
+  private list: CanvasVirtualListNode | undefined;
+  windowed = false;
   private readonly ranges = new Map<CanvasNode, Range>();
   private readonly focus: CanvasNode[] = [];
-  private readonly bounds: CanvasBoundsIndex;
+  private bounds!: CanvasBoundsIndex;
   private readonly changed = new Set<number>();
   constructor(
-    root: CanvasNode,
     private readonly counters: {
+      indexBuilds: number;
       indexVisits: number;
       hitVisits: number;
       focusVisits: number;
     },
-  ) {
-    this.append(root);
+  ) {}
+
+  /** Collect paint order as Flex emits rectangles. No second tree traversal. */
+  enter(node: CanvasNode): void {
+    if (!node.visible || node.disposed) return;
+    this.counters.indexVisits++;
+    const start = this.items.length;
+    const window = node instanceof CanvasVirtualListNode;
+    const focus =
+      !this.list && (node.interactive || window)
+        ? this.focus.push(node) - 1
+        : -1;
+    if (window) {
+      this.windowed = true;
+      this.list ??= node;
+    }
+    this.items.push({ node, bars: false, active: active(node, false) });
+    this.ranges.set(node, { start, end: start + 1, focus });
+  }
+  leave(node: CanvasNode): void {
+    if (this.list === node) this.list = undefined;
+    const range = this.ranges.get(node);
+    if (!range) return;
+    if (node.style.scroll)
+      this.items.push({ node, bars: true, active: active(node, true) });
+    range.end = this.items.length;
+  }
+  finish(): void {
     this.bounds = new CanvasBoundsIndex(this.items.length, (i) => {
       const item = this.items[i];
       return item?.active ? item.node.bounds : undefined;
     });
+    this.counters.indexBuilds++;
     this.counters.indexVisits += this.bounds.fitVisits;
-  }
-
-  private append(node: CanvasNode): void {
-    if (!node.visible || node.disposed) return;
-    this.counters.indexVisits++;
-    const start = this.items.length;
-    const focus = node.interactive ? this.focus.push(node) - 1 : -1;
-    this.items.push({ node, bars: false, active: active(node, false) });
-    for (const child of node.children) this.append(child);
-    if (node.style.scroll)
-      this.items.push({ node, bars: true, active: active(node, true) });
-    this.ranges.set(node, { start, end: this.items.length, focus });
   }
 
   refresh(node: CanvasNode): void {
@@ -90,11 +108,10 @@ export class CanvasIndex {
   next(
     current: CanvasNode | undefined,
     reverse: boolean,
-    accepts: (node: CanvasNode) => boolean,
+    resolve: (node: CanvasNode) => CanvasNode | undefined,
   ): CanvasNode | undefined {
     const step = reverse ? -1 : 1;
-    const position =
-      current && accepts(current) ? this.ranges.get(current)?.focus : undefined;
+    const position = current ? this.ranges.get(current)?.focus : undefined;
     let i =
       position !== undefined && position >= 0
         ? position + step
@@ -104,7 +121,8 @@ export class CanvasIndex {
     for (; i >= 0 && i < this.focus.length; i += step) {
       const node = this.focus[i];
       this.counters.focusVisits++;
-      if (node && accepts(node)) return node;
+      const target = node && resolve(node);
+      if (target) return target;
     }
     return undefined;
   }

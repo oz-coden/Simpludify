@@ -1,5 +1,6 @@
 import { EngineError } from "../foundation/diagnostics";
 import type { CanvasNode, UIBounds, UISize } from "./canvas-node";
+import { CanvasVirtualListNode } from "./canvas-virtual-list";
 export interface UISizeValue {
   width: number;
   height: number;
@@ -50,6 +51,11 @@ export function layoutCanvas(
   width: number,
   height: number,
   measure: MeasureText,
+  scope?: {
+    origin?: UIBounds;
+    depth?: number;
+    order?: { enter(node: CanvasNode): void; leave(node: CanvasNode): void };
+  },
 ): {
   nodes: number;
   intrinsicVisits: number;
@@ -75,10 +81,12 @@ export function layoutCanvas(
       pad = s.padding * 2;
     let w = 0,
       h = 0;
-    if (node.kind !== "panel") {
+    if (node instanceof CanvasVirtualListNode) {
+      // The viewport is sized by its parent, independent of mounted rows.
+    } else if (node.kind !== "panel") {
       if (typeof s.width !== "number" || typeof s.height !== "number")
         ({ width: w, height: h } = measure(node));
-    } else {
+    } else if (typeof s.width !== "number" || typeof s.height !== "number") {
       const children = node.children.filter((n) => n.visible && !n.disposed),
         row = s.direction === "row";
       for (const c of children) {
@@ -130,10 +138,15 @@ export function layoutCanvas(
         "UI trees support at most 64 nested levels",
       );
     const s = node.style,
-      n = natural(node, depth),
       row = s.direction === "row";
-    let w = forcedWidth ?? size(s.width, aw) ?? (stretchWidth ? aw : n.width),
-      h = forcedHeight ?? size(s.height, ah) ?? (stretchHeight ? ah : n.height);
+    let w =
+        forcedWidth ??
+        size(s.width, aw) ??
+        (stretchWidth ? aw : natural(node, depth).width),
+      h =
+        forcedHeight ??
+        size(s.height, ah) ??
+        (stretchHeight ? ah : natural(node, depth).height);
     if (
       node.kind !== "panel" &&
       s.textWrap &&
@@ -143,6 +156,7 @@ export function layoutCanvas(
       w = Math.min(w, aw);
     w = clamp(w, limits(node, "Width", aw));
     h = clamp(h, limits(node, "Height", ah));
+    if (node instanceof CanvasVirtualListNode) return { width: w, height: h };
     if (node.kind !== "panel") {
       if (
         s.height === undefined &&
@@ -155,6 +169,16 @@ export function layoutCanvas(
         );
       return { width: w, height: h };
     }
+    // Both axes have already been assigned. Descendants cannot affect the
+    // parent allocation and are measured once their actual box is known.
+    if (
+      (s.width !== undefined || stretchWidth || forcedWidth !== undefined) &&
+      (s.height !== undefined ||
+        stretchHeight ||
+        forcedHeight !== undefined ||
+        (s.wrap && !row))
+    )
+      return { width: w, height: h };
     const key = `${aw},${ah},${stretchWidth},${stretchHeight},${forcedWidth},${forcedHeight}`;
     let cache = constrainedCache.get(node);
     const cached = cache?.get(key);
@@ -346,12 +370,32 @@ export function layoutCanvas(
       node.scrollX !== 0 ||
       node.scrollY !== 0;
     if (moves && !parentMoves) projectionRoots.push(node);
-    if (node.kind !== "panel") return;
+    const order = scope?.order;
+    order?.enter(node);
+    if (node.kind !== "panel") {
+      if (s.scroll) order?.leave(node);
+      return;
+    }
     const row = s.direction === "row",
       cw = Math.max(0, w - 2 * s.padding),
       ch = Math.max(0, h - 2 * s.padding),
       main = row ? cw : ch,
       cross = row ? ch : cw;
+    if (node instanceof CanvasVirtualListNode) {
+      node.arrangeRows(h, (row, top) => {
+        arrange(
+          row,
+          x + s.padding,
+          y + top,
+          cw,
+          node.rowHeight,
+          depth + 1,
+          moves,
+        );
+      });
+      order?.leave(node);
+      return;
+    }
     const lines = linesFor(node, cw, ch, depth);
     if (!s.wrap) (lines[0] as Line).cross = cross;
     let lineOffset = 0,
@@ -412,23 +456,29 @@ export function layoutCanvas(
       }
       lineOffset += line.cross + s.gap;
     }
+    order?.leave(node);
     if (s.scroll || node.maxScrollX || node.maxScrollY)
       node.setScrollRange(
         s.scroll === "vertical" ? 0 : overflowX,
         s.scroll === "horizontal" ? 0 : overflowY,
       );
   };
-  natural(root, 0);
+  const origin = scope?.origin;
   arrange(
     root,
-    0,
-    0,
-    clamp(size(root.style.width, width) ?? width, limits(root, "Width", width)),
-    clamp(
-      size(root.style.height, height) ?? height,
-      limits(root, "Height", height),
-    ),
-    0,
+    origin?.x ?? 0,
+    origin?.y ?? 0,
+    origin?.width ??
+      clamp(
+        size(root.style.width, width) ?? width,
+        limits(root, "Width", width),
+      ),
+    origin?.height ??
+      clamp(
+        size(root.style.height, height) ?? height,
+        limits(root, "Height", height),
+      ),
+    scope?.depth ?? 0,
     false,
   );
   return { nodes: visited, intrinsicVisits, constrainVisits, projectionRoots };

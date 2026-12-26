@@ -131,6 +131,94 @@ for (const fallback of [false, true])
         errors: [],
       });
     });
+    test("mounts only virtual rows, traverses a window boundary and routes the last real row", async ({
+      page,
+    }) => {
+      await boot(page);
+      const initial = await page.evaluate(async (url) => {
+        const { CanvasVirtualList, CanvasButton } = (await import(
+          url
+        )) as typeof import("@simpludify/web");
+        const f = window.canvasProbe;
+        const list = CanvasVirtualList(
+          {
+            count: 1000000,
+            rowHeight: 40,
+            overscan: 0,
+            createRow: (i) =>
+              CanvasButton(
+                `Record ${i}`,
+                () => {
+                  f.uiEvents.push(`record=${i}`);
+                },
+                { padding: 0, background: i === 999999 ? 0x006600 : 0x880000 },
+              ),
+          },
+          { width: 200, height: 80 },
+        );
+        f.root.root.clear();
+        f.root.root.add(list);
+        f.step();
+        const first = list.getRow(0);
+        if (!first) throw Error("Missing initial row");
+        f.root.focus(first);
+        f.step();
+        return f.renderer.canvasDiagnostics;
+      }, `/@fs/${process.cwd()}/packages/web/src/index.ts`);
+      expect(initial.buttons).toBe(2);
+      const button = (i: number) =>
+        page.getByRole("button", { name: `Record ${i}`, exact: true });
+      await expect(button(0)).toBeFocused();
+      await page.keyboard.press("Tab");
+      await expect(button(1)).toBeFocused();
+      await page.keyboard.press("Tab");
+      await expect(button(2)).toBeFocused();
+      await expect(button(0)).toHaveCount(0);
+      await page.keyboard.press("Shift+Tab");
+      await expect(button(1)).toBeFocused();
+      const end = await page.evaluate(() => {
+        const f = window.canvasProbe;
+        const list = f.root.root.children[0];
+        if (!list) throw Error("Missing list");
+        list.scrollTo(0, list.maxScrollY);
+        f.step();
+        const x = list.bounds.x + 10,
+          y = list.bounds.y + 60;
+        const canvas = f.game.element.querySelector("canvas");
+        if (!canvas) throw Error("No canvas");
+        const rect = canvas.getBoundingClientRect();
+        return {
+          pixel: f.pixel(x, y),
+          x: x + rect.left,
+          y: y + rect.top,
+          hit: f.root.hitTest(x, y)?.text,
+          counts: f.renderer.canvasDiagnostics,
+        };
+      });
+      expect(end.hit).toBe("Record 999999");
+      expect(end.pixel).toEqual([0, 102, 0]);
+      expect(end.counts.buttons).toBe(2);
+      expect(end.counts.textMetrics).toBe(2);
+      await expect(page.locator(".s-canvas-accessibility button")).toHaveCount(
+        2,
+      );
+      await page.mouse.click(end.x, end.y);
+      expect(await page.evaluate(() => window.canvasProbe.uiEvents)).toContain(
+        "record=999999",
+      );
+      const closed = await page.evaluate(async () => {
+        const f = window.canvasProbe;
+        const closing = f.game.disposeAsync();
+        const removed = !f.game.element.isConnected;
+        await Promise.all([closing, f.game.disposeAsync()]);
+        return {
+          removed,
+          errors: f.errors,
+          buttons: f.renderer.canvasDiagnostics.buttons,
+        };
+      });
+      expect(closed).toEqual({ removed: true, errors: [], buttons: 0 });
+    });
     test("culls fully clipped draws while preserving semantic text and focus reveal", async ({
       page,
     }) => {

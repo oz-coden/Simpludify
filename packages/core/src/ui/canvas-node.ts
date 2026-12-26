@@ -12,11 +12,14 @@ import {
 import type { CanvasActivation, CanvasControlPort } from "./canvas-control";
 
 /** @internal A local paint, a moved subtree, or a change to Flex geometry. */
-export type CanvasMutation = "paint" | "project" | "layout";
+export type CanvasMutation = "paint" | "project" | "geometry" | "layout";
 /** @internal A no-op scroll command still needs to cancel active captures. */
 export type CanvasInvalidation =
   | { readonly kind: "input" | "layout" | "frame" }
-  | { readonly kind: "paint" | "project"; readonly node: CanvasNode };
+  | {
+      readonly kind: "paint" | "project" | "geometry";
+      readonly node: CanvasNode;
+    };
 export interface CanvasNodeOwner {
   readonly disposed: boolean;
   readonly scene?: LifetimeOwner;
@@ -574,8 +577,9 @@ export class CanvasNode implements LifetimeOwner {
     this.ownFont = ownFont;
     if (next.scroll !== this.config.scroll || !next.inertia || !next.dragScroll)
       this.stopScroll();
+    const orderChanged = !!next.scroll !== !!this.config.scroll;
     this.config = next;
-    this.changed(layout ? "layout" : "paint");
+    this.changed(orderChanged ? "layout" : layout ? "geometry" : "paint");
   }
   setText(text: string): void {
     this.assertAlive();
@@ -587,7 +591,7 @@ export class CanvasNode implements LifetimeOwner {
     this.changed(
       typeof this.config.width !== "number" ||
         typeof this.config.height !== "number"
-        ? "layout"
+        ? "geometry"
         : "paint",
     );
   }
@@ -612,6 +616,36 @@ export class CanvasNode implements LifetimeOwner {
     this.list = Object.freeze([...this.list, ...nodes]);
     this.changed("layout");
     return this;
+  }
+  /** Replace a list window atomically during layout. The surrounding pass
+   * already owns invalidation. Detach evicted rows before invoking cleanup. */
+  protected replaceRows(rows: CanvasNode[]): void {
+    this.assertAlive();
+    const next = new Set(rows);
+    if (next.size !== rows.length)
+      throw new EngineError("UI_OWNERSHIP", "Duplicate virtual row");
+    for (const row of rows) {
+      if (
+        row.disposed ||
+        row.owner ||
+        (row.parentNode && row.parentNode !== this)
+      )
+        throw new EngineError("UI_OWNERSHIP", "Virtual row is unavailable");
+      for (let p: CanvasNode | undefined = this; p; p = p.parentNode)
+        if (row === p)
+          throw new EngineError("UI_OWNERSHIP", "Virtual row cycle");
+    }
+    const removed = this.list.filter((row) => !next.has(row));
+    this.list = Object.freeze(rows);
+    for (const row of rows) row.parentNode = this;
+    for (const row of removed) {
+      row.parentNode = undefined;
+      row.pendingDisposal = true;
+    }
+    cleanupAll(
+      removed.map((row) => () => row.dispose()),
+      "Virtual row removal failed",
+    );
   }
   /** Reorder an existing child without disposal, subscriptions or identity changes. */
   move(node: CanvasNode, index: number): this {

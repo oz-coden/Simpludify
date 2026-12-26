@@ -31,14 +31,16 @@ interface Entry {
 export class CanvasPaint {
   readonly display = new Container();
   private readonly entries = new Map<CanvasNode, Entry>();
-  private visibleNodes = 0;
+  private nodes = 0;
+  private readonly barOrder = new Map<CanvasNode, number>();
   private cacheResolution: number | undefined;
   constructor(private readonly resources: CanvasPaintResources) {
     this.display.eventMode = "none";
+    this.display.sortableChildren = true;
     this.display.zIndex = 1;
   }
   get diagnostics() {
-    return { nodes: this.entries.size, visibleNodes: this.visibleNodes };
+    return { nodes: this.nodes, visibleNodes: this.entries.size };
   }
   private clearCache(): void {
     if (this.cacheResolution === undefined) return;
@@ -71,20 +73,35 @@ export class CanvasPaint {
   }
   update(frame: CanvasFrame): void {
     this.display.scale.set(frame.scale);
-    let order = 0;
-    for (const layer of frame.layers) {
+    const removed: Array<() => void> = [];
+    const release = (node: CanvasNode, entry: Entry) => {
+      this.entries.delete(node);
+      removed.push(() => this.releaseEntry(entry));
+    };
+    if (!frame.partial) {
+      this.nodes = frame.boxes.size;
+      this.barOrder.clear();
+      for (const [node, entry] of this.entries)
+        if (!frame.boxes.get(node)?.visible) release(node, entry);
+    } else {
+      for (const { node, visible } of frame.boxes.values()) {
+        const entry = this.entries.get(node);
+        if (entry && !visible) release(node, entry);
+      }
+    }
+    cleanupAll(removed, "Canvas paint removal failed");
+    // Reserve two ordered positions per logical layer. A newly revealed item
+    // can join the right place on a patch without scanning its siblings.
+    for (let i = 0; i < frame.layers.length; i++) {
+      const layer = frame.layers[i];
+      if (!layer) continue;
       if (layer.kind === "bars") {
-        this.drawBars(layer, frame.partial ? undefined : order++);
-      } else {
+        if (!frame.partial) this.barOrder.set(layer.box.node, i * 2);
+        this.drawBars(layer, this.barOrder.get(layer.box.node));
+      } else if (layer.visible) {
         const entry = this.entries.get(layer.node) ?? this.create(layer.node);
-        if (!frame.partial) {
-          if (this.display.children[order] !== entry.display)
-            this.display.setChildIndex(entry.display, order);
-          order++;
-          if (this.display.children[order] !== entry.mask)
-            this.display.setChildIndex(entry.mask, order);
-          order++;
-        }
+        entry.display.zIndex = layer.order * 2;
+        entry.mask.zIndex = layer.order * 2 + 1;
         if (entry.scrollbar) entry.scrollbar.visible = false;
         if (entry.signature === layer.signature) continue;
         this.drawNode(entry, layer);
@@ -95,14 +112,6 @@ export class CanvasPaint {
       if (this.cacheResolution !== undefined) this.display.updateCacheTexture();
       return;
     }
-    const removed: Array<() => void> = [];
-    for (const [node, entry] of this.entries)
-      if (!frame.boxes.has(node)) {
-        if (entry.display.visible) this.visibleNodes--;
-        this.entries.delete(node);
-        removed.push(() => this.releaseEntry(entry));
-      }
-    cleanupAll(removed, "Canvas paint removal failed");
     const { scrollVisible, width, height } = frame;
     // Bounded scroll screens amortize stencil/text work across unchanged world frames.
     const ratio = this.resources.cacheResolution();
@@ -125,8 +134,6 @@ export class CanvasPaint {
     const { node, clip, visible, clipped, enabled, fontFamily } = box;
     const b = node.bounds;
     entry.display.position.set(b.x, b.y);
-    if (entry.display.visible !== visible)
-      this.visibleNodes += visible ? 1 : -1;
     entry.display.visible = visible;
     entry.display.alpha = box.opacity;
     entry.display.mask = clipped ? entry.mask : null;
@@ -279,10 +286,8 @@ export class CanvasPaint {
     }
     const display = entry.scrollbar;
     if (!display) return;
-    if (order !== undefined && this.display.children[order] !== display)
-      this.display.setChildIndex(display, order);
-
-    display.visible = box.visible;
+    if (order !== undefined) display.zIndex = order;
+    display.visible = box.visible && bars.length > 0;
     display.mask = entry.display.mask;
     const signature = JSON.stringify([
       node.style.color,
@@ -353,7 +358,8 @@ export class CanvasPaint {
   dispose(): void {
     const entries = [...this.entries.values()];
     this.entries.clear();
-    this.visibleNodes = 0;
+    this.nodes = 0;
+    this.barOrder.clear();
     cleanupAll(
       [
         ...entries.map((e) => () => this.releaseEntry(e)),

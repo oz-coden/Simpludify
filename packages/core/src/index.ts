@@ -70,5 +70,10 @@ export * from "./ui/canvas-text";
 export * from "./ui/canvas-text-input";
 export * from "./ui/canvas-tween";
 export * from "./ui/canvas-ui";
+export {
+  CanvasVirtualList,
+  CanvasVirtualListNode,
+  type VirtualListOptions,
+} from "./ui/canvas-virtual-list";
 export * from "./ui/native-edit";
 export * from "./ui/scrollbar";

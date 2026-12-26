@@ -12,6 +12,7 @@ import {
   type MeasureText,
 } from "./canvas-layout";
 import type { CanvasInvalidation, CanvasNode, UIBounds } from "./canvas-node";
+import { CanvasVirtualListNode, virtualFocus } from "./canvas-virtual-list";
 import type { CanvasScrollbar } from "./scrollbar";
 export interface CanvasUIOptions {
   /** Host CSS pixels per UI unit, independent of Camera and DPR. Default 1. */ scale?: number;
@@ -22,6 +23,8 @@ export class CanvasUI implements LifetimeOwner {
   private focusNode: CanvasNode | undefined;
   private factor: number;
   private dirty = true;
+  private readonly regions = new Set<CanvasNode>();
+  private regionLayouts = 0;
   private measure: MeasureText | undefined;
   private readonly projectionRoots = new Set<CanvasNode>();
   private projectionVisits = 0;
@@ -83,6 +86,7 @@ export class CanvasUI implements LifetimeOwner {
   get diagnostics() {
     return {
       layouts: this.layouts,
+      regionLayouts: this.regionLayouts,
       scrollProjections: this.projections,
       activeMomentum: this.moving.size,
       layoutVisits: this.visits,
@@ -152,22 +156,54 @@ export class CanvasUI implements LifetimeOwner {
   focusNext(reverse = false): CanvasNode | undefined {
     this.syncFocusLayout();
     if (this.disposed || !this.measure) return undefined;
-    const node = this.ordered().next(this.focusNode, reverse, (item) =>
-      this.canFocus(item),
-    );
+    const current =
+      this.focusNode && this.canFocus(this.focusNode)
+        ? this.focusNode
+        : undefined;
+    let list: CanvasVirtualListNode | undefined;
+    for (let p = current?.parent; p; p = p.parent)
+      if (p instanceof CanvasVirtualListNode) list = p;
+    const target = (item: CanvasNode) =>
+      item instanceof CanvasVirtualListNode
+        ? virtualFocus(
+            item,
+            item === list ? current : undefined,
+            reverse,
+            () => this.syncFocusLayout(),
+            (candidate) => {
+              this.work.focusVisits++;
+              return this.canFocus(candidate);
+            },
+          )
+        : this.canFocus(item)
+          ? item
+          : undefined;
+    const node =
+      (list && target(list)) ??
+      this.ordered().next(list ?? current, reverse, target);
     if (node) this.focus(node);
     return node;
   }
   private ordered(): CanvasIndex {
     if (!this.index) {
-      this.index = new CanvasIndex(this.root, this.work);
-      this.work.indexBuilds++;
+      // A direct query between a structural edit and its next layout still
+      // sees current membership with the last committed rectangles.
+      const index = new CanvasIndex(this.work);
+      this.walk(
+        (node) => index.enter(node),
+        (node) => index.leave(node),
+      );
+      index.finish();
+      this.index = index;
     }
     return this.index;
   }
   /** Reuse the Host's last metrics after a dynamic form/list mutation. */
   private syncFocusLayout(): void {
-    if (this.measure && (this.dirty || this.projectionRoots.size))
+    if (
+      this.measure &&
+      (this.dirty || this.regions.size || this.projectionRoots.size)
+    )
       this.layout(this.width, this.height, this.measure);
   }
   /** Project scroll reveal before testing clips; static clipped controls must not trap Tab. */
@@ -273,10 +309,22 @@ export class CanvasUI implements LifetimeOwner {
   }
   /** @internal */ invalidate(change: CanvasInvalidation): void {
     if (this.disposed) return;
-    if (change.kind === "layout") {
-      this.dirty = true;
-      this.index = undefined;
-      this.projectionRoots.clear();
+    if (change.kind === "layout" || change.kind === "geometry") {
+      if (change.kind === "geometry") this.index?.refresh(change.node);
+      else this.index = undefined;
+      const boundary =
+        !this.dirty && !this.index?.windowed && change.kind === "geometry"
+          ? allocationBoundary(change.node)
+          : undefined;
+      if (boundary) {
+        this.regions.add(boundary);
+        change = { kind: "paint", node: boundary };
+      } else {
+        this.dirty = true;
+        this.regions.clear();
+        this.projectionRoots.clear();
+        change = { kind: "layout" };
+      }
     } else if ("node" in change) {
       this.index?.refresh(change.node);
       if (change.kind === "project" && !this.dirty)
@@ -301,27 +349,45 @@ export class CanvasUI implements LifetimeOwner {
   layout(width: number, height: number, measure: MeasureText): boolean {
     if (this.disposed) return false;
     this.measure = measure;
-    const geometry =
-      this.dirty || this.width !== width || this.height !== height;
-    if (!geometry && !this.projectionRoots.size) return false;
-    if (geometry) {
-      this.index = undefined;
+    const full = this.dirty || this.width !== width || this.height !== height;
+    if (!full && !this.regions.size && !this.projectionRoots.size) return false;
+    if (full) {
+      if (this.index?.windowed) this.index = undefined;
+      const index = this.index ?? new CanvasIndex(this.work);
       const visits = layoutCanvas(
         this.root,
         width / this.factor,
         height / this.factor,
         measure,
+        !this.index && this.root.visible && !this.root.disposed
+          ? { order: index }
+          : undefined,
       );
+      for (const node of visits.projectionRoots) this.projectScroll(node, 0, 0);
+      if (!this.index) {
+        index.finish();
+        this.index = index;
+      } else index.refit(this.root);
       this.width = width;
       this.height = height;
-      for (const node of visits.projectionRoots) this.projectScroll(node, 0, 0);
-      this.dirty = false;
-      this.layouts++;
-      this.visits += visits.nodes;
-      this.intrinsicVisits += visits.intrinsicVisits;
-      this.constrainVisits += visits.constrainVisits;
       this.nodes = visits.nodes;
+      this.recordLayout(visits);
+      this.dirty = false;
     } else {
+      for (const node of rootsOf(this.regions)) {
+        const b = node.layoutBounds;
+        let depth = 0;
+        for (let p = node.parent; p; p = p.parent) depth++;
+        const visits = layoutCanvas(node, b.width, b.height, measure, {
+          origin: b,
+          depth,
+        });
+        this.recordLayout(visits);
+        this.regionLayouts++;
+        // Compose the same ancestor offsets as a full arrange, including
+        // motion requested before or after the local geometry mutation.
+        this.projectionRoots.add(node);
+      }
       for (const node of rootsOf(this.projectionRoots)) {
         const ancestors: CanvasNode[] = [];
         for (let p = node.parent; p; p = p.parent) ancestors.push(p);
@@ -335,10 +401,17 @@ export class CanvasUI implements LifetimeOwner {
         this.index?.refit(node);
       }
     }
+    this.regions.clear();
     this.projectionRoots.clear();
     this.projections++;
-    if (geometry) this.invalidate({ kind: "frame" });
+    if (full) this.invalidate({ kind: "frame" });
     return true;
+  }
+  private recordLayout(visits: ReturnType<typeof layoutCanvas>): void {
+    this.layouts++;
+    this.visits += visits.nodes;
+    this.intrinsicVisits += visits.intrinsicVisits;
+    this.constrainVisits += visits.constrainVisits;
   }
   private projectScroll(node: CanvasNode, dx: number, dy: number): void {
     if (node.disposed || !node.visible) return;
@@ -484,6 +557,7 @@ export class CanvasUI implements LifetimeOwner {
         () => this.removeScene?.(),
         () => {
           this.index = undefined;
+          this.regions.clear();
           this.projectionRoots.clear();
           this.listeners.clear();
           this.removeScene = undefined;
@@ -504,4 +578,13 @@ function* rootsOf(nodes: ReadonlySet<CanvasNode>) {
     while (p?.visible && !nodes.has(p)) p = p.parent;
     if (!p) yield node;
   }
+}
+
+/** A descendant cannot change either intrinsic axis or either Flex basis
+ * of an explicitly sized ancestor. Its allocated rectangle may be flexed. */
+function allocationBoundary(node: CanvasNode): CanvasNode | undefined {
+  for (let p = node.parent; p?.parent; p = p.parent)
+    if (typeof p.style.width === "number" && typeof p.style.height === "number")
+      return p;
+  return undefined;
 }

@@ -19,6 +19,7 @@ export interface CanvasMetrics {
 
 export interface CanvasBox {
   readonly kind: "node";
+  readonly order: number;
   readonly node: CanvasNode;
   readonly clip: UIBounds;
   readonly measured: CanvasTextSize | undefined;
@@ -122,8 +123,14 @@ export function resolveCanvasFrame(
     (node, parentClip) => {
       const b = node.bounds,
         s = node.style;
+      const paint = intersectUI(b, parentClip);
+      const parent = node.parent
+        ? (boxes.get(node.parent) ?? patch?.previous.boxes.get(node.parent))
+        : undefined;
+      const alpha = (parent?.inheritedOpacity ?? 1) * node.presentation.opacity;
+      const visible = paint.width > 0 && paint.height > 0 && alpha > 0;
       const measured =
-        node.kind === "panel"
+        node.kind === "panel" || !visible
           ? undefined
           : metrics.measure(node, Math.max(0, b.width - s.padding * 2));
       const clip =
@@ -137,12 +144,6 @@ export function resolveCanvasFrame(
         clip.y !== 0 ||
         clip.width !== width / scale ||
         clip.height !== height / scale;
-      const paint = intersectUI(b, clip);
-      const parent = node.parent
-        ? (boxes.get(node.parent) ?? patch?.previous.boxes.get(node.parent))
-        : undefined;
-      const alpha = (parent?.inheritedOpacity ?? 1) * node.presentation.opacity;
-      const visible = paint.width > 0 && paint.height > 0 && alpha > 0;
       if (s.scroll && visible) scrollVisible = true;
       const enabled = !node.busy && node.enabled && (parent?.enabled ?? true);
       const opacity =
@@ -192,6 +193,7 @@ export function resolveCanvasFrame(
       }
       const box: CanvasBox = {
         kind: "node",
+        order: old?.order ?? layers.length,
         node,
         clip,
         measured,
@@ -215,7 +217,7 @@ export function resolveCanvasFrame(
       const box = boxes.get(node);
       if (!box) return;
       const bars = canvasScrollbars(node);
-      if (!bars.length) return;
+      // Reserve an order slot even when this scroller has no overflow.
       layers.push({ kind: "bars", box, bars });
       if (box.visible && node.available)
         for (const bar of bars) covers.push(intersectUI(bar.track, clip));

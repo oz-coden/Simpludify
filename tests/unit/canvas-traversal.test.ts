@@ -127,18 +127,19 @@ it("matches exhaustive paint order for nested clips, overflow, bars and moving o
   expect(ui.focusNext()).toBeUndefined();
 });
 
-it("amortizes the first index build, refits a moved leaf and advances only to the next available Tab stop", () => {
+it("collects index order during layout, refits a moved leaf and advances only to the next available Tab stop", () => {
   const scene = new Scene("size");
   const nodes = buttons(5000);
   const root = CanvasRow(nodes, { wrap: true, gap: 4 });
   const ui = new CanvasUI(scene, root);
   const flush = () => ui.layout(1000, 1000, measure);
   flush();
-  expect(ui.diagnostics.indexBuilds).toBe(0);
+  expect(ui.diagnostics.indexBuilds).toBe(1);
+  const atLayout = ui.diagnostics.indexVisits;
   expect(ui.hitTest(1, 1)).toBe(nodes[0]);
   const before = ui.diagnostics;
   expect(before.indexBuilds).toBe(1);
-  expect(before.indexVisits).toBeGreaterThanOrEqual(5001);
+  expect(before.indexVisits).toBe(atLayout);
   for (let i = 0; i < 8; i++) expect(ui.hitTest(1, 1)).toBe(nodes[0]);
   expect(ui.diagnostics.hitVisits - before.hitVisits).toBeLessThan(400);
   expect(ui.diagnostics.indexVisits).toBe(before.indexVisits);
@@ -352,5 +353,51 @@ it("takes base rectangles from Flex, projecting only offset branches after clamp
   flush(430);
   expect(child.bounds.y).toBe(0);
   expect(ui.hitTest(1, 1)).toBe(child);
+  scene.dispose();
+});
+
+it("isolates an intrinsic edit within a flexed fixed panel, with moving ancestors", () => {
+  const scene = new Scene("local");
+  const leaf = CanvasLabel("start");
+  const control = button(0);
+  const panel = CanvasPanel([leaf, control], {
+    width: 120,
+    height: 60,
+    grow: 1,
+  });
+  const others = buttons(5000);
+  const list = CanvasScroll([panel, ...others], {
+    width: 120,
+    height: 140,
+    shrink: 0,
+  });
+  const ui = new CanvasUI(scene, CanvasPanel([list]));
+  const measureText = (node: CanvasNode) => ({
+    width: 50,
+    height: node.text.length * 4,
+  });
+  const flush = () => ui.layout(260, 200, measureText);
+  flush();
+  list.scrollBy(0, 10);
+  flush();
+  const before = ui.diagnostics;
+  const far = others.at(-1)?.bounds;
+  const allocated = panel.bounds;
+  leaf.setText("after!!!");
+  control.setStyle({ width: 42 });
+  flush();
+  expect(panel.bounds).toEqual(allocated);
+  expect(control.bounds.y).toBe(22);
+  expect(ui.hitTest(10, 25)).toBe(control);
+  expect(ui.diagnostics.layoutVisits - before.layoutVisits).toBe(3);
+  expect(ui.diagnostics.regionLayouts - before.regionLayouts).toBe(1);
+  expect(ui.diagnostics.indexVisits - before.indexVisits).toBeLessThan(80);
+  expect(others.at(-1)?.bounds).toBe(far);
+  expect(ui.diagnostics.indexBuilds).toBe(1);
+  list.scrollBy(0, 2);
+  leaf.setText("after!!");
+  flush();
+  expect(control.bounds.y).toBe(16);
+  expect(ui.hitTest(10, 17)).toBe(control);
   scene.dispose();
 });
