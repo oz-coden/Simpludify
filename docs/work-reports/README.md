@@ -27,6 +27,7 @@ This directory contains persistent engineering reports, implementation logs, ver
 
 ### 2026-12-26
 
+- [SDK compatibility and package review](2026-12-26-compatibility-review.md)
 - [Modular SDK and code-first starter](2026-12-26-sdk-packages.md)
 - [Bounded UI work and WebGL shutdown](2026-12-26-windowed-ui.md)
 - [Canvas traversal and incremental updates](2026-12-26-canvas-traversal.md)

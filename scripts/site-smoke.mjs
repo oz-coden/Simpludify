@@ -3,6 +3,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { chromium } from "playwright";
 import { testBlockfall } from "./site-blockfall-test.mjs";
 import { testCanvasUI } from "./site-canvas-test.mjs";
+import { testCompatibility } from "./site-compatibility-test.mjs";
 import { examples, pages } from "./site-config.mjs";
 import { testSiteImages } from "./site-image-test.mjs";
 import { testPrismRaid } from "./site-prism-raid-test.mjs";
@@ -33,6 +34,7 @@ const results = [];
 mkdirSync("test-results/site", { recursive: true });
 try {
   await testSiteTheme(browser, site);
+  await testCompatibility(browser, site);
   const sharedImages = await testSiteImages(browser, site);
   console.log(JSON.stringify({ sharedImages }));
   for (const viewport of [

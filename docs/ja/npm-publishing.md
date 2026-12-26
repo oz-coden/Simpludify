@@ -44,3 +44,17 @@ npmのパッケージ設定（Settings → Trusted publishing）は全パッケ�
 5. 全件の検証後、公開案内と GitHub Release を同じタグにそろえます。個別の利用者リポジトリの更新は別作業です。
 
 [導入](npm.md) · [構成](architecture.md) · [開発計画](roadmap.md)
+
+## 互換性データの更新
+
+[互換性ページ](compatibility.md)は npm にある各パッケージの公開情報と、各ワークスペースの manifest を別々に読みます。公開後は次の手順で保存用データを更新し、公開記録と一緒にコミットします。
+
+```sh
+npm run compatibility:update -- --expect-published
+npm run site:build -- --base /Simpludify/
+npm run site:check
+```
+
+通常の開発では `scripts/sdk-releases.json` からオフラインでサイトを生成できます。開発中に npm の情報だけを取り直すときは `npm run compatibility:update` を実行します。main への push で Pages を生成する際も公開情報を取得します。公開前の新しい名前は 404 を許容し、以前の版が消えた場合や整合性、依存指定が検証できない場合は更新に失敗します。レジストリ検査は公開後の依存指定も照合します。npm の公開処理自体は Pages をデプロイしません。
+
+`compatibility.json` の各レコードにはパッケージ名、版、入手元、SDK 内の直接依存、外部依存、Node.js 条件が含まれます。依存先の版を個別に指定できます。SDK 内の範囲指定と peer 依存は未対応であり、導入時には判定器と配布処理の両方の変更が必要です。

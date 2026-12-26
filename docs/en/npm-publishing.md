@@ -44,3 +44,17 @@ The [official Trusted Publishing guide](https://docs.npmjs.com/trusted-publisher
 3. Dispatch **Publish experimental npm SDK** at that tag with `publish all Simpludify SDK packages @<version>`. The validation job checks the exact source, ancestry, version and CI. The publishing job checks OIDC, checksums and manifests, then publishes the validated archives in dependency order and verifies each integrity.
 4. Registry acceptance tests the matching packages and unmodified starter with fresh public installations. On partial publication, inspect the registry and stored digests before retrying. Never overwrite or unpublish a version. Use **Verify published npm SDK** on matching source for independent verification.
 5. After full acceptance, update release status and verify the GitHub Release for the immutable tag. Update downstream projects separately.
+
+## Refreshing compatibility data
+
+The [compatibility page](compatibility.md) separates npm release metadata from source manifests. After publication, refresh the snapshot and commit it with the publication record.
+
+```sh
+npm run compatibility:update -- --expect-published
+npm run site:build -- --base /Simpludify/
+npm run site:check
+```
+
+Development builds use `scripts/sdk-releases.json` offline. Use `npm run compatibility:update` to query npm during development. Pages builds on main pushes refresh the registry data. A new package may return 404 before publication. Missing historical entries, changed archive integrity and unresolved requirements stop the update. Registry acceptance also compares published requirements with the source. Publishing npm packages by itself does not deploy Pages.
+
+Each entry in `compatibility.json` includes the package, version, channel, direct SDK requirements, external dependencies and Node.js requirement. The resolver supports different exact pins per dependency. Introducing internal ranges or peer dependencies requires changes to the resolver and distribution tools.

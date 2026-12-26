@@ -1,6 +1,6 @@
 # Start an independent npm SDK project
 
-For the **0.4.0 development SDK**, create a [Vite starter](../../templates/npm-vite/README.md) from the source workspace. Use this route for the modular APIs. Section 2 covers an existing 0.3.0 registry installation.
+For the **0.4.0 development SDK**, create a [Vite starter](../../templates/npm-vite/README.md) from the source workspace. Use this route for the modular APIs. Section 2 covers an existing 0.3.0 registry installation. Check [package compatibility](compatibility.md) before combining versions.
 
 ## 1. Requirements and packages
 

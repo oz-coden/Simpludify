@@ -11,8 +11,10 @@ import {
 import { dirname, posix, resolve } from "node:path";
 import MarkdownIt from "markdown-it";
 import { createHighlighter } from "shiki";
+import { catalog } from "./sdk-catalog.mjs";
 import { sdkVersion } from "./sdk-version.mjs";
 import { examples, languagePairs, pages, repository } from "./site-config.mjs";
+import { renderCatalog } from "./site-sdk-catalog.mjs";
 import { build } from "./workspace-vite.mjs";
 
 const root = resolve(import.meta.dirname, "..");
@@ -26,6 +28,7 @@ if (!/^\/(?:[a-zA-Z0-9_-]+\/)*$/.test(base))
   throw new Error(
     "SITE_BASE must be / or an absolute path ending in / (letters, digits, _ and - only)",
   );
+const sdkCatalog = catalog();
 const stage = resolve(".site-build"),
   output = resolve("site-dist");
 // Only these two dedicated, generated directories are replaced; CLI dist is untouched.
@@ -287,7 +290,10 @@ for (const page of pages) {
     : "";
   const renderedContent = md
     .render(readFileSync(page.source, "utf8"), env)
-    .replace("<!--gallery-->", gallery(page.lang));
+    .replace("<!--gallery-->", gallery(page.lang))
+    .replace("<!--sdk-catalog-->", () =>
+      renderCatalog(sdkCatalog, english, base, escapeHtml),
+    );
   const body = fallbackBanner
     ? `${fallbackBanner}\n${renderedContent}`
     : renderedContent;
@@ -319,6 +325,10 @@ await build({
     rollupOptions: { input: pages.map((page) => `${stage}/${page.route}`) },
   },
 });
+writeFileSync(
+  `${output}/compatibility.json`,
+  JSON.stringify(sdkCatalog) + "\n",
+);
 for (const example of examples) {
   await build({
     configFile: false,

@@ -1,6 +1,6 @@
 # Simpludify
 
-**0.4.0 開発版** · [パッケージ構成](docs/ja/specs/packages.md) · [最初のゲーム](docs/ja/getting-started.md) · [Packages](docs/en/specs/packages.md) · [First game](docs/en/getting-started.md)
+**0.4.0 開発版** · [互換性](docs/ja/compatibility.md) · [Compatibility](docs/en/compatibility.md) · [パッケージ構成](docs/ja/specs/packages.md) · [最初のゲーム](docs/ja/getting-started.md) · [Packages](docs/en/specs/packages.md) · [First game](docs/en/getting-started.md)
 
 Build the modular SDK from this checkout. The [v0.3.0 release](https://github.com/oz-coden/Simpludify/releases/tag/v0.3.0) on npm predates these packages.
 

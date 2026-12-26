@@ -42,6 +42,7 @@ jobs:
           '
       - run: npm ci --no-audit --no-fund --prefer-offline
       - uses: ./.github/actions/setup-chromium
+      - run: npm run compatibility:update -- --expect-published
       - run: npm run test:packages:registry
       - run: npm run test:starter:registry
       - uses: actions/upload-artifact@v7.0.2

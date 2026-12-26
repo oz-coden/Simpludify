@@ -26,6 +26,7 @@
     "test:build:game": "npm run build -- --target web --example signal-run --base /Simpludify/ && node scripts/smoke-build.mjs --example signal-run",
     "bench:practical": "node --expose-gc scripts/benchmark-practical.mjs",
     "bench:response": "node --expose-gc scripts/benchmark-response.mjs",
+    "compatibility:update": "node scripts/refresh-sdk-releases.mjs",
     "site:build": "node scripts/site-build.mjs",
     "site:check": "node scripts/site-check.mjs",
     "site:serve": "node scripts/site-serve.mjs",

@@ -1,6 +1,6 @@
 # SDK packages and dependencies
 
-**0.4.0 development workspace**. Use the [starter instructions](../npm.md) to try the modular SDK. The published 0.3.0 release predates this split.
+**0.4.0 development workspace**. Use the [starter instructions](../npm.md) to try the modular SDK. The published 0.3.0 release predates this split. Check [package compatibility](../compatibility.md) before combining versions.
 
 ## Choose an entry
 

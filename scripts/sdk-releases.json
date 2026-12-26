@@ -1,0 +1,247 @@
+{
+  "registryCheckedAt": "2026-12-26T09:32:06.648Z",
+  "releases": [
+    {
+      "name": "core",
+      "version": "0.3.0",
+      "channel": "npm",
+      "requires": {},
+      "external": {},
+      "node": ">=22.12.0",
+      "integrity": "sha512-7qnlRIdW8HPKj+RApfrCPXNgZ5rhISIfE8mOkwHQKH1d2dYnKDC+qqB+StlomcuEOUFvUtqP6OjAV8Lc26JzUw=="
+    },
+    {
+      "name": "core",
+      "version": "0.2.1",
+      "channel": "npm",
+      "requires": {},
+      "external": {},
+      "node": ">=22.12.0",
+      "integrity": "sha512-5s2zVWq2ZWCfB/h6fceEIyh3nvvAgvvV8fzN/jxOVqRSzajTPTrySUJIP6bUGQbLeVWUVqFrJRmjfEb8b8omRg=="
+    },
+    {
+      "name": "core",
+      "version": "0.2.0",
+      "channel": "npm",
+      "requires": {},
+      "external": {},
+      "node": ">=22.12.0",
+      "integrity": "sha512-TJmaoQkPCtm3Y0jSGHDyIv00b7RtfIigMdTP/kZUIZ7gKwKo3rgIe7wuUMMD0Ks9rw2dJ6i4xrs52QLydVBTaA=="
+    },
+    {
+      "name": "core",
+      "version": "0.1.7",
+      "channel": "npm",
+      "requires": {},
+      "external": {},
+      "node": ">=22.12.0",
+      "integrity": "sha512-YTGbndQl0mPigWvBeLLcQMVGuVmsLA7b1uwZup8VviW766FapW0BOZ3J8eDX759NzaEPpAebtbm0g02vNlE3yg=="
+    },
+    {
+      "name": "core",
+      "version": "0.1.6",
+      "channel": "npm",
+      "requires": {},
+      "external": {},
+      "node": ">=22.12.0",
+      "integrity": "sha512-TKdourKJ4RaY1xiuGL2h17ZWYHoJLI9DOQQvBUa2eUyIinsFxqpQeAiv42e1PQcXnbzJai7L0r6iUFPwRcAsTg=="
+    },
+    {
+      "name": "core",
+      "version": "0.1.5",
+      "channel": "npm",
+      "requires": {},
+      "external": {},
+      "node": ">=22.12.0",
+      "integrity": "sha512-67UKrnLJyqyfGVEoAEwn3gBRDPOhb8ghJVF1Dvi1bSs2dSd6yTfMEopB5uGCqLsYTAdaSIItkd4QcqyrpXmD9w=="
+    },
+    {
+      "name": "core",
+      "version": "0.1.4",
+      "channel": "npm",
+      "requires": {},
+      "external": {},
+      "node": ">=22.12.0",
+      "integrity": "sha512-nhYq1yYnHfb/A960g3N9ts5j6d6LZhycV37AtJhX9mVccT/yA+pmXbOAVGCSKkYozd9bu6bzCj6EJFqN+34vqQ=="
+    },
+    {
+      "name": "core",
+      "version": "0.1.3",
+      "channel": "npm",
+      "requires": {},
+      "external": {},
+      "node": ">=22.12.0",
+      "integrity": "sha512-3hcLff20KzUA2r7UjkMi47EG7C5gh6SAyUl5SM3CY0hme7lSC21Zpy2ts7rbnEIy14H4yz1MLaO+GzDpX4PG8Q=="
+    },
+    {
+      "name": "core",
+      "version": "0.1.2",
+      "channel": "npm",
+      "requires": {},
+      "external": {},
+      "node": ">=22.12.0",
+      "integrity": "sha512-luTI8hjX+sJ/IKu2RXpE16BI+UqE97mtT0Ql3LCvvb5lQLnJY2aIK5hdSi344fBYz1bIS2FPz42MpUAb9LcEgw=="
+    },
+    {
+      "name": "core",
+      "version": "0.1.1",
+      "channel": "npm",
+      "requires": {},
+      "external": {},
+      "node": ">=22.12.0",
+      "integrity": "sha512-gCYCXG5qIzwGVHZnN4+A410Vbw73NwqlECCkD3ma/oXBcJK4Vb7Hcdro3BUMXvuNZd6TnshwWI2ag7CKF4+U5Q=="
+    },
+    {
+      "name": "core",
+      "version": "0.1.0",
+      "channel": "npm",
+      "requires": {},
+      "external": {},
+      "node": ">=22.12.0",
+      "integrity": "sha512-IsWuwaPiu/yWg1PeG+SShMhb+GQx7L6UKEL8Mmg3719kwIg6wnvwB+OGK6KPjCoZtnBnd2j/og+/Y8MMDoD3ug=="
+    },
+    {
+      "name": "web",
+      "version": "0.3.0",
+      "channel": "npm",
+      "requires": {
+        "core": "0.3.0"
+      },
+      "external": {
+        "pixi.js": "8.22.0"
+      },
+      "node": ">=22.12.0",
+      "integrity": "sha512-aueoeVB9hohyyeJPRGTNUEYWJvXDcQp1u/+sY6VQchbH147yIEvxYtnDWkctnMkOCVJ2nI4q2TmFeW2MylMDjw=="
+    },
+    {
+      "name": "web",
+      "version": "0.2.1",
+      "channel": "npm",
+      "requires": {
+        "core": "0.2.1"
+      },
+      "external": {
+        "pixi.js": "8.22.0"
+      },
+      "node": ">=22.12.0",
+      "integrity": "sha512-Sdz8q3BuSf7QQyieugYIeoLkVgO8jmv3nqwceQWDIr1TtFMGdjYDtyCaEcP+of3yN66O7ulTeppWgaQtleSilw=="
+    },
+    {
+      "name": "web",
+      "version": "0.2.0",
+      "channel": "npm",
+      "requires": {
+        "core": "0.2.0"
+      },
+      "external": {
+        "pixi.js": "8.22.0"
+      },
+      "node": ">=22.12.0",
+      "integrity": "sha512-tZvhW05TjYZVGGwpCk0h7zi/XItUE6S8MvGFCnwc51c+0aKD9uig3me/9h8VzvI6rL5aO4eGyCzuUvy1LCGPQQ=="
+    },
+    {
+      "name": "web",
+      "version": "0.1.7",
+      "channel": "npm",
+      "requires": {
+        "core": "0.1.7"
+      },
+      "external": {
+        "pixi.js": "8.22.0"
+      },
+      "node": ">=22.12.0",
+      "integrity": "sha512-XS3bVB9d285kUm6aVGrc5Lw4bYeGAw83RdOrizWxh51lcW2kQY5Kz6m6bRWnR9o20nwwDDfJH6t3z5t3EDXeuQ=="
+    },
+    {
+      "name": "web",
+      "version": "0.1.6",
+      "channel": "npm",
+      "requires": {
+        "core": "0.1.6"
+      },
+      "external": {
+        "pixi.js": "8.22.0"
+      },
+      "node": ">=22.12.0",
+      "integrity": "sha512-POeRu7NV20bmXVDxhqj9nRtOK2LUg5lQO8LRYCWjbMcv2ekXRw3tOw4X2enodU1jPmROgOB2PDOQ5ioLuQdaNQ=="
+    },
+    {
+      "name": "web",
+      "version": "0.1.5",
+      "channel": "npm",
+      "requires": {
+        "core": "0.1.5"
+      },
+      "external": {
+        "pixi.js": "8.22.0"
+      },
+      "node": ">=22.12.0",
+      "integrity": "sha512-syv2sIWttcQQPTm0CjT+zJnHOZLU1C+tmHWOpluVJLy/BQgDtOITbgVs6mBiOYl0dcbKPoE68mtWUVMKoRNpEQ=="
+    },
+    {
+      "name": "web",
+      "version": "0.1.4",
+      "channel": "npm",
+      "requires": {
+        "core": "0.1.4"
+      },
+      "external": {
+        "pixi.js": "8.22.0"
+      },
+      "node": ">=22.12.0",
+      "integrity": "sha512-k8VLMh3YTGnpghH77OiktsJTqbFBWXCKLhoQrb9U/cGE8N2VJx2si1r9fi6/u2//NjVpB/Of+4MIIBR8QaqWLA=="
+    },
+    {
+      "name": "web",
+      "version": "0.1.3",
+      "channel": "npm",
+      "requires": {
+        "core": "0.1.3"
+      },
+      "external": {
+        "pixi.js": "8.22.0"
+      },
+      "node": ">=22.12.0",
+      "integrity": "sha512-8dtesMt/wmQKMCQPMuTaGyx7bcoeZ4Q2H2rMTH4PyeY2ZEoU1sbalPAWStsm5rB0C34z4ujHxbZ80zZ7OVS56g=="
+    },
+    {
+      "name": "web",
+      "version": "0.1.2",
+      "channel": "npm",
+      "requires": {
+        "core": "0.1.2"
+      },
+      "external": {
+        "pixi.js": "8.22.0"
+      },
+      "node": ">=22.12.0",
+      "integrity": "sha512-GxJqLvSU2af5MXf6W8aiUzo9zXLi4eYHWM/hIEIfNwvEyJggOyTyhFfQEht0cGoleeKS8yzI9VSPECPfcRwnXA=="
+    },
+    {
+      "name": "web",
+      "version": "0.1.1",
+      "channel": "npm",
+      "requires": {
+        "core": "0.1.1"
+      },
+      "external": {
+        "pixi.js": "8.22.0"
+      },
+      "node": ">=22.12.0",
+      "integrity": "sha512-HxRcwb46HZ4Mzskq6D7h2w6lhBzKvZPw44qc22nxUBiczVNejejOjAnTEIPxY1HZ7zOu8t8S3o1O/LpTZbGfmQ=="
+    },
+    {
+      "name": "web",
+      "version": "0.1.0",
+      "channel": "npm",
+      "requires": {
+        "core": "0.1.0"
+      },
+      "external": {
+        "pixi.js": "8.22.0"
+      },
+      "node": ">=22.12.0",
+      "integrity": "sha512-f1VgXPONzsRqjUP6wdTHgKRShRzOK8duEFmV0xCuIMPB6j6Hd9ec8UbWHxBqB8OIb3IdAdxcHNbzIMif8GSFBw=="
+    }
+  ]
+}

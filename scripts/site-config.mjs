@@ -131,6 +131,12 @@ export const pages = [
     "導入と最初のゲーム",
     "はじめに",
   ],
+  [
+    "guides/compatibility.html",
+    "docs/ja/compatibility.md",
+    "パッケージ互換性",
+    "はじめに",
+  ],
   ["concepts.html", "docs/ja/concepts.md", "基本概念", "はじめに"],
   ["api.html", "docs/ja/api.md", "APIリファレンス", "リファレンス"],
   [
@@ -349,6 +355,12 @@ export const pages = [
     "en/getting-started.html",
     "docs/en/getting-started.md",
     "First game",
+    "Getting started",
+  ],
+  [
+    "en/compatibility.html",
+    "docs/en/compatibility.md",
+    "Package compatibility",
     "Getting started",
   ],
   [
@@ -586,6 +598,7 @@ export const languagePairs = [
   ["guides/layout.html", "en/layout.html"],
   ["guides/collision.html", "en/collision.html"],
   ["guides/packages.html", "en/packages.html"],
+  ["guides/compatibility.html", "en/compatibility.html"],
   ["guides/npm.html", "en/npm.html"],
   ["guides/migrate-0.2.0.html", "en/migrate-0.2.0.html"],
   ["guides/input.html", "en/actions.html"],

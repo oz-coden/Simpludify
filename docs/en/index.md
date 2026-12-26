@@ -1,6 +1,6 @@
 # English documentation
 
-This guide targets the **0.4.0 development workspace**. Use the source checkout for the modular SDK. See [packages](specs/packages.md) and the [independent game guide](npm.md).
+This guide targets the **0.4.0 development workspace**. Use the source checkout for the modular SDK. See [packages](specs/packages.md) and the [independent game guide](npm.md). Check [package compatibility](compatibility.md) before combining versions.
 
 ## Start here
 

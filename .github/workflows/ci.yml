@@ -116,6 +116,9 @@ jobs:
           cache: npm
       - run: npm ci
       - uses: ./.github/actions/setup-chromium
+      - name: Refresh published package data for Pages
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: npm run compatibility:update
       - run: npm run site:build -- --base "${{ matrix.base }}"
       - run: npm run site:check
       - run: npm run test:site
@@ -185,9 +188,7 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: |
-            package-lock.json
-            templates/npm-vite/package-lock.json
+          cache-dependency-path: package-lock.json
       - run: npm ci
       - name: Check tooling paths and package compilation on Windows
         if: runner.os == 'Windows'

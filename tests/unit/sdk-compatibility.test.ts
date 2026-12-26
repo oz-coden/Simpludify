@@ -1,0 +1,78 @@
+import { expect, it } from "vitest";
+// @ts-expect-error Build tools are native ESM.
+import {
+  catalog,
+  registryRows,
+  sdkRecord,
+} from "../../scripts/sdk-catalog.mjs";
+// @ts-expect-error This is the same pure resolver bundled in Pages.
+import { resolveSdk } from "../../scripts/site-assets/resolve-sdk.js";
+
+const record = (
+  name: string,
+  version: string,
+  requires: Record<string, string> = {},
+  channel = "npm",
+) => ({ name, version, requires, channel });
+it("uses the declared edges of each release, including earlier npm pairs", () => {
+  const { records } = catalog();
+  const web = record("web", "0.3.0");
+  const { items } = resolveSdk(records, [web, record("core", "0.3.0")]);
+  expect(
+    items.map(({ record: r }: { record: { name: string } }) => r.name),
+  ).toEqual(["web", "core"]);
+  expect(
+    resolveSdk(records, [web, record("core", "0.2.1")]).error,
+  ).toMatchObject({ kind: "conflict", previous: { parent: { name: "web" } } });
+  expect(resolveSdk(records, [record("core", "7.0.0")]).error.kind).toBe(
+    "missing",
+  );
+});
+it("permits independent exact versions and detects conflicting transitive pins", () => {
+  const left = record("graphics", "2.3.1", { scene: "1.0.0" });
+  const right = record("input", "2.3.1", { scene: "1.2.0" });
+  const scene = record("scene", "1.0.0");
+  const other = record("scene", "1.2.0");
+  const records = [left, right, scene, other];
+  expect(resolveSdk(records, [left, scene]).items).toHaveLength(2);
+  expect(resolveSdk(records, [left, right]).error).toMatchObject({
+    kind: "conflict",
+    source: { parent: right },
+    previous: { parent: left },
+  });
+  expect(resolveSdk(records, [scene, other]).error.kind).toBe("conflict");
+});
+it("keeps source and registry identities separate and detects incomplete graphs", () => {
+  const a = record("a", "1.0.0", { b: "2.0.0" });
+  const b = record("b", "2.0.0", { a: "1.0.0" });
+  const src = record("a", "1.0.0", {}, "source");
+  expect(resolveSdk([a, b, src], [a, src]).error.kind).toBe("mixed");
+  expect(resolveSdk([a], [a]).error.kind).toBe("missing");
+  expect(resolveSdk([a, b], [a]).error.kind).toBe("cycle");
+});
+it("rejects unmodelled range and peer contracts instead of guessing", () => {
+  const pkg = { name: "@simpludify/web", version: "0.5.0" };
+  expect(() =>
+    sdkRecord(
+      { ...pkg, dependencies: { "@simpludify/core": "^0.3.0" } },
+      "npm",
+    ),
+  ).toThrow("exact");
+  expect(() =>
+    sdkRecord({ ...pkg, peerDependencies: { "@simpludify/core": "*" } }, "npm"),
+  ).toThrow("peerDependencies");
+});
+it("excludes staging builds and orders releases numerically", () => {
+  const name = "@simpludify/core";
+  const versions = Object.fromEntries(
+    ["0.1.2", "0.1.10", "0.2.0-rc.1"].map((version) => [
+      version,
+      { version, name, dist: { integrity: "sha512-test" } },
+    ]),
+  );
+  expect(
+    registryRows("core", { name, versions }).map(
+      (r: { version: string }) => r.version,
+    ),
+  ).toEqual(["0.1.10", "0.1.2"]);
+});

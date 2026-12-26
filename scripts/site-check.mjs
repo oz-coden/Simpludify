@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { isPathInside } from "./path-boundary.mjs";
+import { catalog } from "./sdk-catalog.mjs";
 import { languagePairs, pages } from "./site-config.mjs";
 import { checkSnippets } from "./site-snippets.mjs";
 
@@ -15,6 +16,18 @@ const files = (dir) =>
       ? files(join(dir, entry.name))
       : [join(dir, entry.name)],
   );
+const sdkCatalog = JSON.parse(
+  readFileSync(join(root, "compatibility.json"), "utf8"),
+);
+assert.deepEqual(sdkCatalog, catalog());
+for (const route of ["guides/compatibility.html", "en/compatibility.html"]) {
+  const html = readFileSync(join(root, route), "utf8");
+  const data = html.match(
+    /<script id="sdk-data" type="application\/json">([\s\S]+?)<\/script>/,
+  );
+  assert(data, "Missing SDK version data");
+  assert.deepEqual(JSON.parse(data[1]), sdkCatalog);
+}
 const documents = files(root).filter((file) => file.endsWith(".html"));
 const ids = new Map(
   documents.map((file) => [
