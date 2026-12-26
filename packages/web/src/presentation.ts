@@ -1,7 +1,7 @@
 import { EngineError } from "@simpludify/foundation";
-import type { ViewTransform } from "@simpludify/graphics";
 import type { PointerRouting } from "@simpludify/pointer";
 import type { PreparedScene } from "@simpludify/runtime";
+import type { ViewTransform } from "@simpludify/spatial";
 import { HostLifetime, waitFor } from "./host-lifetime";
 import type {
   CanvasPresentation,

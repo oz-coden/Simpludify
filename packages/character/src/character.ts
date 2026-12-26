@@ -1,12 +1,12 @@
+import { Renderable, Shape, type VisualSource } from "@simpludify/graphics";
 import {
-  Renderable,
-  Shape,
-  Transform,
-  type VisualSource,
-} from "@simpludify/graphics";
-import type { ActionReader } from "@simpludify/input";
+  ActionMovement,
+  type DirectionSource,
+  Motion,
+} from "@simpludify/motion";
+
 import { Actor } from "@simpludify/scene";
-import { ActionMovement, Motion } from "./motion";
+import { Transform } from "@simpludify/spatial";
 export interface CharacterOptions {
   id?: string;
   x?: number;
@@ -14,7 +14,7 @@ export interface CharacterOptions {
   speed?: number;
   size?: number;
   color?: number;
-  movement?: ActionReader<"axis2d">;
+  movement?: DirectionSource;
   source?: VisualSource;
 }
 export class CharacterActor extends Actor {

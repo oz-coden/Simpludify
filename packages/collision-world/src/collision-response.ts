@@ -1,5 +1,5 @@
 import { EngineError } from "@simpludify/foundation";
-import type { Transform } from "@simpludify/graphics";
+import type { Transform } from "@simpludify/spatial";
 import type { Manifold } from "./collision-geometry";
 /** Translate along the minimum separation axis, preserving tangential movement intent. */
 export function correctPositions(

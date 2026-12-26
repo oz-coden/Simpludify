@@ -2,17 +2,7 @@ import {
   EngineError,
   Logger,
   type LoggerOptions,
-  type TweenScheduler,
 } from "@simpludify/foundation";
-import {
-  type Camera,
-  type ScreenPoint,
-  screenToWorld,
-  type Viewport,
-  type ViewTransform,
-  type WorldPoint,
-  worldToScreen,
-} from "@simpludify/graphics";
 import type {
   ActionBindings,
   ActionController,
@@ -29,6 +19,16 @@ import {
   type SceneRetention,
   SceneState,
 } from "@simpludify/scene";
+import {
+  type Camera,
+  type ScreenPoint,
+  screenToWorld,
+  type Viewport,
+  type ViewTransform,
+  type WorldPoint,
+  worldToScreen,
+} from "@simpludify/spatial";
+import type { TweenScheduler } from "@simpludify/time";
 import type { CanvasNode, CanvasUI, CanvasUIOptions } from "@simpludify/ui";
 import { browserAssetAdapter, createImagePool } from "./asset-loaders";
 import {

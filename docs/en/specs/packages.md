@@ -19,31 +19,52 @@ npm install --offline
 node --input-type=module -e "import { BoundedValue } from '@simpludify/gameplay'; console.log(new BoundedValue(5, { max: 7 }).value)"
 ```
 
-Use comma-separated names without the `@simpludify/` scope. This example includes five archives in `.sdk/` covering the selected pair plus foundation, scene and graphics. Keep them with the generated lockfile. Selecting web also requires the external PixiJS dependency. Omit `--packages` to generate a Vite starter with game code.
+Use comma-separated names without the `@simpludify/` scope. This example includes seven archives in `.sdk/` covering the selected pair plus foundation, time, scene, spatial and graphics. Keep them with the generated lockfile. Selecting web also requires the external PixiJS dependency. Omit `--packages` to generate a Vite starter with game code.
 
 ## Responsibilities and direct dependencies
 
 Prefix each name with `@simpludify/`. Direct SDK dependencies include type references.
 
-| Package      | Responsibility                                                                         | Direct dependencies                                                                                       |
-| ------------ | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `foundation` | Diagnostics, events, lifetime, random streams, grids, timers and numeric tweens        | —                                                                                                         |
-| `gameplay`   | Bounded integers and reusable deadlines                                                | —                                                                                                         |
-| `scene`      | Scene, Actor, Component and synchronous update order                                   | foundation                                                                                                |
-| `graphics`   | Render data, coordinates, cameras and sprite frames                                    | foundation, scene                                                                                         |
-| `ui`         | Canvas UI state, layout, focus and virtual lists                                       | foundation                                                                                                |
-| `input`      | Input sources, Actions, bindings, virtual controls and scene pointer events            | foundation, graphics, scene                                                                               |
-| `pointer`    | Pointer dispatch and arbitration between controls, scroll gestures and the world       | foundation, input, ui                                                                                     |
-| `animation`  | Sprite playback and actor presentation tweens                                          | foundation, graphics, scene                                                                               |
-| `motion`     | Motion, ActionMovement and the Character preset                                        | foundation, graphics, input, scene                                                                        |
-| `colliders`  | Shapes, contact rules and correction weights                                           | foundation, graphics, scene                                                                               |
-| `tilemap`    | Image and geometry layers, placement and terrain policies                              | colliders, foundation, graphics, scene                                                                    |
-| `collision`  | Contacts, correction, terrain queries and raycasts                                     | colliders, foundation, graphics, scene, tilemap                                                           |
-| `runtime`    | Engine, fixed steps, replay and presentation ports                                     | foundation, graphics, input, scene                                                                        |
-| `core`       | Single entry re-exporting the portable SDK                                             | animation, collision, foundation, gameplay, graphics, input, motion, pointer, runtime, scene, tilemap, ui |
-| `web`        | Browser startup, PixiJS, DOM, input, assets, asynchronous transitions and Core exports | core, foundation, graphics, input, pointer, runtime, scene, tilemap, ui                                   |
+| Package           | Responsibility                                                                         | Direct dependencies                                                                                                                                     |
+| ----------------- | -------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `foundation`      | Diagnostics, logging, events, cancellation and lifetimes                               | —                                                                                                                                                       |
+| `grid`            | Fixed-size rectangular data and bounded traversal                                      | —                                                                                                                                                       |
+| `random`          | Seeded random streams and snapshots                                                    | —                                                                                                                                                       |
+| `gameplay`        | Bounded integers and reusable deadlines                                                | —                                                                                                                                                       |
+| `time`            | Timers, numeric tweens and easing                                                      | foundation                                                                                                                                              |
+| `scene`           | Scene, Actor, Component and synchronous update order                                   | foundation, time                                                                                                                                        |
+| `spatial`         | Transforms, coordinates, cameras and tile geometry                                     | foundation, scene                                                                                                                                       |
+| `graphics`        | Renderable components, sprites and image frames                                        | foundation, scene, spatial                                                                                                                              |
+| `ui`              | Canvas UI state, layout, focus and virtual lists                                       | foundation, time                                                                                                                                        |
+| `input`           | Input sources, Actions, bindings, virtual controls and scene pointer events            | foundation, scene, spatial                                                                                                                              |
+| `pointer`         | Pointer dispatch and arbitration between controls, scroll gestures and the world       | foundation, input, ui                                                                                                                                   |
+| `motion`          | Direction sources and movement integration                                             | foundation, scene, spatial                                                                                                                              |
+| `animation`       | Sprite playback and actor presentation tweens                                          | foundation, graphics, scene, time                                                                                                                       |
+| `character`       | Character composition from actors, visuals and movement                                | graphics, motion, scene, spatial                                                                                                                        |
+| `colliders`       | Shapes, contact rules and correction weights                                           | foundation, scene, spatial                                                                                                                              |
+| `tilemap`         | Image and geometry layers, placement and terrain policies                              | colliders, foundation, graphics, grid, scene, spatial                                                                                                   |
+| `collision-world` | Contacts, correction, terrain queries and raycasts                                     | colliders, foundation, scene, spatial, tilemap                                                                                                          |
+| `runtime`         | Engine, fixed steps, replay and presentation ports                                     | foundation, input, random, scene, spatial                                                                                                               |
+| `core`            | Single entry re-exporting the portable SDK                                             | animation, character, collision-world, foundation, gameplay, graphics, grid, input, motion, pointer, random, runtime, scene, spatial, tilemap, time, ui |
+| `web`             | Browser startup, PixiJS, DOM, input, assets, asynchronous transitions and Core exports | core, foundation, graphics, input, pointer, runtime, scene, spatial, tilemap, time, ui                                                                  |
 
 Scene compares input owner identities. Runtime and host adapters construct input services. Pointer connects UI and scene input. Tilemap and Collision share policy definitions in Colliders. Placing a tile layer never starts contact resolution.
+
+## Standalone grids and random streams
+
+Both packages have zero dependencies. Use `npm run create -- ../cells --packages grid` or `npm run create -- ../rolls --packages random`, then run `npm install --offline` in the generated directory. This example uses both packages.
+
+```ts verify
+import { Grid } from "@simpludify/grid";
+import { RandomManager } from "@simpludify/random";
+
+const random = new RandomManager(42);
+const terrain = Grid.generate(8, 6, () => random.next() < 0.25);
+console.log(terrain.get(0, 0));
+random.dispose();
+```
+
+Inspect the `code` on `GridError` or `RandomError` for invalid input. Motion accepts a `DirectionSource`, including an axis2d ActionReader. Motion, Input and Colliders each work without Graphics.
 
 ## Combine values and time
 
@@ -73,4 +94,4 @@ Deadlines belong to one clock. If elapsed time restarts at a Scene change, const
 
 ## Extension checks
 
-Import package roots and documented subpaths. Pin sibling dependencies to one exact version. `npm run check` checks the [dependency policy](../../../scripts/sdk-packages.mjs), manifests, lockfile, source imports, cycles and private-path access. Every package except Web typechecks against ES2022 alone. See [host contracts](../host-boundary.md).
+Import package roots and documented subpaths. Pin each sibling to its own exact version. `npm run check` checks the [dependency policy](../../../scripts/sdk-packages.mjs), manifests, lockfile, source imports, cycles and private-path access. Every package except Web typechecks against ES2022 alone. See [host contracts](../host-boundary.md).

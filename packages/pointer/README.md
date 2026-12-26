@@ -1,9 +1,9 @@
 # @simpludify/pointer
 
-Pointer routing and gesture arbitration across canvas UI and scene targets. Experimental v0.4.0.
+Pointer routing and gesture arbitration across canvas UI and scene targets. Experimental v0.1.0.
 
 ```sh
-npm install @simpludify/pointer@0.4.0
+npm install @simpludify/pointer@0.1.0
 ```
 
 The command targets the matching release. For development builds use the [source workspace and SDK archive instructions](https://github.com/oz-coden/Simpludify/blob/main/docs/en/npm.md).

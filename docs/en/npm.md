@@ -168,6 +168,6 @@ Browser checks need Chromium. See [release checks](npm-publishing.md).
 
 - Distributed as standard ESM and TypeScript declarations. Direct imports into `dist/` or CommonJS `require()` are not supported.
 - Source maps for executable modules embed the original sources. The Core facade consists of re-exports.
-- Use matching versions of Core and Web. Web re-exports Core, allowing all imports to originate from `@simpludify/web`.
+- If importing Core directly, use the version pinned by Web. Web re-exports Core, allowing all imports to originate from `@simpludify/web`.
 - Core compiles and verifies without DOM or Node ambient types. Web requires browser DOM types and runtime APIs.
 - See [Platform limits](limitations.md), [API reference](api.md), and [Core/Host boundary](host-boundary.md) for full contracts.

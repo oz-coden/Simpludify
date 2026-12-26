@@ -3,10 +3,10 @@ import {
   imageSize,
   Renderable,
   Shape,
-  Transform,
   type VisualSource,
 } from "@simpludify/graphics";
 import type { Actor, Scene } from "@simpludify/scene";
+import { Transform } from "@simpludify/spatial";
 import { type Container, Graphics, Sprite } from "pixi.js";
 import type { ImageLease } from "./shared-images";
 

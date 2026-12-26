@@ -124,7 +124,7 @@ it("replays Prism Raid sprint, movement and firing without changing Replay forma
       controllers: { raid: b.round.controls },
     });
   while (replay.step()) {}
-  expect(data.formatVersion).toBe(1);
+  expect(data.formatVersion).toBe(2);
   expect(b.round.snapshot()).toEqual(a.round.snapshot());
   expect(b.engine.snapshot()).toEqual(a.engine.snapshot());
   replay.dispose();

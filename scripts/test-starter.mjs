@@ -17,7 +17,7 @@ import {
   sdkNames,
   writeSdkRegistry,
 } from "./sdk-candidate.mjs";
-import { sdkVersion } from "./sdk-version.mjs";
+import { packageVersions } from "./sdk-version.mjs";
 import { copyStarter } from "./starter-files.mjs";
 
 const root = resolve(import.meta.dirname, ".."),
@@ -28,11 +28,15 @@ const run = (args) => runConsumerNpm(project, args);
 const starterVersion = readJson(join(project, "package.json")).dependencies[
   "@simpludify/web"
 ];
-assert.equal(starterVersion, sdkVersion, "Starter must use the current SDK");
-const manifest = { name: "@simpludify/web", version: sdkVersion };
+assert.equal(
+  starterVersion,
+  packageVersions.web,
+  "Starter must use the current SDK",
+);
+const manifest = { name: "@simpludify/web", version: packageVersions.web };
 for (const bad of [
   "Experimental v0.1.0\nnpm install @simpludify/web@0.1.0",
-  `Experimental v${sdkVersion}\nnpm install @simpludify/web@${sdkVersion}\nOnce published:`,
+  `Experimental v${packageVersions.web}\nnpm install @simpludify/web@${packageVersions.web}\nOnce published:`,
 ])
   assert.throws(() => checkPackageReadme(manifest, bad));
 if (registryMode) {
@@ -63,7 +67,7 @@ const notices = readFileSync(
   "utf8",
 );
 for (const pkg of [
-  ...sdkNames.map((name) => `@simpludify/${name}@${sdkVersion}`),
+  ...sdkNames.map((name) => `@simpludify/${name}@${packageVersions[name]}`),
   "pixi.js@",
   "@pixi/colord@2.9.6",
   "0d16e3b7ab0a4bcb42e6682712cc124af5f7ce9d",

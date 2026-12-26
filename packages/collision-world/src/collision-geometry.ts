@@ -1,7 +1,7 @@
 import { type Collider, CollisionShape } from "@simpludify/colliders";
 import { EngineError } from "@simpludify/foundation";
-import type { Transform } from "@simpludify/graphics";
 import type { Actor } from "@simpludify/scene";
+import type { Transform } from "@simpludify/spatial";
 
 function finite(value: number, name: string): void {
   if (!Number.isFinite(value))

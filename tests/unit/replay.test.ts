@@ -235,7 +235,10 @@ it("rejects malformed JSON data and inconsistent Button transitions", () => {
     expect(() => parseReplayData(v)).toThrow();
   };
   modify((v) => {
-    v.formatVersion = 2;
+    v.formatVersion = 1;
+  });
+  modify((v) => {
+    v.simulationVersion = "1";
   });
   modify((v) => {
     v.random.algorithm = "unknown";
@@ -343,11 +346,12 @@ it("does no frame or random snapshot traversal with recording disabled", () => {
   expect(snapshotReads).toBe(0);
   a.engine.dispose();
 });
-it("canonicalizes metadata key order and checks game/engine versions before attachment", () => {
+it("canonicalizes metadata key order and checks simulation versions before attachment", () => {
   const a = recording(),
     b = setup();
   const data = JSON.parse(JSON.stringify(a.data));
-  data.engineVersion = "different";
+  expect(data).not.toHaveProperty("engineVersion");
+  data.simulationVersion++;
   expect(
     () => new ReplayPlayer(b.engine, data, { controllers: { player: b.c } }),
   ).toThrow(/version/);

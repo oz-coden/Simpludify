@@ -99,18 +99,18 @@ Initial support is **one Scene per fresh Engine session**. Finish/dispose before
 
 ## JSON format and auxiliary observations
 
-ReplayData version 1 contains:
+ReplayData uses format 2.
 
-| Field                        | Purpose                                                                              |
-| ---------------------------- | ------------------------------------------------------------------------------------ |
-| formatVersion, engineVersion | Format compatibility and source-workspace version                                    |
-| random                       | Algorithm identifier, actual master seed and initial stream seeds/states/call counts |
-| sceneId, controllers         | Initial Scene and explicitly identified Action schemas                               |
-| metadata                     | Game-supplied JSON object: game version, stage, difficulty, build ID, etc.           |
-| steps                        | Sequential index, dt, pause states, logical values and ordered Button events         |
-| events                       | Optional observations with step, phase, global order, type and JSON payload          |
+| Field                            | Purpose                                                                              |
+| -------------------------------- | ------------------------------------------------------------------------------------ |
+| formatVersion, simulationVersion | Storage format (2) and simulation compatibility (1)                                  |
+| random                           | Algorithm identifier, actual master seed and initial stream seeds/states/call counts |
+| sceneId, controllers             | Initial Scene and explicitly identified Action schemas                               |
+| metadata                         | Game-supplied JSON object: game version, stage, difficulty, build ID, etc.           |
+| steps                            | Sequential index, dt, pause states, logical values and ordered Button events         |
+| events                           | Optional observations with step, phase, global order, type and JSON payload          |
 
-Engine version is a checked source constant matching package.json, not a Git commit detector. The experimental workspace can change without a package-version bump; use gameVersion/buildId metadata and expectedMetadata checks for a particular build. Metadata is never inferred from game code. Playback rejects incompatible format/algorithm/version, seed/schema mismatches, invalid values/dimensions/events and inconsistent initial random consumption. expectedMetadata checks the supplied fields; it does not execute migration code.
+Change `REPLAY_FORMAT_VERSION` when the stored structure changes and `SIMULATION_VERSION` when identical inputs can produce different simulation results. Format 1 is unsupported. `ENGINE_VERSION` identifies the Core package and does not gate playback. Metadata is never inferred from game code. Playback rejects incompatible format/algorithm/version, seed/schema mismatches, invalid values/dimensions/events and inconsistent initial random consumption. expectedMetadata checks the supplied fields; it does not execute migration code.
 
 `recorder.record(type, payload)` records an observation. During a boundary it has phase `step` and that zero-based index; between boundaries it has phase `between` and the upcoming index. order is monotonic across observations. Events are **never executed as game commands** during playback. Replay does not register arbitrary functions or subscribe to every game event automatically.
 

@@ -1,4 +1,5 @@
-import { EngineError, Tween, tweenFinite } from "@simpludify/foundation";
+import { EngineError } from "@simpludify/foundation";
+import { Tween, tweenFinite } from "@simpludify/time";
 import type { CanvasSliderNode } from "./canvas-input";
 import type { CanvasNode } from "./canvas-node";
 /** Translation is projected together with scroll and inherited by descendants; no Flex property is written. */

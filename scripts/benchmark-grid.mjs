@@ -15,7 +15,7 @@ const server = await createServer({
 });
 let Grid;
 try {
-  ({ Grid } = await server.ssrLoadModule("/packages/foundation/src/grid.ts"));
+  ({ Grid } = await server.ssrLoadModule("/packages/grid/src/grid.ts"));
 } finally {
   await server.close();
 }
@@ -200,7 +200,7 @@ const report = {
       encoding: "utf8",
     }).trim(),
     gridSourceSha256: createHash("sha256")
-      .update(readFileSync("packages/foundation/src/grid.ts"))
+      .update(readFileSync("packages/grid/src/grid.ts"))
       .digest("hex"),
   },
   conditions: {

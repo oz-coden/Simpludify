@@ -1,5 +1,5 @@
 import { cleanupAll } from "@simpludify/foundation";
-import type { ViewTransform } from "@simpludify/graphics";
+import type { ViewTransform } from "@simpludify/spatial";
 import type { Tilemap } from "@simpludify/tilemap";
 import { Container, Sprite, type Texture } from "pixi.js";
 import type { ImageLease } from "./shared-images";

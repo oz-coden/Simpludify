@@ -1,6 +1,6 @@
 import { Collider, CollisionShape } from "@simpludify/colliders";
-import type { Transform } from "@simpludify/graphics";
 import type { Actor, Scene } from "@simpludify/scene";
+import type { Transform } from "@simpludify/spatial";
 import type {
   ResolvedTileCollision,
   Tilemap,

@@ -1,5 +1,5 @@
 import { EngineError } from "@simpludify/foundation";
-import type { Point, ScreenPoint, Viewport } from "@simpludify/graphics";
+import type { Point, ScreenPoint, Viewport } from "@simpludify/spatial";
 
 export type VirtualSpace = "viewport" | "screen";
 export interface VirtualPosition extends Point {

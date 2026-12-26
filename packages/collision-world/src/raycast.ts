@@ -1,8 +1,8 @@
 import type { CollisionResponse } from "@simpludify/colliders";
 import { type Collider, CollisionShape } from "@simpludify/colliders";
 import { EngineError } from "@simpludify/foundation";
-import type { Point, TilePoint, WorldPoint } from "@simpludify/graphics";
 import type { Actor } from "@simpludify/scene";
+import type { Point, TilePoint, WorldPoint } from "@simpludify/spatial";
 import type { ResolvedTileCollision, Tilemap } from "@simpludify/tilemap";
 import type { Geometry } from "./collision-geometry";
 

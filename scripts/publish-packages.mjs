@@ -5,7 +5,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { publishedArchive } from "./published-archive.mjs";
 import { sdkNames } from "./sdk-packages.mjs";
-import { sdkVersion } from "./sdk-version.mjs";
+import { packageVersions, sdkVersion } from "./sdk-version.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 process.chdir(root);
@@ -67,15 +67,15 @@ try {
       readFileSync(`packages/${name}/package.json`, "utf8"),
     );
     assert.equal(manifest.name, `@simpludify/${name}`);
-    assert.equal(manifest.version, sdkVersion);
+    assert.equal(manifest.version, packageVersions[name]);
     assert.equal(manifest.private, undefined);
     assert.equal(
       manifest.repository.url,
       "git+https://github.com/oz-coden/Simpludify.git",
     );
     assert.equal(packed.name, manifest.name);
-    assert.equal(packed.version, sdkVersion);
-    assert.equal(packed.filename, `simpludify-${name}-${sdkVersion}.tgz`);
+    assert.equal(packed.version, manifest.version);
+    assert.equal(packed.filename, `simpludify-${name}-${manifest.version}.tgz`);
     const path = resolve(output, packed.filename);
     const archived = JSON.parse(
       execFileSync("tar", ["-xOf", path, "package/package.json"], {

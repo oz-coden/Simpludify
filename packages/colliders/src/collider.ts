@@ -4,13 +4,13 @@ import {
   type EventType,
   positive,
 } from "@simpludify/foundation";
-import { Transform } from "@simpludify/graphics";
 import type { Actor } from "@simpludify/scene";
 import {
   Component,
   type ComponentType,
   defineComponent,
 } from "@simpludify/scene";
+import { Transform } from "@simpludify/spatial";
 export const CollisionShape = { Box: "box", Circle: "circle" } as const;
 export type CollisionShape =
   (typeof CollisionShape)[keyof typeof CollisionShape];

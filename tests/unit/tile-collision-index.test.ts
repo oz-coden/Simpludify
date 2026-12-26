@@ -17,7 +17,7 @@ import {
   Transform,
 } from "@simpludify/core";
 import { describe, expect, it } from "vitest";
-import { TileCollisionIndex } from "../../packages/collision/src/tile-collision-index";
+import { TileCollisionIndex } from "../../packages/collision-world/src/tile-collision-index";
 import { runWallScenario } from "../helpers/tile-wall-scenario";
 
 const sheet = SpriteSheet.grid("never-loaded.png", {

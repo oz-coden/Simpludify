@@ -1,6 +1,6 @@
 {
-  "name": "@simpludify/collision",
-  "version": "0.4.0",
+  "name": "@simpludify/grid",
+  "version": "0.1.0",
   "type": "module",
   "exports": {
     ".": {
@@ -9,7 +9,7 @@
     },
     "./package.json": "./package.json"
   },
-  "description": "Contact detection, response, terrain queries and raycasts.",
+  "description": "Dependency-free fixed-size rectangular grids with bounded traversal.",
   "types": "./dist/index.d.ts",
   "main": "./dist/index.js",
   "files": [
@@ -22,7 +22,7 @@
   "repository": {
     "type": "git",
     "url": "git+https://github.com/oz-coden/Simpludify.git",
-    "directory": "packages/collision"
+    "directory": "packages/grid"
   },
   "homepage": "https://github.oz-coden.com/Simpludify/",
   "bugs": {
@@ -40,12 +40,5 @@
   "publishConfig": {
     "access": "public",
     "registry": "https://registry.npmjs.org/"
-  },
-  "dependencies": {
-    "@simpludify/colliders": "0.4.0",
-    "@simpludify/foundation": "0.4.0",
-    "@simpludify/graphics": "0.4.0",
-    "@simpludify/scene": "0.4.0",
-    "@simpludify/tilemap": "0.4.0"
   }
 }

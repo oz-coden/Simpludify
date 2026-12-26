@@ -1,59 +1,71 @@
-import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
 import { checkSdkDocs, versionedGuides } from "./sdk-docs.mjs";
-import { sdkNames } from "./sdk-packages.mjs";
+import { layers, sdkNames } from "./sdk-packages.mjs";
+import { packageVersions, sdkVersion } from "./sdk-version.mjs";
+import { planVersions } from "./version-plan.mjs";
+import "./check-package-readmes.mjs";
 
-const version = process.argv[2];
-assert(
-  process.argv.length === 3 && /^\d+\.\d+\.\d+$/.test(version),
-  "Usage: npm run version:sdk -- X.Y.Z",
+const args = process.argv.slice(2);
+const current = { release: sdkVersion, ...packageVersions };
+const next = planVersions(
+  current,
+  args.filter((a) => a !== "--dry-run"),
 );
 const root = new URL("../", import.meta.url);
 const read = (path) => readFileSync(new URL(path, root), "utf8");
 const json = (path) => JSON.parse(read(path));
-const write = (path, value) => writeFileSync(new URL(path, root), value);
+const pending = new Map();
 const writeJSON = (path, value) =>
-  write(path, `${JSON.stringify(value, null, 2)}\n`);
-const previous = json("package.json").version;
-checkSdkDocs(previous);
+  pending.set(path, `${JSON.stringify(value, null, 2)}\n`);
+checkSdkDocs(sdkVersion);
 const lock = json("package-lock.json");
-lock.version = version;
-for (const dir of ["", ...sdkNames.map((name) => `packages/${name}`)]) {
-  const file = dir ? `${dir}/package.json` : "package.json";
-  const manifest = json(file);
-  manifest.version = version;
-  lock.packages[dir].version = version;
-  for (const name of Object.keys(manifest.dependencies ?? {})) {
-    if (!name.startsWith("@simpludify/")) continue;
-    manifest.dependencies[name] = version;
-    lock.packages[dir].dependencies[name] = version;
-  }
-  writeJSON(file, manifest);
+if (next.release !== sdkVersion) {
+  const manifest = json("package.json");
+  manifest.version = lock.version = lock.packages[""].version = next.release;
+  writeJSON("package.json", manifest);
+  for (const path of versionedGuides)
+    pending.set(path, read(path).replace(sdkVersion, next.release));
 }
-const starter = "templates/npm-vite/package.json";
-const template = json(starter);
-template.dependencies["@simpludify/web"] = version;
-writeJSON(starter, template);
-writeJSON("package-lock.json", lock);
-const source = "packages/foundation/src/version.ts";
-write(
-  source,
-  read(source).replace(
-    /ENGINE_VERSION = "[^"]+"/,
-    `ENGINE_VERSION = "${version}"`,
-  ),
-);
 for (const name of sdkNames) {
-  const path = `packages/${name}/README.md`;
-  write(path, read(path).replaceAll(previous, version));
+  if (current[name] === next[name]) continue;
+  const dir = `packages/${name}`;
+  const file = `${dir}/package.json`;
+  const pkg = json(file);
+  pkg.version = lock.packages[dir].version = next[name];
+  for (const dep of layers[name]) {
+    const key = `@simpludify/${dep}`;
+    pkg.dependencies[key] = lock.packages[dir].dependencies[key] = next[dep];
+  }
+  writeJSON(file, pkg);
+  const guide = `${dir}/README.md`;
+  pending.set(
+    guide,
+    read(guide)
+      .replaceAll(
+        `Experimental v${current[name]}`,
+        `Experimental v${next[name]}`,
+      )
+      .replaceAll(`${pkg.name}@${current[name]}`, `${pkg.name}@${next[name]}`),
+  );
 }
-for (const path of versionedGuides) {
-  // The first version names the checkout. Preserve release history and registry examples.
-  write(path, read(path).replace(previous, version));
+if (next.web !== current.web) {
+  const starter = "templates/npm-vite/package.json";
+  const template = json(starter);
+  template.dependencies["@simpludify/web"] = next.web;
+  writeJSON(starter, template);
 }
-checkSdkDocs(version);
-await import("./sdk-version.mjs");
-await import("./check-package-readmes.mjs");
-console.log(
-  `SDK ${previous} → ${version}. Review release notes and registry status before publishing.`,
-);
+if (next.core !== current.core) {
+  const version = "packages/core/src/version.ts";
+  pending.set(version, read(version).replace(current.core, next.core));
+}
+writeJSON("package-lock.json", lock);
+for (const name of Object.keys(next))
+  if (current[name] !== next[name])
+    console.log(`${name} ${current[name]} → ${next[name]}`);
+if (!args.includes("--dry-run")) {
+  for (const [path, value] of pending)
+    writeFileSync(new URL(path, root), value);
+  checkSdkDocs(next.release);
+  await import("./sdk-version.mjs?updated");
+  await import("./check-package-readmes.mjs?updated");
+}

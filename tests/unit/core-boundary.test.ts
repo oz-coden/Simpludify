@@ -14,7 +14,7 @@ it("rejects host imports, internal paths, reverse edges and cycles through entry
     ["ui", "@simpludify/runtime"],
     ["input", "@simpludify/pointer"],
     ["input", "@simpludify/ui"],
-    ["tilemap", "@simpludify/collision"],
+    ["tilemap", "@simpludify/collision-world"],
     ["graphics", "@simpludify/scene/src/actor"],
     ["core", "@simpludify/gameplay/private"],
     ["pointer", "./pointer-routing"],
@@ -35,7 +35,7 @@ it("permits public contracts in the direction of dependency", () => {
     ["core", "@simpludify/gameplay/presets"],
     ["scene", "@simpludify/foundation"],
     ["pointer", "./pointer-routing"],
-    ["collision", "@simpludify/tilemap"],
+    ["collision-world", "@simpludify/tilemap"],
   ] as const)
     expect(() =>
       validatePortableDependency(
@@ -48,15 +48,27 @@ it("permits public contracts in the direction of dependency", () => {
 });
 it("keeps independently usable packages free of host and unrelated features", () => {
   expect(dependencyOrder(["web"])).toHaveLength(sdkNames.length);
-  expect(dependencyOrder(["gameplay"])).toEqual(["gameplay"]);
-  expect(dependencyOrder(["ui"])).toEqual(["foundation", "ui"]);
+  for (const n of ["gameplay", "grid", "random", "foundation"])
+    expect(dependencyOrder([n])).toEqual([n]);
+  for (const n of ["input", "motion", "colliders", "runtime"])
+    expect(dependencyOrder([n])).not.toContain("graphics");
+  expect(dependencyOrder(["motion"])).not.toContain("input");
+  expect(dependencyOrder(["ui"])).toEqual(["foundation", "time", "ui"]);
   expect(dependencyOrder(["animation"])).toEqual([
     "foundation",
+    "time",
     "scene",
+    "spatial",
     "graphics",
     "animation",
   ]);
-  for (const name of ["runtime", "input", "motion", "collision", "tilemap"])
+  for (const name of [
+    "runtime",
+    "input",
+    "motion",
+    "collision-world",
+    "tilemap",
+  ])
     expect(dependencyOrder([name])).not.toContain("ui");
   expect(() => dependencyOrder(["unknown"])).toThrow();
 });

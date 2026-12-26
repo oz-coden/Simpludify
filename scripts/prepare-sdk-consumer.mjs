@@ -3,7 +3,7 @@ import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, writeFileSync } from "node:fs";
 import { basename, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { installCandidateProject, runConsumerNpm } from "./sdk-candidate.mjs";
-import { sdkVersion } from "./sdk-version.mjs";
+import { packageVersions } from "./sdk-version.mjs";
 
 const [checkout, destination] = process.argv.slice(2);
 assert(
@@ -41,4 +41,4 @@ await installCandidateProject(project);
 await runConsumerNpm(project, ["run", "check"]);
 await runConsumerNpm(project, ["test"]);
 await runConsumerNpm(project, ["run", "build"]);
-writeFileSync(join(project, "candidate-version.txt"), `${sdkVersion}\n`);
+writeFileSync(join(project, "candidate-version.txt"), `${packageVersions.core}\n`);

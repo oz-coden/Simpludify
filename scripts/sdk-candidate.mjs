@@ -11,7 +11,7 @@ import {
 } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import { dependencyOrder, sdkNames } from "./sdk-packages.mjs";
-import { sdkVersion } from "./sdk-version.mjs";
+import { packageVersions } from "./sdk-version.mjs";
 
 export const candidateDirectory = resolve(
   import.meta.dirname,
@@ -25,8 +25,11 @@ export function readCandidate(targets = sdkNames) {
     targets.map((name) => {
       const [packed] = readJson(join(candidateDirectory, `${name}-pack.json`));
       assert.equal(packed.name, `@simpludify/${name}`);
-      assert.equal(packed.version, sdkVersion);
-      assert.equal(packed.filename, `simpludify-${name}-${sdkVersion}.tgz`);
+      assert.equal(packed.version, packageVersions[name]);
+      assert.equal(
+        packed.filename,
+        `simpludify-${name}-${packageVersions[name]}.tgz`,
+      );
       const path = join(candidateDirectory, packed.filename);
       const data = readFileSync(path);
       const integrity = createHash("sha512").update(data).digest("base64");
@@ -60,10 +63,7 @@ export function writeSdkRegistry(project, url) {
   writeFileSync(join(project, ".npmrc"), `@simpludify:registry=${url}\n`);
 }
 
-export function assertInstalledSdk(
-  project,
-  { version = sdkVersion, resolved, integrity },
-) {
+export function assertInstalledSdk(project, { resolved, integrity }) {
   const lock = readJson(join(project, "package-lock.json"));
   assert.deepEqual(
     Object.keys(lock.packages)
@@ -75,6 +75,7 @@ export function assertInstalledSdk(
     "Lockfile must contain one physical entry per SDK package",
   );
   for (const name of sdkNames) {
+    const version = packageVersions[name];
     const path = join(project, sdkLocation(name));
     const entry = lock.packages[sdkLocation(name)];
     assert.equal(entry?.version, version, `${name}: locked SDK version`);
@@ -101,7 +102,7 @@ export function assertInstalledSdk(
   }
 }
 
-export const publicSdkUrl = (name, version = sdkVersion) =>
+export const publicSdkUrl = (name, version = packageVersions[name]) =>
   `${publicRegistry}@simpludify/${name}/-/${name}-${version}.tgz`;
 
 export function stageCandidate(project, requested) {

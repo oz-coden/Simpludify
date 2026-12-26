@@ -1,7 +1,7 @@
-import type { ScreenPoint, ViewTransform } from "@simpludify/graphics";
-import { screenToWorld } from "@simpludify/graphics";
 import type { InputSystem } from "@simpludify/input";
 import type { Scene } from "@simpludify/scene";
+import type { ScreenPoint, ViewTransform } from "@simpludify/spatial";
+import { screenToWorld } from "@simpludify/spatial";
 import { GamepadInput } from "./gamepads";
 import type { HostLifetime } from "./host-lifetime";
 import { BrowserInput } from "./input";

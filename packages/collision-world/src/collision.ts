@@ -7,8 +7,8 @@ import {
   pairResponse,
 } from "@simpludify/colliders";
 import { EngineError, Lifetime } from "@simpludify/foundation";
-import { Transform } from "@simpludify/graphics";
 import { type Scene, SceneState } from "@simpludify/scene";
+import { Transform } from "@simpludify/spatial";
 import { type Tilemap, TilemapLayer } from "@simpludify/tilemap";
 import {
   contactManifold,

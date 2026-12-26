@@ -1,6 +1,6 @@
-import { EngineError } from "./diagnostics";
+import type { LifetimeOwner } from "@simpludify/foundation";
+import { EngineError } from "@simpludify/foundation";
 import { Easing, type EasingFunction } from "./easing";
-import type { LifetimeOwner } from "./lifetime";
 
 export type TweenCancelReason =
   | "cancelled"

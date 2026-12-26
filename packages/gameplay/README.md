@@ -1,9 +1,9 @@
 # @simpludify/gameplay
 
-Bounded integer values and simulation-clock cooldowns with opt-in presets. Experimental v0.4.0.
+Bounded integer values and simulation-clock cooldowns with opt-in presets. Experimental v0.1.0.
 
 ```sh
-npm install @simpludify/gameplay@0.4.0
+npm install @simpludify/gameplay@0.1.0
 ```
 
 The command targets the matching release. For development builds use the [source workspace and SDK archive instructions](https://github.com/oz-coden/Simpludify/blob/main/docs/en/npm.md).

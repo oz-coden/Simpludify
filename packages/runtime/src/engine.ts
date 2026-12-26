@@ -1,8 +1,9 @@
-import { cleanupAll, EngineError, RandomManager } from "@simpludify/foundation";
-import { Transform } from "@simpludify/graphics";
+import { cleanupAll, EngineError } from "@simpludify/foundation";
 import { InputSystem } from "@simpludify/input";
+import { RandomManager } from "@simpludify/random";
 import type { ExecutionPort } from "@simpludify/scene";
 import { Scene, type SceneRetention, SceneState } from "@simpludify/scene";
+import { Transform } from "@simpludify/spatial";
 export class Engine {
   readonly input = new InputSystem();
   private active = new Scene("default");

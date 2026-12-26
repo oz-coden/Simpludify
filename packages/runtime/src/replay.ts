@@ -1,4 +1,4 @@
-import { ENGINE_VERSION, EngineError } from "@simpludify/foundation";
+import { EngineError } from "@simpludify/foundation";
 import type { ActionFrame, ActionSchema } from "@simpludify/input";
 import type { ExecutionPort } from "@simpludify/scene";
 import type { Engine } from "./engine";
@@ -7,11 +7,13 @@ import {
   type JsonValue,
   parseReplayData,
   parseReplayHeader,
+  REPLAY_FORMAT_VERSION,
   type ReplayControllerSchema,
   type ReplayData,
   type ReplayEvent,
   type ReplayHeader,
   type ReplayStep,
+  SIMULATION_VERSION,
 } from "./replay-data";
 
 export type {
@@ -20,7 +22,11 @@ export type {
   ReplayEvent,
   ReplayStep,
 } from "./replay-data";
-export { parseReplayData } from "./replay-data";
+export {
+  parseReplayData,
+  REPLAY_FORMAT_VERSION,
+  SIMULATION_VERSION,
+} from "./replay-data";
 export interface ReplayController {
   readonly disposed: boolean;
   readonly active: boolean;
@@ -131,8 +137,8 @@ export class ReplayRecorder implements ExecutionPort {
     this.engine.input.verifyControllers(this.bound.map(([, c]) => c));
     if (!this.header) {
       this.header = parseReplayHeader({
-        formatVersion: 1,
-        engineVersion: ENGINE_VERSION,
+        formatVersion: REPLAY_FORMAT_VERSION,
+        simulationVersion: SIMULATION_VERSION,
         random: this.engine.random.snapshot(),
         sceneId: this.engine.scene.id,
         controllers: this.schemas,
@@ -250,12 +256,12 @@ export class ReplayPlayer implements ExecutionPort {
     this.data = parseReplayData(data);
     this.bound = bindings(engine, options.controllers);
     if (
-      this.data.engineVersion !== ENGINE_VERSION ||
+      this.data.simulationVersion !== SIMULATION_VERSION ||
       engine.random.seed !== this.data.random.seed
     )
       throw new EngineError(
         "REPLAY_INCOMPATIBLE",
-        "Engine version or initial seed does not match Replay",
+        "Simulation version or initial seed does not match Replay",
       );
     const schemas = this.bound.map(([id, c]) => ({ id, actions: c.schema() }));
     if (!compatible(schemas, this.data.controllers))

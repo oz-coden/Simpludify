@@ -1,11 +1,7 @@
 import { samePolicy } from "@simpludify/colliders";
-import { EngineError, Grid, positive } from "@simpludify/foundation";
+import { EngineError, positive } from "@simpludify/foundation";
 import type { SpriteSheet } from "@simpludify/graphics";
-import {
-  type TilePoint,
-  type WorldPoint,
-  worldPoint,
-} from "@simpludify/graphics";
+import { Grid } from "@simpludify/grid";
 import type { Scene } from "@simpludify/scene";
 import {
   Actor,
@@ -14,6 +10,11 @@ import {
   type ComponentType,
   defineComponent,
 } from "@simpludify/scene";
+import {
+  type TilePoint,
+  type WorldPoint,
+  worldPoint,
+} from "@simpludify/spatial";
 import {
   type ResolvedTileCollision,
   type TileCollisionChange,
@@ -29,7 +30,7 @@ export type {
 } from "./tilemap-collision";
 
 export type TileId<Name extends string = never> = number | Name | null;
-export type { TilePoint } from "@simpludify/graphics";
+export type { TilePoint } from "@simpludify/spatial";
 export interface TilemapOptions<Name extends string> extends ActorOptions {
   sheet: SpriteSheet<Name>;
   tiles:

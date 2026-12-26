@@ -7,7 +7,7 @@ import {
   type LifetimeOwner,
   positive,
 } from "@simpludify/foundation";
-import type { Point, ScreenPoint } from "@simpludify/graphics";
+import type { Point, ScreenPoint } from "@simpludify/spatial";
 import type { PointerTarget } from "./pointer-target";
 import type { PointerInfo } from "./scene-pointer";
 import {

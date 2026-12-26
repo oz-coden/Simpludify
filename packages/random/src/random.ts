@@ -1,4 +1,12 @@
-import { EngineError } from "./diagnostics";
+export class RandomError extends Error {
+  constructor(
+    readonly code: string,
+    message: string,
+  ) {
+    super(message);
+    this.name = "RandomError";
+  }
+}
 export const RANDOM_ALGORITHM = "lcg32-fnv1a-utf16le-v1";
 export const DEFAULT_RANDOM_STREAM = "$default";
 export interface RandomState {
@@ -14,7 +22,7 @@ export interface RandomSnapshot {
 }
 function uint32(value: number): number {
   if (!Number.isInteger(value) || value < 0 || value > 0xffffffff)
-    throw new EngineError(
+    throw new RandomError(
       "INVALID_SEED",
       "Seed must be an unsigned 32-bit integer",
     );
@@ -75,7 +83,7 @@ export class RandomStream {
   }
   next(): number {
     if (this.dead)
-      throw new EngineError(
+      throw new RandomError(
         "RANDOM_DISPOSED",
         "Random stream has been disposed",
       );
@@ -106,7 +114,7 @@ export class RandomManager {
   }
   private alive(): void {
     if (this.dead)
-      throw new EngineError(
+      throw new RandomError(
         "RANDOM_DISPOSED",
         "Random manager has been disposed",
       );
@@ -118,7 +126,7 @@ export class RandomManager {
   stream(name: string): RandomStream {
     this.alive();
     if (typeof name !== "string" || !name.length || name.length > 256)
-      throw new EngineError(
+      throw new RandomError(
         "INVALID_STREAM",
         "Stream name must contain 1 to 256 UTF-16 code units",
       );

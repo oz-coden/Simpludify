@@ -5,8 +5,8 @@ import {
   collisionBits,
 } from "@simpludify/colliders";
 import { EngineError } from "@simpludify/foundation";
-import { Transform } from "@simpludify/graphics";
 import type { Scene } from "@simpludify/scene";
+import { Transform } from "@simpludify/spatial";
 import type { ResolvedTileCollision } from "@simpludify/tilemap";
 import { TilemapLayer } from "@simpludify/tilemap";
 import { createGeometry, updateGeometry } from "./collision-geometry";

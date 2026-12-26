@@ -1,11 +1,11 @@
 # Fixed-size Grid data
 
-`Grid<T>` is a dense, fixed-size two-dimensional data structure exported by `@simpludify/core` and re-exported by Web. It needs no Engine, Scene, Actor, Component, renderer, browser or lifecycle. Use it for board cells, terrain IDs, passability or coordinate-indexed state. It does not render tiles or manage the lifetime/control of stored objects.
+`Grid<T>` is a dense, fixed-size two-dimensional data structure exported by `@simpludify/grid` and re-exported by Core and Web. It needs no Engine, Scene, Actor, Component, renderer, browser or lifecycle. Use it for board cells, terrain IDs, passability or coordinate-indexed state. It does not render tiles or manage the lifetime/control of stored objects.
 
 ## Construction and coordinates
 
 ```ts verify
-import { Grid } from "@simpludify/core";
+import { Grid } from "@simpludify/grid";
 const scores = new Grid<number>(10, 20, 0);
 scores.set(3, 5, 42);
 const score: number = scores.get(3, 5);
@@ -17,7 +17,7 @@ Coordinates are integer indices: `(0,0)` is top-left, x increases right, y incre
 The constructor requires an explicit initial value and stores that same value in every cell. No cloning or freezing occurs. Primitive numbers, strings, booleans, null and undefined are ordinary values. Functions are stored, never implicitly called as factories.
 
 ```ts verify
-import { Grid } from "@simpludify/core";
+import { Grid } from "@simpludify/grid";
 const shared = { blocked: false };
 const aliases = new Grid(2, 2, shared);
 aliases.get(0, 0).blocked = true; // all four cells refer to shared
@@ -37,7 +37,7 @@ console.log(aliases.get(1, 1), independent.get(1, 1), callbacks.get(0, 0)());
 
 | Operation                | Contract                                                                       |
 | ------------------------ | ------------------------------------------------------------------------------ |
-| `get(x,y): T`            | Returns the cell, or throws `EngineError` with `GRID_BOUNDS`                   |
+| `get(x,y): T`            | Returns the cell, or throws `GridError` with `GRID_BOUNDS`                     |
 | `set(x,y,value): void`   | Validates coordinates before writing; never silently ignores/clips             |
 | `inBounds(x,y): boolean` | False for noninteger, nonfinite or out-of-range coordinates                    |
 | `fill(value): void`      | Replaces every cell with the same value/reference; does not dispose old values |
@@ -48,7 +48,7 @@ Negative coordinates, coordinates at width/height, fractions, NaN and infinities
 Strict get keeps a bad coordinate distinct from a valid cell storing undefined. A separate tryGet would merge those cases without an additional result wrapper; it is omitted. Check inBounds when a candidate may legitimately be outside:
 
 ```ts verify
-import { Grid } from "@simpludify/core";
+import { Grid } from "@simpludify/grid";
 const cells = new Grid<number | undefined>(3, 2, undefined);
 const x = -1,
   y = 0;
@@ -72,7 +72,7 @@ for (const [dx, dy] of directions) {
 `forEach((value,x,y)=>...)` visits left-to-right, then top-to-bottom. `forEachRect(x,y,width,height,visit)` uses original grid coordinates and the same order within a fully contained rectangle. Extents must be nonnegative safe integers. An empty rectangle is valid, including a zero-sized region at the right/bottom edge. Rectangles are checked completely before the first callback; there is no clipping.
 
 ```ts verify
-import { Grid } from "@simpludify/core";
+import { Grid } from "@simpludify/grid";
 const terrain = Grid.generate(8, 6, () => ({ blocked: false }));
 terrain.forEachRect(1, 2, 3, 2, (cell) => {
   cell.blocked = true;

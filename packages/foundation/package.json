@@ -1,6 +1,6 @@
 {
   "name": "@simpludify/foundation",
-  "version": "0.4.0",
+  "version": "0.1.0",
   "type": "module",
   "exports": {
     ".": {
@@ -9,7 +9,7 @@
     },
     "./package.json": "./package.json"
   },
-  "description": "Diagnostics, events, lifetime, timing, random streams and grid primitives.",
+  "description": "Diagnostics, logging, events, cancellation and lifetime management.",
   "types": "./dist/index.d.ts",
   "main": "./dist/index.js",
   "files": [

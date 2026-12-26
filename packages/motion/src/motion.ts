@@ -1,6 +1,5 @@
 import { EngineError } from "@simpludify/foundation";
-import { Transform } from "@simpludify/graphics";
-import type { ActionReader } from "@simpludify/input";
+import type { Scene } from "@simpludify/scene";
 import {
   Component,
   ComponentPhase,
@@ -8,6 +7,15 @@ import {
   defineComponent,
   type UpdateContext,
 } from "@simpludify/scene";
+import { Transform } from "@simpludify/spatial";
+
+/** A scene-owned direction source. An axis2d ActionReader satisfies this contract. */
+export interface DirectionSource {
+  readonly kind: "axis2d";
+  readonly scene: Scene;
+  readonly disposed: boolean;
+  value(): { readonly x: number; readonly y: number };
+}
 
 function finite(value: number, field: string): number {
   if (!Number.isFinite(value))
@@ -89,7 +97,7 @@ export class ActionMovement extends Component {
     this.factor = value;
   }
   constructor(
-    readonly input: ActionReader<"axis2d">,
+    readonly input: DirectionSource,
     options: { scale?: number } = {},
   ) {
     super();

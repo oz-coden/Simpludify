@@ -1,4 +1,4 @@
-import { EngineError, type TweenScheduler } from "@simpludify/foundation";
+import { EngineError } from "@simpludify/foundation";
 import {
   type ActionBindings,
   ActionController,
@@ -8,6 +8,7 @@ import {
   VirtualInput,
 } from "@simpludify/input";
 import type { Actor, Scene, SceneRetention } from "@simpludify/scene";
+import type { TweenScheduler } from "@simpludify/time";
 import {
   type CanvasNode,
   CanvasUI,

@@ -4,9 +4,8 @@ import {
   EventBus,
   Lifetime,
   type LifetimeOwner,
-  SimulationTimers,
-  TweenScheduler,
 } from "@simpludify/foundation";
+import { SimulationTimers, TweenScheduler } from "@simpludify/time";
 import type { Actor } from "./actor";
 import type { ComponentType, UpdateContext } from "./component";
 import { ComponentIndex, OrderedActors } from "./component-index";

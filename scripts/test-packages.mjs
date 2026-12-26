@@ -28,7 +28,7 @@ import {
   writeSdkRegistry,
 } from "./sdk-candidate.mjs";
 import { dependencyOrder } from "./sdk-packages.mjs";
-import { sdkVersion } from "./sdk-version.mjs";
+import { packageVersions } from "./sdk-version.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 process.chdir(root);
@@ -93,7 +93,7 @@ try {
       const pkg = JSON.parse(
         readFileSync(`packages/${name}/package.json`, "utf8"),
       );
-      assert.equal(pkg.version, sdkVersion);
+      assert.equal(pkg.version, packageVersions[name]);
       assert.equal(pkg.private, undefined);
       const paths = packed.files.map((file) => file.path);
       for (const path of paths)
@@ -116,7 +116,10 @@ try {
           assert(paths.includes(f));
       if (name === "web") {
         assert(paths.includes("dist/style.css"));
-        assert.equal(pkg.dependencies["@simpludify/core"], sdkVersion);
+        assert.equal(
+          pkg.dependencies["@simpludify/core"],
+          packageVersions.core,
+        );
       }
       report.packages.push(packed);
     }
@@ -162,9 +165,9 @@ try {
       response.end(
         JSON.stringify({
           name: pkg.name,
-          "dist-tags": { latest: sdkVersion },
+          "dist-tags": { latest: pkg.version },
           versions: {
-            [sdkVersion]: {
+            [pkg.version]: {
               ...pkg,
               dist: {
                 tarball: `http://127.0.0.1:${registry.address().port}/${name}.tgz`,
@@ -184,6 +187,64 @@ try {
       tarballs ? `${candidateRegistry}/` : publicRegistry,
     );
 
+  for (const [name, program] of [
+    [
+      "grid",
+      `import {Grid,GridError} from "@simpludify/grid";
+    const g=Grid.generate(2,3,(x,y)=>x+2*y);
+    if(g.get(1,2)!==5)throw Error("Grid mismatch");
+    try{g.get(2,0);throw Error("Missing bounds check")}catch(e){if(!(e instanceof GridError)||e.code!=="GRID_BOUNDS")throw e;}`,
+    ],
+    [
+      "random",
+      `import {RandomManager,RandomError} from "@simpludify/random";
+    const r=new RandomManager(42);
+    if(r.next()!==1083814273/4294967296)throw Error("Unexpected random sequence");
+    r.dispose();
+    try{r.next();throw Error("Missing disposal check")}catch(e){if(!(e instanceof RandomError)||e.code!=="RANDOM_DISPOSED")throw e;}`,
+    ],
+  ]) {
+    const isolated = join(temporary, name);
+    if (tarballs) {
+      createProject(isolated, [name]);
+      writeSdkRegistry(isolated, blockedSdkRegistry);
+    } else {
+      mkdirSync(isolated);
+      writeFileSync(
+        join(isolated, "package.json"),
+        JSON.stringify({
+          private: true,
+          dependencies: { [`@simpludify/${name}`]: packageVersions[name] },
+        }),
+      );
+      writeSdkRegistry(isolated, publicRegistry);
+    }
+    await run(
+      npm,
+      [
+        "install",
+        "--ignore-scripts",
+        ...installFlags,
+        ...(tarballs ? ["--offline"] : cache),
+      ],
+      isolated,
+    );
+    const { packages } = JSON.parse(
+      readFileSync(join(isolated, "package-lock.json"), "utf8"),
+    );
+    const key = `node_modules/@simpludify/${name}`;
+    assert.deepEqual(Object.keys(packages).filter(Boolean), [key]);
+    assert.equal(packages[key].version, packageVersions[name]);
+    if (tarballs)
+      assert.equal(packages[key].integrity, tarballs[name].packed.integrity);
+    else assert.equal(packages[key].resolved, publicSdkUrl(name));
+    await run(
+      process.execPath,
+      ["--input-type=module", "-e", program],
+      isolated,
+    );
+    checks(`Standalone ${name} has zero dependencies and runs in Node`);
+  }
   const modules = ["gameplay", "animation"];
   await run(
     npm,
@@ -192,7 +253,7 @@ try {
       "--ignore-scripts",
       ...installFlags,
       ...cache,
-      ...modules.map((name) => `@simpludify/${name}@${sdkVersion}`),
+      ...modules.map((name) => `@simpludify/${name}@${packageVersions[name]}`),
     ],
     selected,
   );
@@ -200,7 +261,10 @@ try {
     const local = join(temporary, "local-modules");
     const staged = createProject(local, modules);
     assert.deepEqual(Object.keys(staged), dependencyOrder(modules));
-    assert.equal(readdirSync(join(local, ".sdk")).length, 5);
+    assert.equal(
+      readdirSync(join(local, ".sdk")).length,
+      dependencyOrder(modules).length,
+    );
     writeSdkRegistry(local, blockedSdkRegistry);
     await run(
       npm,
@@ -210,7 +274,10 @@ try {
     const lock = JSON.parse(
       readFileSync(join(local, "package-lock.json"), "utf8"),
     );
-    assert.equal(Object.keys(lock.packages).length, 6);
+    assert.equal(
+      Object.keys(lock.packages).length,
+      dependencyOrder(modules).length + 1,
+    );
     for (const [name, { packed }] of Object.entries(staged)) {
       const entry = lock.packages[`node_modules/@simpludify/${name}`];
       assert.equal(entry.integrity, packed.integrity);
@@ -230,7 +297,7 @@ try {
   );
   for (const name of expectedModules) {
     const entry = installed[`node_modules/@simpludify/${name}`];
-    assert.equal(entry.version, sdkVersion);
+    assert.equal(entry.version, packageVersions[name]);
     if (tarballs)
       assert.equal(entry.integrity, tarballs[name].packed.integrity);
     else assert.equal(entry.resolved, publicSdkUrl(name));
@@ -254,7 +321,7 @@ try {
     "Standalone Gameplay and Animation install includes only their dependencies and runs without Core or Web",
   );
   const coreSpec = registryMode
-    ? `@simpludify/core@${sdkVersion}`
+    ? `@simpludify/core@${packageVersions.core}`
     : tarballs.core.path;
   await run(
     npm,
@@ -272,7 +339,7 @@ if (Actor !== SceneActor || Animation!==SpriteAnimation) throw new Error("Duplic
 const balance=new BoundedValue(2,{max:2});
 if (!tryConsumeWithCooldown(balance,1,new Cooldown(1,()=>0)) || balance.value!==1) throw new Error('Gameplay package');
 import {Engine, Actor, Transform, Grid, TileGeometry, Tween, ENGINE_VERSION, Action, ActionController, defineActions, ScenePointer, VirtualInput, VirtualRegions, PointerRouting, screenPoint, worldPoint, InputCapture, InputCaptureState, InputDevice, MouseButton} from '@simpludify/core';
-if (ENGINE_VERSION !== '${sdkVersion}') throw new Error('Wrong packed engine version');
+if (ENGINE_VERSION !== '${packageVersions.core}') throw new Error('Wrong packed engine version');
 const engine = new Engine(); const actor = new Actor(); actor.add(new Transform()); engine.scene.add(actor);
 const A = defineActions({Move:Action.axis2D()}); const controls = new ActionController(A,{scene:engine.scene,input:engine.input});
 const pointer = new ScenePointer(engine.scene), virtual = new VirtualInput(pointer,engine.input), routing = new PointerRouting();
@@ -312,7 +379,7 @@ if (typeof Grid !== 'function' || !TileGeometry || !Tween) throw new Error('Miss
   const coreEntry = JSON.parse(
     readFileSync(join(core, "package-lock.json"), "utf8"),
   ).packages["node_modules/@simpludify/core"];
-  assert.equal(coreEntry.version, sdkVersion);
+  assert.equal(coreEntry.version, packageVersions.core);
   assert(
     !lstatSync(join(core, "node_modules/@simpludify/core")).isSymbolicLink(),
   );
@@ -348,7 +415,7 @@ if (typeof Grid !== 'function' || !TileGeometry || !Tween) throw new Error('Miss
         "--ignore-scripts",
         ...installFlags,
         ...cache,
-        `@simpludify/web@${sdkVersion}`,
+        `@simpludify/web@${packageVersions.web}`,
       ],
       web,
     );

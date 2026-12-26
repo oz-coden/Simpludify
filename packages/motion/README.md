@@ -1,9 +1,9 @@
 # @simpludify/motion
 
-Movement components, action adapters and the Character preset. Experimental v0.4.0.
+Direction sources, movement commands and integration. Experimental v0.1.0.
 
 ```sh
-npm install @simpludify/motion@0.4.0
+npm install @simpludify/motion@0.1.0
 ```
 
 The command targets the matching release. For development builds use the [source workspace and SDK archive instructions](https://github.com/oz-coden/Simpludify/blob/main/docs/en/npm.md).

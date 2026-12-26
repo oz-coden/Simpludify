@@ -1,6 +1,6 @@
 {
   "name": "@simpludify/motion",
-  "version": "0.4.0",
+  "version": "0.1.0",
   "type": "module",
   "exports": {
     ".": {
@@ -9,7 +9,7 @@
     },
     "./package.json": "./package.json"
   },
-  "description": "Movement components, action adapters and the Character preset.",
+  "description": "Direction sources, movement commands and integration.",
   "types": "./dist/index.d.ts",
   "main": "./dist/index.js",
   "files": [
@@ -42,9 +42,8 @@
     "registry": "https://registry.npmjs.org/"
   },
   "dependencies": {
-    "@simpludify/foundation": "0.4.0",
-    "@simpludify/graphics": "0.4.0",
-    "@simpludify/input": "0.4.0",
-    "@simpludify/scene": "0.4.0"
+    "@simpludify/foundation": "0.1.0",
+    "@simpludify/scene": "0.1.0",
+    "@simpludify/spatial": "0.1.0"
   }
 }

@@ -1,15 +1,15 @@
-import {
-  DEFAULT_RANDOM_STREAM,
-  deriveStreamSeed,
-  EngineError,
-  RANDOM_ALGORITHM,
-  type RandomSnapshot,
-} from "@simpludify/foundation";
+import { EngineError } from "@simpludify/foundation";
 import {
   type ActionFrame,
   type ActionSchema,
   parseActionFrame,
 } from "@simpludify/input";
+import {
+  DEFAULT_RANDOM_STREAM,
+  deriveStreamSeed,
+  RANDOM_ALGORITHM,
+  type RandomSnapshot,
+} from "@simpludify/random";
 export type JsonValue =
   | null
   | boolean
@@ -35,9 +35,13 @@ export interface ReplayEvent {
   readonly type: string;
   readonly payload: JsonValue;
 }
+/** Change when encoded fields or their interpretation change. */
+export const REPLAY_FORMAT_VERSION = 2;
+/** Change when identical inputs can produce a different simulation. */
+export const SIMULATION_VERSION = 1;
 export interface ReplayData {
-  readonly formatVersion: 1;
-  readonly engineVersion: string;
+  readonly formatVersion: typeof REPLAY_FORMAT_VERSION;
+  readonly simulationVersion: number;
   readonly random: RandomSnapshot;
   readonly sceneId: string;
   readonly controllers: readonly ReplayControllerSchema[];
@@ -121,8 +125,12 @@ export function copyJson(value: unknown): JsonValue {
 export type ReplayHeader = Omit<ReplayData, "steps" | "events">;
 export function parseReplayHeader(value: unknown): ReplayHeader {
   const d = object(value);
-  if (d.formatVersion !== 1) return bad("Unsupported Replay formatVersion");
-  const engineVersion = text(d.engineVersion),
+  if (d.formatVersion !== REPLAY_FORMAT_VERSION)
+    return bad("Unsupported Replay formatVersion");
+  const simulationVersion = integer(
+      d.simulationVersion,
+      Number.MAX_SAFE_INTEGER,
+    ),
     sceneId = text(d.sceneId),
     r = object(d.random);
   keys(r, ["algorithm", "seed", "streams"]);
@@ -188,8 +196,8 @@ export function parseReplayHeader(value: unknown): ReplayHeader {
     Record<string, JsonValue>
   >;
   return Object.freeze({
-    formatVersion: 1,
-    engineVersion,
+    formatVersion: REPLAY_FORMAT_VERSION,
+    simulationVersion,
     random: Object.freeze({
       algorithm: RANDOM_ALGORITHM,
       seed,
@@ -204,7 +212,7 @@ export function parseReplayData(value: unknown): ReplayData {
   const d = object(value);
   keys(d, [
     "formatVersion",
-    "engineVersion",
+    "simulationVersion",
     "random",
     "sceneId",
     "controllers",

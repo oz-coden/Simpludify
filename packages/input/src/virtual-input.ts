@@ -1,5 +1,5 @@
 import { cleanupAll, EngineError, Lifetime } from "@simpludify/foundation";
-import type { Point, Viewport } from "@simpludify/graphics";
+import type { Point, Viewport } from "@simpludify/spatial";
 import type { ActionController, ActionInputValue, ActionSet } from "./actions";
 import type { InputAdapter, InputSystem } from "./input";
 import type { PointerTargetProvider } from "./pointer-target";

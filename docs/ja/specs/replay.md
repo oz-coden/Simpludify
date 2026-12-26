@@ -94,9 +94,9 @@ replay.engine.dispose();
 
 ## JSONフォーマットと補助観測点
 
-`finish()`はJSONシリアライズ可能なプレーンオブジェクト`ReplayData`を返します。スキーマバージョンは`simpludify-replay-1`です。これにはメタデータ、乱数seed、初期状態、コントローラーマニフェスト、ステップ列、任意の観測点（checkpoints）が含まれます。`parseReplayData`はスキーマとステップの整合性を検証します。
+記録を確定すると `ReplayData` が返ります。保存形式は `formatVersion: 2`、同じ入力から同じ結果を再現するための規約は `simulationVersion: 1` です。データ構造を変更する場合は `REPLAY_FORMAT_VERSION`、更新順など再生結果が変わる場合は `SIMULATION_VERSION` を更新します。形式 1 は読み込めません。`ENGINE_VERSION` は Core の版を示し、再生可否には使いません。
 
-観測点（checkpoints）はステップ境界に記録される任意の補助データです。再生中に`player.onCheckpoint`で観測点データを比較検証し、シミュレーションが乖離していないかを検証できます。
+`parseReplayData` は記録形式と乱数方式などを検証します。再生時はシミュレーションの版、初期シード、入力定義などを照合します。ゲーム独自の版やステージは `metadata` に記録し、`expectedMetadata` で照合してください。`recorder.record(type, payload)` は観測用で、再生時にコマンドとして実行されません。
 
 ## 固定ステップとブラウザ表示
 

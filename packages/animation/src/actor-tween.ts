@@ -1,6 +1,7 @@
-import { EngineError, Tween, tweenFinite } from "@simpludify/foundation";
+import { EngineError } from "@simpludify/foundation";
 import { Renderable } from "@simpludify/graphics";
 import type { Actor } from "@simpludify/scene";
+import { Tween, tweenFinite } from "@simpludify/time";
 /** Explicit draw-only channels. World Transform/Motion/CollisionBody are never tweened. */
 export function actorTween(actor: Actor) {
   const view = actor.require(Renderable.type);

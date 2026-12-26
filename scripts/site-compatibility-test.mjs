@@ -40,7 +40,7 @@ export async function testCompatibility(browser, site) {
     await state("ok");
     assert.match(await code.textContent(), /--packages animation,gameplay/);
     await page.locator(".sdk-details summary").click();
-    assert.equal(await page.locator(".sdk-details li").count(), 5);
+    assert.equal(await page.locator(".sdk-details li").count(), 7);
     assert(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth + 1,

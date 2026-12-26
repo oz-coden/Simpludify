@@ -4,7 +4,9 @@
 
 ## Prepare and verify
 
-Use Node.js 22.12 or later for development and Node.js 24 in CI. To change the version, run `npm run version:sdk -- X.Y.Z` once. This synchronizes all manifests, sibling versions, the workspace lock, the starter, ENGINE_VERSION, package READMEs and development versions in both languages.
+Use Node.js 22.12 or later for development and Node.js 24 in CI. The release number identifies a tag and documentation snapshot. The first split release targets Core and Web 0.4.0 and 18 other packages at 0.1.0. Publication verifies each package at its own manifest version and skips identical published archives.
+
+Preview a change with `npm run version:sdk -- --dry-run grid=0.1.1 release=0.4.1`. Remove `--dry-run` to apply. Each changed exact dependency pin causes a single patch increment in its dependents, recursively. Supply explicit versions for API additions or breaking changes. The example also bumps Tilemap, Collision World, Core and Web. Random stays unchanged. Set `release` separately before tagging.
 
 ```sh
 npm ci

@@ -1,15 +1,15 @@
+import { Grid, GridError } from "@simpludify/grid";
 import { describe, expect, it } from "vitest";
 import { PlacementBoard } from "../../examples/grid/logic";
-import { EngineError, Grid } from "../../packages/core/src";
 
 function failure(run: () => unknown, code: string) {
   try {
     run();
     throw new Error(`Expected ${code}`);
   } catch (error) {
-    expect(error).toBeInstanceOf(EngineError);
-    expect((error as EngineError).code).toBe(code);
-    return (error as EngineError).details;
+    expect(error).toBeInstanceOf(GridError);
+    expect((error as GridError).code).toBe(code);
+    return (error as GridError).details;
   }
 }
 

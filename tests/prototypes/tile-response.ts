@@ -4,8 +4,8 @@ import {
   contactManifold,
   createGeometry,
   type ManifoldEntry,
-} from "../../packages/collision/src/collision-geometry";
-import { correctPositions } from "../../packages/collision/src/collision-response";
+} from "../../packages/collision-world/src/collision-geometry";
+import { correctPositions } from "../../packages/collision-world/src/collision-response";
 import { candidateRange } from "./tile-candidates";
 
 interface Position {

@@ -1,4 +1,13 @@
-import { EngineError } from "./diagnostics";
+export class GridError extends Error {
+  constructor(
+    readonly code: string,
+    message: string,
+    readonly details: Readonly<Record<string, unknown>> = {},
+  ) {
+    super(message);
+    this.name = "GridError";
+  }
+}
 
 // A deliberate dense-allocation limit, independent of the host's Array maximum.
 const maxCells = 16_777_216;
@@ -23,7 +32,7 @@ export class Grid<T> {
       !Number.isSafeInteger(width * height) ||
       width * height > maxCells
     )
-      throw new EngineError(
+      throw new GridError(
         "GRID_SIZE",
         "Grid dimensions must be positive safe integers within the dense cell limit",
         { width, height, maxCells },
@@ -39,7 +48,7 @@ export class Grid<T> {
     initialize: (x: number, y: number) => T,
   ): Grid<T> {
     if (typeof initialize !== "function")
-      throw new EngineError(
+      throw new GridError(
         "INVALID_VALUE",
         "Grid initializer must be a function",
       );
@@ -72,7 +81,7 @@ export class Grid<T> {
   }
   #index(x: number, y: number, operation: string): number {
     if (!this.#contains(x, y))
-      throw new EngineError(
+      throw new GridError(
         "GRID_BOUNDS",
         "Grid coordinate is outside its bounds",
         {
@@ -122,7 +131,7 @@ export class Grid<T> {
       width > this.#width - x ||
       height > this.#height - y
     )
-      throw new EngineError(
+      throw new GridError(
         "GRID_BOUNDS",
         "Grid rectangle is outside its bounds",
         {
@@ -136,7 +145,7 @@ export class Grid<T> {
         },
       );
     if (typeof visit !== "function")
-      throw new EngineError("INVALID_VALUE", "Grid visitor must be a function");
+      throw new GridError("INVALID_VALUE", "Grid visitor must be a function");
     if (width === 0 || height === 0) return;
     const endX = x + width,
       endY = y + height;

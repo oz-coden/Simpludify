@@ -1,5 +1,9 @@
-import { EngineError, positive } from "./diagnostics";
-import { cleanupAll, type LifetimeOwner } from "./lifetime";
+import {
+  cleanupAll,
+  EngineError,
+  type LifetimeOwner,
+  positive,
+} from "@simpludify/foundation";
 
 interface Timer {
   remaining: number;

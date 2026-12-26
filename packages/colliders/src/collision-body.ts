@@ -1,10 +1,10 @@
 import { EngineError, positive } from "@simpludify/foundation";
-import { Transform } from "@simpludify/graphics";
 import {
   Component,
   type ComponentType,
   defineComponent,
 } from "@simpludify/scene";
+import { Transform } from "@simpludify/spatial";
 export const BodyType = { Static: "static", Dynamic: "dynamic" } as const;
 export type BodyType = (typeof BodyType)[keyof typeof BodyType];
 /** Position-correction participation, not velocity integration or a rigid body. */

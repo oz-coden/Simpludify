@@ -1,4 +1,5 @@
 import { EngineError, positive } from "@simpludify/foundation";
+import type { RendererPort } from "@simpludify/runtime";
 import {
   Aspect,
   Camera,
@@ -8,8 +9,7 @@ import {
   screenPoint,
   type Viewport,
   type ViewTransform,
-} from "@simpludify/graphics";
-import type { RendererPort } from "@simpludify/runtime";
+} from "@simpludify/spatial";
 import type { CanvasNode, CanvasUI } from "@simpludify/ui";
 
 export interface ViewOptions {

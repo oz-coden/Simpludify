@@ -1,9 +1,9 @@
 # @simpludify/graphics
 
-Transforms, renderable data, sprites, cameras and coordinate conversion. Experimental v0.4.0.
+Renderable components, sprite sheets and image frames. Experimental v0.1.0.
 
 ```sh
-npm install @simpludify/graphics@0.4.0
+npm install @simpludify/graphics@0.1.0
 ```
 
 The command targets the matching release. For development builds use the [source workspace and SDK archive instructions](https://github.com/oz-coden/Simpludify/blob/main/docs/en/npm.md).

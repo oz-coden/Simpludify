@@ -5,7 +5,7 @@
 ## 生成と座標
 
 ```ts verify
-import { Grid } from "@simpludify/core";
+import { Grid } from "@simpludify/grid";
 const grid = new Grid<number>(10, 20, 0);
 grid.set(3, 5, 42);
 const value: number = grid.get(3, 5);
@@ -21,7 +21,7 @@ console.log(grid.width, grid.height, value);
 コンストラクターの初期値は全セルで共有します。数値などのprimitiveはその値、オブジェクト・配列・関数は同じ参照を保持します。コピーやfreezeはしません。独立した値を作るときは、曖昧さのない別APIの`Grid.generate`を使います。
 
 ```ts verify
-import { Grid } from "@simpludify/core";
+import { Grid } from "@simpludify/grid";
 const shared = { blocked: false };
 const aliases = new Grid(2, 2, shared);
 aliases.get(0, 0).blocked = true; // 全セルが同じsharedを見る
@@ -48,7 +48,7 @@ console.log(aliases.get(1, 1), cells.get(1, 1), functions.get(0, 0)());
 幅・高さと同じ座標、負数、小数、NaN、Infinityは範囲外です。例外には座標・Gridの幅高さ・操作名が含まれます。`get`がundefinedを返す方式は、undefinedを格納した正常セルと区別しづらいため採用していません。候補座標が外側になり得る処理では`inBounds`で確認します。
 
 ```ts verify
-import { Grid } from "@simpludify/core";
+import { Grid } from "@simpludify/grid";
 const grid = new Grid<number | undefined>(3, 2, undefined);
 const directions = [
   [-1, 0],
@@ -70,7 +70,7 @@ for (const [dx, dy] of directions) {
 `forEach((value,x,y)=>...)`は全セルを行優先で走査します。`forEachRect(x,y,width,height,visit)`は完全に範囲内の矩形だけを走査し、元のGrid座標を渡します。幅・高さは非負の安全な整数です。空の矩形も許可し、右端・下端の0サイズ領域も指定できます。不正な矩形はcallback開始前に拒否し、自動クリップしません。
 
 ```ts verify
-import { Grid } from "@simpludify/core";
+import { Grid } from "@simpludify/grid";
 const terrain = Grid.generate(8, 6, () => ({ blocked: false }));
 terrain.forEachRect(1, 2, 3, 2, (cell) => {
   cell.blocked = true;

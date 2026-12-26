@@ -1,13 +1,5 @@
-import { EngineError, Grid } from "@simpludify/foundation";
-import type { TileBounds, TileGeometry } from "@simpludify/graphics";
-import {
-  containsScreenPoint,
-  type ScreenPoint,
-  screenToWorld,
-  type ViewTransform,
-  type WorldPoint,
-  worldPoint,
-} from "@simpludify/graphics";
+import { EngineError } from "@simpludify/foundation";
+import { Grid } from "@simpludify/grid";
 import type { Scene } from "@simpludify/scene";
 import {
   Actor,
@@ -16,6 +8,15 @@ import {
   type ComponentType,
   defineComponent,
 } from "@simpludify/scene";
+import type { TileBounds, TileGeometry } from "@simpludify/spatial";
+import {
+  containsScreenPoint,
+  type ScreenPoint,
+  screenToWorld,
+  type ViewTransform,
+  type WorldPoint,
+  worldPoint,
+} from "@simpludify/spatial";
 import type { TilePoint } from "./tilemap";
 
 export type TileColor = number | null;

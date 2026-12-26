@@ -6,8 +6,8 @@ import {
   Lifetime,
   type LifetimeOwner,
 } from "@simpludify/foundation";
-import type { ScreenPoint, WorldPoint } from "@simpludify/graphics";
 import type { Scene } from "@simpludify/scene";
+import type { ScreenPoint, WorldPoint } from "@simpludify/spatial";
 import type { PointerTarget, PointerTargetProvider } from "./pointer-target";
 /** Snapshot coordinates at DOM delivery. Screen is host CSS units; world includes the current Camera. */
 export interface PointerInfo {

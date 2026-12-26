@@ -19,31 +19,52 @@ npm install --offline
 node --input-type=module -e "import { BoundedValue } from '@simpludify/gameplay'; console.log(new BoundedValue(5, { max: 7 }).value)"
 ```
 
-名前は `@simpludify/` を除いてカンマで区切ります。この例では指定した 2 つと foundation、scene、graphics の合計 5 つのアーカイブが `.sdk/` に入ります。生成した lockfile と一緒に保存してください。`web` を指定した場合は外部依存の PixiJS も必要です。Vite と起動用のコードも用意する場合は `--packages` を省略します。
+名前は `@simpludify/` を除いてカンマで区切ります。この例では指定した 2 つと foundation、time、scene、spatial、graphics の合計 7 つのアーカイブが `.sdk/` に入ります。生成した lockfile と一緒に保存してください。`web` を指定した場合は外部依存の PixiJS も必要です。Vite と起動用のコードも用意する場合は `--packages` を省略します。
 
 ## 責務と直接依存
 
 各名前の先頭には `@simpludify/` が付きます。表には型参照も含め、SDK 内の直接依存を載せています。
 
-| 名前         | 担当                                                             | 直接依存                                                                                                  |
-| ------------ | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| `foundation` | 診断、イベント、寿命、乱数、Grid、タイマー、数値 Tween           | —                                                                                                         |
-| `gameplay`   | 上下限つき整数と経過時間による再使用制限                         | —                                                                                                         |
-| `scene`      | Scene、Actor、Component、同期更新順序                            | foundation                                                                                                |
-| `graphics`   | 描画データ、座標、カメラ、画像の切り出し                         | foundation, scene                                                                                         |
-| `ui`         | Canvas UI の状態、レイアウト、フォーカス、仮想リスト             | foundation                                                                                                |
-| `input`      | 入力元、Action、Binding、仮想操作、Scene のポインターイベント    | foundation, graphics, scene                                                                               |
-| `pointer`    | UI とワールド間のポインター配信、ドラッグとスクロールの調停      | foundation, input, ui                                                                                     |
-| `animation`  | スプライト再生と Actor の表示用 Tween                            | foundation, graphics, scene                                                                               |
-| `motion`     | Motion、ActionMovement、Character の合成                         | foundation, graphics, input, scene                                                                        |
-| `colliders`  | 形状、接触ルール、位置補正の重み                                 | foundation, graphics, scene                                                                               |
-| `tilemap`    | 画像・幾何タイルの配置、地形セルのルール                         | colliders, foundation, graphics, scene                                                                    |
-| `collision`  | 接触、位置補正、地形検索、レイ判定                               | colliders, foundation, graphics, scene, tilemap                                                           |
-| `runtime`    | Engine、固定ステップ、リプレイ、描画ポート                       | foundation, graphics, input, scene                                                                        |
-| `core`       | 全ポータブル機能を再公開する入口                                 | animation, collision, foundation, gameplay, graphics, input, motion, pointer, runtime, scene, tilemap, ui |
-| `web`        | ブラウザ起動、PixiJS、DOM、入力、素材、非同期遷移、Core の再公開 | core, foundation, graphics, input, pointer, runtime, scene, tilemap, ui                                   |
+| 名前              | 担当                                                             | 直接依存                                                                                                                                                |
+| ----------------- | ---------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `foundation`      | 診断、ログ、イベント、キャンセル、寿命管理                       | —                                                                                                                                                       |
+| `grid`            | 固定サイズの二次元データと矩形走査                               | —                                                                                                                                                       |
+| `random`          | シード付き乱数、名前付きストリーム、状態記録                     | —                                                                                                                                                       |
+| `gameplay`        | 上下限つき整数と経過時間による再使用制限                         | —                                                                                                                                                       |
+| `time`            | タイマー、数値 Tween、イージング                                 | foundation                                                                                                                                              |
+| `scene`           | Scene、Actor、Component、同期更新順序                            | foundation, time                                                                                                                                        |
+| `spatial`         | Transform、座標変換、カメラ、タイルの幾何                        | foundation, scene                                                                                                                                       |
+| `graphics`        | 描画用データ、スプライト、画像の切り出し                         | foundation, scene, spatial                                                                                                                              |
+| `ui`              | Canvas UI の状態、レイアウト、フォーカス、仮想リスト             | foundation, time                                                                                                                                        |
+| `input`           | 入力元、Action、Binding、仮想操作、Scene のポインターイベント    | foundation, scene, spatial                                                                                                                              |
+| `pointer`         | UI とワールド間のポインター配信、ドラッグとスクロールの調停      | foundation, input, ui                                                                                                                                   |
+| `motion`          | 方向入力と移動の積分                                             | foundation, scene, spatial                                                                                                                              |
+| `animation`       | スプライト再生と Actor の表示用 Tween                            | foundation, graphics, scene, time                                                                                                                       |
+| `character`       | Actor、描画、移動を組み合わせた Character                        | graphics, motion, scene, spatial                                                                                                                        |
+| `colliders`       | 形状、接触ルール、位置補正の重み                                 | foundation, scene, spatial                                                                                                                              |
+| `tilemap`         | 画像・幾何タイルの配置、地形セルのルール                         | colliders, foundation, graphics, grid, scene, spatial                                                                                                   |
+| `collision-world` | 接触、位置補正、地形検索、レイ判定                               | colliders, foundation, scene, spatial, tilemap                                                                                                          |
+| `runtime`         | Engine、固定ステップ、リプレイ、描画ポート                       | foundation, input, random, scene, spatial                                                                                                               |
+| `core`            | 全ポータブル機能を再公開する入口                                 | animation, character, collision-world, foundation, gameplay, graphics, grid, input, motion, pointer, random, runtime, scene, spatial, tilemap, time, ui |
+| `web`             | ブラウザ起動、PixiJS、DOM、入力、素材、非同期遷移、Core の再公開 | core, foundation, graphics, input, pointer, runtime, scene, spatial, tilemap, time, ui                                                                  |
 
 Scene は入力の所有者を参照の同一性で確認します。入力デバイスを生成するのは Runtime や Host です。UI と入力を組み合わせる処理は Pointer に集めています。Tilemap と Collision は同じ Colliders のルールを使い、Tilemap 自体が衝突の解決処理を起動することはありません。
+
+## 単独で使える Grid と乱数
+
+`grid` と `random` はそれぞれ依存ゼロです。片方だけ必要なら `npm run create -- ../cells --packages grid` または `npm run create -- ../rolls --packages random` を使います。作成先で `npm install --offline` を実行してください。次の例は両方を選んだ場合です。
+
+```ts verify
+import { Grid } from "@simpludify/grid";
+import { RandomManager } from "@simpludify/random";
+
+const random = new RandomManager(42);
+const terrain = Grid.generate(8, 6, () => random.next() < 0.25);
+console.log(terrain.get(0, 0));
+random.dispose();
+```
+
+入力の検証エラーは `GridError` または `RandomError` が保持する `code` で判別します。移動には `DirectionSource` を渡せます。2 軸の ActionReader はこの契約を満たします。移動や入力、当たり判定形状だけを扱う場合、描画パッケージは不要です。
 
 ## 数値と時間の組み合わせ
 
@@ -73,4 +94,4 @@ energy.decrease(8); // 0
 
 ## 拡張時の検査
 
-公開入口と明示したサブパスだけを使用します。SDK 内の直接依存はすべて同じバージョンに固定します。`npm run check` は [依存の定義](../../../scripts/sdk-packages.mjs)、manifest、lockfile とソースの一致、循環、内部ファイルへの参照を検査します。Web を除くすべてのパッケージを ES2022 の型だけで検査します。[Host の契約](../host-boundary.md)も参照してください。
+公開入口と明示したサブパスだけを使用します。各パッケージは依存先ごとにその版を厳密に指定します。`npm run check` は [依存の定義](../../../scripts/sdk-packages.mjs)、manifest、lockfile とソースの一致、循環、内部ファイルへの参照を検査します。Web を除くすべてのパッケージを ES2022 の型だけで検査します。[Host の契約](../host-boundary.md)も参照してください。

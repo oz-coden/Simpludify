@@ -1,5 +1,5 @@
-import type { ViewTransform } from "@simpludify/graphics";
 import type { Scene } from "@simpludify/scene";
+import type { ViewTransform } from "@simpludify/spatial";
 export interface PreparedScene {
   render(view: ViewTransform): void;
   /** Drain latest synchronized requests; reject current failures promptly or disposed presentations.
