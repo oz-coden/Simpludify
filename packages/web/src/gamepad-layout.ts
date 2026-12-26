@@ -1,5 +1,4 @@
-import { EngineError } from "@simpludify/core";
-import { GamepadButton, gamepadIndex } from "./gamepad-bindings";
+import { EngineError, GamepadButton, gamepadIndex } from "@simpludify/core";
 
 export type GamepadLayout = "generic" | "xbox" | "playstation" | "nintendo";
 export interface GamepadInfo {

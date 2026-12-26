@@ -25,6 +25,10 @@ This directory contains persistent engineering reports, implementation logs, ver
 
 ## Technical implementation reports (by date)
 
+### 2026-12-26
+
+- [Engine boundaries and lifetime review](2026-12-26-engine-boundaries.md)
+
 ### 2026-11-13
 
 - [v0.3.0 world queries, masks and input activity](2026-11-13-v0.3.0-world-queries.md).

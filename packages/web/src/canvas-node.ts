@@ -5,24 +5,6 @@ import {
   CanvasButton as CoreCanvasButton,
 } from "@simpludify/core";
 
-export {
-  CanvasColumn,
-  CanvasHoldButton,
-  CanvasLabel,
-  CanvasNode,
-  type CanvasNodeKind,
-  type CanvasNodeOwner,
-  CanvasPanel,
-  CanvasRow,
-  type CanvasStyle,
-  defaultCanvasStyle,
-  type ResolvedCanvasStyle,
-  type UIAlign,
-  type UIBounds,
-  type UIJustify,
-  type UISize,
-} from "@simpludify/core";
-
 /** Bridge owner cancellation to browser APIs such as fetch. */
 export function browserAbortSignal(signal: CancellationSignal): AbortSignal {
   const controller = new AbortController();

@@ -7,7 +7,6 @@ import {
   imageSize,
   type PreparedScene,
   Renderable,
-  type RendererPort,
   type Scene,
   Shape,
   TilemapLayer,
@@ -23,20 +22,22 @@ import {
 } from "pixi.js";
 import { createImagePool, loadImageResource } from "./asset-loaders";
 import { type AssetStore, isAssetImage } from "./assets";
-import { type CanvasPresentation, CanvasVisual } from "./canvas-visual";
+import { CanvasVisual } from "./canvas-visual";
 import { GeometryTilemapVisual } from "./geometry-tilemap-visual";
 import {
   pruneUITextKeys,
   releaseUIGraphics,
   releaseUIText,
 } from "./pixi-ui-cleanup";
+import type {
+  CanvasPresentation,
+  VirtualInputPresentation,
+  WebRendererPort,
+} from "./renderer-port";
 import type { ImageLease, SharedImages } from "./shared-images";
 import { TilemapVisual } from "./tilemap-visual";
-import {
-  type VirtualInputPresentation,
-  VirtualInputVisual,
-} from "./virtual-input-visual";
-import { copyWorldMask, type WorldMaskRegion } from "./world-mask";
+import { VirtualInputVisual } from "./virtual-input-visual";
+import type { WorldMaskRegion } from "./world-mask";
 
 interface Visual {
   actor: Actor;
@@ -62,7 +63,7 @@ interface Visual {
   disposed: boolean;
   dispose(): void;
 }
-export class PixiRenderer implements RendererPort {
+export class PixiRenderer implements WebRendererPort {
   private readonly app = new Application();
   private readonly worldMasks = new WeakMap<
     Scene,
@@ -71,7 +72,7 @@ export class PixiRenderer implements RendererPort {
   /** @internal Scene data outlives a retained Scene's current presentation. */
   setWorldMask(scene: Scene, regions?: readonly WorldMaskRegion[]): void {
     if (regions === undefined) this.worldMasks.delete(scene);
-    else this.worldMasks.set(scene, copyWorldMask(regions));
+    else this.worldMasks.set(scene, regions);
   }
   private readonly pendingUITextKeys = new Set<string>();
   private readonly canvasPresentations = new Set<CanvasVisual>();

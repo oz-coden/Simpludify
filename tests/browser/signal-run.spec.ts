@@ -208,7 +208,7 @@ test("rolls back partial UI construction and reports late disposal errors", asyn
     let finish: ((v: { render(): void; dispose(): void }) => void) | undefined;
     const errors: unknown[] = [];
     const game = new Game({
-      onError: (error) => errors.push(error),
+      logging: { console: false },
       renderer: () => ({
         init: async () => {},
         resize() {},
@@ -218,6 +218,9 @@ test("rolls back partial UI construction and reports late disposal errors", asyn
             finish = resolve;
           }),
       }),
+    });
+    game.logger.subscribe((entry) => {
+      if (entry.level === "error") errors.push(entry.cause);
     });
     const running = game.run().catch(() => {});
     for (let i = 0; i < 10 && !finish; i++) await Promise.resolve();

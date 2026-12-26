@@ -42,17 +42,11 @@ function profileDisposal(game: Game, renderer: PixiRenderer) {
     };
   };
   const host = game as unknown as Record<string, object>;
-  for (const key of [
-    "canvasPresentation",
-    "canvas",
-    "pointers",
-    "keyboard",
-    "ui",
-    "prepared",
-    "renderer",
-    "engine",
-  ])
+  for (const key of ["presentation", "pointers", "renderer", "engine"])
     wrap(host[key], "dispose", key);
+  const presentation = host.presentation as Record<string, object>;
+  for (const key of ["canvas", "overlay", "world"])
+    wrap(presentation[key], "dispose", key);
   wrap(game.element, "remove", "DOM removal");
   const internal = renderer as unknown as {
     images: object;
@@ -108,7 +102,7 @@ export async function browserWorkload(count: number) {
         shrink: 0,
       }),
     );
-  game.canvasUI(
+  ui = game.canvasUI(
     CanvasPanel([label, CanvasRow(buttons, { wrap: true, gap: 4 })], {
       gap: 8,
     }),
@@ -116,10 +110,10 @@ export async function browserWorkload(count: number) {
   const start = performance.now();
   await game.run();
   const mountMs = performance.now() - start;
-  ui = (game as unknown as { canvas: CanvasUI }).canvas;
+
   const presentation = (
-    game as unknown as { canvasPresentation: CanvasPresentation }
-  ).canvasPresentation;
+    game as unknown as { presentation: { canvas: CanvasPresentation } }
+  ).presentation.canvas;
   const width = game.element.clientWidth,
     height = game.element.clientHeight;
   for (let i = 0; i < 5; i++) game.setViewport();

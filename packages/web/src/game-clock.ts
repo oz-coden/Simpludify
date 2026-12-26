@@ -1,0 +1,103 @@
+import {
+  type Engine,
+  EngineError,
+  type FixedStepOptions,
+  FixedStepRunner,
+  type FrameDriver,
+  type JsonValue,
+  positive,
+  type ReplayControllers,
+  ReplayPlayer,
+  type Scene,
+} from "@simpludify/core";
+
+export interface ClockOptions {
+  frames?: FrameDriver;
+  fixedStep?: FixedStepOptions;
+  maxDelta?: number;
+}
+export interface PlaybackOptions {
+  scene: Scene;
+  controllers: ReplayControllers;
+  expectedMetadata?: Readonly<Record<string, JsonValue>>;
+}
+
+/** Own a single frame request, timestamp and simulation pacing mode. */
+export class GameClock {
+  private readonly frames: FrameDriver;
+  private frame: number | undefined;
+  private previousTime: number | undefined;
+  private readonly maxDelta: number;
+  private readonly fixed: FixedStepRunner | undefined;
+  private playback: ReplayPlayer | undefined;
+  private playbackScene: Scene | undefined;
+  private removeReplayOwner: (() => void) | undefined;
+
+  constructor(
+    private readonly engine: Engine,
+    options: ClockOptions,
+  ) {
+    this.frames = options.frames ?? {
+      request: (callback) => requestAnimationFrame(callback),
+      cancel: (id) => cancelAnimationFrame(id),
+    };
+    this.maxDelta = positive(options.maxDelta ?? 0.05, "maxDelta");
+    if (options.fixedStep)
+      this.fixed = new FixedStepRunner(engine, options.fixedStep);
+  }
+  request(tick: (time: number) => void): void {
+    this.frame = this.frames.request(tick);
+  }
+  cancel(): void {
+    const handle = this.frame;
+    this.frame = undefined;
+    if (handle !== undefined) this.frames.cancel(handle);
+  }
+  reset(): void {
+    this.previousTime = undefined;
+    this.fixed?.reset();
+  }
+  enter(scene: Scene): void {
+    if (this.playback && this.playbackScene !== scene) this.stopReplay();
+  }
+  playReplay(data: unknown, options: PlaybackOptions): ReplayPlayer {
+    if (this.playback)
+      throw new EngineError("REPLAY_STATE", "Game already has a Replay player");
+    const player = new ReplayPlayer(this.engine, data, options);
+    this.playback = player;
+    this.playbackScene = options.scene;
+    try {
+      this.removeReplayOwner = options.scene.onDispose(() => this.stopReplay());
+    } catch (error) {
+      this.stopReplay();
+      throw error;
+    }
+    return player;
+  }
+  stopReplay(): void {
+    const player = this.playback,
+      off = this.removeReplayOwner;
+    this.playback = undefined;
+    this.playbackScene = undefined;
+    this.removeReplayOwner = undefined;
+    off?.();
+    player?.dispose();
+    this.reset();
+  }
+
+  step(time: number): number {
+    const elapsed =
+      this.previousTime === undefined
+        ? 0
+        : Math.max(0, (time - this.previousTime) / 1000);
+    this.previousTime = time;
+    const delta = Math.min(this.maxDelta, elapsed);
+    if (this.playback)
+      this.playback.advance(elapsed, this.fixed?.maxSteps ?? 8);
+    else if (this.fixed) this.fixed.advance(elapsed);
+    else this.engine.step(delta);
+    if (!this.engine.disposed && !this.engine.scene.disposed)
+      this.engine.scene.advancePresentation(delta);
+    return delta;
+  }
+}

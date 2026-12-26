@@ -25,7 +25,10 @@ export async function scrollFixture() {
         frame = undefined;
       },
     },
-    onError: (error) => errors.push(String(error)),
+    logging: { console: false },
+  });
+  game.logger.subscribe((entry) => {
+    if (entry.level === "error") errors.push(String(entry.cause));
   });
   const pointerEvents: Array<{
     type: string;

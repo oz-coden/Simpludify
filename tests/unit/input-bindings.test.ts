@@ -3,6 +3,8 @@ import {
   ActionController,
   defineActions,
   Engine,
+  GamepadBindings,
+  GamepadButton,
   isMouseButton,
   KeyboardBindings,
   KeyCode,
@@ -12,10 +14,6 @@ import {
   Scene,
 } from "@simpludify/core";
 import { expect, it } from "vitest";
-import {
-  GamepadBindings,
-  GamepadButton,
-} from "../../packages/web/src/gamepad-bindings";
 import { GamepadInput } from "../../packages/web/src/gamepads";
 
 const A = defineActions({

@@ -20,7 +20,10 @@ export async function controlsFixture() {
         frame = undefined;
       },
     },
-    onError: (e) => errors.push(String(e)),
+    logging: { console: false },
+  });
+  game.logger.subscribe((entry) => {
+    if (entry.level === "error") errors.push(String(entry.cause));
   });
   const screen = createSettingsScreen(() => game.changeScene("empty"));
   screen.volume.onCommit((e) => commits.push(e.value));

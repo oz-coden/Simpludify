@@ -145,7 +145,10 @@ test("reports failed dynamic images without replacing the active scene and permi
     window.demo.dispose();
     const errors: string[] = [];
     const game = new Game({
-      onError: (error) => errors.push((error as { code: string }).code),
+      logging: { console: false },
+    });
+    game.logger.subscribe((entry) => {
+      if (entry.level === "error") errors.push(entry.code ?? "unknown");
     });
     await game.run();
     const failed = game.add(
@@ -486,7 +489,10 @@ test("preserves committed scenes after lifecycle errors and rejects invalid tran
     window.demo.dispose();
     const errors: unknown[] = [];
     const game = new Game<"one" | "two">({
-      onError: (error) => errors.push(error),
+      logging: { console: false },
+    });
+    game.logger.subscribe((entry) => {
+      if (entry.level === "error") errors.push(entry.cause);
     });
     game.scene("one", ({ onDeactivate }) => {
       onDeactivate(() => {

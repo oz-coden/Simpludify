@@ -5,6 +5,7 @@ import {
   type Logger,
   type SpriteFrame,
 } from "@simpludify/core";
+import { waitFor } from "./host-lifetime";
 import type { ImageLease } from "./shared-images";
 
 export interface AssetData {
@@ -170,17 +171,6 @@ function assetURL(value: string | URL, base: string): string {
   }
 }
 
-function wait<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
-  if (signal.aborted) return Promise.reject(signal.reason);
-  return new Promise<T>((resolve, reject) => {
-    const abort = () => reject(signal.reason);
-    signal.addEventListener("abort", abort, { once: true });
-    void promise
-      .then(resolve, reject)
-      .finally(() => signal.removeEventListener("abort", abort));
-  });
-}
-
 function pause(ms: number, signal: AbortSignal): Promise<void> {
   if (signal.aborted) return Promise.reject(signal.reason);
   if (!ms) return Promise.resolve();
@@ -297,7 +287,7 @@ export class AssetHandle<K extends AssetKind> {
 
   async reload(options: AssetLoadOptions = {}): Promise<this> {
     if (this.cancelled.signal.aborted) throw cancelled();
-    await wait(
+    await waitFor(
       this.store.start(this.entry, options, true),
       this.cancelled.signal,
     );
@@ -581,7 +571,7 @@ export class AssetStore {
   async ready(entry: Entry, signal: AbortSignal): Promise<void> {
     signal.throwIfAborted();
     if (entry.asset) return;
-    await wait(
+    await waitFor(
       entry.status === "failed" && entry.task
         ? entry.task.promise
         : entry.first,
@@ -628,7 +618,7 @@ export class AssetStore {
       },
       () => {},
     );
-    return await wait(promise, signal);
+    return await waitFor(promise, signal);
   }
 
   private commit(entry: Entry, asset: AssetResource, fallback: boolean): void {
@@ -747,7 +737,7 @@ export class AssetStore {
             if (!retry) break;
             if (retry !== "immediate")
               if ("delayMs" in retry) await pause(retry.delayMs, signal);
-              else await wait(Promise.resolve(retry.until), signal);
+              else await waitFor(Promise.resolve(retry.until), signal);
           }
         }
       }

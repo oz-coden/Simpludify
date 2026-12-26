@@ -3,24 +3,22 @@ import {
   type ActionSet,
   type ActionSource,
   type ActionToken,
+  type CheckedGamepadBinding,
+  checkedGamepadBindings,
   defineEvent,
   EngineError,
   EventBus,
-  type InputAdapter,
-  type InputSystem,
-  Lifetime,
-  type LifetimeOwner,
-} from "@simpludify/core";
-import {
-  type CheckedGamepadBinding,
-  checkedGamepadBindings,
   type GamepadAxisBinding,
   type GamepadBindings,
   type GamepadButtonBinding,
   type GamepadVector3Binding,
   gamepadDeadZone,
   gamepadIndex,
-} from "./gamepad-bindings";
+  type InputAdapter,
+  type InputSystem,
+  Lifetime,
+  type LifetimeOwner,
+} from "@simpludify/core";
 import { type GamepadInfo, inferredGamepadLayout } from "./gamepad-layout";
 
 /** Structural polling boundary also usable by deterministic tests/custom Web hosts. */

@@ -5,10 +5,8 @@ import {
 } from "@simpludify/core";
 import { Container, Graphics } from "pixi.js";
 
-export interface VirtualInputPresentation {
-  update(): void;
-  dispose(): void;
-}
+import type { VirtualInputPresentation } from "./renderer-port";
+
 /** Screen-space presentation only. The existing BrowserPointer is the sole event adapter. */
 export class VirtualInputVisual implements VirtualInputPresentation {
   readonly display = new Container();

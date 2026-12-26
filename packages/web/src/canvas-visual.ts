@@ -28,13 +28,9 @@ import {
   CanvasNativeText,
   clipNativeRegions,
 } from "./canvas-native";
+import type { CanvasPresentation } from "./renderer-port";
 import { registerGameButton } from "./ui-keyboard";
 
-export interface CanvasPresentation {
-  update(width: number, height: number): void;
-  focus(node: CanvasNode): void;
-  dispose(): void;
-}
 interface Entry {
   display: Container;
   background: Graphics;

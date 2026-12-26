@@ -3,6 +3,7 @@ import { expect, it } from "vitest";
 import {
   CanvasButton,
   CanvasColumn,
+  CanvasHoldButton,
   CanvasLabel,
   CanvasPanel,
   CanvasRow,
@@ -220,9 +221,6 @@ it("paint-only style changes do not run Flex or text measurement", () => {
   expect(ui.layout(300, 200, metrics)).toBe(true);
 });
 it("diagnoses async hold callbacks without allowing an unhandled rejection", async () => {
-  const { CanvasHoldButton } = await import(
-    "../../packages/web/src/canvas-node"
-  );
   const b = CanvasHoldButton("async", async () => {
     throw Error("expected async hold");
   });

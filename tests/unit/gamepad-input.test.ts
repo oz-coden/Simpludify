@@ -4,6 +4,8 @@ import {
   Character,
   defineActions,
   Engine,
+  GamepadBindings,
+  GamepadButton,
   KeyboardBindings,
   KeyCode,
   ReplayPlayer,
@@ -12,10 +14,6 @@ import {
   Transform,
 } from "@simpludify/core";
 import { expect, it, vi } from "vitest";
-import {
-  GamepadBindings,
-  GamepadButton,
-} from "../../packages/web/src/gamepad-bindings";
 import { gamepadButtonLabel } from "../../packages/web/src/gamepad-layout";
 import { GamepadInput } from "../../packages/web/src/gamepads";
 

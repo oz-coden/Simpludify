@@ -24,26 +24,18 @@ export type {
   GameAudio,
 } from "./audio";
 export { browserAbortSignal, CanvasButton } from "./canvas-node";
-export type { CanvasPresentation } from "./canvas-visual";
+
 export * from "./game";
-export type {
-  GamepadAxisBinding,
-  GamepadBinding,
-  GamepadButtonBinding,
-  GamepadVector3Binding,
-  GamepadVectorBinding,
-} from "./gamepad-bindings";
-export {
-  GamepadAxis,
-  GamepadBindings,
-  GamepadButton,
-} from "./gamepad-bindings";
 export type { GamepadInfo, GamepadLayout } from "./gamepad-layout";
 export { gamepadButtonLabel } from "./gamepad-layout";
 export type { GamepadOptions, GamepadPoll, GamepadState } from "./gamepads";
 export { GamepadInput, GamepadSource } from "./gamepads";
 export { BrowserInput } from "./input";
 export { PixiRenderer } from "./renderer";
+export type {
+  CanvasPresentation,
+  VirtualInputPresentation,
+  WebRendererPort,
+} from "./renderer-port";
 export * from "./ui";
-export type { VirtualInputPresentation } from "./virtual-input-visual";
 export type { WorldMaskRegion } from "./world-mask";

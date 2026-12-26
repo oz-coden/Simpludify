@@ -41,7 +41,11 @@ export async function canvasFixture(responsive = false) {
     pixelRatio: 2,
     frames: { request: () => 1, cancel() {} },
     renderer: (host) => (renderer = new PixiRenderer(host, "#000000")),
-    onError: (e) => errors.push(String(e)),
+    logging: { console: false },
+  });
+  game.logger.subscribe((entry) => {
+    if (entry.level === "error" && entry.source !== "engine.scene")
+      errors.push(String(entry.cause));
   });
   let controls!: ReturnType<typeof game.actions<typeof A>>,
     clicks = 0;

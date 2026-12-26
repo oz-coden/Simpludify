@@ -1,0 +1,125 @@
+import {
+  type ActionBindings,
+  ActionController,
+  type ActionSet,
+  type Actor,
+  type CanvasNode,
+  CanvasUI,
+  type CanvasUIOptions,
+  EngineError,
+  type InputSystem,
+  type Scene,
+  ScenePointer,
+  type SceneRetention,
+  type TweenScheduler,
+  VirtualInput,
+} from "@simpludify/core";
+import type { AssetScope } from "./assets";
+import type { UINode } from "./ui";
+
+export interface SceneContext {
+  readonly scene: Scene;
+  readonly assets: AssetScope;
+  readonly signal: AbortSignal;
+  readonly tweens: TweenScheduler;
+  readonly presentationTweens: TweenScheduler;
+  add<T extends Actor>(actor: T): T;
+  ui(...nodes: UINode[]): void;
+  canvasUI(root: CanvasNode, options?: CanvasUIOptions): CanvasUI;
+  readonly pointer: ScenePointer;
+  readonly virtualInput: VirtualInput;
+  actions<A extends ActionSet>(
+    actions: A,
+    bindings?: ActionBindings<A>,
+  ): ActionController<A>;
+  onUpdate(callback: (seconds: number) => void): () => void;
+  onActivate(callback: () => void): () => void;
+  onDeactivate(callback: () => void): () => void;
+  onDispose(callback: () => void): () => void;
+}
+export type SceneSetup = (context: SceneContext) => void | Promise<void>;
+
+/** Models survive retention. DOM and renderer resources belong to a presentation. */
+export class SceneSession {
+  readonly signal: AbortSignal;
+  readonly nodes: UINode[] = [];
+  readonly pointer: ScenePointer;
+  canvas: CanvasUI | undefined;
+  private virtual: VirtualInput | undefined;
+  constructor(
+    readonly scene: Scene,
+    readonly retention: SceneRetention,
+    private readonly input: InputSystem,
+    shutdown: AbortSignal,
+    private readonly ownedCanvas: WeakSet<CanvasUI>,
+  ) {
+    this.pointer = new ScenePointer(scene);
+    const controller = new AbortController();
+    this.signal = AbortSignal.any([shutdown, controller.signal]);
+    scene.onDispose(() => {
+      controller.abort(
+        new EngineError("SCENE_DISPOSED", "Scene has been disposed", {
+          sceneId: scene.id,
+        }),
+      );
+      this.nodes.length = 0;
+      this.canvas = undefined;
+      this.virtual = undefined;
+    });
+  }
+  get currentVirtual(): VirtualInput | undefined {
+    return this.virtual?.disposed ? undefined : this.virtual;
+  }
+  get virtualInput(): VirtualInput {
+    if (!this.virtual || this.virtual.disposed)
+      this.virtual = new VirtualInput(this.pointer, this.input);
+    return this.virtual;
+  }
+  actions<A extends ActionSet>(
+    actions: A,
+    bindings?: ActionBindings<A>,
+  ): ActionController<A> {
+    return new ActionController(actions, {
+      scene: this.scene,
+      input: this.input,
+      ...(bindings === undefined ? {} : { bindings }),
+    });
+  }
+  canvasUI(root: CanvasNode, options?: CanvasUIOptions): CanvasUI {
+    if (this.canvas)
+      throw new EngineError("UI_OWNERSHIP", "A Scene has one Canvas UI root");
+    this.canvas = new CanvasUI(this.scene, root, options);
+    this.ownedCanvas.add(this.canvas);
+    return this.canvas;
+  }
+  context(assets: AssetScope): SceneContext {
+    const session = this,
+      scene = this.scene;
+    return {
+      scene,
+      assets,
+      signal: this.signal,
+      pointer: this.pointer,
+      get tweens() {
+        return scene.tweens;
+      },
+      get presentationTweens() {
+        return scene.presentationTweens;
+      },
+      get virtualInput() {
+        return session.virtualInput;
+      },
+      add: (actor) => scene.add(actor),
+      ui: (...nodes) => {
+        session.signal.throwIfAborted();
+        session.nodes.push(...nodes);
+      },
+      canvasUI: (root, options) => session.canvasUI(root, options),
+      actions: (actions, bindings) => session.actions(actions, bindings),
+      onUpdate: (callback) => scene.onUpdate(callback),
+      onActivate: (callback) => scene.onActivate(callback),
+      onDeactivate: (callback) => scene.onDeactivate(callback),
+      onDispose: (callback) => scene.onDispose(callback),
+    };
+  }
+}

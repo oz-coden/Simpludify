@@ -38,7 +38,10 @@ export async function tweenFixture() {
       },
     },
     renderer: (host) => (renderer = new PixiRenderer(host, "#000000")),
-    onError: (error) => errors.push(String(error)),
+    logging: { console: false },
+  });
+  game.logger.subscribe((entry) => {
+    if (entry.level === "error") errors.push(String(entry.cause));
   });
   const changes: { value: number; source: string }[] = [],
     commits: number[] = [];

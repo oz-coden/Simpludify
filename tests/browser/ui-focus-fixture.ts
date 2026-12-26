@@ -44,7 +44,10 @@ export async function focusFixture() {
     pixelRatio: 1,
     frames: { request: () => 1, cancel() {} },
     renderer: (host) => (renderer = new PixiRenderer(host, "#000000")),
-    onError: (e) => errors.push(String(e)),
+    logging: { console: false },
+  });
+  game.logger.subscribe((entry) => {
+    if (entry.level === "error") errors.push(String(entry.cause));
   });
   const style = {
     width: 280,
