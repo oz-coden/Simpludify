@@ -369,8 +369,11 @@ for (const fallback of [false, true])
           page.getByRole("heading", { name: "Tile trail" }),
         ).toBeVisible();
       }
+      // Software rendering can stall the compositor during screenshot capture.
+      // Keep movement and navigation on the original test budget.
+      test.setTimeout(60_000);
       await page.screenshot({
-        path: `test-results/tilemap-sample-${test.info().project.name}.png`,
+        path: `test-results/tilemap-sample-${test.info().project.name}-${fallback ? "canvas2d" : "webgl"}.png`,
       });
       await page.evaluate(() => window.tilemapDemo.game.dispose());
       expect(await page.locator("canvas").count()).toBe(0);
