@@ -140,7 +140,7 @@ export class Engine {
         "Cannot step during an update or transition",
       );
     if (this.active.disposed)
-      throw new EngineError("SCENE_STATE", "Cannot step a disposed scene", {
+      throw new EngineError("SCENE_STATE", "Only active scenes can update", {
         sceneId: this.active.id,
       });
     if (

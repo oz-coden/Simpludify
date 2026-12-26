@@ -40,26 +40,23 @@ import {
   GameClock,
   type PlaybackOptions,
 } from "./game-clock";
+import { type ActiveInputDevice, GameInput } from "./game-input";
 import { resolveTheme } from "./game-theme";
 import { GameView, type ViewOptions } from "./game-view";
-import { GamepadInput } from "./gamepads";
+import type { GamepadInput } from "./gamepads";
 import { HostLifetime, waitFor } from "./host-lifetime";
-import { BrowserInput } from "./input";
-import { InputCaptureManager } from "./input-capture";
 import { Navigation, type SceneOptions } from "./navigation";
-import { BrowserPointer } from "./pointer";
 import { ScenePresentation } from "./presentation";
 import { PixiRenderer } from "./renderer";
 import type { WebRendererPort } from "./renderer-port";
 import { SceneSession, type SceneSetup } from "./scene-session";
 import type { Theme, ThemeTokens, UINode } from "./ui";
-import { blocksGameKeyboard } from "./ui-keyboard";
 import { copyWorldMask, type WorldMaskRegion } from "./world-mask";
 
 export type { PlaybackOptions } from "./game-clock";
+export type { ActiveInputDevice } from "./game-input";
 export type { SceneOptions } from "./navigation";
 export type { SceneContext, SceneSetup } from "./scene-session";
-export type ActiveInputDevice = "keyboard" | "mouse" | "touch" | "gamepad";
 
 export interface GameLoggingOptions extends Omit<LoggerOptions, "sink"> {
   /** Controls Console output only. Diagnostic subscribers remain active. */
@@ -83,10 +80,10 @@ export class Game<SceneId extends string = string> {
   readonly logger: Logger;
   readonly assets: AssetScope;
   readonly audio: GameAudio;
-  private inputDevice: ActiveInputDevice | undefined;
+  private readonly devices: GameInput;
   /** Most recent accepted physical input on this Game. */
   get lastInputDevice(): ActiveInputDevice | undefined {
-    return this.dead ? undefined : this.inputDevice;
+    return this.dead ? undefined : this.devices.lastDevice;
   }
   private readonly defaultFont: string;
   private fontUse: AssetHandle<"font"> | undefined;
@@ -94,8 +91,6 @@ export class Game<SceneId extends string = string> {
   private readonly assetStore: AssetStore;
 
   private readonly renderer: WebRendererPort;
-  private readonly captures: InputCaptureManager;
-  private readonly pointers: BrowserPointer;
   private readonly clock: GameClock;
   private readonly surface: GameView;
   private readonly navigation: Navigation<SceneId>;
@@ -198,47 +193,18 @@ export class Game<SceneId extends string = string> {
 
       resources.add(() => this.renderer.dispose());
       resources.add(() => this.presentation?.dispose());
-      this.captures = new InputCaptureManager(
-        this.element,
-        this.engine.input,
-        () => this.engine.scene,
-        () => this.pointers.release(),
-        (error) => this.report(error, "engine.input"),
+      this.devices = new GameInput(
+        {
+          element: this.element,
+          input: this.engine.input,
+          scene: () => this.engine.scene,
+          screen: (event) => this.surface.screen(this.element, event),
+          view: () => this.view,
+          report: (error) => this.report(error, "engine.input"),
+        },
+        resources,
       );
-      resources.add(() => this.captures.dispose());
-      const keyboard = new BrowserInput(this.element, this.engine.input, () => {
-        this.inputDevice = "keyboard";
-      });
-      resources.add(() => keyboard.dispose());
-      this.gamepads = new GamepadInput(this.engine.input, {
-        observe: (pads) => this.captures.sample(pads),
-        onActivity: () => {
-          this.inputDevice = "gamepad";
-        },
-        active: () =>
-          !document.hidden &&
-          document.hasFocus() &&
-          this.element.contains(document.activeElement) &&
-          !blocksGameKeyboard(document.activeElement),
-      });
-
-      resources.add(() => this.gamepads.dispose());
-      this.pointers = new BrowserPointer(
-        this.element,
-        (event) => {
-          const screen = this.surface.screen(this.element, event);
-          if (!screen) return;
-          const view = this.view;
-          return { screen, view, world: screenToWorld(view, screen) };
-        },
-        (error) => this.report(error, "engine.input"),
-        () => this.updateProjection(),
-        this.engine.input,
-        (device) => {
-          this.inputDevice = device;
-        },
-      );
-      resources.add(() => this.pointers.dispose());
+      this.gamepads = this.devices.gamepads;
       resources.add(() => this.navigation.dispose());
       resources.add(() => this.clock.stopReplay());
       resources.add(() => this.clock.cancel());
@@ -262,7 +228,7 @@ export class Game<SceneId extends string = string> {
   }
   captureInput(options: InputCaptureOptions = {}): InputCapture {
     this.assertAlive();
-    return this.captures.start(options);
+    return this.devices.captures.start(options);
   }
   get virtualInput(): VirtualInput {
     this.assertAlive();
@@ -273,7 +239,7 @@ export class Game<SceneId extends string = string> {
     return this.current.pointer;
   }
   get pointerDiagnostics() {
-    return this.pointers.routing.diagnostics;
+    return this.devices.pointers.routing.diagnostics;
   }
   /** Clip this Scene's world visuals to the union of these regions. */
   setWorldMask(
@@ -339,13 +305,13 @@ export class Game<SceneId extends string = string> {
   }
   pause(): void {
     this.assertAlive();
-    this.pointers.release();
+    this.devices.pointers.release();
     this.engine.pause();
     this.clock.reset();
   }
   resume(): void {
     this.assertAlive();
-    this.pointers.release();
+    this.devices.pointers.release();
     this.engine.resume();
     this.clock.reset();
   }
@@ -466,7 +432,7 @@ export class Game<SceneId extends string = string> {
     const next = new ScenePresentation(
       session,
       this.renderer,
-      this.pointers.routing,
+      this.devices.pointers.routing,
       this.report,
     );
     let activated = false;

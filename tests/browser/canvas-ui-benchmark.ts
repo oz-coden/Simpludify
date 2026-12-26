@@ -42,8 +42,11 @@ function profileDisposal(game: Game, renderer: PixiRenderer) {
     };
   };
   const host = game as unknown as Record<string, object>;
-  for (const key of ["presentation", "pointers", "renderer", "engine"])
+  for (const key of ["presentation", "renderer", "engine"])
     wrap(host[key], "dispose", key);
+  const devices = host.devices as Record<string, object>;
+  for (const key of ["captures", "pointers", "gamepads"])
+    wrap(devices[key], "dispose", key);
   const presentation = host.presentation as Record<string, object>;
   for (const key of ["canvas", "overlay", "world"])
     wrap(presentation[key], "dispose", key);

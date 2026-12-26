@@ -4,21 +4,17 @@ import {
   cleanupAll,
   EngineError,
   GeometryTilemapLayer,
-  imageSize,
   type PreparedScene,
   Renderable,
   type Scene,
-  Shape,
   TilemapLayer,
-  Transform,
-  type VisualSource,
 } from "@simpludify/core";
 import {
   Application,
   Container,
   Graphics,
   RendererType,
-  Sprite,
+  type Sprite,
 } from "pixi.js";
 import { createImagePool, loadImageResource } from "./asset-loaders";
 import { type AssetStore, isAssetImage } from "./assets";
@@ -29,6 +25,7 @@ import {
   releaseUIGraphics,
   releaseUIText,
 } from "./pixi-ui-cleanup";
+import { RenderableVisual, type VisualHost } from "./renderable-visual";
 import type {
   CanvasPresentation,
   VirtualInputPresentation,
@@ -39,30 +36,6 @@ import { TilemapVisual } from "./tilemap-visual";
 import { VirtualInputVisual } from "./virtual-input-visual";
 import type { WorldMaskRegion } from "./world-mask";
 
-interface Visual {
-  actor: Actor;
-  component: Renderable;
-  transform: Transform;
-  revision: number;
-  generation: number;
-  requestUrl?: string;
-  controller?: AbortController;
-  order: number;
-  depth: number;
-  scaleX: number;
-  scaleY: number;
-  display?: Sprite | Graphics;
-  displayedSource?: VisualSource;
-  geometryShape?: Shape;
-  geometryWidth: number;
-  geometryHeight: number;
-  geometryColor: number;
-  image?: ImageLease;
-  requestedSource?: VisualSource;
-  error?: unknown;
-  disposed: boolean;
-  dispose(): void;
-}
 export class PixiRenderer implements WebRendererPort {
   private readonly app = new Application();
   private readonly worldMasks = new WeakMap<
@@ -359,7 +332,7 @@ export class PixiRenderer implements WebRendererPort {
       }
       worldMask.fill(0xffffff);
     };
-    const visuals = new Map<Actor, Visual>();
+    const visuals = new Map<Actor, RenderableVisual>();
     const tilemaps = new Map<Actor, TilemapVisual>();
     const geometryTilemaps = new Map<Actor, GeometryTilemapVisual>();
     const drawOrder: {
@@ -375,13 +348,6 @@ export class PixiRenderer implements WebRendererPort {
       clipWidth = NaN,
       clipHeight = NaN,
       removeSceneCleanup: (() => void) | undefined;
-    const valid = (entry: Visual) =>
-      !disposed &&
-      !scene.disposed &&
-      !entry.actor.disposed &&
-      entry.actor.scene === scene &&
-      entry.actor.get(Renderable.type) === entry.component &&
-      !entry.component.disposed;
     // Waiters follow the current requests of this presentation. No polling timer,
     // replay hook or Core subscription is needed when no readiness call is pending.
     let wake: Promise<void> | undefined;
@@ -392,288 +358,19 @@ export class PixiRenderer implements WebRendererPort {
       wakeResolve = undefined;
       resolve?.();
     };
-    const cancel = (entry: Visual) => {
-      entry.generation++;
-      const controller = entry.controller;
-      delete entry.controller;
-      if (controller) {
-        controller.abort();
-      }
-    };
-    const appearance = (entry: Visual) => {
-      const { component, display, displayedSource: source } = entry;
-      if (!display || !source) return;
-      if (source.kind === "image" && display instanceof Sprite && entry.image) {
-        const texture = display.texture;
-        const size = imageSize(
-          texture.width,
-          texture.height,
-          component.width,
-          component.height,
-          source.fit,
-        );
-        entry.scaleX = size.width / texture.width;
-        entry.scaleY = size.height / texture.height;
-        display.tint = component.color;
-      } else if (source.kind === "shape" && display instanceof Graphics) {
-        const width = component.width,
-          height = component.height;
-        if (
-          entry.geometryShape === source.shape &&
-          entry.geometryWidth === width &&
-          entry.geometryHeight === height &&
-          entry.geometryColor === component.color
-        )
-          return;
-        entry.geometryShape = source.shape;
-        entry.geometryWidth = width;
-        entry.geometryHeight = height;
-        entry.geometryColor = component.color;
-        display.clear();
-        if (source.shape === Shape.Circle)
-          display
-            .circle(0, 0, Math.min(width, height) / 2)
-            .fill(component.color);
-        else if (source.shape === Shape.Hexagon)
-          display
-            .poly(
-              [
-                0,
-                -height / 2,
-                width / 2,
-                -height / 4,
-                width / 2,
-                height / 4,
-                0,
-                height / 2,
-                -width / 2,
-                height / 4,
-                -width / 2,
-                -height / 4,
-              ],
-              true,
-            )
-            .fill(component.color);
-        else if (source.shape === Shape.Triangle)
-          display
-            .poly(
-              [0, -height / 2, width / 2, height / 2, -width / 2, height / 2],
-              true,
-            )
-            .fill(component.color);
-        else
-          display
-            .roundRect(
-              -width / 2,
-              -height / 2,
-              width,
-              height,
-              source.shape === Shape.Character
-                ? Math.min(width, height) / 4
-                : 2,
-            )
-            .fill(component.color);
-        if (source.shape === Shape.Character)
-          display
-            .circle(-width / 7, -height / 10, Math.min(width, height) / 18)
-            .fill(0x102c28)
-            .circle(width / 7, -height / 10, Math.min(width, height) / 18)
-            .fill(0x102c28);
-        entry.scaleX = entry.scaleY = 1;
-      }
-    };
-    const replace = (
-      entry: Visual,
-      display: Sprite | Graphics,
-      source: VisualSource,
-    ) => {
-      if (entry.display !== display) {
-        entry.display?.destroy();
-        entry.display = display;
-        delete entry.geometryShape;
-        world.addChild(display);
+    const visualHost: VisualHost = {
+      scene,
+      world,
+      changed,
+      acquireImage: (url, signal) => this.acquireImage(url, signal),
+      report: this.onError,
+      depthChanged: () => {
         depthDirty = true;
-      }
-      entry.displayedSource = source;
-    };
-    const fail = (entry: Visual, error: unknown) => {
-      entry.error = error;
-      try {
-        this.onError(error);
-      } catch {
-        /* Keep diagnostics separate from cleanup. */
-      }
-    };
-    const commitImage = (
-      entry: Visual,
-      resource: ImageLease,
-      source: VisualSource,
-    ) => {
-      if (source.kind !== "image") return;
-      // Resolve and validate before mutating the retained Sprite or releasing its lease.
-      const texture = resource.textureFor(source.frame);
-      resource.useFrames?.(() => (source.frame ? [source.frame] : []));
-      const previous = entry.image;
-      const sprite =
-        entry.display instanceof Sprite ? entry.display : new Sprite(texture);
-      sprite.texture = texture;
-      sprite.anchor.set(0.5);
-      entry.image = resource;
-      replace(entry, sprite, source);
-      appearance(entry);
-      if (previous !== resource) {
-        previous?.release();
-        resource.onChange?.(() => {
-          if (
-            !valid(entry) ||
-            entry.image !== resource ||
-            !entry.displayedSource
-          )
-            return;
-          try {
-            commitImage(entry, resource, entry.displayedSource);
-          } catch (error) {
-            fail(entry, error);
-          }
-        });
-      }
-    };
-    const update = (entry: Visual) => {
-      const component = entry.component;
-      if (entry.revision === component.revision) return;
-      entry.revision = component.revision;
-      const source = component.source;
-      const sourceChanged = entry.requestedSource !== source;
-      entry.requestedSource = source;
-      if (source.kind === "shape") {
-        cancel(entry);
-        delete entry.requestUrl;
-        delete entry.error;
-        const previous = entry.image;
-        delete entry.image;
-        replace(
-          entry,
-          entry.display instanceof Graphics ? entry.display : new Graphics(),
-          source,
-        );
-        previous?.release();
-        changed();
-      } else if (
-        entry.requestUrl !== source.url ||
-        (sourceChanged &&
-          !entry.controller &&
-          (!entry.image ||
-            entry.displayedSource?.kind !== "image" ||
-            entry.displayedSource.url !== source.url))
-      ) {
-        cancel(entry);
-        entry.requestUrl = source.url;
-        delete entry.error;
-        // Returning to the still-displayed image needs no new load.
-        if (
-          entry.image &&
-          entry.displayedSource?.kind === "image" &&
-          entry.displayedSource.url === source.url
-        ) {
-          try {
-            commitImage(entry, entry.image, source);
-          } catch (error) {
-            fail(entry, error);
-          }
-        } else {
-          const controller = new AbortController(),
-            generation = entry.generation;
-          entry.controller = controller;
-          const current = () =>
-            !entry.disposed &&
-            valid(entry) &&
-            entry.generation === generation &&
-            component.source.kind === "image" &&
-            component.source.url === source.url;
-          void this.acquireImage(source.url, controller.signal)
-            .then((resource) => {
-              if (!current()) {
-                resource.release();
-                return;
-              }
-              try {
-                commitImage(entry, resource, component.source);
-              } catch (error) {
-                resource.release();
-                throw error;
-              }
-            })
-            .catch((error) => {
-              if (current()) {
-                fail(entry, error);
-              }
-            })
-            .finally(() => {
-              if (entry.controller === controller) delete entry.controller;
-              changed();
-            });
-        }
-        changed();
-      } else if (
-        entry.image &&
-        entry.displayedSource?.kind === "image" &&
-        entry.displayedSource.url === source.url
-      ) {
-        if (sourceChanged) delete entry.error;
-        try {
-          commitImage(entry, entry.image, source);
-        } catch (error) {
-          fail(entry, error);
-        }
-      }
-      // Layout/color changes also apply to the retained display while a new image loads.
-      appearance(entry);
-    };
-    const create = (actor: Actor, component: Renderable): Visual => {
-      this.visualCount++;
-      let removeActorCleanup = () => {},
-        removeComponentCleanup = () => {};
-      const entry: Visual = {
-        revision: -1,
-        generation: 0,
-        disposed: false,
-        geometryWidth: NaN,
-        geometryHeight: NaN,
-        geometryColor: NaN,
-        order: 0,
-        depth: NaN,
-        scaleX: 1,
-        scaleY: 1,
-        actor,
-        component,
-        transform: actor.require(Transform.type),
-        dispose: () => {
-          if (entry.disposed) return;
-          entry.disposed = true;
-          this.visualCount--;
-          depthDirty = true;
-          drawOrder.length = 0;
-          cancel(entry);
-          changed();
-          const display = entry.display,
-            image = entry.image;
-          delete entry.display;
-          delete entry.image;
-          cleanupAll(
-            [
-              removeActorCleanup,
-              removeComponentCleanup,
-              () => display?.destroy(),
-              () => image?.release(),
-            ],
-            "Visual cleanup failed",
-          );
-        },
-      };
-      removeActorCleanup = actor.onDispose(entry.dispose);
-      removeComponentCleanup = component.onDispose(entry.dispose);
-      update(entry);
-      return entry;
+        drawOrder.length = 0;
+      },
+      removed: () => {
+        this.visualCount--;
+      },
     };
     const reconcile = () => {
       if (disposed || scene.disposed) return;
@@ -681,7 +378,7 @@ export class PixiRenderer implements WebRendererPort {
       revision = scene.revision;
       depthDirty = true;
       for (const [actor, entry] of visuals)
-        if (!valid(entry)) {
+        if (!entry.valid) {
           entry.dispose();
           visuals.delete(actor);
         }
@@ -763,7 +460,8 @@ export class PixiRenderer implements WebRendererPort {
         if (component) {
           let entry = visuals.get(actor);
           if (!entry) {
-            entry = create(actor, component);
+            entry = new RenderableVisual(visualHost, actor, component);
+            this.visualCount++;
             visuals.set(actor, entry);
           }
           entry.order = order;
@@ -773,7 +471,7 @@ export class PixiRenderer implements WebRendererPort {
     };
     const sync = () => {
       reconcile();
-      for (const entry of visuals.values()) update(entry);
+      for (const entry of visuals.values()) entry.sync();
       for (const entry of tilemaps.values()) entry.sync();
     };
     const prepared: PreparedScene = {
@@ -825,40 +523,7 @@ export class PixiRenderer implements WebRendererPort {
           worldMask.scale.set(view.scale);
           worldMask.position.set(view.x, view.y);
         }
-        for (const entry of visuals.values()) {
-          update(entry);
-          if (entry.display) {
-            const t = entry.transform;
-            entry.display.visible =
-              entry.actor.enabled &&
-              entry.component.enabled &&
-              entry.component.visible;
-            entry.display.alpha = entry.component.opacity;
-            if (entry.depth !== entry.component.zIndex) {
-              entry.depth = entry.component.zIndex;
-              depthDirty = true;
-            }
-            const x = t.x + entry.component.offsetX,
-              y = t.y + entry.component.offsetY,
-              rotation = t.rotation + entry.component.rotation,
-              scaleX = entry.scaleX * t.scaleX * entry.component.scaleX,
-              scaleY = entry.scaleY * t.scaleY * entry.component.scaleY;
-            if (
-              !Number.isFinite(x) ||
-              !Number.isFinite(y) ||
-              !Number.isFinite(rotation) ||
-              !Number.isFinite(scaleX) ||
-              !Number.isFinite(scaleY)
-            )
-              throw new EngineError(
-                "INVALID_VALUE",
-                "Composed visual transform must be finite",
-              );
-            entry.display.position.set(x, y);
-            entry.display.rotation = rotation;
-            entry.display.scale.set(scaleX, scaleY);
-          }
-        }
+        for (const visual of visuals.values()) visual.render();
         for (const [actor, entry] of tilemaps) {
           entry.render(
             view,
@@ -924,18 +589,16 @@ export class PixiRenderer implements WebRendererPort {
           [
             () => removeSceneCleanup?.(),
             ...entries.map((entry) => entry.dispose),
-            () => {
-              for (const entry of tilemaps.values()) {
-                entry.dispose();
-                this.tilemaps.delete(entry);
-              }
-              tilemaps.clear();
-              for (const entry of geometryTilemaps.values()) {
-                entry.dispose();
-                this.geometryTilemaps.delete(entry);
-              }
-              geometryTilemaps.clear();
-            },
+            ...[...tilemaps.values()].map((entry) => () => {
+              this.tilemaps.delete(entry);
+              entry.dispose();
+            }),
+            ...[...geometryTilemaps.values()].map((entry) => () => {
+              this.geometryTilemaps.delete(entry);
+              entry.dispose();
+            }),
+            () => tilemaps.clear(),
+            () => geometryTilemaps.clear(),
             clearWorldMask,
             () => root.destroy({ children: true, context: true }),
           ],

@@ -44,8 +44,7 @@ export async function canvasFixture(responsive = false) {
     logging: { console: false },
   });
   game.logger.subscribe((entry) => {
-    if (entry.level === "error" && entry.source !== "engine.scene")
-      errors.push(String(entry.cause));
+    if (entry.level === "error") errors.push(String(entry.cause));
   });
   let controls!: ReturnType<typeof game.actions<typeof A>>,
     clicks = 0;
