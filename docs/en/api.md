@@ -2,7 +2,7 @@
 
 This reference covers the [0.5.0 package set](specs/packages.md). Version 0.4.0 removes `GameOptions.onError`. Subscribe to `game.logger` before startup. For scoped Assets, retained Scenes and structured diagnostics, see the [v0.2.0 migration guide](migrate-0.2.0.md).
 
-**Source preview.** See [package contracts and examples](specs/packages.md) for the seven standalone additions and Web’s `Game.speed`, `observeLayout`, `fullscreenControl` and `simpludify-safe-area`.
+See [package contracts and examples](specs/packages.md) for the seven standalone additions and Web’s `Game.speed`, `observeLayout`, `fullscreenControl` and `simpludify-safe-area`.
 
 `@simpludify/core` is DOM-free. [Typed Action input](./specs/action-input.md) defines logical buttons/axes, key bindings, source composition and input boundaries. `@simpludify/web` re-exports Core and supplies Game, PixiRenderer, browser input, DOM UI and scoped default CSS. All mode objects export corresponding union types. The root workspace is private. All 20 SDK packages are available on npm.
 

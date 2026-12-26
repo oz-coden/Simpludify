@@ -114,3 +114,22 @@ it("resolves all 27 development packages while keeping the seven additions indep
   expect(items).toHaveLength(27);
   for (const { record: pkg } of items) expect(pkg.channel).toBe("source");
 });
+
+it("resolves Web 0.5.0 from npm and rejects a direct pin to the previous Core", () => {
+  const { records } = catalog();
+  const web = record("web", "0.5.0");
+  const { items } = resolveSdk(records, [web]);
+  expect(items).toHaveLength(27);
+  for (const { record: pkg } of items) {
+    expect(pkg.channel).toBe("npm");
+    expect(pkg.version).toBe(
+      ["core", "web"].includes(pkg.name) ? "0.5.0" : "0.1.0",
+    );
+  }
+  expect(
+    resolveSdk(records, [web, record("core", "0.4.0")]).error,
+  ).toMatchObject({
+    kind: "conflict",
+    previous: { parent: { name: "web", version: "0.5.0" } },
+  });
+});

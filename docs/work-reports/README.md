@@ -13,6 +13,7 @@ This directory contains persistent engineering reports, implementation logs, ver
 
 | Version    | Publication date (JST) | Report                                                                                  | Status & verification                                                                                                                                                                                              |
 | ---------- | ---------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **v0.5.0** | 2026-12-27             | [Shared game services](2026-12-26-v0.5.0-publication.md)                                | Core and Web 0.5.0 and seven new packages at 0.1.0 from `7d14b2f`. 18 unchanged packages verified.                                                                                                                 |
 | **v0.4.0** | 2026-12-26             | [Modular SDK publication](2026-12-26-v0.4.0-publication.md)                             | Core and Web 0.4.0, 18 modules at 0.1.0. Published from `f10be31` via Trusted Publishing.                                                                                                                          |
 | **v0.1.7** | 2026-11-10             | [v0.1.7 publication and Run To Exit adoption](2026-11-10-v0.1.7-publication.md)         | **Complete**: Core/Web 0.1.7 published with signed provenance from `2ee6eb4`. Clean npm package and starter acceptance passed.                                                                                     |
 | **v0.1.6** | 2026-11-05             | [v0.1.6 publication and registry verification](2026-11-05-v0.1.6-publication.md)        | **Complete**: Core/Web 0.1.6 published via GitHub Actions Trusted Publishing (OIDC) from `a137594`; signed provenance recorded in Sigstore; clean public-registry consumer tests passed.                           |
@@ -28,7 +29,6 @@ This directory contains persistent engineering reports, implementation logs, ver
 
 ### 2026-12-26
 
-- [0.5.0 integration and publication](2026-12-26-v0.5.0-publication.md)
 - [Shared game services and browser presentation](2026-12-26-shared-game-services.md)
 - [Bootstrap stage lifetime](2026-12-26-bootstrap-lifetime.md)
 - [Interactive npm trust verification](2026-12-26-npm-trust-tty.md)

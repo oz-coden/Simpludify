@@ -2,8 +2,6 @@
 
 **Simpludify 0.5.0** includes Core and Web 0.5.0 and 25 independently versioned packages at 0.1.0. See [installation](../npm.md) and [package compatibility](../compatibility.md).
 
-The graph describes the source tree. Build local archives to try the development APIs below.
-
 ## Choose an entry
 
 - Use `@simpludify/web` to import Game, Character and UI together for a browser game.
@@ -114,9 +112,9 @@ Deadlines belong to one clock. If elapsed time restarts at a Scene change, const
 
 Import package roots and documented subpaths. Pin each sibling to its own exact version. `npm run check` checks the [dependency policy](../../../scripts/sdk-packages.mjs), manifests, lockfile, source imports, cycles and private-path access. Every package except Web typechecks against ES2022 alone. See [host contracts](../host-boundary.md).
 
-## Source preview of shared game services
+## Shared game services
 
-The source graph above targets Core and Web 0.5.0 and seven additional packages at 0.1.0. These are development targets. The installation commands above refer to the published 0.4.0 release. Use local archives for the preview.
+Each of these seven packages works independently. For pathfinding alone, run `npm install --save-exact @simpludify/pathfinding@0.1.0`.
 
 - `pathfinding` exports `findRoute(start, goal, options)`. Supply finite ordered neighbors, a stable key for object nodes, and optionally a positive visit limit. Default BFS counts edges. Dijkstra and A* require nonnegative finite costs. Use a nonnegative admissible heuristic for A*. Ties preserve insertion order. Steps omit the start. Unreachable goals return null. Invalid costs and budget exhaustion throw.
 - `simulation` exports `StepClock`. Give an interval in seconds, a positive speed (default 1) and a catch-up cap (default 8). Advance from one time source. Excess whole ticks are dropped. Pausing preserves the fractional remainder. Manual step pauses and resets it.

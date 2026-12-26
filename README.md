@@ -2,11 +2,11 @@
 
 **Simpludify 0.5.0** · [互換性](docs/ja/compatibility.md) · [Compatibility](docs/en/compatibility.md) · [パッケージ構成](docs/ja/specs/packages.md) · [最初のゲーム](docs/ja/getting-started.md) · [Packages](docs/en/specs/packages.md) · [First game](docs/en/getting-started.md)
 
-Install the [v0.4.0 SDK](https://github.com/oz-coden/Simpludify/releases/tag/v0.4.0) from npm or run the examples from this checkout.
+Install the [v0.5.0 SDK](https://github.com/oz-coden/Simpludify/releases/tag/v0.5.0) from npm or run the examples from this checkout.
 
-開発ブランチでは Core・Web 0.5.0 と独立した7機能を試せます。[開発版の仕様](docs/ja/specs/packages.md)には経路探索、ステップ制御、履歴、保存、入力検証、通信、セッションと Web の画面制御を掲載しています。
+[パッケージ別の仕様とコード例](docs/ja/specs/packages.md)では、経路探索、ステップ制御、履歴、保存、入力検証、通信、セッションの7機能と Web の画面制御を紹介しています。
 
-The [source preview](docs/en/specs/packages.md) adds seven standalone packages and responsive display controls in Web. Build local archives to use these APIs before release.
+Use the [seven new packages](docs/en/specs/packages.md) independently or through Core. Web adds optional fullscreen, orientation requests, safe areas and responsive layout notifications.
 
 [![Core](https://img.shields.io/npm/v/@simpludify/core?label=core)](https://www.npmjs.com/package/@simpludify/core)
 [![Web](https://img.shields.io/npm/v/@simpludify/web?label=web)](https://www.npmjs.com/package/@simpludify/web)
@@ -23,7 +23,7 @@ A code-first TypeScript 2D game engine. Create a visible character, responsive U
 
 [Core / Hostの責務と移植性](docs/ja/host-boundary.md) · [作業報告・検証結果](docs/work-reports/README.md) · [変更履歴](CHANGELOG.md)
 
-**Status: experimental Web engine with a composition-based Core.** The API can change before a stable release. Electron/Tauri/Android packaging is pending. Core and Web are available on npm at 0.4.0. The 18 focused packages start at 0.1.0.
+**Status: experimental Web engine with a composition-based Core.** The API can change before a stable release. Electron/Tauri/Android packaging is pending. Core and Web are available on npm at 0.5.0. The 25 focused packages start at 0.1.0.
 
 v0.4.0 で `GameOptions.onError` を廃止しました。起動前に `game.logger.subscribe()` で診断を受け取ってください。詳しくは[変更履歴](CHANGELOG.md)を参照してください。
 
@@ -38,7 +38,7 @@ Use `@simpludify/web` for a browser game and `@simpludify/core` for the portable
 In a Vite project, install Web to get the browser runtime and the portable API. Follow the [npm guide](docs/en/npm.md) for the HTML and TypeScript entry points.
 
 ```sh
-npm install --save-exact @simpludify/web@0.4.0
+npm install --save-exact @simpludify/web@0.5.0
 ```
 
 For a standalone grid or random stream, run only the line you need.
