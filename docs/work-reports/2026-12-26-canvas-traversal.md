@@ -77,34 +77,34 @@ CHROMIUM_PATH=/tmp/chromium node scripts/benchmark-canvas-ui-browser.mjs "$OUT/b
 The first two tables show the median of five process medians per revision with alternating run order. A phase run used 120 warmups and 350 measured steps. Point and ray checks used 30 warmups and 200 samples, Tab used 30 and 150, and clearing had four fresh trees per run. The model had fixed synthetic text metrics, 1000×1000 UI units and 100 measured gestures after 10 warmups. Each gesture involved a down, five moves and an up. All eight hit checks including the press recheck remained. Counts cover entries and index groups tested during the queries. Construction, refitting and ancestor checks are separate.
 
 | Model buttons | Visits before | Visits after | Warm gesture p50 before (ms) | Warm gesture p50 after (ms) |
-| ---: | ---: | ---: | ---: | ---: |
-| 10 | 88 | 72 | 0.059 | 0.048 |
-| 100 | 808 | 136 | 0.191 | 0.027 |
-| 1,000 | 8,008 | 200 | 1.205 | 0.028 |
-| 5,000 | 40,008 | 264 | 5.696 | 0.021 |
+| ------------: | ------------: | -----------: | ---------------------------: | --------------------------: |
+|            10 |            88 |           72 |                        0.059 |                       0.048 |
+|           100 |           808 |          136 |                        0.191 |                       0.027 |
+|         1,000 |         8,008 |          200 |                        1.205 |                       0.028 |
+|         5,000 |        40,008 |          264 |                        5.696 |                       0.021 |
 
-| 5,000-item workload | Before | After | p50 before (ms) | p50 after (ms) |
-| --- | ---: | ---: | ---: | ---: |
-| Actor calls across 1 occupied phase | 20,000 | 5,000 | 0.239 | 0.079 |
-| Actor calls across 2 occupied phases | 20,000 | 10,000 | 0.299 | 0.168 |
-| Actor calls across 4 occupied phases | 20,000 | 20,000 | 0.604 | 0.599 |
-| First button, visits per pick | 5,001 | 33 | 0.733 | 0.006 |
-| Full overlap, front eligible, visits per pick | 5,001 | 5 | 0.603 | 0.003 |
-| Full overlap, back alone eligible, visits per pick | 5,001 | 33 | 0.111 | 0.003 |
-| Tab to next reachable control | — | — | 0.542 | 0.008 |
-| Clear direct children, invalidations | 5,000 | 1 | 938.473 | 11.968 |
-| Raycast, unrelated component lookups | 9,998 | 0 | 0.388 | 0.006 |
-| Full reflow, extra projection visits | 5,001 | 0 | 6.498 | 5.304 |
-| Fixed-size text, reflows per 100 edits | 100 | 0 | 5.770 | 0.001 |
+| 5,000-item workload                                | Before |  After | p50 before (ms) | p50 after (ms) |
+| -------------------------------------------------- | -----: | -----: | --------------: | -------------: |
+| Actor calls across 1 occupied phase                | 20,000 |  5,000 |           0.239 |          0.079 |
+| Actor calls across 2 occupied phases               | 20,000 | 10,000 |           0.299 |          0.168 |
+| Actor calls across 4 occupied phases               | 20,000 | 20,000 |           0.604 |          0.599 |
+| First button, visits per pick                      |  5,001 |     33 |           0.733 |          0.006 |
+| Full overlap, front eligible, visits per pick      |  5,001 |      5 |           0.603 |          0.003 |
+| Full overlap, back alone eligible, visits per pick |  5,001 |     33 |           0.111 |          0.003 |
+| Tab to next reachable control                      |      — |      — |           0.542 |          0.008 |
+| Clear direct children, invalidations               |  5,000 |      1 |         938.473 |         11.968 |
+| Raycast, unrelated component lookups               |  9,998 |      0 |           0.388 |          0.006 |
+| Full reflow, extra projection visits               |  5,001 |      0 |           6.498 |          5.304 |
+| Fixed-size text, reflows per 100 edits             |    100 |      0 |           5.770 |          0.001 |
 
-| Browser with 5,000 buttons | WebGL before | WebGL after | Canvas2D before | Canvas2D after |
-| --- | ---: | ---: | ---: | ---: |
-| Visits per gesture | 40,024 | 312 | 40,024 | 312 |
-| Warm synthetic gesture p50 (ms) | 62 | 0.2 | 59 | 0.2 |
-| Resize layout and sync p50 (ms) | 69.025 | 17.025 | 51.425 | 13.55 |
-| Wrapping label layout and sync p50 (ms) | 37.15 | 19.25 | 26.35 | 15.35 |
-| Draw submission p50 (ms) | 4.4 | 4 | 6.05 | 7.35 |
-| Game disposal, one sample (ms) | 407.9 | 3,426.7 | 234.4 | 202.2 |
+| Browser with 5,000 buttons              | WebGL before | WebGL after | Canvas2D before | Canvas2D after |
+| --------------------------------------- | -----------: | ----------: | --------------: | -------------: |
+| Visits per gesture                      |       40,024 |         312 |          40,024 |            312 |
+| Warm synthetic gesture p50 (ms)         |           62 |         0.2 |              59 |            0.2 |
+| Resize layout and sync p50 (ms)         |       69.025 |      17.025 |          51.425 |          13.55 |
+| Wrapping label layout and sync p50 (ms) |        37.15 |       19.25 |           26.35 |          15.35 |
+| Draw submission p50 (ms)                |          4.4 |           4 |            6.05 |           7.35 |
+| Game disposal, one sample (ms)          |        407.9 |     3,426.7 |           234.4 |          202.2 |
 
 ### Interpretation
 
@@ -122,5 +122,9 @@ The [final engine revision](https://github.com/oz-coden/Simpludify/commit/040e87
 
 - Local `npm ci`, `npm run check`, `npm test -- --maxWorkers=2` (956 tests in 75 suites), `npm run build -- --target web`, the differential point and ray checks and `CHROMIUM_PATH=/tmp/chromium npm run test:build` passed. The checks found 85 Core modules and 38 Web modules, verified architectural boundaries and reviewed notices for 161 locked dependencies. Twelve existing informational Biome messages remain. Local Playwright used the Chromium override because the browser download endpoint returned HTTP 403.
 - CI ran the full 956 unit tests, `npm run bench`, `npm run bench:practical` and `npm run bench:response`. The full `npm run test:browser` matrix passed 514 checks (257 desktop, 257 narrow), including the [Tile Trail camera case](https://github.com/oz-coden/Simpludify/actions/runs/51910338218/job/160493918400). External Run To Exit tests passed 66 checks across four configurations. Packed SDK and independent starter validation passed on Linux and Windows. Production smoke tests covered four builds at two viewport sizes. Site validation at both `/` and `/Simpludify/` covered 104 documents, 6,675 references and 111 standalone examples per base.
-- A separate local stress run of `npm run test:browser -- tests/browser/tilemap.spec.ts --grep 'actual tile trail' --repeat-each=2` completed seven of eight cases. The second desktop Canvas2D case passed movement and all three scene round trips, then exceeded the 30-second test budget during a 30.35-second screenshot. The trace showed font readiness within 21 ms. The fixture now allows a 60-second total budget only after the functional checks and names screenshots per renderer to preserve both images. This final test-only adjustment passed type checking and Biome. Its rerun is tracked in the [work branch checks](https://github.com/oz-coden/Simpludify/actions/workflows/ci.yml?query=branch%3Arefactor%2Fengine-boundaries).
+- A separate local stress run of `npm run test:browser -- tests/browser/tilemap.spec.ts --grep 'actual tile trail' --repeat-each=2` completed seven of eight cases. The second desktop Canvas2D case passed movement and all three scene round trips, then exceeded the 30-second test budget during a 30.35-second screenshot. The trace showed font readiness within 21 ms. The first adjustment increased the budget only at screenshot time and gave each renderer its own screenshot path.
 - The measurements cover synthetic model and Chromium workloads. No physical GPU, hardware touch, operating-system IME or other browser engine was measured. Large moving subtrees, whole-root reflows, dense overlap and frequent membership churn remain potential linear costs. The implementation maintains all offscreen controls and their accessibility state.
+
+The [report and screenshot checkpoint](https://github.com/oz-coden/Simpludify/commit/00e8be44484c08dc46e034bc87dc93be386fc06c) failed [the formatting check](https://github.com/oz-coden/Simpludify/actions/runs/51911319276/job/160497034641) because the measurement tables were unaligned. Biome formatted this report. No engine code changed after 040e875.
+
+A subsequent local repeat at 00e8be4 spent 24.16 seconds in one Leave field click before exhausting the shared 30-second budget. The test now reuses the demo loaded by its shared setup, avoiding a second navigation and duplicate game startup. It uses a 60-second budget for the whole journey, as in other software-rendered fixtures. The separate movement waits, six navigation actions, final screenshot, disposal and error assertions remain. See the [work branch checks](https://github.com/oz-coden/Simpludify/actions/workflows/ci.yml?query=branch%3Arefactor%2Fengine-boundaries) for the fixture rerun.

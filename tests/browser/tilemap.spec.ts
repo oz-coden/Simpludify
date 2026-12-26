@@ -283,8 +283,9 @@ for (const fallback of [false, true])
       page.on("console", (m) => {
         if (m.type() === "error") errors.push(m.text());
       });
-      await page.goto("/");
-      await page.waitForFunction(() => !!window.demo);
+      // The shared setup has already opened the demo. Allow time for three
+      // software-rendered round trips and capture, keeping movement waits local.
+      test.setTimeout(60_000);
       const url = `/@fs/${process.cwd()}/examples/tilemap/main.ts`;
       await page.evaluate(async (url) => {
         window.demo.dispose();
@@ -369,9 +370,6 @@ for (const fallback of [false, true])
           page.getByRole("heading", { name: "Tile trail" }),
         ).toBeVisible();
       }
-      // Software rendering can stall the compositor during screenshot capture.
-      // Keep movement and navigation on the original test budget.
-      test.setTimeout(60_000);
       await page.screenshot({
         path: `test-results/tilemap-sample-${test.info().project.name}-${fallback ? "canvas2d" : "webgl"}.png`,
       });
