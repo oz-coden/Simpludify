@@ -22,3 +22,21 @@ The first project-base build and site checks passed for 108 HTML documents and 1
 | Low      | The package cache key still mentioned a removed starter lockfile. Narrow columns broke version labels across lines.                                                                                         | Use the workspace lockfile and keep version columns together.                                                                                                                                     |
 
 `npm run check` and `npm test -- --maxWorkers=3` passed locally with 986 tests across 80 files. Seven new tests cover lookup behavior, independent exact pins, cycles, missing data, unsupported dependency forms, ordering and starter isolation. The Pages probe selects the source version explicitly so it will continue to exercise mixed channels after the first publication of Animation.
+
+## Verification
+
+[Reviewed implementation](https://github.com/oz-coden/Simpludify/commit/6f1377eb3cfd8af85af618ecba6271731867a052) · [Actions](https://github.com/oz-coden/Simpludify/actions/runs/51929549362)
+
+- A fresh `npm ci --offline --no-audit --no-fund`, `npm run check` and `npm run build -- --target web` passed. The dependency and notice checks cover 161 locked dependencies.
+- `npm run site:build -- --base /` and the equivalent build for `/Simpludify/` each passed `npm run site:check` for 108 HTML documents, 7,208 references and 115 standalone TypeScript examples. Local Chromium checks at 320, 390 and 1280 CSS pixels found no page overflow. At 390 pixels, `scripts/site-compatibility-test.mjs` verified language switching, reload, unavailable versions, commands, mixed sources and conflicts on both bases.
+- The December 26 snapshot has 22 stable npm entries and 15 source entries. A one-off check enumerated 1,369 ordered pairs including self-pairs. The 269 matches include 44 historical pairs and all 225 source combinations. Another 440 have incompatible SDK pins and 660 mix channels. For each source pair, a temporary project from `createProject` had exactly the SDK dependency names and tarball filenames shown by the resolver. These are graph and file checks. Only the 11 historical Web/Core pairs above were installed as historical consumers.
+- `npm run pack:packages`, `npm run test:packages -- --packed` and `npm run test:starter -- --packed` passed. The contaminated-template reproduction now copies exactly the 11 tracked inputs before staging SDK archives. A live registry dry run (`node scripts/publish-packages.mjs`) reported all 15 candidates unpublished. The negative test for `--expect-published` stopped on the missing Foundation 0.4.0 release and left an isolated catalog unchanged.
+- All 18 validation jobs passed on the reviewed implementation. The SDK ran 986 unit tests and 518 Chromium tests (259 desktop and 259 narrow). The external Run To Exit fixture passed 35 unit tests and 66 browser tests, including 33 Canvas2D checks. Linux and Windows passed package and starter checks. Both site bases passed the complete smoke and sample suites. The deployment and public-site jobs are restricted to main.
+
+## Interpretation and remaining scope
+
+The picker accepts up to two explicit selections. It follows each package's own exact SDK dependencies and reports the conflicting requesters if a shared name would require two versions. The JSON catalog and the browser use the same records. A match describes declared SDK constraints only. It does not establish runtime behavior, migration safety, compatibility with all external dependency versions or physical device support.
+
+The CLI and release workflow still use a single development version. Independent publication would require per-package candidate versions, validation of reverse dependencies and a release policy for the Core re-exports. Gameplay has no SDK dependencies and is a possible first candidate if separate releases become useful. SDK ranges and peer dependencies are unsupported. The catalog rejects unsupported manifests to avoid misleading results.
+
+The changes are on `refactor/engine-boundaries`. No main integration, tag, npm publication, successful post-publication acceptance or public Pages deployment took place. Main push builds refresh the registry data before deploying Pages. Publishing to npm alone does not update the site.
