@@ -39,3 +39,22 @@ The CLI now accepts `npm run create -- ../logic --packages gameplay,animation`. 
 A local run with all negative CLI invocations grouped in one unit test exceeded its five-second budget. The four new invalid selections are now individually reported tests, with the original timeout. Packaging and full-suite revalidation follow this checkpoint.
 
 The revised unit suite passed all 979 tests across 78 files with `npm test -- --maxWorkers=3`.
+
+## Final verification
+
+[Implementation e608584](https://github.com/oz-coden/Simpludify/commit/e6085848085f607300f65c5fa6ebb0db4af729d1) · [Actions run](https://github.com/oz-coden/Simpludify/actions/runs/51926569387). All 18 validation jobs passed. The previous workflow was superseded after 17 jobs passed.
+
+- `npm run check` and `npm test -- --maxWorkers=3` passed. The three completion probes in `scripts/check-*-completions.mjs` verified sprite names, tile and contact fields, Actions, UI styles and pointer fields.
+- `npm run create -- ../my-game --json`, a clean project install, type check and subpath production build passed. The Web project includes all SDK archives. `npm run test:packages -- --packed` and `npm run test:starter -- --packed` passed on Linux, including the two Quick Start viewports, NodeNext declarations, development server, production subpath, automatic CSS and notices.
+- All 14 portable entry points were separately staged with `createProject` into new directories. Each passed `npm install --offline --ignore-scripts`, exact dependency-set checks, strict ES2022-only NodeNext type checking and a Node ESM import. The Linux archives totaled 4,055 bytes for Gameplay, 88,299 bytes for Gameplay with Animation and 497,087 bytes for all SDK packages. These are npm archive sizes, excluding external dependencies. They do not measure browser transfer size or frame performance.
+- A temporary export of this revision survived a version change and reversal with all 808 files byte-identical. Deliberately stale Japanese and English guide data, a starter pinned to 0.1.6 and a package cycle each failed validation.
+- `npm run site:build` with `--base /` and `--base /Simpludify/`, followed by `npm run site:check`, passed for 106 HTML documents, 6,931 links and assets, and 115 standalone TypeScript snippets per base. Chromium at widths 320, 390, 768, 900 and 1366 verified the version, selected-package example, language navigation, all 15 rows and absence of page overflow. The Japanese page title was shortened after visual review.
+- `tests/unit/gameplay.test.ts` verified the same one-second deadline at 30, 60 and 120 Hz. After 10,000 deadlines were started, 120 simulation steps caused no extra clock reads. Reading one deadline caused one additional read. The probe counts reads. It provides no timing comparison.
+- Actions confirmed 979 unit tests and 518 browser tests (259 desktop, 259 narrow) with zero failures. Windows and Linux passed the package and starter checks. Both Pages base jobs passed the complete site smoke and live sample checks. The external Run To Exit fixture passed 35 unit tests and 66 browser tests across four jobs (11 desktop, 11 narrow, 11 compact and 33 Canvas2D). Its source is pinned for reproducibility. The isolated build uses the current candidate SDK. The fixture's published SDK version does not drive regular CI.
+- The final documentation pass shortened the Japanese heading, verified that it fits one line at 390 pixels, and reconfirmed both package tables at five widths. The verification record and heading are the only changes after the tested implementation.
+
+## Scope and release state
+
+The package versions are synchronized at 0.4.0 for development. The Web entry installs the entire SDK and PixiJS. Narrower installations use specific modules. Application rules, clocks, persistence and externally authored artwork remain application responsibilities. Published 0.3.0 installation instructions refer to the older Core and Web release. There is no compatibility layer for previous internal paths.
+
+The changes are on `refactor/engine-boundaries`. There is no main integration SHA, public Pages deployment, tag, registry publication or published-package acceptance result for this revision. The new package names require registry setup before release. Browser coverage uses Chromium, including simulated narrow viewports. Physical mobile devices and other browser engines were outside this verification.
