@@ -5,7 +5,7 @@
 ## 入口の選び方
 
 - ブラウザゲームなら `@simpludify/web` から Game、Character、UI をまとめて読み込めます。
-- 描画なしですべての標準機能を試すなら `@simpludify/core` を使います。Core は再公開だけを担当します。
+- 描画なしですべての標準機能を試すなら `@simpludify/core` を使います。Core は各機能の再公開と自身の版情報を担当します。
 - 必要な機能だけを導入するときは、たとえば `@simpludify/runtime` と `@simpludify/motion` を直接指定します。これらは Canvas UI、Web、PixiJS に依存しません。直接 import するパッケージは自身の依存に宣言してください。
 
 ## パッケージを選んで試す

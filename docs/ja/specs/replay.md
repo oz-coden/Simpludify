@@ -4,6 +4,8 @@ Simpludifyは決定論的な乱数ストリーム、論理Action記録、決定�
 
 ## 乱数ストリーム
 
+乱数だけを使う場合は `@simpludify/random` から `RandomManager` を読み込みます。シードやストリーム名の誤り、破棄後の操作は `RandomError` の `code` で判別できます。
+
 ```ts verify
 import { Engine, RandomManager } from "@simpludify/core";
 const engine = new Engine({ seed: 42 });

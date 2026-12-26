@@ -27,7 +27,7 @@ The source tree has [unreleased changes](CHANGELOG.md#unreleased), including rem
 
 ## Choose an entry point
 
-Use `@simpludify/web` for a browser game and `@simpludify/core` for the portable SDK. For a smaller dependency set, import a [focused package](docs/en/specs/packages.md) such as `@simpludify/runtime` or `@simpludify/gameplay`. The implementation packages share one version and a single copy of each component identity.
+Use `@simpludify/web` for a browser game and `@simpludify/core` for the portable SDK. For a smaller dependency set, import a [focused package](docs/en/specs/packages.md) such as `@simpludify/runtime` or `@simpludify/gameplay`. Package versions are independent. Exact dependency pins keep one copy of each component type. For a standalone board or a reproducible simulation stream, use `@simpludify/grid` or `@simpludify/random`. Both have zero dependencies.
 
 ## Quick start
 

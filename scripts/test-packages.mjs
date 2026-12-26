@@ -101,7 +101,7 @@ try {
       for (const file of [
         "dist/index.js",
         "dist/index.d.ts",
-        ...(name === "core" ? [] : ["dist/index.js.map"]),
+        "dist/index.js.map",
         "LICENSE",
         "README.md",
       ])
@@ -439,26 +439,29 @@ if (typeof Grid !== 'function' || !TileGeometry || !Tween) throw new Error('Miss
       : {}),
   });
   for (const name of sdkNames) {
-    // The Core entry consists entirely of external re-exports. Rollup has no original mappings.
-    if (name === "core") {
-      const entry = readFileSync(
-        join(web, "node_modules/@simpludify/core/dist/index.js"),
-        "utf8",
-      );
-      assert.match(entry, /export \* from/);
-      assert(
-        !entry
-          .replace(/^export \* from "@simpludify\/[a-z/-]+";\s*/gm, "")
-          .trim(),
-      );
-      continue;
-    }
     const map = JSON.parse(
       readFileSync(
         join(web, `node_modules/@simpludify/${name}/dist/index.js.map`),
         "utf8",
       ),
     );
+    if (name === "core") {
+      // The only local code in the aggregate entry is its version constant.
+      assert.deepEqual(map.sources, ["../src/version.ts"]);
+      const entry = readFileSync(
+        join(web, "node_modules/@simpludify/core/dist/index.js"),
+        "utf8",
+      );
+      assert.match(entry, /export \* from/);
+      const local = entry
+        .replace(/^export \* from "@simpludify\/[a-z/-]+";\s*/gm, "")
+        .replace(/^(?:\/\/.*|\/\*\*.*\*\/)$/gm, "")
+        .trim();
+      assert.match(
+        local,
+        /^(?:var|const) ENGINE_VERSION = "\d+\.\d+\.\d+";\s*export \{ ENGINE_VERSION \};$/,
+      );
+    }
     assert.equal(map.sources.length, map.sourcesContent.length);
     assert(map.sourcesContent.every((source) => typeof source === "string"));
     assert(

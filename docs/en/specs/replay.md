@@ -4,6 +4,8 @@ Random is standard Engine functionality. Replay is an opt-in execution driver: o
 
 ## Random streams
 
+Import `RandomManager` from `@simpludify/random` to use it independently. Check `RandomError.code` for invalid seeds, invalid stream names or use after disposal.
+
 ```ts verify
 import { Engine, RandomManager } from "@simpludify/core";
 const engine = new Engine(); // automatic seed

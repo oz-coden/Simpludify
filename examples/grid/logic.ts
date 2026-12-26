@@ -1,4 +1,20 @@
-import { EngineError, Grid } from "@simpludify/core";
+import { Grid } from "@simpludify/grid";
+
+export class PlacementError extends Error {
+  readonly code = "PLACEMENT_INVALID";
+  constructor(
+    readonly details: {
+      id: string;
+      x: number;
+      y: number;
+      width: number;
+      height: number;
+    },
+  ) {
+    super("Building footprint is unavailable");
+    this.name = "PlacementError";
+  }
+}
 
 /** Data-only building-placement example; no Actor, renderer, world units or ownership. */
 export class PlacementBoard {
@@ -32,17 +48,7 @@ export class PlacementBoard {
   }
   place(id: string, x: number, y: number, width: number, height: number): void {
     if (!id.trim() || !this.canPlace(x, y, width, height))
-      throw new EngineError(
-        "PLACEMENT_INVALID",
-        "Building footprint is unavailable",
-        {
-          id,
-          x,
-          y,
-          width,
-          height,
-        },
-      );
+      throw new PlacementError({ id, x, y, width, height });
     this.cells.forEachRect(x, y, width, height, (cell) => {
       cell.building = id;
     });

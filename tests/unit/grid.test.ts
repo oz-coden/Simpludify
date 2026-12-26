@@ -1,6 +1,6 @@
 import { Grid, GridError } from "@simpludify/grid";
 import { describe, expect, it } from "vitest";
-import { PlacementBoard } from "../../examples/grid/logic";
+import { PlacementBoard, PlacementError } from "../../examples/grid/logic";
 
 function failure(run: () => unknown, code: string) {
   try {
@@ -345,6 +345,12 @@ describe("live traversal and rectangles", () => {
   );
 });
 
+function placementFailure(place: () => void, code: string) {
+  expect(place).toThrowError(
+    expect.objectContaining({ name: PlacementError.name, code }),
+  );
+}
+
 describe("data-only building placement example", () => {
   it("places/removes footprints while preserving blocked terrain and independent cells", () => {
     const board = new PlacementBoard(8, 6);
@@ -355,7 +361,10 @@ describe("data-only building placement example", () => {
     expect(board.cells.get(3, 3).building).toBe("house");
     expect(board.cells.get(4, 3).building).toBeUndefined();
     expect(board.canPlace(3, 2, 2, 2)).toBe(false);
-    failure(() => board.place("shop", 3, 2, 2, 2), "PLACEMENT_INVALID");
+    placementFailure(
+      () => board.place("shop", 3, 2, 2, 2),
+      "PLACEMENT_INVALID",
+    );
     board.remove("house");
     expect(board.canPlace(2, 1, 2, 3)).toBe(true);
     expect(board.cells.get(0, 0).blocked).toBe(true);
@@ -365,8 +374,11 @@ describe("data-only building placement example", () => {
     expect(board.canPlace(-1, 0, 2, 1)).toBe(false);
     expect(board.canPlace(2, 1, 2, 2)).toBe(false);
     expect(board.canPlace(0, 0, 0, 1)).toBe(false);
-    failure(() => board.place("", 0, 0, 1, 1), "PLACEMENT_INVALID");
-    failure(() => board.place("house", 2, 1, 2, 2), "PLACEMENT_INVALID");
+    placementFailure(() => board.place("", 0, 0, 1, 1), "PLACEMENT_INVALID");
+    placementFailure(
+      () => board.place("house", 2, 1, 2, 2),
+      "PLACEMENT_INVALID",
+    );
     board.cells.forEach((cell) => {
       expect(cell.building).toBeUndefined();
     });

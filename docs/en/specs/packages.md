@@ -5,7 +5,7 @@
 ## Choose an entry
 
 - Use `@simpludify/web` to import Game, Character and UI together for a browser game.
-- Use `@simpludify/core` to get the full portable SDK. This entry only re-exports APIs.
+- Use `@simpludify/core` to get the full portable SDK. This entry re-exports portable APIs and exposes its own version.
 - For a smaller installation, select packages such as `@simpludify/runtime` and `@simpludify/motion`. Neither requires Canvas UI, Web or PixiJS. Declare every package you import directly.
 
 ## Try selected packages

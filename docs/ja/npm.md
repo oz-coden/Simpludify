@@ -168,7 +168,7 @@ npm run test:starter -- --packed
 
 - ESMとTypeScript型定義を配布します。`dist`内部パスへの直接importやCJSの`require()`はサポートしません。
 - JavaScript source mapには元ソースを埋め込んでいます。型定義mapは配布しません。
-- CoreとWebのバージョンは揃えてください。WebがCoreを再exportするため、通常はWebからまとめてimportできます。
+- Coreも直接使う場合はWebが指定するCoreの版を選んでください。WebがCoreを再exportするため、通常はWebからまとめてimportできます。
 - Coreの公開型はDOM/Node ambient型なしでも検証します。WebはブラウザのDOM型と実行環境が必要です。
 - 対応範囲の詳細は[制約](limitations.md)、[API](api.md)、[Core/Host境界](host-boundary.md)を参照してください。
 

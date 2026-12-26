@@ -41,4 +41,7 @@ await installCandidateProject(project);
 await runConsumerNpm(project, ["run", "check"]);
 await runConsumerNpm(project, ["test"]);
 await runConsumerNpm(project, ["run", "build"]);
-writeFileSync(join(project, "candidate-version.txt"), `${packageVersions.core}\n`);
+writeFileSync(
+  join(project, "candidate-version.txt"),
+  `${packageVersions.core}\n`,
+);
