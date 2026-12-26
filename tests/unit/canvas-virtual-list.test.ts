@@ -41,13 +41,14 @@ it("bounds creation, geometry, hit testing and disposal across a million rows", 
   expect(made).toEqual([0, 1, 2, 3, 4, 5]);
   expect(list.maxScrollY).toBe(19999900);
   const retained = list.getRow(2);
-  list.scrollTo(0, 40);
+  expect(() => list.scrollToRow(list.count)).toThrow();
+  list.scrollToRow(2);
   flush();
   expect(list.getRow(2)).toBe(retained);
   expect(freed).toEqual([0]);
   expect(ui.hitTest(10, 2)).toBe(retained);
   const before = ui.diagnostics;
-  list.scrollTo(0, list.maxScrollY);
+  list.scrollToRow(list.count - 1);
   flush();
   expect(retained?.disposed).toBe(true);
   expect(ui.diagnostics.nodes).toBe(7);

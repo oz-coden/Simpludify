@@ -401,3 +401,27 @@ it("isolates an intrinsic edit within a flexed fixed panel, with moving ancestor
   expect(ui.hitTest(10, 17)).toBe(control);
   scene.dispose();
 });
+
+it("fits groups as items are placed and preserves bounds on a host-only clip change", () => {
+  const scene = new Scene("fixed viewport");
+  const group = buttons(5000);
+  const ui = new CanvasUI(
+    scene,
+    CanvasRow(group, { width: 400, height: 200, wrap: true }),
+  );
+  ui.layout(400, 200, measure);
+  const first = ui.diagnostics;
+  expect(first.indexVisits).toBeLessThan(6000);
+  expect(ui.hitTest(55, 5)).toBe(group[1]);
+  expect(ui.diagnostics.indexVisits).toBe(first.indexVisits);
+  ui.layout(35, 150, measure);
+  expect(ui.hitTest(55, 5)).toBeUndefined();
+  expect(ui.diagnostics.layoutVisits).toBe(first.layoutVisits);
+  expect(ui.diagnostics.indexVisits).toBe(first.indexVisits);
+  ui.root.setStyle({ maxWidth: "50%" });
+  ui.layout(400, 200, measure);
+  expect(ui.root.bounds.width).toBe(200);
+  ui.layout(100, 200, measure);
+  expect(ui.root.bounds.width).toBe(50);
+  scene.dispose();
+});

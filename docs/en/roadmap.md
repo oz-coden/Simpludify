@@ -32,7 +32,7 @@ Priority labels reflect importance, not necessarily development order. Work in t
 | Deferred          | **Input configuration UI and complex bindings** | Eventually offer reusable rebind screens, key chords, sequences and advanced capture                                                                         | Defer until existing binding/capture semantics, conflict policy, and UI interaction are mature; avoid premature parallel abstractions |
 | High / staged     | **Desktop packaging (Electron / Tauri)**        | Package an existing Web game as a desktop app, then progress incrementally toward supported distribution                                                     | Sandbox, CSP, permissions, input/IME, shutdown, binary size, memory and startup time                                                  |
 | Deferred          | **Native mobile packaging**                     | Investigate Android/iOS packaging and device acceptance separately from desktop                                                                              | Touch, IME, app lifecycle, signing and store requirements                                                                             |
-| Evaluate later    | **Virtualized UI lists**                        | Add virtualization only if large-list workloads justify it                                                                                                   | Focus, scroll state, stable identity and accessibility contracts                                                                      |
+| Evaluate later    | **Variable-height virtualization**              | Evaluate variable heights beyond the existing fixed-height CanvasVirtualList                                                                                 | Focus, scroll state, stable identity and accessibility contracts                                                                      |
 
 ### Near-term execution sequence (proposed)
 
@@ -97,7 +97,7 @@ The [registry acceptance workflow](npm-publishing.md) verifies the exact publish
 - **Visual GUI editor:** not an active roadmap item. Reconsider only after substantial future major/minor evolution and demonstrated demand (potentially ten or more such releases away); this is not a scheduled version promise. Code-first authoring remains the default.
 - **Built-in 3D:** not planned. The engine remains 2D-focused; independent community modules may experiment with 3D without making it a core commitment.
 - **Advanced key configuration:** key chords, sequences, standard rebind UI and richer capture are intentionally postponed while binding semantics mature. Existing v0.1.6 physical bindings, single-input capture and JSON configuration remain supported.
-- **Virtualization:** keep as a performance-driven design candidate, not an automatic UI dependency.
+- Variable-height virtualization remains open. Fixed-height lists are available through `CanvasVirtualList`.
 - **Full CSS/DOM parity, mandatory generic ECS rewrite, custom GPU renderer, cross-language SDK, and universal multiplayer stack:** not required for the current product direction.
 
 ### Milestone selection and acceptance
@@ -182,7 +182,7 @@ Implemented: Scene-owned Web Canvas nodes, Pixi screen presentation, dirty Flex 
 
 ## Scene API and UI follow-up notes
 
-The retained-Scene and overlay requirements above supersede the earlier generic deferral of suspend/resume. A clearer `changeScene` name and directly constructed dynamic Scenes remain possible API refinements, subject to compatibility and lifecycle review. UI virtualization remains conditional on demonstrated workload needs; current layout and hit testing still visit visible model nodes.
+The retained-Scene and overlay requirements above supersede the earlier generic deferral of suspend/resume. A clearer `changeScene` name and directly constructed dynamic Scenes remain possible API refinements, subject to compatibility and lifecycle review. Fixed-height [virtual lists](./specs/canvas-ui.md#virtual-lists) bound row creation and leave ownership of persistent values to the application.
 
 - Standard Canvas Checkbox and horizontal Slider provide typed values/events, read-only state and shared pointer/keyboard/focus/lifetime behavior; Canvas trail Settings lab uses Core-only definitions. [Control contracts](./specs/canvas-controls.md).
 - Canvas Select/TextInput/NumberInput provide typed selection, accepted values versus text drafts, generation-checked native Host editing, finite numeric validation and shared focus/lifetime. [Native editing contracts](./specs/text-input-design.md) distinguish automated browser/synthetic composition tests from unverified real OS Japanese IME and physical mobile keyboards.

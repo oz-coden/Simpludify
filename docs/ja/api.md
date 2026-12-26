@@ -57,6 +57,8 @@ await game.run();
 
 `Game.bindViewport(ui, node): () => void`（v0.1.2以降公開）は、マウントされたGame所有のCanvas UIの専用レイアウト領域をワールドViewportに連動させます。解決済みbounds × UI scaleをCSSピクセルで適用し、描画とポインター変換の前に反映します。これはDPRや論理解像度から独立しています。既存のaspect/camera投影はそのまま機能します。UIごとに1つの連動が許可され、再割り当ては安全で、返された解除関数は冪等です。UIまたは領域ノードの破棄により連動は解除されます。準備中のUIは現在のSceneに影響を与えません。`setViewport`による手動フォールバックも維持され、連動解除時に復元されます。非表示・無効・サイズ0の領域はワールドの描画と入力を完全にクリップし、その空領域での変換はワールド上の意味を持ちません。スクロールしない専用スロットを使用してください。これは任意の入れ子マスクではありません。[SDK統合ラボ](../../examples/sdk-integration/README.md)を参照してください。
 
+`game.dispose()` は画面を取り外し、入力とフレーム要求を停止して、所有するPixi資源を同期的に解放します。WebGL2ではコンテキストの解放要求だけが後から実行される場合があります。`await game.disposeAsync()` は同じ冪等な終了処理を開始し、描画アダプターが提供する任意の `whenReleased()` も待ちます。標準描画では遅れて完了した初期化と解放要求までが対象です。GPUメモリの物理的な回収完了を保証するものではありません。WebGL2は待ち時間0のフェンス確認をイベントループに制御を返しながら繰り返します。フェンスが使えない場合、確認失敗時、10秒の確認期限を過ぎた場合はその時点で解放を要求します。ブラウザのタイマー制限やドライバーによって完了が遅れることがあります。WebGL1とCanvas2DはPixi本来の終了処理を使います。
+
 `Game.whenReady`は観測された現在のプレゼンテーションを同期し、最新の要求に追従して、準備完了した状態を描画してからresolveします。破棄または差し替えられた要求はブロックを停止します。現在の失敗は、無関係な未完了ロードがあっても速やかにrejectします。過去の表示は実行時エラーでも維持されます。プレゼンテーションの破棄は`GAME_DISPOSED`でrejectします。これは独立した画面遷移や将来の代入を待つものではありません。[動的描画と画像待機](./specs/rendering.md)を参照してください。 Sceneを保持する場合も、表示を取り外すと待機中の `whenReady()` は `GAME_DISPOSED` で終了します。セットアップや描画準備中に候補のSceneを破棄すると、その遷移は `SCENE_DISPOSED` で失敗し、次の要求を処理できます。
 
 `fixedStep?: { step?, maxSteps?, maxFrameDelta? }`を指定すると、Webで有界の固定ステップ蓄積を選択できます。省略時は可変RAFが既定です。`Game.playReplay(data, { scene, controllers, expectedMetadata? })`は、最初のScene factory内において、新しいEngineの最初のstepの前に再生を設定します。`stopReplay()`でこれを解除します。[Replayの契約と例](./specs/replay.md)を参照してください。
@@ -288,6 +290,8 @@ Gameは単一のBrowserInputを自動的に所有し、フォーカスされた�
 
 ## Canvas UIとPointer
 
+`CanvasVirtualList({ count, rowHeight, createRow, overscan?, nextFocusableRow? }, style?)` は固定行高の縦リストを作ります。行の寿命、Tab移動、`getRow`、`scrollToRow`、`refresh` は[仮想リスト](./specs/canvas-ui.md#仮想リスト)を参照してください。
+
 Webの`context.actions(definitions, bindings?)`は、factoryのSceneとGame入力を使用してActionControllerを作成します。`game.actions`は現在のSceneを使用します。Coreの明示的な構築も変更ありません。`context.canvasUI(root, { scale? })`はステージされた単一のCanvasツリーを所有し、`game.canvasUI`はrunの前に既定のSceneを設定します。CoreのCanvasPanel / Row / Column / Scroll / Label / Button / HoldButton（Webによって再export）は、検証済みのスタイル変更、テキスト変更、可視性、有効化、ノードイベント、およびScene連動のクリーンアップを公開します。有界なFlexサブセットがダーティな幾何形状／コンテンツでのみ実行されます。UI単位はホストCSSピクセル / UI scaleであり、CameraやDPRから独立しています。
 
 `context.pointer.events`（または現在の`game.pointer.events`）は、ワールド専用のPointerDown / Move / Up / Cancel / Clickを受信します。ノードは自身のイベントバスを通じて型付けされたPointerイベントを受信します。Downによって解放までのルーティングが固定されます。元の祖先スクローラーは、以前のターゲットをキャンセルした後にUIドラッグを要求できます。ワールドジェスチャーは固定されたままです。キャプチャは自動です。ネイティブの透明なボタンミラーが描画フォーカス付きでTab/Enter/Spaceを提供します。これらはポインターのヒットテストを実行しません。DOM UIも維持されます。[完全な契約・例・制約](./specs/canvas-ui.md)を参照してください。
@@ -302,7 +306,7 @@ Webの`context.actions(definitions, bindings?)`は、factoryのSceneとGame入�
 
 `RendererPort`はinit()、prepare(scene)、resize(cssWidth, cssHeight, dpr)、dispose()を公開します。`PreparedScene`はrender(view)、任意のready()、dispose()を公開します。描画は生きた状態を読み取ります。カスタムアダプターはキャンセル、構造変更、および冪等なクリーンアップを処理しなければなりません。PixiRendererはRenderer内で解決されたURLによって画像を共有します。Visualは独立した外観と保留中／コミット済みのリースを保持します。最後の解放によってロードの中断または共有Texture/TextureSourceの破棄が行われます。診断機能は要求に応じてpresentations、visuals、textures、imageReferences、imageEntries、pendingImagesを返します。pendingImagesは待機中のVisualではなく、一意の基底ロード数をカウントします。[画像共有・URL同一性・準備完了](./specs/rendering.md)を参照してください。
 
-`WebRendererPort` はCoreの描画契約に3つの任意メソッドを追加します。Canvas UIには `prepareCanvasUI(ui, routing)`、仮想入力の表示には `prepareVirtualInput(input)` を実装します。戻り値の表示オブジェクトは取り外し時に破棄します。Canvasのレイアウト単位はホスト内のCSSピクセルです。`setWorldMask(scene, regions?)` は検証済みの領域のコピーを受け取り、保持中のSceneの設定を再表示時にも使います。要求した機能を描画側が実装していない場合は `RENDERER_CAPABILITY` が発生します。
+`WebRendererPort` はCoreの描画契約に任意の表示機能と、終了処理の完了を待つ `whenReleased()` を追加します。Canvas UIには `prepareCanvasUI(ui, routing)`、仮想入力の表示には `prepareVirtualInput(input)` を実装します。戻り値の表示オブジェクトは取り外し時に破棄します。Canvasのレイアウト単位はホスト内のCSSピクセルです。`setWorldMask(scene, regions?)` は検証済みの領域のコピーを受け取り、保持中のSceneの設定を再表示時にも使います。要求した機能を描画側が実装していない場合は `RENDERER_CAPABILITY` が発生します。
 
 `EngineError`はcode/message/detailsおよびtoJSONを保持します。所有権／状態の診断には、ACTOR_OWNERSHIP、DUPLICATE_ACTOR、COMPONENT_OWNERSHIP、COMPONENT_MISSING、COMPONENT_DUPLICATE、COMPONENT_CYCLE、COMPONENT_REQUIRED、COMPONENT_PHASE、SCENE_STATE、SCENE_OWNERSHIP、TRANSITION_REENTRANT、STEP_REENTRANT、EVENT_REENTRANTが含まれます。破棄されたスコープは新しいリソースの取得を拒否します。ユーザーエラーは通常のError/AggregateErrorのままです。
 

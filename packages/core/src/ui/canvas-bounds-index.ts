@@ -9,6 +9,26 @@ type Intersects = (
 ) => boolean;
 const fanout = 8;
 
+/** Pack leaves while the layout already has each ordered rectangle in hand. */
+export class CanvasBoundsLeaves {
+  readonly groups: Bounds[] = [];
+  add(index: number, rect: UIBounds | undefined): void {
+    const slot = Math.floor(index / fanout);
+    this.groups[slot] ??= {
+      left: Infinity,
+      top: Infinity,
+      right: -Infinity,
+      bottom: -Infinity,
+    };
+    const b = this.groups[slot];
+    if (!rect) return;
+    b.left = Math.min(b.left, rect.x);
+    b.top = Math.min(b.top, rect.y);
+    b.right = Math.max(b.right, rect.x + rect.width);
+    b.bottom = Math.max(b.bottom, rect.y + rect.height);
+  }
+}
+
 /** @internal Packed, ordered UI rectangles. Refit [start,end) after motion.
  * Build a new index whenever membership or order changes. Rectangles are half-open.
  */
@@ -19,8 +39,12 @@ export class CanvasBoundsIndex {
   constructor(
     private readonly count: number,
     private readonly at: (index: number) => UIBounds | undefined,
+    leaves?: CanvasBoundsLeaves,
   ) {
-    this.refit(0, count);
+    if (leaves && count > fanout) {
+      this.levels.push(leaves.groups);
+      this.fit(0, leaves.groups.length, 1, leaves.groups.length);
+    } else this.refit(0, count);
   }
 
   /** Batch flag changes until a point query actually needs them. Cap repeated
@@ -41,8 +65,10 @@ export class CanvasBoundsIndex {
     )
       throw new RangeError("Invalid UI bounds range");
     if (start === end) return;
-    let count = this.count;
-    for (let level = 0; count > fanout; level++) {
+    this.fit(start, end, 0, this.count);
+  }
+  private fit(start: number, end: number, level: number, count: number): void {
+    for (; count > fanout; level++) {
       const groups = this.levels[level] ?? [];
       this.levels[level] = groups;
       const previous = this.levels[level - 1];

@@ -161,7 +161,7 @@ try {
       },
     },
     scope:
-      "20 recorded samples, 10 pointer warmups. UI synchronization timing excludes app.render. Draw submission is synchronous CPU/driver time, not GPU completion or FPS. Synthetic DOM pointer sequences test adapter overhead, not physical input latency. Functional mouse/CDP touch/keyboard validation is a separate suite. Mount includes initial presentation/render. No concurrent local tests/builds.",
+      "20 recorded samples, 10 pointer warmups. disposeMs ends with owner cleanup. releaseMs includes deferred context loss. UI synchronization timing excludes app.render. Draw submission is synchronous CPU/driver time, not GPU completion or FPS. Synthetic DOM pointer sequences test adapter overhead, not physical input latency. Functional mouse/CDP touch/keyboard validation is a separate suite. Mount includes initial presentation/render. No concurrent local tests/builds.",
     workloads,
     cycles,
   };

@@ -44,8 +44,8 @@ function checkStyle(style: CanvasStyle): void {
 export class CanvasVirtualListNode extends CanvasNode {
   readonly rowHeight: number;
   readonly overscan: number;
-  private readonly createRow: VirtualListOptions["createRow"];
-  private readonly findRow: VirtualListOptions["nextFocusableRow"];
+  private createRow: VirtualListOptions["createRow"] | undefined;
+  private findRow: VirtualListOptions["nextFocusableRow"];
   private length: number;
   private rows = new Map<number, CanvasNode>();
   private first = 0;
@@ -83,7 +83,11 @@ export class CanvasVirtualListNode extends CanvasNode {
       );
     this.createRow = options.createRow;
     this.findRow = options.nextFocusableRow;
-    this.onDispose(() => this.rows.clear());
+    this.onDispose(() => {
+      this.rows.clear();
+      this.createRow = undefined;
+      this.findRow = undefined;
+    });
   }
   get count(): number {
     return this.length;
@@ -134,6 +138,13 @@ export class CanvasVirtualListNode extends CanvasNode {
     checkStyle(style);
     super.setStyle(style);
   }
+  /** Align a logical row with the top of the last laid out viewport. */
+  scrollToRow(index: number): boolean {
+    this.assertMutable();
+    if (!Number.isSafeInteger(index) || index < 0 || index >= this.count)
+      throw new EngineError("INVALID_UI", "Virtual row index is out of range");
+    return this.scrollTo(0, index * (this.rowHeight + this.style.gap));
+  }
   private window(height: number) {
     const stride = this.rowHeight + this.style.gap;
     const y = this.scrollY - this.style.padding;
@@ -148,6 +159,8 @@ export class CanvasVirtualListNode extends CanvasNode {
     return { first, end };
   }
   override setScrollPosition(x: number, y: number): boolean {
+    if (this.disposed) return false;
+    this.assertMutable();
     if (!super.setScrollPosition(x, y)) return false;
     const { first, end } = this.window(this.layoutBounds.height);
     if (first !== this.first || end !== this.end || this.extra !== undefined) {
@@ -190,6 +203,9 @@ export class CanvasVirtualListNode extends CanvasNode {
     place: (node: CanvasNode, y: number) => void,
   ): void {
     this.assertMutable();
+    const create = this.createRow;
+    if (!create)
+      throw new EngineError("OWNER_DISPOSED", "Virtual list is disposed");
     const { gap, padding } = this.style;
     const stride = this.rowHeight + gap;
     const extent = this.length
@@ -212,7 +228,7 @@ export class CanvasVirtualListNode extends CanvasNode {
     const include = (i: number) => {
       let row = this.getRow(i);
       if (!row) {
-        row = this.createRow(i);
+        row = create(i);
         if (
           !(row instanceof CanvasNode) ||
           row.parent ||

@@ -1,4 +1,4 @@
-import { CanvasBoundsIndex } from "./canvas-bounds-index";
+import { CanvasBoundsIndex, CanvasBoundsLeaves } from "./canvas-bounds-index";
 import { containsUI, intersectUI } from "./canvas-layout";
 import type { CanvasNode, UIBounds } from "./canvas-node";
 import { CanvasVirtualListNode } from "./canvas-virtual-list";
@@ -33,7 +33,11 @@ type Hit = { node: CanvasNode; bar?: CanvasScrollbar };
 export class CanvasIndex {
   private readonly items: Item[] = [];
   private list: CanvasVirtualListNode | undefined;
-  windowed = false;
+  private readonly windows = new Set<CanvasNode>();
+  private leaves: CanvasBoundsLeaves | undefined = new CanvasBoundsLeaves();
+  containsWindow(node: CanvasNode): boolean {
+    return this.windows.has(node);
+  }
   private readonly ranges = new Map<CanvasNode, Range>();
   private readonly focus: CanvasNode[] = [];
   private bounds!: CanvasBoundsIndex;
@@ -50,7 +54,6 @@ export class CanvasIndex {
   /** Collect paint order as Flex emits rectangles. No second tree traversal. */
   enter(node: CanvasNode): void {
     if (!node.visible || node.disposed) return;
-    this.counters.indexVisits++;
     const start = this.items.length;
     const window = node instanceof CanvasVirtualListNode;
     const focus =
@@ -58,25 +61,40 @@ export class CanvasIndex {
         ? this.focus.push(node) - 1
         : -1;
     if (window) {
-      this.windowed = true;
+      for (
+        let p: CanvasNode | undefined = node;
+        p && !this.windows.has(p);
+        p = p.parent
+      )
+        this.windows.add(p);
       this.list ??= node;
     }
-    this.items.push({ node, bars: false, active: active(node, false) });
+    this.append(node, false);
     this.ranges.set(node, { start, end: start + 1, focus });
+  }
+  private append(node: CanvasNode, bars: boolean): void {
+    const eligible = active(node, bars);
+    this.counters.indexVisits++;
+    this.leaves?.add(this.items.length, eligible ? node.bounds : undefined);
+    this.items.push({ node, bars, active: eligible });
   }
   leave(node: CanvasNode): void {
     if (this.list === node) this.list = undefined;
     const range = this.ranges.get(node);
     if (!range) return;
-    if (node.style.scroll)
-      this.items.push({ node, bars: true, active: active(node, true) });
+    if (node.style.scroll) this.append(node, true);
     range.end = this.items.length;
   }
-  finish(): void {
-    this.bounds = new CanvasBoundsIndex(this.items.length, (i) => {
-      const item = this.items[i];
-      return item?.active ? item.node.bounds : undefined;
-    });
+  finish(projected = false): void {
+    this.bounds = new CanvasBoundsIndex(
+      this.items.length,
+      (i) => {
+        const item = this.items[i];
+        return item?.active ? item.node.bounds : undefined;
+      },
+      projected ? undefined : this.leaves,
+    );
+    this.leaves = undefined;
     this.counters.indexBuilds++;
     this.counters.indexVisits += this.bounds.fitVisits;
   }

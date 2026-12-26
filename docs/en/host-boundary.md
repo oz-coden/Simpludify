@@ -65,7 +65,7 @@ Web accepts a structural `WebRendererPort`. Implement only the features the appl
 
 ## Remaining scope
 
-Dedicated select/number/text input components, IME bridges, virtualized lists, automatic font readiness and viewport-to-panel binding remain future work. Touch/mouse dragging, inertia and overlay scrollbars now use the existing Core/Host boundary; see [scroll contracts](./specs/scrolling.md). Basic selection and numeric stepping can be composed from buttons/labels; these are not native form controls. Scroll range uses laid-out immediate child boxes; keep deeper overflow in a content panel with a suitable intrinsic/explicit size. Scroll changes project cached layout; structural/size changes still reflow the dirty root. There is no virtualization performance guarantee.
+Web supplies the [native editing bridge](./specs/text-input-design.md) and viewport binding. Applications still load fonts before layout. Ordinary scroll panels compute overflow from immediate child boxes. Use a sized content panel for deeper overflow. Core owns [virtual list](./specs/canvas-ui.md#virtual-lists) windows and input order. Web owns only the mounted mirrors and visible paint entries.
 
 Hosts supporting scrolling must provide PointerInfo.time in monotonic seconds, retain capture through target-to-scroller transfer, call CanvasUI.advance with presentation elapsed time and stop/release on pause/blur/hidden/disposal. Core computes bars and input semantics; draw overlays using the post-subtree walk callback with the same clips. Web keeps its existing canvas touch-action policy. [Scrolling](./specs/scrolling.md) defines the precise contracts.
 

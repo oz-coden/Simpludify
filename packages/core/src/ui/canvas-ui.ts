@@ -313,10 +313,10 @@ export class CanvasUI implements LifetimeOwner {
       if (change.kind === "geometry") this.index?.refresh(change.node);
       else this.index = undefined;
       const boundary =
-        !this.dirty && !this.index?.windowed && change.kind === "geometry"
+        !this.dirty && change.kind === "geometry"
           ? allocationBoundary(change.node)
           : undefined;
-      if (boundary) {
+      if (boundary && !this.index?.containsWindow(boundary)) {
         this.regions.add(boundary);
         change = { kind: "paint", node: boundary };
       } else {
@@ -348,11 +348,30 @@ export class CanvasUI implements LifetimeOwner {
   /** @internal Rendering supplies exact text metrics; unchanged frames do no layout. */
   layout(width: number, height: number, measure: MeasureText): boolean {
     if (this.disposed) return false;
+    if (
+      width < 0 ||
+      height < 0 ||
+      !Number.isFinite(width / this.factor) ||
+      !Number.isFinite(height / this.factor)
+    )
+      throw new EngineError("INVALID_UI", "UI layout overflow");
     this.measure = measure;
-    const full = this.dirty || this.width !== width || this.height !== height;
-    if (!full && !this.regions.size && !this.projectionRoots.size) return false;
+    const resized = this.width !== width || this.height !== height;
+    const style = this.root.style;
+    const full =
+      this.dirty ||
+      (this.width !== width &&
+        (typeof style.width !== "number" ||
+          typeof style.minWidth === "string" ||
+          typeof style.maxWidth === "string")) ||
+      (this.height !== height &&
+        (typeof style.height !== "number" ||
+          typeof style.minHeight === "string" ||
+          typeof style.maxHeight === "string"));
+    if (!full && !resized && !this.regions.size && !this.projectionRoots.size)
+      return false;
     if (full) {
-      if (this.index?.windowed) this.index = undefined;
+      if (this.index?.containsWindow(this.root)) this.index = undefined;
       const index = this.index ?? new CanvasIndex(this.work);
       const visits = layoutCanvas(
         this.root,
@@ -365,11 +384,9 @@ export class CanvasUI implements LifetimeOwner {
       );
       for (const node of visits.projectionRoots) this.projectScroll(node, 0, 0);
       if (!this.index) {
-        index.finish();
+        index.finish(visits.projectionRoots.length > 0);
         this.index = index;
       } else index.refit(this.root);
-      this.width = width;
-      this.height = height;
       this.nodes = visits.nodes;
       this.recordLayout(visits);
       this.dirty = false;
@@ -401,10 +418,12 @@ export class CanvasUI implements LifetimeOwner {
         this.index?.refit(node);
       }
     }
+    this.width = width;
+    this.height = height;
     this.regions.clear();
     this.projectionRoots.clear();
     this.projections++;
-    if (full) this.invalidate({ kind: "frame" });
+    if (full || resized) this.invalidate({ kind: "frame" });
     return true;
   }
   private recordLayout(visits: ReturnType<typeof layoutCanvas>): void {
