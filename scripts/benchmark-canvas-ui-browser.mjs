@@ -120,6 +120,11 @@ try {
       assert.equal(released.pixi.textSlots, 0);
       assert.equal(released.pixi.textureSlots, 0);
       assert.equal(released.pixi.graphics, baseline.graphics);
+      assert.equal(released.pixi.graphicsSlots, baseline.graphicsSlots);
+      assert.equal(
+        released.pixi.graphicsObjectSlots,
+        baseline.graphicsObjectSlots,
+      );
       if ((i + 1) % 5 === 0) {
         await client.send("HeapProfiler.collectGarbage");
         heap.push({

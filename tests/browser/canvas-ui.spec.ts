@@ -861,6 +861,9 @@ for (const fallback of [false, true])
       expect(r.empty.graphics).toBeLessThanOrEqual(2);
       // WebGL also owns the current world clip; Canvas2D has just the Return background.
       expect(r.empty.graphicsObjects).toBeLessThanOrEqual(2);
+      // A destroyed world clip must leave no empty registry entries behind.
+      expect(r.empty.graphicsObjectSlots).toBe(r.empty.graphicsObjects);
+      expect(r.empty.graphicsSlots).toBe(r.empty.graphics);
       expect(r.counts.nodes).toBe(0);
       expect(r.counts.presentations).toBe(0);
     });

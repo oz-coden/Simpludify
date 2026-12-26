@@ -66,14 +66,20 @@ export class PixiRenderer implements WebRendererPort {
     }
     return { presentations: this.virtualPresentations.size, controls, visible };
   }
+  private destroyGraphics(graphics: Graphics): void {
+    const context = graphics.context.uid;
+    try {
+      graphics.destroy({ context: true });
+    } finally {
+      releaseUIGraphics(this.app.renderer, graphics, context);
+    }
+  }
   prepareVirtualInput(input: VirtualInput): VirtualInputPresentation {
     if (!this.ready || this.dead)
       throw new EngineError("RENDERER_NOT_READY", "Renderer is not available");
-    const visual = new VirtualInputVisual(input, (graphics) => {
-      const context = graphics.context.uid;
-      graphics.destroy({ context: true });
-      releaseUIGraphics(this.app.renderer, graphics, context);
-    });
+    const visual = new VirtualInputVisual(input, (graphics) =>
+      this.destroyGraphics(graphics),
+    );
     this.virtualPresentations.add(visual);
     const off = input.onDispose(() => {
       this.virtualPresentations.delete(visual);
@@ -318,9 +324,7 @@ export class PixiRenderer implements WebRendererPort {
     const clearWorldMask = () => {
       if (!worldMask) return;
       world.mask = null;
-      const context = worldMask.context.uid;
-      worldMask.destroy({ context: true });
-      releaseUIGraphics(this.app.renderer, worldMask, context);
+      this.destroyGraphics(worldMask);
       worldMask = undefined;
     };
     const syncWorldMask = () => {
@@ -622,6 +626,12 @@ export class PixiRenderer implements WebRendererPort {
             () => tilemaps.clear(),
             () => geometryTilemaps.clear(),
             clearWorldMask,
+            // The viewport clip belongs to this Scene. Drop its two Pixi
+            // registry slots while the private context ID is still available.
+            () => {
+              root.mask = null;
+              this.destroyGraphics(mask);
+            },
             () => root.destroy({ children: true, context: true }),
           ],
           "Presentation cleanup failed",

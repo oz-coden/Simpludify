@@ -19,6 +19,14 @@ const server = await createServer({
   server: { middlewareMode: true },
 });
 const measure = (node) => ({ width: node.text.length * 8, height: 20 });
+const summarize = (elapsed) => {
+  elapsed.sort((a, b) => a - b);
+  const n = elapsed.length;
+  return {
+    p50: (elapsed[Math.floor((n - 1) / 2)] + elapsed[Math.floor(n / 2)]) / 2,
+    p95: elapsed[Math.ceil(0.95 * n) - 1],
+  };
+};
 const times = (run, samples = 100) => {
   const elapsed = [];
   for (let i = 0; i < samples + 10; i++) {
@@ -26,11 +34,7 @@ const times = (run, samples = 100) => {
     run(i);
     if (i >= 10) elapsed.push(performance.now() - start);
   }
-  elapsed.sort((a, b) => a - b);
-  return {
-    p50: (elapsed[samples / 2] + elapsed[samples / 2 - 1]) / 2,
-    p95: elapsed[Math.ceil(0.95 * samples) - 1],
-  };
+  return summarize(elapsed);
 };
 try {
   const {
@@ -44,7 +48,7 @@ try {
   } = await server.ssrLoadModule("/packages/core/src/index.ts");
   const button = (i) =>
     CanvasButton(String(i), () => {}, { height: 20, padding: 0, shrink: 0 });
-  const run = (count, virtual) => {
+  const mount = (count, virtual) => {
     const scene = new Scene("rows");
     const start = performance.now();
     let created = 0;
@@ -65,6 +69,30 @@ try {
     const firstPickMs = performance.now() - before;
     const hitIndexVisits = ui.diagnostics.indexVisits - initial.indexVisits;
     assert.equal(list.maxScrollY, count * 20 - 100);
+    return {
+      scene,
+      list,
+      ui,
+      layout,
+      initial,
+      mountMs,
+      firstPickMs,
+      hitIndexVisits,
+      created: () => created,
+    };
+  };
+  const run = (count, virtual) => {
+    const {
+      scene,
+      list,
+      ui,
+      layout,
+      initial,
+      mountMs,
+      firstPickMs,
+      hitIndexVisits,
+      created,
+    } = mount(count, virtual);
     const jump = times((i) => {
       list.scrollTo(0, i % 2 ? 0 : list.maxScrollY);
       layout();
@@ -80,7 +108,7 @@ try {
       hitIndexVisits,
       initialNodes: initial.nodes,
       initialIndexVisits: initial.indexVisits,
-      created,
+      created: created(),
       jumpMs: jump,
       arrangedPerJump: diff("layoutVisits"),
       projectedPerJump: diff("projectionVisits"),
@@ -117,9 +145,41 @@ try {
   scene.dispose();
   const rows = [run(5000, false)];
   if (CanvasVirtualList) rows.push(run(5000, true), run(1_000_000, true));
+  // Local edits warm different paths in each revision. Repeat construction
+  // independently to compare time through the first hit on equally warm lists.
+  const fresh = [];
+  for (const { count, virtual } of rows) {
+    const construction = [],
+      firstPick = [],
+      combined = [];
+    for (let i = 0; i < 25; i++) {
+      globalThis.gc?.();
+      const { scene, mountMs, firstPickMs } = mount(count, virtual);
+      if (i >= 5) {
+        construction.push(mountMs);
+        firstPick.push(firstPickMs);
+        combined.push(mountMs + firstPickMs);
+      }
+      scene.dispose();
+    }
+    fresh.push({
+      count,
+      virtual,
+      mountMs: summarize(construction),
+      firstPickMs: summarize(firstPick),
+      throughFirstPickMs: summarize(combined),
+    });
+  }
   console.log(
     JSON.stringify(
-      { revision: git("rev-parse", "HEAD"), node: process.version, edit, rows },
+      {
+        revision: git("rev-parse", "HEAD"),
+        node: process.version,
+        edit,
+        rows,
+        fresh,
+        gc: !!globalThis.gc,
+      },
       null,
       2,
     ),
