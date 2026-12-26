@@ -19,3 +19,17 @@ Baseline [804856e](https://github.com/oz-coden/Simpludify/commit/804856e3d25f06d
 ## Bounds on the optimization
 
 Building the index costs linear time and storage. Dense overlapping bounds and long runs of inaccessible controls can still require linear work. Root reflow still resolves Flex globally. Offscreen children of a moving scroller retain projected coordinates and mirrors. A root scroller can therefore touch every descendant. Changed native occlusion, cache visibility or ordering can require a complete Web frame. These counters measure CPU traversal and do not describe GPU cost.
+
+## First pass
+
+The [Canvas implementation](https://github.com/oz-coden/Simpludify/commit/4713bd17068b3b87a7742b4929294a3f9b899040) passed [all 18 applicable CI jobs](https://github.com/oz-coden/Simpludify/actions/runs/51907283896). Both deployment jobs were skipped on this branch. CI covered 946 unit tests, 514 browser cases across desktop and narrow Chromium, 66 external game checks, packaged consumers on Linux and Windows, production smoke tests and site checks at both bases.
+
+Local Linux checks ran on Node 24.24.0, npm 11.21.3. `npm ci --no-audit --no-fund --fetch-retries=1 --fetch-timeout=20000`, `npm run check`, `npm test -- --maxWorkers=2` (946 tests across 74 files) and `npm run build -- --target web` passed. The local four-suite browser run is in progress. The 104-node fixture passed on desktop WebGL and Canvas2D with one box per edit or focus change, zero for a no-op scroll, and three for a three-node scrolling subtree. The button retained DOM identity and the measured background pixel changed.
+
+The initial 5,000-button model comparison reduced query visits per gesture from 40,008 to 264, with 10,717 separate one-time index visits. The browser workload used 312 query visits, 59 boxes delivered in 59 partial syncs and no complete sync during 30 gestures. The first gesture after repeated resizes cost 105.6 ms on SwiftShader WebGL and 81.7 ms on Canvas2D. WebGL resize p50 rose from 54.15 ms to 64.85 ms in that run. These single-run costs prompted a closer look at the browser geometry path.
+
+## Update roster and resize checkpoint
+
+- [Scene](../../packages/core/src/scene/scene.ts) used to call every updating Actor in four phases even if it had work in only one. [UpdateRoster](../../packages/core/src/scene/update-roster.ts) now maintains insertion order per phase and captures participating Actors once per step. [Actor](../../packages/core/src/scene/actor.ts) retains responsibility for local plans, immediate suppression and deferring additions. Only phase membership changes invalidate the roster. The structural revision still includes passive mutations for render and collision consumers. The lazy public Actor snapshot drops its reference immediately after a membership edit.
+- [CanvasFrame](../../packages/web/src/canvas-frame.ts) now keys unmasked entries by their effective rectangle. A resize that leaves visible pixels unchanged can skip display and DOM writes. Masked entries retain the full clip. [CanvasButtonMirror](../../packages/web/src/canvas-button.ts) skips unchanged geometry, disabled state and busy state.
+- TypeScript, Core-only type checking and module boundaries passed. An initial test class required an explicit `ComponentType` annotation. After correction, eight focused suites passed 105 cases, including mixed phases, capture during replacement, passive edits and viewport clipping. Complete local and hosted validation of this checkpoint and final measurements are pending.

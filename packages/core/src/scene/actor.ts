@@ -223,11 +223,16 @@ export class Actor {
             break;
         }
       }
+    const phasesChanged =
+      !!input !== !!this.inputPlan.length ||
+      !!update !== !!this.updatePlan.length ||
+      !!integrate !== !!this.integratePlan.length ||
+      !!late !== !!this.latePlan.length;
     this.inputPlan = input ?? emptyPlan;
     this.updatePlan = update ?? emptyPlan;
     this.integratePlan = integrate ?? emptyPlan;
     this.latePlan = late ?? emptyPlan;
-    this.owner?.touch();
+    this.owner?.touch(phasesChanged);
   }
   /** @internal */ attachTo(scene: Scene, id: string): void {
     this.assertAlive();
@@ -247,6 +252,19 @@ export class Actor {
       this.integratePlan.length > 0 ||
       this.latePlan.length > 0
     );
+  }
+  /** @internal Presence of work is independent of the current enabled state. */
+  hasUpdatesIn(phase: ComponentPhase): boolean {
+    switch (phase) {
+      case inputPhase:
+        return this.inputPlan.length > 0;
+      case updatePhase:
+        return this.updatePlan.length > 0;
+      case integratePhase:
+        return this.integratePlan.length > 0;
+      case latePhase:
+        return this.latePlan.length > 0;
+    }
   }
   /** @internal */ beginStep(): void {
     this.frameInput = this.inputPlan;

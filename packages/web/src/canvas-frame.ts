@@ -148,6 +148,10 @@ export function resolveCanvasFrame(
       const opacity =
         alpha * (enabled ? (node.control?.model.readOnly ? 0.7 : 1) : 0.45);
       const fontFamily = metrics.fontFamily(node);
+      // A viewport resize can leave the drawn and semantic rectangles intact.
+      // Only an explicit Pixi mask needs the entire ancestor clip.
+      const region = clipped ? clip : paint;
+      const available = node.available;
       const signature = JSON.stringify([
         node.paintRevision,
         fontFamily,
@@ -155,20 +159,18 @@ export function resolveCanvasFrame(
         b.y,
         b.width,
         b.height,
-        clip.x,
-        clip.y,
-        clip.width,
-        clip.height,
+        region.x,
+        region.y,
+        region.width,
+        region.height,
         clipped,
-        node.available,
+        available,
         enabled,
         scale,
         opacity,
       ]);
       const cover =
-        s.pointerEvents === "auto" && visible && node.available
-          ? paint
-          : undefined;
+        s.pointerEvents === "auto" && visible && available ? paint : undefined;
       if (cover) covers.push(cover);
       const old = patch?.previous.boxes.get(node);
       const nativeRevision = node.control?.native

@@ -167,3 +167,30 @@ it("reuses unchanged native cutouts and rebuilds after occlusion or editor repla
   expect(sync(native).partial).toBe(false);
   scene.dispose();
 });
+
+it("keeps unchanged fixed controls stable on resize but updates clipped pixels and eligibility", () => {
+  const scene = new Scene("resize");
+  const button = CanvasButton("fixed", () => {}, {
+    width: 150,
+    height: 60,
+    shrink: 0,
+    padding: 0,
+  });
+  const ui = new CanvasUI(scene, CanvasPanel([button]));
+  const sync = (width: number) => {
+    ui.layout(width, 400, metrics.measure);
+    return resolveCanvasFrame(ui, width, 400, metrics).boxes.get(button);
+  };
+  const before = sync(400);
+  const roomy = sync(320);
+  expect(roomy?.clip.width).toBe(320);
+  expect(roomy?.signature).toBe(before?.signature);
+  const clipped = sync(120);
+  expect(clipped?.signature).not.toBe(roomy?.signature);
+  expect(clipped?.cover?.width).toBe(120);
+  const hidden = sync(0);
+  expect(hidden?.visible).toBe(false);
+  expect(hidden?.signature).not.toBe(clipped?.signature);
+  expect(sync(300)?.signature).toBe(before?.signature);
+  scene.dispose();
+});

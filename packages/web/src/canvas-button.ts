@@ -12,6 +12,7 @@ import { registerGameButton } from "./ui-keyboard";
 export class CanvasButtonMirror {
   readonly element = document.createElement("button");
   private readonly abort = new AbortController();
+  private geometry = "";
   constructor(
     private readonly node: CanvasNode,
     private readonly ui: CanvasUI,
@@ -122,11 +123,12 @@ export class CanvasButtonMirror {
     // would blur to the page and clear unrelated held gameplay keys.
     if (node.busy && document.activeElement === button)
       this.host.focus({ preventScroll: true });
-    button.disabled =
+    const disabled =
       !node.available ||
       c.width <= 0 ||
       c.height <= 0 ||
       node.style.pointerEvents !== "auto";
+    if (button.disabled !== disabled) button.disabled = disabled;
     if (node.kind === "hold-button")
       button.setAttribute("aria-pressed", String(node.held));
     const model = node.control?.model;
@@ -143,8 +145,13 @@ export class CanvasButtonMirror {
         button.setAttribute("aria-valuenow", String(model.value));
       }
     }
-    button.setAttribute("aria-busy", String(node.busy));
-    button.style.cssText = `left:${c.x * s}px;top:${c.y * s}px;width:${c.width * s}px;height:${c.height * s}px;`;
+    if (button.getAttribute("aria-busy") !== String(node.busy))
+      button.setAttribute("aria-busy", String(node.busy));
+    const geometry = `left:${c.x * s}px;top:${c.y * s}px;width:${c.width * s}px;height:${c.height * s}px;`;
+    if (this.geometry !== geometry) {
+      button.style.cssText = geometry;
+      this.geometry = geometry;
+    }
     if (button.disabled && document.activeElement === button) button.blur();
   }
 

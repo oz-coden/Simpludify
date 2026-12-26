@@ -9,18 +9,14 @@ import { SimulationTimers } from "../foundation/timers";
 import { TweenScheduler } from "../foundation/tween";
 import type { InputSystem } from "../interaction/input";
 import type { Actor } from "./actor";
-import { ComponentPhase, type UpdateContext } from "./component";
+import type { UpdateContext } from "./component";
+import { UpdateRoster } from "./update-roster";
 
 /** Identity and input ownership only; Scene does not depend on the Engine implementation. */
 interface SceneEngineOwner {
   readonly input: InputSystem;
 }
 
-// Fixed identifiers are resolved once, outside per-Actor dispatch loops.
-const inputPhase = ComponentPhase.Input,
-  updatePhase = ComponentPhase.Update,
-  integratePhase = ComponentPhase.Integrate,
-  latePhase = ComponentPhase.LateUpdate;
 export const SceneState = {
   Preparing: "preparing",
   Ready: "ready",
@@ -36,12 +32,10 @@ export class Scene {
   private engineOwner: SceneEngineOwner | undefined;
   private inputScope: InputSystem | undefined;
   private readonly members = new Map<string, Actor>();
-  private roster: readonly Actor[] = [];
-  private rosterDirty = false;
+  private roster: readonly Actor[] | undefined;
   private nextId = 0;
-  private updateRevision = -1;
-  private updateActors: readonly Actor[] = [];
-  private frameActors: readonly Actor[] = [];
+  private updatesDirty = false;
+  private scheduled: UpdateRoster | undefined;
   private readonly postUpdates = new Set<(seconds: number) => void>();
   private postPlan: readonly ((seconds: number) => void)[] = [];
   private version = 0;
@@ -68,10 +62,7 @@ export class Scene {
     return this.version;
   }
   get actors(): readonly Actor[] {
-    if (this.rosterDirty) {
-      this.roster = [...this.members.values()];
-      this.rosterDirty = false;
-    }
+    this.roster ??= [...this.members.values()];
     return this.roster;
   }
   get events(): EventBus {
@@ -135,8 +126,8 @@ export class Scene {
       });
     actor.attachTo(this, id);
     this.members.set(id, actor);
-    this.rosterDirty = true;
-    this.touch();
+    this.roster = undefined;
+    this.touch(actor.hasUpdates);
     return actor;
   }
   find(id: string): Actor | undefined {
@@ -153,13 +144,15 @@ export class Scene {
     )
       return false;
     this.members.delete(actor.id);
-    this.rosterDirty = true;
-    this.touch();
+    this.roster = undefined;
+    this.touch(actor.hasUpdates);
     actor.destroyOwned();
     return true;
   }
-  /** @internal */ touch(): void {
+  /** @internal Structural revision also tracks passive components for render and collision. */
+  touch(phasesChanged: boolean): void {
     this.version++;
+    if (phasesChanged) this.updatesDirty = true;
   }
   onUpdate(callback: (seconds: number) => void): () => void {
     this.assertAlive();
@@ -285,19 +278,14 @@ export class Scene {
       });
     this.timers?.beginStep();
     this.simulationAnimation?.beginStep();
-    if (this.updateRevision !== this.revision) {
-      this.updateActors = this.actors.filter((actor) => actor.hasUpdates);
-      this.updateRevision = this.revision;
+    if (this.updatesDirty) {
+      this.scheduled = new UpdateRoster(this.members.values());
+      this.updatesDirty = false;
     }
-    this.frameActors = this.updateActors;
-    for (const actor of this.frameActors) actor.beginStep();
+    this.scheduled?.capture();
   }
   /** @internal */ step(context: UpdateContext): void {
-    const actors = this.frameActors;
-    for (const actor of actors) actor.updatePhase(inputPhase, context);
-    for (const actor of actors) actor.updatePhase(updatePhase, context);
-    for (const actor of actors) actor.updatePhase(integratePhase, context);
-    for (const actor of actors) actor.updatePhase(latePhase, context);
+    this.scheduled?.run(context);
     if (this.disposed) return;
     for (const callback of this.postPlan) {
       if (this.disposed) return;
@@ -323,8 +311,7 @@ export class Scene {
     this.inputScope = undefined;
     this.members.clear();
     this.roster = [];
-    this.rosterDirty = false;
-    this.touch();
+    this.touch(false);
     try {
       cleanupAll(
         [
@@ -347,8 +334,7 @@ export class Scene {
         "Scene cleanup failed",
       );
     } finally {
-      this.updateActors = [];
-      this.frameActors = [];
+      this.scheduled = undefined;
       this.postUpdates.clear();
       this.postPlan = [];
       this.updates.clear();
