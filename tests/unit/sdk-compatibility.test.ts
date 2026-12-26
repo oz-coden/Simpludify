@@ -73,3 +73,24 @@ it("excludes staging builds and orders releases numerically", () => {
     ),
   ).toEqual(["0.1.10", "0.1.2"]);
 });
+
+it("resolves the split npm release without pulling extra packages into standalone installs", () => {
+  const { records } = catalog();
+  const web = record("web", "0.4.0");
+  const grid = record("grid", "0.1.0");
+  const random = record("random", "0.1.0");
+  for (const pkg of [grid, random]) {
+    expect(resolveSdk(records, [pkg]).items).toHaveLength(1);
+  }
+  const { items } = resolveSdk(records, [web, grid, random]);
+  expect(items).toHaveLength(20);
+  for (const { record: pkg } of items) {
+    expect(pkg.channel).toBe("npm");
+    expect(pkg.version).toBe(
+      ["core", "web"].includes(pkg.name) ? "0.4.0" : "0.1.0",
+    );
+  }
+  expect(resolveSdk(records, [web, record("core", "0.3.0")]).error.kind).toBe(
+    "conflict",
+  );
+});
