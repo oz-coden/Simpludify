@@ -11,6 +11,7 @@ import { join, resolve } from "node:path";
 import { chromium } from "playwright";
 import { preview } from "vite";
 import { checkPackageReadme } from "./check-package-readmes.mjs";
+import { buildQuickStart, checkQuickStart } from "./quick-start.mjs";
 import {
   assertInstalledSdk,
   installCandidateProject,
@@ -78,6 +79,7 @@ for (const pkg of [
   assert(notices.includes(pkg), pkg);
 assert(!notices.includes("## typescript@"));
 assert(existsSync(join(project, "dist/LICENSE.txt")));
+await buildQuickStart(project);
 const server = await preview({
   configFile: false,
   root: project,
@@ -125,7 +127,14 @@ try {
     ).status(),
     200,
   );
+  await checkQuickStart(
+    page,
+    new URL("guide/index.html", server.resolvedUrls.local[0]).href,
+  );
   assert.deepEqual(errors, []);
+  console.log(
+    "PASS guide markup, viewport and movement on desktop and narrow screens",
+  );
 } finally {
   await browser?.close();
   await server.close();

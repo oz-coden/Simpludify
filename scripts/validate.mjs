@@ -1,10 +1,12 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { validateModules } from "./module-graph.mjs";
+import { checkSdkDocs } from "./sdk-docs.mjs";
 import { sdkNames } from "./sdk-packages.mjs";
 import { sdkVersion } from "./sdk-version.mjs";
 
 validateModules();
+checkSdkDocs(sdkVersion);
 for (const file of [
   "examples/character/index.html",
   "examples/ui-scenes/index.html",

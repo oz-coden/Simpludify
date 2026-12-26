@@ -1,5 +1,7 @@
 # 実装状況と開発ロードマップ
 
+このガイドは **0.4.0 開発版**を対象にしています。分割版はソースから利用できます。[パッケージ一覧](specs/packages.md)と[独立したゲームの作成方法](npm.md)も参照してください。
+
 Simpludifyは、コード主導・2D特化の実験的なTypeScript製ゲームエンジンです。この文書では、**実装済みの機能・今後優先する機能・意図的に対象外とする機能**を明確に区別します。優先度は開発方針であり、公開日や将来のAPI名の確約ではありません。API、性能バジェット、移行手順、プラットフォーム対応は、個別の詳細設計とゲーム実装による検証を経て確定します。
 
 ## 製品方針・実装上の原則
@@ -46,7 +48,7 @@ Audio/Assetsを優先しつつ、CI改善・導入体験の検証・デスクト
 
 ### CI・SDK利用側検証
 
-通常CIは現行ソースからCore/Webの候補を一組生成し、独立したnpmプロジェクトで検証します。LinuxとWindowsではパッケージの内容、公開型、ビルド、Viteスターターを確認します。固定したRun To Exitの一時コピーに[診断の移行](npm-publishing.md)を適用し、候補で一度ビルドしてからデスクトップ・320 px・390 pxの各画面幅でWebGLとCanvas2DのPlaywright試験を実行します。配布するスターターには公開版SDKのlockfileを同梱します。
+通常CIは現行ソースからSDK の全パッケージを生成し、独立したnpmプロジェクトで検証します。LinuxとWindowsではパッケージの内容、公開型、ビルド、Viteスターターを確認します。固定したRun To Exitの一時コピーに[診断の移行](npm-publishing.md)を適用し、候補で一度ビルドしてからデスクトップ・320 px・390 pxの各画面幅でWebGLとCanvas2DのPlaywright試験を実行します。スターターの初回インストール時に lockfile を作成し、同じアーカイブでクリーンインストールを検証します。
 
 [公開レジストリ検証](npm-publishing.md)では対象バージョンを個別に検証します。検証範囲・所要時間・npm取得数の推計と限界は[作業報告](../work-reports/2026-11-09-ci-sdk-candidates.md)に記録しています。
 
@@ -93,7 +95,7 @@ Audio/Assetsを優先しつつ、CI改善・導入体験の検証・デスクト
 
 - **ビジュアルGUIエディタ：** アクティブなロードマップ項目ではありません。大幅な将来の進化と確固たる需要が実証された場合にのみ再検討します（10回以上のメジャー／マイナーリリース先になる可能性があります）。コード主導での制作が標準です。
 - **組み込み3D：** 計画していません。エンジンは2Dに特化し続けます。
-- **高度なキー設定：** キーコード、シーケンス、標準リバインドUI、高度なキャプチャは、Bindingセマンティクスが成熟するまで意図的に延期します。現行v0.1.6の物理Binding、単一入力キャプチャ、JSON設定は維持されます。
+- **高度なキー設定：** キーコード、シーケンス、標準リバインドUI、高度なキャプチャは、Bindingセマンティクスが成熟するまで意図的に延期します。現行の物理Binding、単一入力キャプチャ、JSON設定は維持されます。
 - 可変行高の仮想化は検討段階です。固定行高の[仮想リスト](./specs/canvas-ui.md#仮想リスト)は実装済みです。
 - **完全なCSS/DOMパリティ、必須の汎用ECSリライト、独自GPUレンダラー、他言語SDK、汎用マルチプレイヤースタック：** 現在の製品方針では不要です。
 
@@ -109,7 +111,7 @@ Audio/Assetsを優先しつつ、CI改善・導入体験の検証・デスクト
 
 v0.2.0では、スコープ付きAsset、音声、FontFace、Scene保持、構造化診断を追加しています。[移行ガイド](migrate-0.2.0.md)を参照してください。
 
-- **入力：** [物理Bindingと単一入力Capture](./specs/input-bindings.md)、キーボード・マウス・ゲームパッド設定、実行時リバインド、競合診断、JSON入出力。Core/Web v0.1.6はnpmで公開済みです（[公開記録](../work-reports/2026-11-05-v0.1.6-publication.md)）。
+- **入力：** [物理Bindingと単一入力Capture](./specs/input-bindings.md)、キーボード・マウス・ゲームパッド設定、実行時リバインド、競合診断、JSON入出力。
 - **仮想入力：** [仮想スティック・ポインターコントロール](./specs/virtual-input.md)（固定・浮動・追従Axis2Dスティック、方向あり／なしのボタン、有効領域、Pointer所有権、既存ActionSourceとの合成）。
 - **Tween：** [汎用数値Tween](./specs/tween.md)、Sceneのシミュレーション／表示クロック、寿命／チャネル所有権、シーケンス／パラレル、Actor描画およびCanvas/Sliderアダプター。
 - **Canvas UI：** [Core側のUIツリーとFlex/テキスト/Pointerルーティング](./specs/canvas-ui.md)、フォーカス、[ネイティブ文字編集](./specs/text-input-design.md)、[標準コントロール](./specs/canvas-controls.md)（Checkbox/Slider/Select/TextInput/NumberInput）。[スクロール](./specs/scrolling.md)はドラッグ、慣性、重なったスクロール領域、スクロールバーに対応。
@@ -123,7 +125,7 @@ v0.2.0では、スコープ付きAsset、音声、FontFace、Scene保持、構�
 - **再現性：** [Random、Replay、固定ステップ](./specs/replay.md)。初期条件からAction列を再生できます。
 - **サンプル：** Character、UI/Scene、Beacon Field、Signal Run、Blockfall、Prism Raid、Sprite Garden、Tile Trail、幾何タイル、Canvas UI、仮想入力、入力Bindingなど。
 - **開発・配布：** dev/check/test/build/doctor CLI、JSON診断、単体・ブラウザ・ビルドテスト、性能計測、依存ライセンス通知、静的サイトとGitHub Pages。
-- **SDK:** `@simpludify/core@0.3.0` と `@simpludify/web@0.3.0` はnpmで公開済みです。[npm導入ガイド](npm.md)。
+- **SDK:** [パッケージごとの責務と依存関係](specs/packages.md)を定義し、[導入ガイド](npm.md)からソースと一致するゲームを生成できます。
 
 ## 現在の制約・未実装事項
 

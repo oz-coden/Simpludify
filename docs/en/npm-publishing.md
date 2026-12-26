@@ -1,16 +1,13 @@
 # Experimental npm SDK publishing
 
-## Release status
-
-Core/Web v0.3.0 are published on npm. See the [v0.3.0 publication record](../work-reports/2026-11-13-v0.3.0-world-queries.md#publication) and the [v0.2.0 migration guide](migrate-0.2.0.md). Published versions and their tags are immutable.
+0.4.0 is a development version. The [SDK packages](specs/packages.md) are listed in dependency order in [sdk-packages.mjs](../../scripts/sdk-packages.mjs). A version bump does not publish a package. See the [0.3.0 release record](../work-reports/2026-11-13-v0.3.0-world-queries.md#publication).
 
 ## Prepare and verify
 
-Use Node >=22.12 for development and Node 24 in CI. The publish job requires npm >=11.5.1 and Node >=22.14. From a clean work branch:
+Use Node.js 22.12 or later for development and Node.js 24 in CI. To change the version, run `npm run version:sdk -- X.Y.Z` once. This synchronizes all manifests, sibling versions, the workspace lock, the starter, ENGINE_VERSION, package READMEs and development versions in both languages.
 
 ```sh
 npm ci
-npm run version:sdk -- <version> # e.g. 0.1.7
 npm run check
 npm test
 npx playwright install --with-deps chromium --only-shell
@@ -21,21 +18,13 @@ npm run test:starter -- --packed
 node scripts/publish-packages.mjs
 ```
 
-The last command only checks archives and registry availability; it does not publish. `version:sdk` updates the root/Core/Web versions, exact Web→Core dependency, workspace lock metadata, `ENGINE_VERSION`, and package README versions together. `sdk-version.mjs` rejects disagreement in builds, quality checks, package consumers and publication. There are no release-version literals in the validation or publication scripts/workflow. Review release notes and registry status separately; a source bump is not proof of publication.
-
-`test:packages` creates genuine external temporary projects with no workspace aliases or symlinks. Core alone runs in Node and typechecks in NodeNext without DOM ambient types. Web alone resolves the exact Core tarball transitively using a loopback scoped registry. Both development and production subpath builds check CSS, public declarations, implicit images and scoped image/JSON loads, controls, scene replacement, `bindViewport` and idempotent resource cleanup at desktop, 390px and 320px. `--registry` installs the matching source version from public npm and runs the same fixture, including the new API. Network/authentication failures fail validation. Failed temporary projects remain available for inspection.
-
-Regular CI builds the candidate pair once. Windows and Linux validate the packages and a copy of the Vite starter using those archives. The starter's committed lockfile continues to pin an actual published release. CI replaces both SDK entries in its temporary copy before running `npm ci`. Run To Exit uses the same archives with a pinned application revision. Its disposable copy applies `scripts/run-to-exit-logger.patch` to migrate the removed error callback. The original checkout is untouched. Its typecheck, units and production build run once, and Playwright tests that build at three viewport sizes with WebGL and Canvas2D.
-
-For independent public-registry acceptance, run **Verify published npm SDK** with the exact version on a matching source ref. The release workflow invokes this check after both packages are published. Locally, use `npm run test:packages:registry` and `npm run test:starter:registry` from the matching source. Each uses its own initially empty npm cache. When the starter's committed pin differs from the target, the registry test updates only the temporary copy's lockfile.
-
-`pack:packages` always rebuilds. Only compiled `dist`, metadata, README and MIT license ship. JavaScript maps embed source, declaration maps are omitted, and Web keeps Core and PixiJS as runtime dependencies rather than embedded copies. Web imports scoped CSS automatically and also exports `@simpludify/web/style.css` with declarations. Core has no runtime dependencies. `test-results/packages/` records pack manifests, SHA512 integrities, validation reports and screenshots.
+The last command is a dry run that checks the archives and registry. CI packs the complete set once for Linux and Windows. A NodeNext consumer checks Core without DOM types. An independent Vite consumer installs Web and resolves transitive packages through a scoped loopback registry. Starter tests use the original source unchanged with local archive dependencies in an isolated copy. The downstream game fixture applies a diagnostics migration to its pinned application source in a disposable copy and tests the same SDK archives.
 
 ## Trusted Publisher identity
 
 The existing workflow is `.github/workflows/npm-publish.yml` and uses only `workflow_dispatch`; pushes, PR merges and tag creation do not publish. It grants `id-token: write` only to the publishing job. There are no long-lived npm credentials.
 
-For **both** packages, npm Settings → Trusted publishing must match:
+For **all SDK** packages, npm Settings → Trusted publishing must match:
 
 | Field             | Value                             |
 | ----------------- | --------------------------------- |
@@ -47,15 +36,11 @@ For **both** packages, npm Settings → Trusted publishing must match:
 
 The [official Trusted Publishing guide](https://docs.npmjs.com/trusted-publishers/) was checked on 2026-11-02. It requires supported hosted runners, Node >=22.14 and npm >=11.5.1. Package settings need authenticated owner access; repository admin permission alone cannot confirm the current npm publisher settings. A successful previous OIDC release confirms historical operation, not current configuration. Do not change account security or collect credentials as part of a release.
 
+
 ## Final approval and manual release
 
-1. Integrate only changes with successful full CI (a PR or an authorized direct main update). Record the full main commit SHA and wait for that exact main push CI to pass. Freeze the candidate commit for release; subsequent main changes require revalidation and renewed selection.
-2. Generate and inspect the exact candidate archives. Record package names/versions, SHA512 integrity, exports, license, declarations, CSS and source SHA in the report. Check neither target version already exists. An existing version with different integrity must stop the release.
-3. Obtain explicit final approval naming `@simpludify/core@<version>` and `@simpludify/web@<version>` (e.g. `0.1.7`), the selected SHA and release tag (`v<version>`). npm versions are immutable and cannot be reused after unpublishing.
-4. Create `v<version>` at that full SHA without moving any existing tag. The manual **Create approved SDK tag** workflow validates version, exact main SHA, confirmation (`create TAG at SHA`) and successful main push CI, and refuses to move an existing tag. Run it from `main` while that SHA is its head. Then open Actions → Publish experimental npm SDK → Run workflow from `main`. Enter tag `v<version>` and exact confirmation `publish @simpludify/core@<version> and @simpludify/web@<version>`.
-5. Validation derives the version from manifests and verifies confirmation, tag, dispatched SHA, main ancestry and successful main push CI. It reruns checks/unit tests and external tarball consumers, records pack manifests and SHA256 checksums, then passes those exact archives to the publish job.
-6. The publish job verifies checksums, archive metadata against source manifests, package versions/integrities, tag/SHA and OIDC capability before any publication. Both target versions are checked before the first publish. **Core publishes first and its registry integrity is verified before Web publishes.** Already-published identical archives may be skipped; differing archives fail. `latest` is the intended dist-tag. After npm accepts a publish, the script allows up to six minutes for processing/visibility before reporting failure; this wait never republishes or skips registry integrity checks.
-7. The registry acceptance job repeats the package and starter fixtures with clean public-registry installations. Inspect `npm-sdk-validation`, `npm-sdk-publication`, `npm-sdk-registry-acceptance` and the job summary. Record source SHA/tag, integrities, provenance and registry URLs. Do not mark a failed post-publication test as an unpublished state.
-8. After registry validation succeeds, update public release status and create or verify the GitHub Release for the same immutable tag. Treat independent consumer upgrades as separate changes: regenerate lockfiles from npm and require their own checks/browser tests and deployment verification.
-
-If Core succeeds and Web fails, inspect registry metadata and saved archives before retrying the same tag. Never move a release tag, force-push main, unpublish, or silently substitute rebuilt content as a retry mechanism. A different archive requires a separately reviewed version.
+1. Confirm the target main SHA and its successful main push CI. Inspect all names, versions, archive digests, licenses, declarations, CSS and scope. Check permissions and Trusted Publishing for each new name. Obtain explicit final approval for the complete set, commit and tag.
+2. Run **Create approved SDK tag** for a fresh `v<version>` on that SHA. Confirm with `create v<version> at <sha>`. Never move an existing tag.
+3. Dispatch **Publish experimental npm SDK** at that tag with `publish all Simpludify SDK packages @<version>`. The validation job checks the exact source, ancestry, version and CI. The publishing job checks OIDC, checksums and manifests, then publishes the validated archives in dependency order and verifies each integrity.
+4. Registry acceptance tests the matching packages and unmodified starter with fresh public installations. On partial publication, inspect the registry and stored digests before retrying. Never overwrite or unpublish a version. Use **Verify published npm SDK** on matching source for independent verification.
+5. After full acceptance, update release status and verify the GitHub Release for the immutable tag. Update downstream projects separately.

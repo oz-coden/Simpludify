@@ -1,6 +1,6 @@
 # API
 
-This reference describes the source tree after v0.3.0. The published v0.3.0 packages still accept the deprecated `onError` option. For scoped Assets, retained Scenes and structured diagnostics, see the [v0.2.0 migration guide](migrate-0.2.0.md).
+This reference covers the [0.4.0 development packages](specs/packages.md). The published v0.3.0 packages still accept the deprecated `onError` option. For scoped Assets, retained Scenes and structured diagnostics, see the [v0.2.0 migration guide](migrate-0.2.0.md).
 
 `@simpludify/core` is DOM-free. [Typed Action input](./specs/action-input.md) defines logical buttons/axes, key bindings, source composition and input boundaries. `@simpludify/web` re-exports Core and supplies Game, PixiRenderer, browser input, DOM UI and scoped default CSS. All mode objects export corresponding union types. The root workspace is private; Core/Web are publishable SDK packages. The published registry SDK is v0.3.0.
 
@@ -11,22 +11,13 @@ This reference describes the source tree after v0.3.0. The published v0.3.0 pack
 ## Minimal game and defaults
 
 ```ts verify
-import {
-  Action,
-  ActionController,
-  Character,
-  defineActions,
-  Game,
-  KeyboardBindings,
-} from "@simpludify/web";
+import { Action, Character, defineActions, Game, KeyboardBindings } from "@simpludify/web";
 
-const game = new Game();
+const parent = document.querySelector<HTMLElement>("#app");
+if (!parent) throw new Error("Missing #app");
+const game = new Game({ parent });
 const Actions = defineActions({ Move: Action.axis2D() });
-const controls = new ActionController(Actions, {
-  scene: game.engine.scene,
-  input: game.engine.input,
-  bindings: { Move: KeyboardBindings.WASD },
-});
+const controls = game.actions(Actions, { Move: KeyboardBindings.WASD });
 game.add(Character({ movement: controls.reader(Actions.Move) }));
 await game.run();
 ```

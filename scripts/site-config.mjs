@@ -182,6 +182,12 @@ export const pages = [
     "ゲームパッド・入力元",
     "ガイド",
   ],
+  [
+    "guides/packages.html",
+    "docs/ja/specs/packages.md",
+    "SDK パッケージ",
+    "ガイド",
+  ],
   ["guides/npm.html", "docs/ja/npm.md", "npm SDK導入", "ガイド"],
   [
     "guides/migrate-0.2.0.html",
@@ -460,6 +466,7 @@ export const pages = [
     "Core modules and Host contracts",
     "Guides",
   ],
+  ["en/packages.html", "docs/en/specs/packages.md", "SDK packages", "Guides"],
   ["en/npm.html", "docs/en/npm.md", "npm SDK setup", "Guides"],
   [
     "en/migrate-0.2.0.html",
@@ -578,6 +585,7 @@ export const languagePairs = [
   ["guides/virtual-input.html", "en/virtual-input.html"],
   ["guides/layout.html", "en/layout.html"],
   ["guides/collision.html", "en/collision.html"],
+  ["guides/packages.html", "en/packages.html"],
   ["guides/npm.html", "en/npm.html"],
   ["guides/migrate-0.2.0.html", "en/migrate-0.2.0.html"],
   ["guides/input.html", "en/actions.html"],

@@ -1,6 +1,6 @@
 # Typed Action input
 
-Source v0.1.6 adds optional mouse/gamepad Binding fields and [single-input capture](input-bindings.md). Existing editing, persistence and Action composition remain the shared path.
+ActionController supports optional mouse/gamepad Binding fields and [single-input capture](input-bindings.md). Existing editing, persistence and Action composition remain the shared path.
 
 Action input separates physical keyboard positions from game meaning. Core owns typed tokens, bindings, source composition and explicit input boundaries. Web reuses the focused BrowserInput adapter; no DOM type enters Core. ActionController is the only standard gameplay input path; Character and custom Components consume the same logical Actions.
 

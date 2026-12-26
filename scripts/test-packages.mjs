@@ -25,6 +25,7 @@ import {
   sdkNames,
   writeSdkRegistry,
 } from "./sdk-candidate.mjs";
+import { dependencyOrder } from "./sdk-packages.mjs";
 import { sdkVersion } from "./sdk-version.mjs";
 
 const root = resolve(import.meta.dirname, "..");
@@ -121,7 +122,8 @@ try {
   }
   const core = join(temporary, "core-only"),
     web = join(temporary, "web-only");
-  for (const directory of [core, web]) {
+  const selected = join(temporary, "modules-only");
+  for (const directory of [core, web, selected]) {
     mkdirSync(directory);
     writeFileSync(
       join(directory, "package.json"),
@@ -173,12 +175,58 @@ try {
     });
     await new Promise((done) => registry.listen(0, "127.0.0.1", done));
     candidateRegistry = `http://127.0.0.1:${registry.address().port}`;
-    writeSdkRegistry(web, `${candidateRegistry}/`);
-    writeSdkRegistry(core, `${candidateRegistry}/`);
-  } else {
-    writeSdkRegistry(core, publicRegistry);
-    writeSdkRegistry(web, publicRegistry);
   }
+  for (const directory of [core, web, selected])
+    writeSdkRegistry(
+      directory,
+      tarballs ? `${candidateRegistry}/` : publicRegistry,
+    );
+
+  const modules = ["gameplay", "animation"];
+  await run(
+    npm,
+    [
+      "install",
+      "--ignore-scripts",
+      ...installFlags,
+      ...cache,
+      ...modules.map((name) => `@simpludify/${name}@${sdkVersion}`),
+    ],
+    selected,
+  );
+  const installed = JSON.parse(
+    readFileSync(join(selected, "package-lock.json"), "utf8"),
+  ).packages;
+  const expectedModules = dependencyOrder(modules);
+  assert.deepEqual(
+    Object.keys(installed).filter(Boolean).sort(),
+    expectedModules.map((name) => `node_modules/@simpludify/${name}`).sort(),
+  );
+  for (const name of expectedModules) {
+    const entry = installed[`node_modules/@simpludify/${name}`];
+    assert.equal(entry.version, sdkVersion);
+    if (tarballs)
+      assert.equal(entry.integrity, tarballs[name].packed.integrity);
+    else assert.equal(entry.resolved, publicSdkUrl(name));
+  }
+  await run(
+    process.execPath,
+    [
+      "--input-type=module",
+      "-e",
+      `
+    import { SpriteAnimation } from "@simpludify/animation";
+    import { BoundedValue, Cooldown } from "@simpludify/gameplay";
+    import { tryConsumeWithCooldown } from "@simpludify/gameplay/presets";
+    const v=new BoundedValue(1,{max:1});
+    if(typeof SpriteAnimation !== "function" || !tryConsumeWithCooldown(v,1,new Cooldown(1,()=>0)) || v.value!==0) throw Error("Module-only install failed");
+  `,
+    ],
+    selected,
+  );
+  checks(
+    "Standalone Gameplay and Animation install includes only their dependencies and runs without Core or Web",
+  );
   const coreSpec = registryMode
     ? `@simpludify/core@${sdkVersion}`
     : tarballs.core.path;

@@ -1,6 +1,8 @@
 # Platform limits and implemented scope
 
-The public registry SDK is v0.3.0. During the 0.x phase, APIs can evolve before reaching 1.0 stability. Use public package roots and exact versions with a committed lockfile.
+This guide targets the **0.4.0 development workspace**. Use the source checkout for the modular SDK. See [packages](specs/packages.md) and the [independent game guide](npm.md).
+
+During the 0.x phase, APIs can evolve before reaching 1.0 stability. Use public package roots and exact versions with a committed lockfile.
 
 ## Implemented features
 

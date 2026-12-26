@@ -1,10 +1,10 @@
-# 公開SDK利用パターン
+# SDK の利用パターン
 
-公開npmパッケージ`@simpludify/core@0.1.6`および`@simpludify/web@0.1.6`は独立したプロジェクトでの利用を想定しています。このページでは、[Run To Exit](https://github.com/oz-coden/Run-To-Exit)をエンジンソース直接参照からnpmパッケージ導入へ移行した際に得られた実践的な統合パターンをまとめます。
+[Run To Exit](https://github.com/oz-coden/Run-To-Exit) をソースの直接参照から npm パッケージへ移行したときの例をもとに、[分割版 SDK](packages.md) を独立したプロジェクトで使う方法を紹介します。
 
 ## インストールと配布
 
-[npm SDK導入ガイド](../npm.md)から始めます。npmからインストールし、生成されたlockfileをコミットし、CIでは`npm ci`を使用します。WebパッケージはCoreの公開APIを再exportし、同バージョンのCoreを要求します。エンジンのソースコピーやエイリアスではなく、公開パッケージのエクスポートを使用してください。
+[導入ガイド](../npm.md)に従ってゲームを作成し、生成した `.sdk/` と lockfile をコミットします。CI では `npm ci` を実行します。Web は同じバージョンの Core を再公開します。各モジュールにはパッケージの公開入口からアクセスしてください。
 
 バンドルしたゲームを再配布する際は、依存パッケージのライセンス本文とnoticeを含めてください。**実際にロックされた本番依存関係**を確認してください。推移的依存パッケージの中には、公開アーカイブからライセンスファイルが欠落しているものがあります。自動通知ジェネレータは、欠落を暗黙に無視するのではなく明示的に報告するべきです。
 
@@ -72,4 +72,4 @@ context.onUpdate(() => renderBetween(oldWorld, newWorld, display.progress));
 
 [SDK統合ラボ](../../../examples/sdk-integration/README.md)は、Flexが所有するワールド領域、DOM/CanvasのTab移動、表示専用の離散Tween、Sceneの差し替えを実証しています。
 
-[独立npm/Viteスターター](../../../templates/npm-vite/README.md)は、レイアウト連動ViewportとゲームパッドBindingを含むv0.1.6の公開APIを使用しています。通常CIでは独立したコピーに現行候補を導入し、WindowsとLinuxの両方で検証します。コミットされたlockfile、`npm ci`、明示的なCSS、Sceneの起動と破棄、Pages `--base`、不足時に失敗する本番ライセンス生成を備えています。
+[独立 npm/Vite スターター](../../../templates/npm-vite/README.md) では、レイアウトに追従する Viewport とゲームパッドの Binding を設定できます。CI は Windows と Linux で現行 SDK を使い、CSS、Scene の開始と破棄、Pages 用の `--base`、ライセンス欠落の検出、導入ガイドのコードを検証します。

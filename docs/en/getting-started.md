@@ -1,6 +1,6 @@
 # First game and getting started
 
-This guide explains how to check out the repository source workspace and get started with the existing examples. To build an independent game project without vendoring or copying engine sources, see the [npm SDK / Vite guide](npm.md). The published registry SDK is v0.3.0. See the [migration guide](migrate-0.2.0.md) when upgrading from v0.1.7. Unified input, gamepads, virtual input, and input bindings are available via npm.
+This guide targets the **0.4.0 development workspace**. Use the source checkout for the modular SDK. See [packages](specs/packages.md) and the [independent game guide](npm.md).
 
 ## Requirements
 
@@ -8,9 +8,10 @@ This guide explains how to check out the repository source workspace and get sta
 - Modern browser supporting WebGL, ResizeObserver, and ES2022.
 - Automated testing targets Chromium. Compatibility with physical mobile devices, Safari, Firefox, and OS IME is not certified.
 
+Select the matching revision of the [source repository](https://github.com/oz-coden/Simpludify) and open its root. The first command should report the version shown above.
+
 ```sh
-git clone https://github.com/oz-coden/Simpludify.git
-cd Simpludify
+npm pkg get version
 npm ci
 npm run dev -- --example character
 ```
@@ -22,22 +23,13 @@ Open the printed `http://127.0.0.1:4173` URL, click or Tab into the game surface
 Here is the core logic from `examples/character/main.ts`:
 
 ```ts verify
-import {
-  Action,
-  ActionController,
-  Character,
-  defineActions,
-  Game,
-  KeyboardBindings,
-} from "@simpludify/web";
+import { Action, Character, defineActions, Game, KeyboardBindings } from "@simpludify/web";
 
-const game = new Game();
+const parent = document.querySelector<HTMLElement>("#app");
+if (!parent) throw new Error("Missing #app");
+const game = new Game({ parent });
 const Actions = defineActions({ Move: Action.axis2D() });
-const controls = new ActionController(Actions, {
-  scene: game.engine.scene,
-  input: game.engine.input,
-  bindings: { Move: KeyboardBindings.WASD },
-});
+const controls = game.actions(Actions, { Move: KeyboardBindings.WASD });
 game.add(Character({ movement: controls.reader(Actions.Move) }));
 await game.run();
 ```
@@ -45,6 +37,8 @@ await game.run();
 `examples/character/index.html` sets the page height and entry point:
 
 ```html
+<!doctype html>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   html, body, #app { margin: 0; width: 100%; height: 100dvh; }
 </style>
@@ -54,8 +48,8 @@ await game.run();
 
 ### Code breakdown
 
-1. **`new Game()`**: Initializes the entire game running in the browser. It automatically sets up the rendering canvas (PixiJS) and listens for keyboard and mouse events.
-2. **`defineActions` and `ActionController`**: Decouples physical inputs (such as W/A/S/D keys) from game intent (moving: `Move`). This abstraction allows moving characters with the same game code regardless of input source (keyboard, gamepad, or on-screen touch virtual controls).
+1. **`new Game({ parent })`**: Initializes the entire game running in the browser. It automatically sets up the rendering canvas (PixiJS) and listens for keyboard and mouse events.
+2. **`defineActions` and `game.actions`**: Decouples physical inputs (such as W/A/S/D keys) from game intent (moving: `Move`). This abstraction allows moving characters with the same game code regardless of input source (keyboard, gamepad, or on-screen touch virtual controls).
 3. **`Character({ movement: ... })`**: A pre-composed, ready-to-use actor preset with position (`Transform`), appearance (`Renderable`), and velocity (`Motion`). If no sprite image is passed, a mint-green square placeholder is drawn automatically.
 4. **`game.add(...)` and `await game.run()`**: Adds the character to the active scene and starts the main engine loop.
 
@@ -73,13 +67,15 @@ The Web entry includes scoped CSS automatically. Without `parent`, Game appends 
 ```sh
 npm run create -- ../my-game
 cd ../my-game
-npm ci
+npm install
 npm run dev
 ```
 
-This command refuses to overwrite an existing directory. It creates a vendored source workspace copying engine source, tooling, and documentation; engine updates must be incorporated explicitly. For UI and scene management, inspect `examples/ui-scenes/main.ts`. For collision and game rounds, see `examples/signal-run`.
+This creates a Vite project with matching SDK archives. Edit `main.ts` and keep `.sdk/` with the generated lockfile. Use `npm ci` for later clean installs. The destination must be new and outside the repository. Run `npm run check` and `npm run build -- --base /my-game/` in the generated game.
 
 ## Verification and production build
+
+Run the remaining commands in the engine repository.
 
 ```sh
 npm run check

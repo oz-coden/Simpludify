@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync, writeFileSync } from "node:fs";
+import { checkSdkDocs, versionedGuides } from "./sdk-docs.mjs";
 import { sdkNames } from "./sdk-packages.mjs";
 
 const version = process.argv[2];
@@ -14,6 +15,7 @@ const write = (path, value) => writeFileSync(new URL(path, root), value);
 const writeJSON = (path, value) =>
   write(path, `${JSON.stringify(value, null, 2)}\n`);
 const previous = json("package.json").version;
+checkSdkDocs(previous);
 const lock = json("package-lock.json");
 lock.version = version;
 for (const dir of ["", ...sdkNames.map((name) => `packages/${name}`)]) {
@@ -45,6 +47,11 @@ for (const name of sdkNames) {
   const path = `packages/${name}/README.md`;
   write(path, read(path).replaceAll(previous, version));
 }
+for (const path of versionedGuides) {
+  // The first version names the checkout. Preserve release history and registry examples.
+  write(path, read(path).replace(previous, version));
+}
+checkSdkDocs(version);
 await import("./sdk-version.mjs");
 await import("./check-package-readmes.mjs");
 console.log(

@@ -1,12 +1,18 @@
 # Changelog
 
-All notable changes to the Simpludify engine (`@simpludify/core` and `@simpludify/web`) are documented in this file.
+All notable changes to the Simpludify SDK are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ---
 
 ## [Unreleased]
+
+### Modular SDK (0.4.0 development)
+
+- Split simulation, UI, input routing, rendering data, terrain, collisions and host services into [independent packages](docs/en/specs/packages.md). Core and Web provide convenience entry points.
+- Added bounded integer values, demand-driven cooldowns and a consumption preset. Signal Run and Prism Raid use simulation-clock deadlines for hit immunity.
+- `npm run create` generates a Vite project with matching local archives. Run `npm install` in the new project and commit its lockfile and `.sdk/` together.
 
 ### Changed
 

@@ -1,12 +1,9 @@
 # English documentation
 
-Simpludify is an experimental code-first TypeScript 2D engine with a DOM-free simulation Core and a Web host for Pixi rendering, browser input, asynchronous Scene preparation and DOM/Canvas UI. Core/Web **v0.3.0 are published on npm**. Use matching versions and a lockfile for independent applications.
-
-Published v0.1.6 includes physical key/mouse/gamepad bindings and single-input capture. Published v0.1.5 includes [virtual sticks and pointer controls](specs/virtual-input.md).
+This guide targets the **0.4.0 development workspace**. Use the source checkout for the modular SDK. See [packages](specs/packages.md) and the [independent game guide](npm.md).
 
 ## Start here
 
-- [Migrate from v0.1.7 to v0.2.0](migrate-0.2.0.md)
 - [First game](./getting-started.md) and [independent npm SDK setup](./npm.md)
 - [Core concepts](./concepts.md), [Scenes and UI](./scenes-ui.md), [layout and viewport](./layout.md)
 - [Actions and input boundaries](specs/action-input.md), [gamepads](specs/gamepads.md) and [two-player input lab](../../examples/unified-input/README.md)
@@ -25,8 +22,6 @@ Detailed English contracts are rendered directly from repository docs. Design pr
 ## Source examples
 
 ```sh
-git clone https://github.com/oz-coden/Simpludify.git
-cd Simpludify
 npm ci
 npm run dev -- --example unified-input
 ```

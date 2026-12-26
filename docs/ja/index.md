@@ -6,7 +6,7 @@ Simpludifyは、TypeScriptを中心に2Dゲームをつくる実験的なゲー�
 
 <div class="actions"><a class="primary" href="getting-started.html">最初のゲームをつくる →</a><a href="examples.html">ブラウザで試す</a></div>
 
-> Experimental v0.3.0のnpm SDKを公開済みです。[配布アーカイブ・npm導入ガイド](npm.md)で独立プロジェクトを構築できます。統一入力・ゲームパッドAPIや入力Binding・仮想入力もnpmから利用できます。v0.1.7から更新する場合は[移行ガイド](migrate-0.2.0.md)を参照してください。APIは変更される可能性があります。Windows版やネットワーク機能は未実装です。
+このガイドは **0.4.0 開発版**を対象にしています。分割版はソースから利用できます。[パッケージ一覧](specs/packages.md)と[独立したゲームの作成方法](npm.md)も参照してください。
 
 <div class="feature-grid">
 <section class="feature"><h2>組み合わせてつくる</h2><p>Characterの既定値から始め、Transform・Renderable・Motionや独自Componentへ段階的に進めます。イベント駆動は必須ではありません。</p></section>
@@ -15,29 +15,18 @@ Simpludifyは、TypeScriptを中心に2Dゲームをつくる実験的なゲー�
 <section class="feature"><h2>静的ファイルで配信する</h2><p>シングルプレイのサンプルはゲームサーバーなしで動作します。サブパス配信と独自ドメイン用のビルドに対応します。</p></section>
 </div>
 
-> 公開済みv0.1.6では[入力Binding・単一入力キャプチャ](./specs/input-bindings.md)を追加しています。キーボード・マウス・ゲームパッドの共通設定、実行中の変更、設定保存・復元を扱えます。
-
-> 公開済みv0.1.5以降では[仮想スティック・ポインター入力](./specs/virtual-input.md)を利用できます。固定・浮動・追従、左右領域、マルチタッチ、方向あり／なしボタンに対応しています。
-
 ## 小さく始める
 
-```ts verify
-import {
-  Action,
-  ActionController,
-  Character,
-  defineActions,
-  Game,
-  KeyboardBindings,
-} from "@simpludify/web";
+高さを設定した `<main id="app"></main>` にゲームを表示します。
 
-const game = new Game();
+```ts verify
+import { Action, Character, defineActions, Game, KeyboardBindings } from "@simpludify/web";
+
+const parent = document.querySelector<HTMLElement>("#app");
+if (!parent) throw new Error("Missing #app");
+const game = new Game({ parent });
 const Actions = defineActions({ Move: Action.axis2D() });
-const controls = new ActionController(Actions, {
-  scene: game.engine.scene,
-  input: game.engine.input,
-  bindings: { Move: KeyboardBindings.WASD },
-});
+const controls = game.actions(Actions, { Move: KeyboardBindings.WASD });
 game.add(Character({ movement: controls.reader(Actions.Move) }));
 await game.run();
 ```

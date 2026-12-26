@@ -1,6 +1,8 @@
 # Simpludify
 
-Core/Web **v0.3.0 are published on npm**. This release adds raycasts, world-space rendering masks and input device detection. See the [English API reference](docs/en/api.md#raycasts) and [日本語APIリファレンス](docs/ja/api.md#レイキャスト).
+**0.4.0 開発版** · [パッケージ構成](docs/ja/specs/packages.md) · [最初のゲーム](docs/ja/getting-started.md) · [Packages](docs/en/specs/packages.md) · [First game](docs/en/getting-started.md)
+
+Build the modular SDK from this checkout. The [v0.3.0 release](https://github.com/oz-coden/Simpludify/releases/tag/v0.3.0) on npm predates these packages.
 
 [![Core](https://img.shields.io/npm/v/@simpludify/core?label=core)](https://www.npmjs.com/package/@simpludify/core)
 [![Web](https://img.shields.io/npm/v/@simpludify/web?label=web)](https://www.npmjs.com/package/@simpludify/web)
@@ -11,7 +13,7 @@ Core/Web **v0.3.0 are published on npm**. This release adds raycasts, world-spac
 
 [公式ドキュメント・サンプル](https://oz-coden.github.io/Simpludify/) · [日本語ガイド](docs/ja/index.md) · [English Guide](docs/en/index.md) · [API](docs/en/api.md) · [CHANGELOG](CHANGELOG.md)
 
-コード主導・軽量・AIネイティブな、TypeScript製の実験的2Dコンテンツエンジンです。ゲームやインタラクティブコンテンツを、理解しやすい標準APIで構築します。理解しやすく、一貫性があり、保守しやすいAPIを優先します。Experimental v0.3.0のnpm SDKを公開済みです。独立プロジェクトからnpmで導入できます。導入・概念・衝突判定の日本語ガイドと、ブラウザで起動できるサンプルを公式サイトにまとめています。
+TypeScript でゲームの動作・表示・入力を定義できる実験的な 2D ゲームエンジンです。ブラウザ向けの一括導入と、必要な機能だけを使う構成に対応しています。
 
 A code-first TypeScript 2D game engine. Create a visible character, responsive UI, and scene navigation using ordinary code and browser tooling.
 
@@ -23,68 +25,29 @@ A code-first TypeScript 2D game engine. Create a visible character, responsive U
 
 The source tree has [unreleased changes](CHANGELOG.md#unreleased), including removal of `GameOptions.onError`. Subscribe to `game.logger` before startup.
 
-## Latest release (v0.3.0)
+## Choose an entry point
 
-v0.3.0 adds three APIs for world queries, clipping and input activity while preserving existing game code. See the [changelog](CHANGELOG.md), [GitHub Release](https://github.com/oz-coden/Simpludify/releases/tag/v0.3.0) and [publication record](docs/work-reports/2026-11-13-v0.3.0-world-queries.md#publication).
-
-```sh
-npm run dev -- --example input-bindings
-```
-
-## Installation & npm SDK
-
-Install the Web SDK into an existing or new Vite/browser project:
-
-```sh
-npm install @simpludify/web
-```
-
-`@simpludify/core` contains host-independent simulation, math, and geometry; `@simpludify/web` adds browser rendering (PixiJS), input routing, DOM overlays, and Canvas UI, installing Core automatically. Both ship compiled ESM and TypeScript declarations.
-
-For independent projects:
-- [Complete npm / Vite guide](docs/en/npm.md) · [npm導入ガイド（日本語）](docs/ja/npm.md)
-- [SDK integration patterns](docs/ja/specs/sdk-consumer-patterns.md)
-- [Independent npm/Vite starter template](templates/npm-vite/README.md)
-- [Publishing and Trusted Publishing procedures](docs/en/npm-publishing.md)
+Use `@simpludify/web` for a browser game and `@simpludify/core` for the portable SDK. For a smaller dependency set, import a [focused package](docs/en/specs/packages.md) such as `@simpludify/runtime` or `@simpludify/gameplay`. The implementation packages share one version and a single copy of each component identity.
 
 ## Quick start
 
 Use Node.js **22.12 or later** and npm. Node 24 is used by the initial CI configuration. The verified rendering path uses WebGL in a modern browser with ResizeObserver and ES2022 support; Chromium is the automated browser test target. Other browsers have not yet been verified. The pinned Pixi version can select a fallback renderer; Character startup, Triangle and Prism Raid have Canvas2D fixtures, while general fallback compatibility remains unverified.
 
 ```sh
-git clone https://github.com/oz-coden/Simpludify.git
-cd Simpludify
 npm ci
-npm run dev
-```
-
-Open **http://127.0.0.1:4173**. Click an empty part of the game area, then use **W A S D** to move. The button changes scenes; Tab and Enter also operate the controls. Narrow screens reflow the UI. The Signal Run example also includes touch movement controls.
-
-To run the minimal character example:
-
-```sh
 npm run dev -- --example character
 ```
 
-`examples/character/main.ts` contains the working SDK entry point:
+Run these commands from the root of this checkout. Open **http://127.0.0.1:4173**, click the game or focus it with Tab, then use WASD. The sample HTML supplies a full-height `#app` element. The equivalent SDK code is below.
 
 ```ts verify
-import {
-  Action,
-  ActionController,
-  Character,
-  defineActions,
-  Game,
-  KeyboardBindings,
-} from "@simpludify/web";
+import { Action, Character, defineActions, Game, KeyboardBindings } from "@simpludify/web";
 
-const game = new Game();
+const parent = document.querySelector<HTMLElement>("#app");
+if (!parent) throw new Error("Missing #app");
+const game = new Game({ parent });
 const Actions = defineActions({ Move: Action.axis2D() });
-const controls = new ActionController(Actions, {
-  scene: game.engine.scene,
-  input: game.engine.input,
-  bindings: { Move: KeyboardBindings.WASD },
-});
+const controls = game.actions(Actions, { Move: KeyboardBindings.WASD });
 game.add(Character({ movement: controls.reader(Actions.Move) }));
 await game.run();
 ```
@@ -157,16 +120,16 @@ The **UI list lab** in Canvas trail builds dynamic lists entirely from Core APIs
 
 ## Create a separate game workspace
 
-The thin scaffold command copies the engine sources, toolchain lockfile, examples, and documentation into a new directory:
+From the initialized repository, run the following commands. The destination must be new and outside this repository.
 
 ```sh
 npm run create -- ../my-game
 cd ../my-game
-npm ci
+npm install
 npm run dev
 ```
 
-Edit `examples/ui-scenes/main.ts` for UI and navigation, or `examples/character/main.ts` for a minimal game. Creation refuses to overwrite an existing directory. This command creates a vendored source workspace; engine updates must be incorporated explicitly. For a standalone project without copied engine sources, use the [npm SDK / tarball guide](docs/ja/npm.md).
+Edit `main.ts`. The project includes Vite tooling and local SDK archives under `.sdk/`. Keep the archives and the generated lockfile together. See [npm and Vite](docs/en/npm.md) or [npm導入ガイド](docs/ja/npm.md).
 
 ## Commands
 

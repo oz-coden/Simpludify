@@ -1,6 +1,6 @@
 # Physical bindings and single-input capture
 
-Core/Web v0.1.6 extends the existing ActionController and is published on npm. Actions describe game meaning and bindings describe physical positions. Readers and Characters stay alive during runtime changes.
+ActionController manages keyboard, mouse and gamepad bindings. Actions describe game meaning and bindings describe physical positions. Readers and Characters stay alive during runtime changes.
 
 ## Several devices, one configuration
 

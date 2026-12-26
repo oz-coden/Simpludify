@@ -1,8 +1,6 @@
 # Start an independent npm SDK project
 
-Simpludify is an experimental ESM SDK split into `@simpludify/core` and `@simpludify/web`. During the 0.x phase, APIs may evolve between releases. Direct imports of internal source paths are not public APIs.
-
-**Registry status: `@simpludify/core@0.3.0` and `@simpludify/web@0.3.0` are published on the npm registry.** Follow the steps below to install and set up an independent game project.
+For the **0.4.0 development SDK**, create a [Vite starter](../../templates/npm-vite/README.md) from the source workspace. Use this route for the modular APIs. Section 2 covers an existing 0.3.0 registry installation.
 
 ## 1. Requirements and packages
 
@@ -17,9 +15,23 @@ Simpludify is an experimental ESM SDK split into `@simpludify/core` and `@simplu
 
 For browser games, installing `@simpludify/web` is sufficient. It does not bundle CommonJS, Node/SSR Web runners, Electron/Tauri packaging tools, visual editors, or sample assets.
 
-## 2. Set up an independent Vite project
+### Use the development SDK
 
-A complete runnable template is available in the [independent npm/Vite starter](../../templates/npm-vite/README.md). To set up a project manually from scratch:
+Run these commands from the repository root at the version above.
+
+```sh
+npm ci
+npm run create -- ../my-game
+cd ../my-game
+npm install
+npm run dev
+```
+
+Edit `main.ts` and use `index.html` for the host element and page size. The project stores the matching SDK archives in `.sdk/`. File dependencies and overrides in `package.json` pin transitive dependencies as well. Keep those files with your new lockfile. Use `npm ci` for subsequent clean installs, `npm run check` for types and `npm run build -- --base /my-game/` for deployment. The generated project is independent and will not track later engine edits. See [package choices](specs/packages.md).
+
+## 2. Manually set up the published 0.3.0 release
+
+Skip this section if you generated the development starter. These commands target the registry release.
 
 ```sh
 mkdir my-game
@@ -138,21 +150,22 @@ To build for a subpath, run `npx vite build --base /my-game/` after typechecking
 
 The [independent template](../../templates/npm-vite/README.md) automates `THIRD-PARTY-NOTICES.txt` generation for production dependencies.
 
-## 5. Local archive validation
+## 5. Verify development archives
 
-Engine maintainers can generate `.tgz` packages via `npm run pack:packages` and install them locally:
+Run from the engine repository to build once and exercise the same archives in isolated consumers and the Vite starter.
 
 ```sh
-npm install /path/to/simpludify-core-0.3.0.tgz
-npm install /path/to/simpludify-web-0.3.0.tgz
+npm run pack:packages
+npm run test:packages -- --packed
+npm run test:starter -- --packed
 ```
 
-When testing unpublished archives, install Core first so the matching dependency is available when installing Web. See the [v0.2.0 migration guide](migrate-0.2.0.md).
+Browser checks need Chromium. See [release checks](npm-publishing.md).
 
 ## 6. Compatibility and limits
 
 - Distributed as standard ESM and TypeScript declarations. Direct imports into `dist/` or CommonJS `require()` are not supported.
-- JavaScript source maps include embedded sources.
+- Source maps for executable modules embed the original sources. The Core facade consists of re-exports.
 - Use matching versions of Core and Web. Web re-exports Core, allowing all imports to originate from `@simpludify/web`.
 - Core compiles and verifies without DOM or Node ambient types. Web requires browser DOM types and runtime APIs.
 - See [Platform limits](limitations.md), [API reference](api.md), and [Core/Host boundary](host-boundary.md) for full contracts.

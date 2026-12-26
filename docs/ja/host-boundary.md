@@ -1,21 +1,8 @@
 # CoreとHostの責務境界
 
-Simpludifyは、コード主導・軽量・AIネイティブな2Dコンテンツエンジンです。型安全なAPI、明示的なライフサイクルと所有権、構造化された診断ツールにより、外部のAIサービスに依存することなく、人間とAIアシスタントの双方が迷わず開発できるように設計されています。ゲーム制作を主目的としつつ、インタラクティブアニメーション、ミニゲーム、シミュレーション、軽量な2Dツールにも適しています。標準的なUIやコンテンツの定義には、手書きのHTMLやCSS、PixiJSの直接呼び出しは不要です。公開パッケージは`@simpludify/core`と`@simpludify/web`のみであり、モジュールディレクトリは内部構造であって個別にimportする対象ではありません。
+このガイドは **0.4.0 開発版**を対象にしています。分割版はソースから利用できます。[パッケージ一覧](specs/packages.md)と[独立したゲームの作成方法](npm.md)も参照してください。
 
-## 内部モジュールの責務マップ
-
-| Coreディレクトリ | 担当責務                                                                     | 依存関係                                 |
-| ---------------- | ---------------------------------------------------------------------------- | ---------------------------------------- |
-| foundation       | 診断、ライフサイクル・キャンセル、イベント、タイマー、乱数、固定サイズGrid   | foundation のみ                          |
-| scene            | Scene、Actor、Component、実行フェーズ                                        | foundation、型情報のみのInputSystem      |
-| graphics         | Transform/Renderableデータ、座標変換/Camera、SpriteSheet                     | foundation、Sceneコンポーネント          |
-| ui               | Canvas UIツリー/状態、Flexレイアウト、テキスト折り返し、クリップ、スクロール | foundation、UI のみ                      |
-| interaction      | Actions、キーボード貢献、Pointerイベント記録/ルーティング、ホールド判定      | foundation、Scene、UI、座標型            |
-| animation        | SpriteAnimation再生コンポーネント                                            | foundation、Scene、graphics              |
-| game             | Motion/ActionMovement、Character、衝突判定/位置補正、Tilemap統合ファサード   | foundation、Scene、graphics、interaction |
-| runtime          | Engine、固定ステップ、Replay、描画/フレームポート                            | foundation、Scene、graphics、interaction |
-
-`src/index.ts` はパッケージ単位の公開APIを提供します。内部モジュール間の参照方向は依存ルールで厳密に守られており、`npm run check` では **ES2022標準のみ・DOMやNodeの環境型なし** でCoreの型検査を行います。外部依存の混入や相対パスでの脱出は拒否されます。
+依存方向は [SDK の仕様](specs/packages.md) と `scripts/sdk-packages.mjs` に記載しています。`npm run check` は型だけの参照も検査します。ブラウザのサービスは Web が持ち、他のパッケージは ES2022 の型だけで検査します。
 
 ## Core、Renderer、Host、配布ターゲットの4層構造
 
@@ -53,7 +40,7 @@ Webは `WebRendererPort` の構造を満たす描画アダプターを受け付�
 
 ## 互換性とエスケープハッチ
 
-- 既存の `@simpludify/core` と `@simpludify/web` のパッケージimportはそのまま利用できます。内部ファイルパスは安定した公開エントリーポイントではありません。
+- パッケージ名と公開サブパスからインポートします。
 - キャンセル処理には `CancellationSignal`（`aborted`、`onCancel`、`throwIfCancelled`）を使用します。Webのファクトリではネイティブの `AbortSignal` もサポートされます。
 - スクロールの初期設定では、コンテンツドラッグ、慣性移動、自動オーバーレイバーが有効です。以前の受動的な動作が必要な場合は、`dragScroll: false`、`inertia: false`、`scrollbar: "hidden"` を指定します。
 - ブラウザのDOM要素やスタイルへの直接アクセス、DOM UI、PixiJSネイティブAPIの拡張は引き続き利用可能です。これらはプラットフォーム固有機能への明示的なオプトインであり、ポータビリティや解放処理は利用側の責務となります。

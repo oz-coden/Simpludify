@@ -1,5 +1,7 @@
 # Architecture
 
+This guide targets the **0.4.0 development workspace**. Use the source checkout for the modular SDK. See [packages](specs/packages.md) and the [independent game guide](npm.md).
+
 Simpludify separates a synchronous, DOM-free simulation from a browser host that owns asynchronous readiness, rendering, input events and DOM UI. The experimental SDK workspaces are `@simpludify/core` and `@simpludify/web`. No Electron, AI service or generic ECS scheduler is part of the Core.
 
 ## Responsibilities and boundaries
@@ -192,13 +194,13 @@ A Web `Game.bindViewport(ui, node)` binding connects a dedicated resolved Canvas
 
 Web GamepadInput registers a DOM-free InputAdapter port with InputSystem. Each live input boundary samples devices before freezing all Action frames; Replay skips live adapters. Adapter reset joins the existing silent pause/resume/Scene clear, while individual Source gating preserves ordinary release edges. Gamepad bindings contribute through existing ActionSources; no player/Controller hierarchy or transport enters Core.
 
-## Virtual pointer devices (published v0.1.5)
+## Virtual pointer devices
 
 A ScenePointer may own one VirtualInput target provider. It supplies portable VirtualStick/VirtualButton models behind Canvas UI and before world routing. PointerRouting remains the single capture map: UI targets retain their existing scroll/control semantics, while virtual targets keep their down-time identity until release/cancel. Models use controller-owned ActionSources and register the existing InputAdapter reset port. There is no second gameplay Controller or DOM event layer.
 
 Activation geometry resolves in host CSS-pixel viewport space; built-in overlap checks and conservative custom bounds reject same-priority ambiguity before committing a new layout. Core holds values/elapsed presentation time and declares screen-space paint state. Web Game resolves layout-bound viewports, advances holds on its presentation clock and owns a Pixi virtual-input presentation below Canvas UI. Visibility does not gate source writes. Input/lifetime interruption clears contributions and suppresses old physical IDs. Custom RendererPorts can implement the optional prepareVirtualInput presentation capability; Core lifecycle and renderer ports remain host independent.
 
 
-## Common bindings and capture (published v0.1.6)
+## Common bindings and capture
 
 ActionController retains the configuration/composition path. Optional mouse/gamepad data extends ActionBinding; Web gamepad sources follow it or retain explicit legacy bindings. Existing PointerRouting owns mouse gestures; bindings observe world masks only. Portable InputCapture owns session state, result and lifetime. The Game-owned observer neutral-arms keys/buttons, shares the pad poll and gates live adapters. Scene/input reset cancels sessions; explicit program Source values remain available. See [contracts](./specs/input-bindings.md).

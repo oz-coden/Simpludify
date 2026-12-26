@@ -1,10 +1,10 @@
-# Published SDK consumer patterns
+# SDK consumer patterns
 
-The public npm packages `@simpludify/core` and `@simpludify/web` are intended for independent projects. See the [npm SDK guide](../npm.md) for current registry availability. This page records integration patterns observed while migrating [Run To Exit](https://github.com/oz-coden/Run-To-Exit) from a vendored engine workspace to npm.
+These [modular SDK](packages.md) examples draw on the migration of [Run To Exit](https://github.com/oz-coden/Run-To-Exit) from a vendored workspace to npm packages.
 
 ## Installation and distribution
 
-Start with the [npm/Vite guide](../npm.md). Install from npm, commit the generated lockfile, and use `npm ci` in CI. The Web package re-exports the Core public API and requires Core at the matching version. Use public package exports, not copied engine source or source-path aliases.
+Follow the [starter guide](../npm.md). Commit the generated `.sdk/` and lockfile and use `npm ci` in CI. Web re-exports the matching Core version. Use public package exports for direct imports.
 
 Include the dependency license texts and notices when redistributing a bundled game. Inspect the **actual locked production dependencies**: transitive packages may omit their license file from the published archive. An automated notice generator should report missing license text explicitly rather than silently claiming complete coverage.
 
@@ -74,4 +74,4 @@ See [Tween and animation](tween.md) and the [Tween lab](../../../examples/tween/
 
 The [SDK integration lab](../../../examples/sdk-integration/README.md) exercises Flex-owned world space, DOM/Canvas Tab traversal, display-only discrete Tween and Scene replacement. Its `Game.bindViewport` helper is published functionality in v0.1.2. The existing `setViewport` pattern above remains valid for 0.1.1.
 
-The [independent npm/Vite starter](../../../templates/npm-vite/README.md) uses published v0.1.6 APIs, including layout-bound viewports and gamepad bindings. It has a committed lockfile, `npm ci`, explicit CSS, Scene startup/disposal, Pages `--base`, and fail-on-missing production license generation. CI tests the current candidate archives in an isolated copy on Windows and Linux. No CLI generator is necessary for this small, inspectable template.
+The [independent npm/Vite starter](../../../templates/npm-vite/README.md) supports layout-bound viewports and gamepad bindings. Windows and Linux CI exercise CSS, Scene startup and disposal, Pages `--base`, missing license detection and the getting-started example with the current SDK.

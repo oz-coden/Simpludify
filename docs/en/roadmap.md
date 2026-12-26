@@ -1,5 +1,7 @@
 # Implementation status
 
+This guide targets the **0.4.0 development workspace**. Use the source checkout for the modular SDK. See [packages](specs/packages.md) and the [independent game guide](npm.md).
+
 English | [日本語](../ja/roadmap.md)
 
 Simpludify is an experimental, code-first, 2D-focused TypeScript engine. This document separates shipped capabilities, intended future work, and explicit non-goals. Priorities express product direction, not committed release dates or final API names. Concrete APIs, performance budgets, migration behavior, and target support must be validated in dedicated designs and sample games before implementation.
@@ -48,7 +50,7 @@ Audio and Assets integration remains a priority; CI, onboarding and desktop feas
 
 ### CI and SDK consumer validation
 
-Regular CI builds one Core/Web candidate pair and tests it in independent npm projects. Linux and Windows verify package contents, public types, builds and the Vite starter. An isolated copy of the pinned Run To Exit checkout receives the [logger migration](npm-publishing.md) and builds once with the candidate, then runs Playwright across desktop, 320 px and 390 px in WebGL and Canvas2D. The distributable starter keeps a committed lockfile for a published SDK.
+Regular CI builds all current SDK archives and tests it in independent npm projects. Linux and Windows verify package contents, public types, builds and the Vite starter. An isolated copy of the pinned Run To Exit checkout receives the [logger migration](npm-publishing.md) and builds once with the candidate, then runs Playwright across desktop, 320 px and 390 px in WebGL and Canvas2D. CI creates a lockfile on first install and verifies a clean reinstall with the same archives.
 
 The [registry acceptance workflow](npm-publishing.md) verifies the exact published version separately. The [CI work report](../work-reports/2026-11-09-ci-sdk-candidates.md) records the coverage, execution times and the limits of CI download attribution.
 
@@ -96,7 +98,7 @@ The [registry acceptance workflow](npm-publishing.md) verifies the exact publish
 
 - **Visual GUI editor:** not an active roadmap item. Reconsider only after substantial future major/minor evolution and demonstrated demand (potentially ten or more such releases away); this is not a scheduled version promise. Code-first authoring remains the default.
 - **Built-in 3D:** not planned. The engine remains 2D-focused; independent community modules may experiment with 3D without making it a core commitment.
-- **Advanced key configuration:** key chords, sequences, standard rebind UI and richer capture are intentionally postponed while binding semantics mature. Existing v0.1.6 physical bindings, single-input capture and JSON configuration remain supported.
+- **Advanced key configuration:** key chords, sequences, standard rebind UI and richer capture are intentionally postponed while binding semantics mature. Existing physical bindings, single-input capture and JSON configuration remain supported.
 - Variable-height virtualization remains open. Fixed-height lists are available through `CanvasVirtualList`.
 - **Full CSS/DOM parity, mandatory generic ECS rewrite, custom GPU renderer, cross-language SDK, and universal multiplayer stack:** not required for the current product direction.
 
@@ -112,7 +114,7 @@ The [registry acceptance workflow](npm-publishing.md) verifies the exact publish
 
 - v0.2.0 adds scoped Assets, Audio, FontFace registration, retained Scenes and structured diagnostics. See the [migration guide](migrate-0.2.0.md).
 
-- v0.1.6 [physical bindings and single-input capture](./specs/input-bindings.md): common keyboard/mouse/gamepad settings, runtime edits and version-1 persistence, per-device diagnostics, neutral capture and existing input ownership/composition. Core/Web v0.1.6 are published on npm; see the [release record](../work-reports/2026-11-05-v0.1.6-publication.md).
+- [Physical bindings and single-input capture](./specs/input-bindings.md): common keyboard/mouse/gamepad settings, runtime edits and version-1 persistence, per-device diagnostics, neutral capture and existing input ownership/composition.
 
 - [Virtual sticks and pointer controls](./specs/virtual-input.md): fixed/floating/follow Axis2D sticks, optional-direction Button controls, explicit activation regions, fixed pointer-ID ownership and existing ActionSource composition; independent visibility/enablement and WebGL/Canvas2D presentation. Physical-device and non-Chromium verification remain outside automated coverage.
 

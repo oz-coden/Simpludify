@@ -1,6 +1,6 @@
 # 導入と最初のゲーム
 
-このページでは、ソースワークスペースを取得して既存サンプルから始めます。エンジンのコピーなしで独立プロジェクトを作る場合は[npm SDK・配布アーカイブからの導入](npm.md)を参照してください。公開済みSDKはv0.3.0です。v0.1.7から更新する場合は[移行ガイド](migrate-0.2.0.md)を参照してください。統一入力・ゲームパッドAPIや入力Binding・仮想入力もnpmから利用できます。
+このガイドは **0.4.0 開発版**を対象にしています。分割版はソースから利用できます。[パッケージ一覧](specs/packages.md)と[独立したゲームの作成方法](npm.md)も参照してください。
 
 ## 必要な環境
 
@@ -8,9 +8,10 @@
 - WebGL、ResizeObserver、ES2022に対応するブラウザを中心に検証します。
 - 自動検証対象はChromiumです。Safari・Firefox・実機スマートフォン全般の動作保証はありません。
 
+[ソース](https://github.com/oz-coden/Simpludify)でこのガイドと同じ版を選び、リポジトリのルートから実行します。最初のコマンドで 冒頭に示した版と一致することを確認してください。
+
 ```sh
-git clone https://github.com/oz-coden/Simpludify.git
-cd Simpludify
+npm pkg get version
 npm ci
 npm run dev -- --example character
 ```
@@ -22,22 +23,13 @@ npm run dev -- --example character
 `examples/character/main.ts`の本体です。サンプル共通の起動補助を除いたSDKの使い方は次のとおりです。
 
 ```ts verify
-import {
-  Action,
-  ActionController,
-  Character,
-  defineActions,
-  Game,
-  KeyboardBindings,
-} from "@simpludify/web";
+import { Action, Character, defineActions, Game, KeyboardBindings } from "@simpludify/web";
 
-const game = new Game();
+const parent = document.querySelector<HTMLElement>("#app");
+if (!parent) throw new Error("Missing #app");
+const game = new Game({ parent });
 const Actions = defineActions({ Move: Action.axis2D() });
-const controls = new ActionController(Actions, {
-  scene: game.engine.scene,
-  input: game.engine.input,
-  bindings: { Move: KeyboardBindings.WASD },
-});
+const controls = game.actions(Actions, { Move: KeyboardBindings.WASD });
 game.add(Character({ movement: controls.reader(Actions.Move) }));
 await game.run();
 ```
@@ -45,6 +37,8 @@ await game.run();
 `examples/character/index.html`がページの高さとエントリーポイントを用意しています。既存例のHTMLをそのまま使えます。
 
 ```html
+<!doctype html>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
   html, body, #app { margin: 0; width: 100%; height: 100dvh; }
 </style>
@@ -54,8 +48,8 @@ await game.run();
 
 ### コードの解説
 
-1. **`new Game()`**: ブラウザ上で動作するゲーム全体を初期化します。描画キャンバス（PixiJS）の生成やキーボード・マウスの監視を自動的にセットアップします。
-2. **`defineActions` と `ActionController`**: キーの物理位置（W/A/S/Dキー）とゲーム上の意味（移動する: `Move`）を分離して定義します。これにより、キーボードだけでなくゲームパッドやスマホのタッチ操作でも同じコードでキャラクターを動かせます。
+1. **`new Game({ parent })`**: ブラウザ上で動作するゲーム全体を初期化します。描画キャンバス（PixiJS）の生成やキーボード・マウスの監視を自動的にセットアップします。
+2. **`defineActions` と `game.actions`**: キーの物理位置（W/A/S/Dキー）とゲーム上の意味（移動する: `Move`）を分離して定義します。これにより、キーボードだけでなくゲームパッドやスマホのタッチ操作でも同じコードでキャラクターを動かせます。
 3. **`Character({ movement: ... })`**: 位置（Transform）・見た目（Renderable）・移動（Motion）がセットになった、すぐに使える標準キャラクターのプリセットです。画像を指定しない場合でも、ミント色の四角形プレースホルダーが表示されます。
 4. **`game.add(...)` と `await game.run()`**: 画面にキャラクターを配置し、ゲームループ（メインループ）を開始します。
 
@@ -71,13 +65,15 @@ await game.run();
 ```sh
 npm run create -- ../my-game
 cd ../my-game
-npm ci
+npm install
 npm run dev
 ```
 
-既存ディレクトリには上書きしません。エンジンソース・ツール・文書をコピーする方式です。エンジン更新は自動反映されません。UIを作るなら`examples/ui-scenes/main.ts`、収集ゲームなら`examples/signal-run`を参照してください。
+新しいフォルダーに Vite プロジェクトと SDK の配布ファイルを作成します。`main.ts` を編集してください。`.sdk/` と生成した `package-lock.json` を保存すると、次回から `npm ci` を使えます。既存のフォルダーとリポジトリ内の出力先は指定できません。ゲームの検証は `npm run check`、配信用のビルドは `npm run build -- --base /my-game/` です。
 
 ## 検証と配信
+
+以下はエンジンのリポジトリで実行します。
 
 ```sh
 npm run check

@@ -1,0 +1,61 @@
+# SDK packages and dependencies
+
+**0.4.0 development workspace**. Use the [starter instructions](../npm.md) to try the modular SDK. The published 0.3.0 release predates this split.
+
+## Choose an entry
+
+- Use `@simpludify/web` to import Game, Character and UI together for a browser game.
+- Use `@simpludify/core` to get the full portable SDK. This entry only re-exports APIs.
+- For a smaller installation, select packages such as `@simpludify/runtime` and `@simpludify/motion`. Neither requires Canvas UI, Web or PixiJS. Declare every package you import directly.
+
+## Responsibilities and direct dependencies
+
+Prefix each name with `@simpludify/`. Direct SDK dependencies include type references.
+
+| Package | Responsibility | Direct dependencies |
+| --- | --- | --- |
+| `foundation` | Diagnostics, events, lifetime, random streams, grids, timers and numeric tweens | — |
+| `gameplay` | Bounded integers and reusable deadlines | — |
+| `scene` | Scene, Actor, Component and synchronous update order | foundation |
+| `graphics` | Render data, coordinates, cameras and sprite frames | foundation, scene |
+| `ui` | Canvas UI state, layout, focus and virtual lists | foundation |
+| `input` | Input sources, Actions, bindings, virtual controls and scene pointer events | foundation, graphics, scene |
+| `pointer` | Pointer dispatch and arbitration between controls, scroll gestures and the world | foundation, input, ui |
+| `animation` | Sprite playback and actor presentation tweens | foundation, graphics, scene |
+| `motion` | Motion, ActionMovement and the Character preset | foundation, graphics, input, scene |
+| `colliders` | Shapes, contact rules and correction weights | foundation, graphics, scene |
+| `tilemap` | Image and geometry layers, placement and terrain policies | colliders, foundation, graphics, scene |
+| `collision` | Contacts, correction, terrain queries and raycasts | colliders, foundation, graphics, scene, tilemap |
+| `runtime` | Engine, fixed steps, replay and presentation ports | foundation, graphics, input, scene |
+| `core` | Single entry re-exporting the portable SDK | animation, collision, foundation, gameplay, graphics, input, motion, pointer, runtime, scene, tilemap, ui |
+| `web` | Browser startup, PixiJS, DOM, input, assets, asynchronous transitions and Core exports | core, foundation, graphics, input, pointer, runtime, scene, tilemap, ui |
+
+Scene compares input owner identities. Runtime and host adapters construct input services. Pointer connects UI and scene input. Tilemap and Collision share policy definitions in Colliders. Placing a tile layer never starts contact resolution.
+
+## Combine values and time
+
+```ts verify
+import { BoundedValue, Cooldown } from "@simpludify/gameplay";
+import { tryConsumeWithCooldown } from "@simpludify/gameplay/presets";
+
+let seconds = 0;
+const energy = new BoundedValue(10, { max: 10 });
+const delay = new Cooldown(1, () => seconds);
+const fire = () => tryConsumeWithCooldown(energy, 3, delay);
+
+fire();              // true, 7
+fire();              // false, 7
+seconds = 1;
+fire();              // true, 4
+energy.decrease(8);  // 0
+```
+
+- `BoundedValue` stores a safe integer within inclusive bounds. The minimum defaults to zero. Changes require positive safe integers. `increase` and `decrease` clamp at the bounds. `canConsume` checks affordability and `tryConsume` deducts only the full amount. Invalid values or bounds raise `RangeError`.
+- Give `Cooldown` a duration in seconds and a pure, monotonic elapsed-seconds reader. A successful `tryStart()` records a deadline. `ready` and `remaining` (seconds) sample the clock on demand. `reset()` clears the deadline. Absolute samples, durations and deadlines must fit nonnegative safe integer microseconds. Zero permits immediate reuse. Positive durations that round to zero raise `RangeError`.
+- `tryConsumeWithCooldown` returns false on insufficient balance or an active cooldown, leaving both objects unchanged. A successful call deducts the cost and starts the delay. Share the clock across objects. No per-frame countdown is required. Use scene timers for scheduled callbacks.
+
+[Signal Run](../../../examples/signal-run/logic.ts) and [Prism Raid](../../../examples/prism-raid/logic.ts) use the same preset for ordinary hits. Prism Raid directly decrements the same value when an enemy crosses the defense line. Each game owns this exception and decides when its clock pauses.
+
+## Extension checks
+
+Import package roots and documented subpaths. Pin sibling dependencies to one exact version. `npm run check` checks the [dependency policy](../../../scripts/sdk-packages.mjs), manifests, lockfile, source imports, cycles and private-path access. Every package except Web typechecks against ES2022 alone. See [host contracts](../host-boundary.md).

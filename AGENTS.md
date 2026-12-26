@@ -4,7 +4,7 @@ Simpludify is an experimental code-first TypeScript 2D engine. Read `README.md`,
 
 ## Boundaries
 
-- `packages/core` has no imports outside itself and compiles without DOM/Node ambient types. Keep browser/Pixi/Electron APIs out of it.
+- Every SDK package except Web compiles without DOM/Node ambient types. Keep browser/Pixi/Electron APIs out of these packages. Use only declared public exports and follow the dependency graph in `scripts/sdk-packages.mjs`. Core is a re-export entry.
 - `packages/web` owns renderer, browser input, DOM overlay and asynchronous scene transitions. It must not acquire Electron/Node runtime dependencies.
 - Prefer readable typed mode objects with corresponding union types. Document units, defaults, ownership, readiness and errors when behavior changes.
 - Keep Core lifecycle synchronous; Web owns asynchronous preparation, cancellation and presentation commit.
@@ -33,7 +33,7 @@ Unit fixtures cover movement/input/determinism, generic Actors/Components/depend
 - Explain actual tested support and deferred features precisely. Do not claim packaging, benchmarks or browser compatibility from unrun paths.
 - Public docs, code comments and commit messages must make sense without private planning conversations. Match existing language/style and avoid unnecessary unrelated edits.
 
-The root workspace is private; Core/Web are experimental publishable SDKs. Run `npm run test:packages` for distribution changes, including real external tarball consumers. `npm run pack:packages` rebuilds both packages before packing. Do not publish npm packages or create releases as part of routine implementation work; obtain explicit release authorization and final publication approval. See `docs/en/npm-publishing.md` for OIDC/bootstrap constraints.
+The root workspace is private; the SDK packages listed in `scripts/sdk-packages.mjs` are experimental and publishable. Run `npm run test:packages` for distribution changes, including real external tarball consumers. `npm run pack:packages` rebuilds the full SDK before packing. Do not publish npm packages or create releases as part of routine implementation work; obtain explicit release authorization and final publication approval. See `docs/en/npm-publishing.md` for OIDC/bootstrap constraints.
 
 ## Official documentation site
 

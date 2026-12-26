@@ -1,11 +1,6 @@
 # npm SDKからゲームを始める
 
-Simpludifyは`@simpludify/core`と`@simpludify/web`に分かれた実験的なESM SDKです。0.xではAPIが変更される可能性があります。内部ファイルの直接importは公開APIではありません。
-
-**公開状態：`@simpludify/core@0.3.0`と`@simpludify/web@0.3.0`はnpmレジストリで公開済みです。** 以下の手順で独立したプロジェクトにインストールできます。
-
-
-ゲームパッド・Source有効化API、仮想入力、入力Binding APIは公開済みv0.1.6で利用できます。独立スターターのlockfileは公開済みのv0.1.6を固定します。候補SDKでの検証では、一時コピーの依存関係とScene再開呼び出しを候補APIに合わせます。
+**0.4.0 開発版**では、リポジトリのソースから [Vite スターター](../../templates/npm-vite/README.md) を作成します。分割後の API を使う場合はこの方法を選んでください。npm の公開済み 0.3.0 を使う手順は第 2 節にあります。
 
 ## 1. 必要な環境とパッケージ
 
@@ -20,11 +15,23 @@ Simpludifyは`@simpludify/core`と`@simpludify/web`に分かれた実験的なES
 
 ブラウザゲームではWebだけをインストールすれば使えます。CommonJS、Node/SSR上でのWeb起動、Electron/Tauriの配布ツール、エディター、画像素材、リポジトリ専用CLIは含みません。
 
-## 2. 独立したViteプロジェクトを作る
+### 開発版をそのまま使う
 
-完成した最小構成は[独立npm/Viteテンプレート](../../templates/npm-vite/README.md)にあります。ディレクトリをコピーして`npm ci`で開始でき、型検査・CSS・Scene再起動と破棄・Pages base・依存ライセンス生成を含みます。公開済み0.1.3のAPIを使用し、`Game.bindViewport()`でHUDとWorld領域を連動させます。以下は手作業で組み立てる場合の手順です。
+このガイドと同じ版のリポジトリのルートから実行します。
 
-公開済みのnpmパッケージを使います。
+```sh
+npm ci
+npm run create -- ../my-game
+cd ../my-game
+npm install
+npm run dev
+```
+
+ゲームは `main.ts`、HTML と高さの設定は `index.html` にあります。`.sdk/` に全 SDK アーカイブが入り、`package.json` のファイル依存と overrides が間接依存も同じ版に固定します。最初のインストール後に生成される lockfile と一緒に保存してください。再インストールは `npm ci`、型検査は `npm run check`、配信用ビルドは `npm run build -- --base /my-game/` です。スターターと本体は独立しており、生成後にエンジンを変更しても自動更新されません。[個別のパッケージ](specs/packages.md)も利用できます。
+
+## 2. 公開済み 0.3.0 で手動作成する場合
+
+既存の公開版用の手順です。開発版で作成したプロジェクトではこの節をスキップしてください。
 
 ```sh
 mkdir my-game
@@ -143,16 +150,17 @@ npm run preview
 
 テンプレートでは`npm run build -- --base /my-game/`を直接利用でき、配布する実行依存の本文を`THIRD-PARTY-NOTICES.txt`へ生成します。lockfile内の推移依存も対象で、不足本文はビルドを失敗させます。`@pixi/colord@2.9.6`の本文不足は出典付きの固定ファイルで補っています。
 
-## 5. ソース変更を配布アーカイブで検証する
+## 5. 開発版の配布テスト
 
-リポジトリ管理者は`npm ci`、`npm run pack:packages`で2つの`.tgz`を生成できます。独立したゲームプロジェクトには、エンジンのソースコピーをせずにアーカイブを導入できます。
+本体のルートで配布物を一度作り、同じアーカイブを使って個別導入とスターターを検証します。
 
 ```sh
-npm install /path/to/simpludify-core-0.3.0.tgz
-npm install /path/to/simpludify-web-0.3.0.tgz
+npm run pack:packages
+npm run test:packages -- --packed
+npm run test:starter -- --packed
 ```
 
-未公開の配布アーカイブを検証する場合は、Webが依存する同じバージョンのCoreを先に導入します。[v0.2.0への移行ガイド](migrate-0.2.0.md)も参照してください。
+ブラウザ検証には Chromium が必要です。詳しくは[公開手順](npm-publishing.md)を参照してください。
 
 ## 6. 互換性と制約
 

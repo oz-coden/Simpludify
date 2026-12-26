@@ -1,23 +1,8 @@
 # Core modules and Host contracts
 
-Simpludify is a code-first, lightweight, AI-native 2D content engine. Typed APIs, explicit lifecycle/ownership and diagnostic tooling support human and AI-assisted development without requiring an AI service. Games are its primary use, alongside interactive animation, mini-games, simulations and small 2D tools. Standard UI/content definitions do not need HTML, CSS or Pixi calls. The private `@simpludify/core` and `@simpludify/web` source workspaces remain the only packages; module folders are internal, not new install/import targets.
+This guide targets the **0.4.0 development workspace**. Use the source checkout for the modular SDK. See [packages](specs/packages.md) and the [independent game guide](npm.md).
 
-## Internal responsibility map
-
-| Core folder | Responsibility                                                                                     | Dependencies                               |
-| ----------- | -------------------------------------------------------------------------------------------------- | ------------------------------------------ |
-| foundation  | Diagnostics, lifetime/cancellation, events, timers, random, dense Grid                             | Foundation only                            |
-| scene       | Scene, Actor, Component, execution phases                                                          | Foundation; type-only InputSystem identity |
-| graphics    | Transform/Renderable data, coordinates/Camera, SpriteSheet                                         | Foundation, Scene components               |
-| ui          | Canvas tree/state, Flex, text wrapping policy, clipping, scroll/focus state                        | Foundation, UI only                        |
-| interaction | Actions, keyboard contributions, pointer event records/routing, holds and key activation           | Foundation, Scene, UI; coordinate types    |
-| animation   | SpriteAnimation playback component                                                                 | Foundation, Scene, Graphics                |
-| game        | Motion/ActionMovement, Character, Collider/CollisionBody/CollisionWorld, integrated Tilemap facade | Foundation, Scene, Graphics, Interaction   |
-| runtime     | Engine, fixed stepping, replay, renderer/frame ports                                               | Foundation, Scene, Graphics, Interaction   |
-
-`src/index.ts` preserves package-level exports. `components.ts` is an export aggregator for the previous API; internal sources import concrete graphics or movement files. Tilemap stays in game because it already combines placement and optional collision data. Foundation timers remain independent of Scene, while fixed stepping depends on Engine and belongs to runtime. Scene claims Engine identity through a narrow `{input}` contract rather than importing Engine.
-
-`npm run check` compiles Core with **ES2022 only and no DOM/Node ambient types**, rejects external imports and relative path escapes, and validates module directions. Scene/Actor/Component refer to each other through types; Actions refer to Scene lifecycle and Scene refers to input ownership types. These are explicit type relationships, not a runtime scheduling cycle. The folders are not a promise that every module can already become a standalone npm package.
+The [SDK contract](specs/packages.md) and `scripts/sdk-packages.mjs` define package boundaries. The check command validates type-only dependencies and verifies every portable package against ES2022 without browser or Node ambient types.
 
 ## Core, Renderer, Host and target
 
@@ -55,7 +40,7 @@ Web accepts a structural `WebRendererPort`. Implement only the features the appl
 
 ## Compatibility and escape hatches
 
-- Existing `@simpludify/core` and `@simpludify/web` package imports remain; no new npm dependencies or packages were added. Internal file paths changed and are not stable public entrypoints.
+- Import package roots and documented public subpaths.
 - Core `CanvasButton` callbacks and `CanvasNode.signal` use `CancellationSignal`: `aborted`, `onCancel(callback)` (returns unsubscribe), and `throwIfCancelled()`. The Web factory preserves callbacks receiving a native AbortSignal. Use `browserAbortSignal(node.signal)` when explicitly passing an owner's cancellation to fetch/DOM; the resulting native signal is aborted on owner disposal. Portable definitions should use Core imports.
 - `CanvasNode.ui` is a narrow ownership/invalidation interface. Retain the actual CanvasUI returned by `game.canvasUI` / scene `canvasUI` for focus, layout or diagnostics. `CanvasUI.scene` identifies its LifetimeOwner; code that assumes Scene-specific fields should retain its original Scene reference.
 - Scrolling defaults now enable content drag, inertia and automatic overlay bars. `CanvasScroll` owns its empty space (`pointerEvents: "auto"`). Use `dragScroll: false`, `inertia: false`, `scrollbar: "hidden"` or an explicit pointer policy where the previous passive behavior is required. Wheel selection respects the topmost hit's ancestor path; covered scroll panels no longer receive input through overlays.
