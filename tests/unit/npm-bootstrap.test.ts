@@ -1,6 +1,12 @@
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { expect, it, vi } from "vitest";
 // @ts-expect-error Build tools are native ESM.
 import * as bootstrap from "../../scripts/npm-bootstrap-plan.mjs";
+
+// @ts-expect-error Build tools are native ESM.
+import { listPublishers } from "../../scripts/npm-trust-list.mjs";
 
 const {
   bootstrapVersion,
@@ -50,10 +56,10 @@ it("accepts only the bootstrap stage for this package", () => {
     expect(() => checkStages(grid, [{ ...stage, ...change }])).toThrow();
 });
 it("protects existing trust settings and detects conflicts", () => {
-  expect(needsTrust(grid, "")).toBe(true);
-  expect(needsTrust(random, "[]")).toBe(true);
-  expect(needsTrust(core, JSON.stringify(publisher))).toBe(false);
-  expect(() => needsTrust(core, "")).toThrow();
+  expect(needsTrust(grid, [])).toBe(true);
+  expect(needsTrust(random, [])).toBe(true);
+  expect(needsTrust(core, [publisher])).toBe(false);
+  expect(() => needsTrust(core, [])).toThrow();
   for (const change of [
     { repository: "other/repo" },
     { file: "other.yml" },
@@ -61,21 +67,17 @@ it("protects existing trust settings and detects conflicts", () => {
     { type: "gitlab" },
     { permissions: ["createStagedPackage"] },
   ])
-    expect(() =>
-      needsTrust(grid, JSON.stringify({ ...publisher, ...change })),
-    ).toThrow();
+    expect(() => needsTrust(grid, [{ ...publisher, ...change }])).toThrow();
   const output = JSON.stringify(publisher);
   expect(() => needsTrust(grid, output + output)).toThrow();
-  expect(() =>
-    needsTrust(grid, JSON.stringify([publisher, publisher])),
-  ).toThrow();
+  expect(() => needsTrust(grid, [publisher, publisher])).toThrow();
 });
 it("checks all existing settings before writing and resumes after interruption", async () => {
   const registered = new Set([core.pkg, random.pkg]);
   const cli = {
     stage: vi.fn(),
     check: vi.fn(),
-    missing: ({ pkg }: { pkg: string }) => !registered.has(pkg),
+    missing: async ({ pkg }: { pkg: string }) => !registered.has(pkg),
     trust: vi.fn((pkg: string) => registered.add(pkg)),
   };
   const run = (first: unknown) =>
@@ -96,4 +98,33 @@ it("checks all existing settings before writing and resumes after interruption",
   await run({ ...grid, stage: false });
   expect(cli.stage.mock.calls).toEqual([[grid.pkg]]);
   expect(cli.trust.mock.calls).toEqual([[grid.pkg], [grid.pkg]]);
+});
+
+it("keeps npm authentication separate from verified publisher results", async () => {
+  const cwd = mkdtempSync(join(tmpdir(), "npm trust fixture "));
+  const cli = join(cwd, "npm-cli.js");
+  const list = () =>
+    listPublishers(cli, cwd, grid.pkg, "https://registry.invalid/");
+  try {
+    const prompt =
+      'process.emit("output", "buffer", {title:"Authenticate",url:"private"});';
+    const flush = 'process.emit("output", "flush", {json:true});';
+    const config = JSON.stringify({ ...publisher, id: "unneeded" });
+    writeFileSync(
+      cli,
+      `${prompt}
+      process.emit("output", "standard");
+      process.emit("output", "standard", ${JSON.stringify(config)});
+      ${flush}`,
+    );
+    expect(await list()).toEqual([publisher]);
+    writeFileSync(cli, prompt + flush);
+    expect(await list()).toEqual([]);
+    writeFileSync(cli, prompt);
+    await expect(list()).rejects.toThrow("Cannot verify");
+    writeFileSync(cli, `${flush}process.exitCode=1;`);
+    await expect(list()).rejects.toThrow("Cannot verify");
+  } finally {
+    rmSync(cwd, { recursive: true, force: true });
+  }
 });

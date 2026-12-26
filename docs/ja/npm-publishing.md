@@ -42,9 +42,11 @@ npmのパッケージ設定（Settings → Trusted publishing）は全パッケ�
 0.4.0 の対象となる main のコミットを新しく取得し、Node 24 と npm 11.21.3 を使います。依存関係のインストールは不要です。スコープ内で公開パッケージを作成できる、2要素認証を有効にした npm アカウントを使います。新しい発行元を登録してから2日以内に OIDC で初回公開できる日程で実施します。
 
 ```sh
-npm run bootstrap:npm
-npm run bootstrap:npm -- --apply
+npx --yes npm@11.21.3 run bootstrap:npm
+npx --yes npm@11.21.3 run bootstrap:npm -- --apply
 ```
+
+対話できる端末で、出力のリダイレクトやパイプを使わずに実行します。PowerShell では `npx.cmd` を使います。発行元の確認に npm 11.21.3 の出力イベントを使用するため、適用時はこの版に固定します。ログイン後もブラウザ認証の案内が出たら Enter を押します。認証 URL、コード、ログは共有しないでください。
 
 1行目は公開情報の確認だけを行います。2行目は必要に応じて npm login を起動します。認証は手元で完了してください。書き込み前に既存の発行元と承認待ちの版を確認し、Core と Web は検証のみ行います。未登録の名前には package.json だけの `0.0.0-bootstrap.0` を `bootstrap` タグでステージします。[npm により名前と仮の版](https://docs.npmjs.com/staged-publishing/) `0.0.0-stage` が公開されます。新規18件のうち未設定の発行元を登録し、読み直して検証します。SDK 本体の送信や承認は行いません。
 

@@ -13,6 +13,7 @@ import {
   repository,
   workflow,
 } from "./npm-bootstrap-plan.mjs";
+import { listPublishers } from "./npm-trust-list.mjs";
 import { sdkNames } from "./sdk-packages.mjs";
 
 const registry = "https://registry.npmjs.org/";
@@ -62,12 +63,16 @@ function applyCLI(cwd) {
     "--allow-publish",
     "--yes",
   ];
-  const missing = (entry) =>
-    needsTrust(entry, npm(["trust", "list", entry.pkg, "--json"]));
-  const [major, minor] = npm(["--version"]).split(".").map(Number);
+  const missing = async (entry) =>
+    needsTrust(entry, await listPublishers(cli, cwd, entry.pkg, registry));
+  assert.equal(
+    npm(["--version"]),
+    "11.21.3",
+    "Use npx --yes npm@11.21.3 run bootstrap:npm -- --apply",
+  );
   assert(
-    major === 11 && minor >= 21,
-    "Use npm 11.21.3 for stage and trust commands",
+    process.stdin.isTTY && process.stdout.isTTY,
+    "Use an interactive terminal without pipes or output redirection for npm 2FA",
   );
   const scope = npm(["config", "get", "@simpludify:registry"]);
   assert(

@@ -35,11 +35,8 @@ export function planRegistration(name, metadata) {
   return { pkg, version, stage: false, existing };
 }
 
-export function needsTrust({ pkg, existing }, output) {
-  // npm 11 prints nothing for no configuration and one JSON object per entry.
-  // Multiple objects and unknown formats must fail closed.
-  const config = output.trim() ? JSON.parse(output) : [];
-  const entries = Array.isArray(config) ? config : [config];
+export function needsTrust({ pkg, existing }, entries) {
+  assert(Array.isArray(entries));
   if (!entries.length && !existing) return true;
   const [trust] = entries;
   assert(
@@ -71,7 +68,7 @@ export async function configure(entries, cli, pause) {
   for (const entry of entries.filter((e) => !e.stage)) {
     console.log("Checking", entry.pkg);
     cli.check(entry);
-    cli.missing(entry);
+    await cli.missing(entry);
   }
   for (const entry of entries.filter((e) => e.stage)) {
     console.log("Reserving", entry.pkg);
@@ -79,12 +76,12 @@ export async function configure(entries, cli, pause) {
     await pause(2000);
   }
   for (const entry of entries.filter((e) => !e.existing)) {
-    if (!cli.missing(entry)) continue;
+    if (!(await cli.missing(entry))) continue;
     console.log("Adding GitHub publisher for", entry.pkg);
     cli.trust(entry.pkg);
     await pause(2000);
     assert(
-      !cli.missing(entry),
+      !(await cli.missing(entry)),
       `Publisher not yet visible for ${entry.pkg}. Rerun to verify.`,
     );
   }
