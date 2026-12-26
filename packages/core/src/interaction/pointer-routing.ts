@@ -1,352 +1,98 @@
 import { EngineError } from "../foundation/diagnostics";
-import { defineEvent, EventBus } from "../foundation/events";
-import {
-  cleanupAll,
-  Lifetime,
-  type LifetimeOwner,
-} from "../foundation/lifetime";
-import type { ScreenPoint, WorldPoint } from "../graphics/coordinates";
-import type { Scene } from "../scene/scene";
+import { cleanupAll, Lifetime } from "../foundation/lifetime";
 import type { CanvasNode } from "../ui/canvas-node";
 import type { CanvasUI } from "../ui/canvas-ui";
 import {
-  type CanvasScrollbar,
-  canvasScrollbars,
-  scrollbarContains,
-} from "../ui/scrollbar";
-import type { PointerTarget, PointerTargetProvider } from "./pointer-target";
-/** Snapshot coordinates at DOM delivery. Screen is host CSS units; world includes the current Camera. */
-export interface PointerInfo {
-  readonly pointerId: number;
-  readonly pointerType: string;
-  readonly button: number;
-  readonly buttons: number;
-  readonly screen: ScreenPoint;
-  readonly world: WorldPoint;
-  /** Inside the original UI target's current clipped hit area, or the world viewport clip. */
-  readonly inside: boolean;
-  /** Monotonic Host seconds; omit when unavailable (momentum then stays off). */
-  readonly time?: number;
-}
-export const PointerDown = defineEvent<PointerInfo>("PointerDown");
-export const PointerMove = defineEvent<PointerInfo>("PointerMove");
-export const PointerUp = defineEvent<PointerInfo>("PointerUp");
-export const PointerCancel = defineEvent<PointerInfo>("PointerCancel");
-export const PointerEnter = defineEvent<PointerInfo>("PointerEnter");
-export const PointerLeave = defineEvent<PointerInfo>("PointerLeave");
-export const PointerClick = defineEvent<PointerInfo>("PointerClick");
-/** Scene-scoped world input. UI gestures are never delivered here. */
-export class ScenePointer implements LifetimeOwner {
-  private readonly lifetime = new Lifetime();
-  readonly events = new EventBus();
-  private readonly removeScene: () => void;
-  private targets: PointerTargetProvider | undefined;
-  /** @internal Exactly one Scene virtual-input provider shares the existing router. */
-  attachTargets(provider: PointerTargetProvider): () => void {
-    if (this.disposed || this.targets)
-      throw new EngineError(
-        "INVALID_VIRTUAL_INPUT",
-        "Scene already has virtual input or is disposed",
-      );
-    this.targets = provider;
-    return () => {
-      if (this.targets === provider) this.targets = undefined;
-    };
-  }
-  /** @internal */ pickTarget(data: PointerInfo): PointerTarget | undefined {
-    return this.targets?.disposed ? undefined : this.targets?.pick(data);
-  }
-  constructor(readonly scene: Scene) {
-    this.removeScene = scene.onDispose(() => this.dispose());
-  }
-  get disposed(): boolean {
-    return this.lifetime.disposed;
-  }
-  onDispose(callback: () => void): () => void {
-    return this.lifetime.onDispose(callback);
-  }
-  dispose(): void {
-    if (this.disposed) return;
-    cleanupAll(
-      [
-        () => this.lifetime.dispose(),
-        () => this.events.dispose(),
-        this.removeScene,
-      ],
-      "Scene pointer cleanup failed",
-    );
-  }
-}
-interface Gesture {
-  channel: ScenePointer;
-  node?: CanvasNode;
-  target?: PointerTarget;
-  targetRevision?: number;
-  ui?: CanvasUI;
-  last: PointerInfo;
-  primary: boolean;
-  off?: () => void;
-  start: PointerInfo;
-  scale: number;
-  candidates: readonly CanvasNode[];
-  candidateRevisions: readonly number[];
-  scroll?: CanvasNode;
-  axis?: "vertical" | "horizontal" | "both";
-  revision?: number;
-  bar?: { axis: CanvasScrollbar["axis"]; grab: number; thumb: boolean };
-  control?: CanvasNode;
-  controlRevision?: number;
-  controlLocked?: boolean;
-  vx: number;
-  vy: number;
-}
-/** @internal Device-independent routing state; DOM is only an adapter. */
+  CanvasPress,
+  PointerGesture,
+  type PointerScene,
+  type Receiver,
+  receiverNode,
+} from "./pointer-gesture";
+import { PointerHover } from "./pointer-hover";
+import { PointerPresses } from "./pointer-presses";
+import { ScrollDrag } from "./pointer-scroll";
+import {
+  PointerCancel,
+  PointerClick,
+  PointerDown,
+  type PointerInfo,
+  PointerMove,
+  PointerUp,
+  type ScenePointer,
+} from "./scene-pointer";
+
+const events = {
+  down: PointerDown,
+  move: PointerMove,
+  up: PointerUp,
+  cancel: PointerCancel,
+  click: PointerClick,
+};
+
+/** @internal Device-independent dispatch and capture ownership. DOM is only an adapter. */
 export class PointerRouting {
-  private readonly targetOwners = new Map<PointerTarget, number>();
-  private readonly controlOwners = new Map<CanvasNode, number>();
-  private readonly scrollOwners = new Map<CanvasNode, number>();
   private readonly suppressed = new Set<number>();
-  private readonly gestures = new Map<number, Gesture>();
-  private readonly hovering = new Map<
-    number,
-    { node: CanvasNode; info: PointerInfo }
-  >();
-  private readonly holds = new Map<CanvasNode, Set<number | string>>();
-  private readonly keyRevisions = new Map<CanvasNode, number>();
-  private readonly keys = new Map<CanvasNode, Set<string>>();
-  private channel: ScenePointer | undefined;
-  private ui: CanvasUI | undefined;
-  private subscriptions: Array<() => void> = [];
+  private readonly gestures = new Map<number, PointerGesture>();
+  private readonly hover = new PointerHover();
+  private readonly presses = new PointerPresses();
+  private scene: (PointerScene & { subscriptions: Lifetime }) | undefined;
   private deliveries = 0;
+  private disposed = false;
   constructor(private readonly released: (id: number) => void = () => {}) {}
   get diagnostics() {
+    let scrollDrags = 0,
+      controlDrags = 0,
+      virtualDrags = 0;
+    for (const { owner } of this.gestures.values()) {
+      if (owner.kind === "scroll") scrollDrags++;
+      if (owner.kind === "virtual") virtualDrags++;
+      if (owner.kind === "canvas" && owner.dragging) controlDrags++;
+    }
     return {
       captures: this.gestures.size,
       suppressedPointers: this.suppressed.size,
-      hoverPointers: this.hovering.size,
-      heldNodes: this.holds.size,
-      keyboardNodes: this.keys.size,
+      hoverPointers: this.hover.size,
+      ...this.presses.diagnostics,
       deliveries: this.deliveries,
-      scrollDrags: this.scrollOwners.size,
-      controlDrags: this.controlOwners.size,
-      virtualDrags: this.targetOwners.size,
+      scrollDrags,
+      controlDrags,
+      virtualDrags,
     };
   }
   setScene(channel: ScenePointer, ui?: CanvasUI): void {
-    this.reset();
-    this.channel = channel;
-    this.ui = ui;
-    this.subscriptions.push(channel.onDispose(() => this.reset()));
-    if (ui) {
-      this.subscriptions.push(ui.onDispose(() => this.reset()));
-      this.subscriptions.push(ui.subscribe(() => this.prune()));
-    }
-  }
-  private hold(node: CanvasNode, key: number | string, down: boolean): void {
-    const set = this.holds.get(node) ?? new Set<number | string>();
-    if (down) set.add(key);
-    else set.delete(key);
-    if (set.size) this.holds.set(node, set);
-    else this.holds.delete(node);
-    if (node.kind === "hold-button") node.setHeld(set.size > 0);
-    else if (node.held !== set.size > 0) {
-      node.held = set.size > 0;
-      node.changed();
-    }
-  }
-  private emit(
-    gesture: Gesture,
-    type: typeof PointerDown,
-    info: PointerInfo,
-  ): void {
-    if (gesture.target) {
-      const phase =
-        type === PointerDown
-          ? "down"
-          : type === PointerMove
-            ? "move"
-            : type === PointerUp
-              ? "up"
-              : type === PointerCancel
-                ? "cancel"
-                : undefined;
-      if (phase) {
-        this.deliveries++;
-        gesture.target.deliver(phase, info);
-      }
-      return;
-    }
-    if (gesture.channel.disposed || gesture.node?.disposed) return;
-    this.deliveries++;
-    (gesture.node?.events ?? gesture.channel.events).emit(type, info);
-  }
-  private inside(g: Gesture, data: PointerInfo): PointerInfo {
-    return Object.freeze({
-      ...data,
-      inside: g.target
-        ? g.target.contains(data)
-        : g.scroll && g.ui
-          ? g.ui.containsNode(
-              g.scroll,
-              data.screen.x / g.ui.scale,
-              data.screen.y / g.ui.scale,
-            )
-          : g.node
-            ? g.ui?.hitTest(
-                data.screen.x / g.ui.scale,
-                data.screen.y / g.ui.scale,
-              ) === g.node
-            : data.inside,
-    });
-  }
-  down(data: PointerInfo): CanvasNode | undefined {
-    this.validate(data);
-    if (!this.channel || this.channel.disposed) return;
-    if (this.gestures.has(data.pointerId)) this.cancel(data.pointerId);
-    this.suppressed.delete(data.pointerId);
-    const pick = this.ui?.pick(
-      data.screen.x / this.ui.scale,
-      data.screen.y / this.ui.scale,
-    );
-    const node = pick?.node,
-      bar = pick?.bar;
-    const target =
-      !node && data.button === 0 ? this.channel.pickTarget(data) : undefined;
-    if (target && this.targetOwners.has(target)) {
-      this.suppressed.add(data.pointerId);
-      return;
-    }
-    if (
-      bar &&
-      data.button === 0 &&
-      (!bar.enabled || this.scrollOwners.has(bar.node))
-    ) {
-      this.suppressed.add(data.pointerId);
-      return node;
-    }
-    if (node && data.button === 0 && this.controlOwners.has(node)) {
-      this.suppressed.add(data.pointerId);
-      return node;
-    }
-    if (!node && !target && !data.inside) return;
-    const g: Gesture = {
-      channel: this.channel,
-      last: data,
-      primary: data.button === 0,
-      start: data,
-      scale: this.ui?.scale ?? 1,
-      candidates: !target
-        ? (this.ui?.scrollTargets(
-            data.screen.x / this.ui.scale,
-            data.screen.y / this.ui.scale,
-          ) ?? [])
-        : [],
-      candidateRevisions: [],
-      vx: 0,
-      vy: 0,
-      ...(node ? { node, ui: this.ui as CanvasUI } : {}),
-      ...(target ? { target, targetRevision: target.revision } : {}),
-    };
-    g.candidateRevisions = g.candidates.map((n) => n.scrollRevision);
-    for (const candidate of g.candidates) candidate.stopScroll();
-    if (bar && this.ui && g.primary) {
-      const pos =
-        (bar.axis === "vertical" ? data.screen.y : data.screen.x) /
-        this.ui.scale;
-      const thumb = scrollbarContains(
-        bar,
-        data.screen.x / this.ui.scale,
-        data.screen.y / this.ui.scale,
-        this.ui.scale,
-        bar.node.bounds,
-        true,
+    if (this.disposed)
+      throw new EngineError(
+        "OWNER_DISPOSED",
+        "Pointer routing has been disposed",
       );
-      const length =
-          bar.axis === "vertical" ? bar.thumb.height : bar.thumb.width,
-        start = bar.axis === "vertical" ? bar.thumb.y : bar.thumb.x;
-      g.scroll = bar.node;
-      g.axis = bar.node.style.scroll ?? bar.axis;
-      g.revision = bar.node.scrollRevision;
-      g.bar = {
-        axis: bar.axis,
-        grab: length > 0 ? (pos - start) / length : 0,
-        thumb,
-      };
-      this.scrollOwners.set(bar.node, data.pointerId);
+    const subscriptions = new Lifetime();
+    const scene = { channel, ui, subscriptions };
+    const reset = () => {
+      if (this.scene === scene) this.reset();
+      else subscriptions.dispose();
+    };
+    try {
+      subscriptions.onDispose(channel.onDispose(reset));
+      if (ui) {
+        subscriptions.onDispose(ui.onDispose(reset));
+        subscriptions.onDispose(
+          ui.subscribe(() => {
+            if (this.scene === scene) this.prune(ui);
+          }),
+        );
+      }
+      this.reset();
+      // Reentrant switches and disposal during release take precedence.
+      if (this.disposed || this.scene || subscriptions.disposed) {
+        subscriptions.dispose();
+        return;
+      }
+      this.scene = scene;
+    } catch (error) {
+      subscriptions.dispose();
+      throw error;
     }
-    if (node?.control) g.controlRevision = node.control.revision;
-    this.gestures.set(data.pointerId, g);
-    if (node) g.off = node.onDispose(() => this.cancel(data.pointerId));
-    if (target) {
-      this.targetOwners.set(target, data.pointerId);
-      const off = target.subscribe(() => {
-        if (!target.available || target.revision !== g.targetRevision)
-          this.cancel(data.pointerId);
-      });
-      const disposed = target.onDispose(() => this.cancel(data.pointerId));
-      g.off = () => {
-        off();
-        disposed();
-      };
-    }
-    cleanupAll(
-      [
-        () => {
-          const port = node?.control;
-          if (!node || !port?.pointerAxis || !g.primary) return;
-          g.control = node;
-          g.controlRevision = port.revision;
-          this.controlOwners.set(node, data.pointerId);
-          if (
-            !port.beginPointer(
-              data.screen.x / g.scale,
-              data.screen.y / g.scale,
-            ) &&
-            this.gestures.get(data.pointerId) === g
-          ) {
-            this.controlOwners.delete(node);
-            delete g.control;
-          }
-        },
-        () => {
-          if (
-            this.gestures.get(data.pointerId) === g &&
-            node?.interactive &&
-            g.primary
-          )
-            this.hold(node, data.pointerId, true);
-        },
-        () => {
-          if (
-            this.gestures.get(data.pointerId) === g &&
-            (!node || node.available)
-          )
-            this.emit(g, PointerDown, this.inside(g, data));
-        },
-        () => {
-          if (
-            bar &&
-            g.bar &&
-            !g.bar.thumb &&
-            this.gestures.get(data.pointerId) === g
-          ) {
-            const vertical = bar.axis === "vertical",
-              pos =
-                (vertical ? data.screen.y : data.screen.x) / (g.ui?.scale ?? 1),
-              start = vertical ? bar.thumb.y : bar.thumb.x;
-            const direction = pos < start ? -1 : 1;
-            bar.node.setScrollPosition(
-              bar.node.scrollX +
-                (!vertical ? direction * bar.node.bounds.width * 0.9 : 0),
-              bar.node.scrollY +
-                (vertical ? direction * bar.node.bounds.height * 0.9 : 0),
-            );
-          }
-        },
-      ],
-      "Pointer down handlers failed",
-    );
-    return node;
   }
   private validate(data: PointerInfo): void {
     if (
@@ -363,436 +109,356 @@ export class PointerRouting {
   }
   /** Host-local screen units, normalized by the UI scale. */
   scroll(x: number, y: number, dx: number, dy: number): boolean {
-    const ui = this.ui;
+    const ui = this.scene?.ui;
     return (
       ui?.scrollAt(x / ui.scale, y / ui.scale, dx / ui.scale, dy / ui.scale) ??
       false
     );
   }
   hasHover(id: number): boolean {
-    return this.hovering.has(id);
+    return this.hover.has(id);
   }
   has(id: number): boolean {
     return this.gestures.has(id);
   }
   owns(id: number): boolean {
-    return this.gestures.has(id) || this.suppressed.has(id);
+    return this.has(id) || this.suppressed.has(id);
   }
   /** @internal Mouse bindings observe world ownership without claiming a second gesture. */
   worldOwns(id: number): boolean {
-    const gesture = this.gestures.get(id);
-    return Boolean(
-      gesture &&
-        !gesture.node &&
-        !gesture.target &&
-        !gesture.scroll &&
-        !gesture.candidates.length,
+    return this.gestures.get(id)?.owner.kind === "world";
+  }
+  private emit(
+    g: PointerGesture,
+    owner: Receiver,
+    phase: keyof typeof events,
+    info: PointerInfo,
+  ): void {
+    if (owner.kind === "virtual") {
+      if (phase !== "click") {
+        this.deliveries++;
+        owner.target.deliver(phase, info);
+      }
+      return;
+    }
+    const node = receiverNode(owner);
+    if (g.scene.channel.disposed || node?.disposed) return;
+    this.deliveries++;
+    (node?.events ?? g.scene.channel.events).emit(events[phase], info);
+  }
+  private occupied(receiver: Receiver): boolean {
+    // Only live captures hold a lock. No parallel indexes to repair after callbacks.
+    for (const { owner } of this.gestures.values()) {
+      if (
+        owner.kind === "scroll" &&
+        receiver.kind === "scroll" &&
+        owner.node === receiver.node
+      )
+        return true;
+      if (
+        owner.kind === "canvas" &&
+        owner.dragging &&
+        receiver.kind === "canvas" &&
+        owner.node === receiver.node
+      )
+        return true;
+      if (
+        owner.kind === "virtual" &&
+        receiver.kind === "virtual" &&
+        owner.target === receiver.target
+      )
+        return true;
+    }
+    return false;
+  }
+  private current(g: PointerGesture): boolean {
+    return this.gestures.get(g.id) === g;
+  }
+  private cancelCurrent(g: PointerGesture): void {
+    if (this.current(g)) this.cancel(g.id);
+  }
+  down(data: PointerInfo): CanvasNode | undefined {
+    this.validate(data);
+    const scene = this.scene,
+      id = data.pointerId;
+    if (!scene || scene.channel.disposed) return;
+    if (this.has(id)) this.cancel(id);
+    if (scene !== this.scene || this.has(id)) return;
+    this.suppressed.delete(id);
+    const { ui, channel } = scene;
+    const pick = ui?.pick(data.screen.x / ui.scale, data.screen.y / ui.scale);
+    const node = pick?.node,
+      bar = pick?.bar,
+      primary = data.button === 0;
+    let owner: Receiver;
+    if (node && ui) {
+      owner =
+        bar && primary
+          ? new ScrollDrag(node, ui, { bar, start: data })
+          : new CanvasPress(node, ui);
+    } else {
+      const target = primary ? channel.pickTarget(data) : undefined;
+      if (!target && !data.inside) return;
+      owner = target
+        ? { kind: "virtual", target, revision: target.revision }
+        : { kind: "world" };
+    }
+    if (primary && ((bar && !bar.enabled) || this.occupied(owner))) {
+      this.suppressed.add(id);
+      return node;
+    }
+    const g = new PointerGesture(scene, data, owner);
+    this.gestures.set(id, g);
+    try {
+      g.observe(() => this.cancelCurrent(g));
+    } catch (error) {
+      this.cancelCurrent(g);
+      throw error;
+    }
+    cleanupAll(
+      [
+        () => {
+          if (owner.kind === "canvas" && primary) owner.begin(data);
+          if (owner.kind === "scroll") owner.node.stopScroll();
+        },
+        () => {
+          if (this.current(g) && node?.interactive && primary)
+            this.presses.pointer(node, g, true);
+        },
+        () => {
+          if (this.current(g) && (!node || node.available))
+            this.emit(g, owner, "down", g.inside(data));
+        },
+        () => {
+          if (this.current(g) && owner.kind === "scroll") owner.page();
+        },
+      ],
+      "Pointer down handlers failed",
     );
+    return node;
   }
   move(data: PointerInfo): void {
     this.validate(data);
-    if (this.suppressed.has(data.pointerId)) return;
-    const g = this.gestures.get(data.pointerId);
+    const id = data.pointerId;
+    if (this.suppressed.has(id)) return;
+    const g = this.gestures.get(id);
     if (g) {
-      if (g.control && !g.controlLocked) {
-        const dx = Math.abs(data.screen.x - g.start.screen.x),
-          dy = Math.abs(data.screen.y - g.start.screen.y);
-        if (dx >= g.control.style.dragThreshold && dx > dy)
-          g.controlLocked = true;
-      }
-      if (!g.target && !g.scroll && g.primary && !g.controlLocked)
-        this.claimScroll(g, data);
-      if (this.gestures.get(data.pointerId) !== g) return;
-      if (g.bar && g.scroll && g.ui) {
-        const bar = canvasScrollbars(g.scroll).find(
-          (b) => b.axis === g.bar?.axis,
-        );
-        if (!bar) {
-          this.cancel(data.pointerId);
-          return;
-        }
-        if (g.bar.thumb && bar.enabled) {
-          const vertical = bar.axis === "vertical",
-            position = (vertical ? data.screen.y : data.screen.x) / g.ui.scale;
-          const start = vertical ? bar.track.y : bar.track.x,
-            thumb = vertical ? bar.thumb.height : bar.thumb.width,
-            travel = (vertical ? bar.track.height : bar.track.width) - thumb;
-          const offset =
-            ((position - start - g.bar.grab * thumb) / travel) *
-            (vertical ? g.scroll.maxScrollY : g.scroll.maxScrollX);
-          g.scroll.setScrollPosition(
-            vertical ? g.scroll.scrollX : offset,
-            vertical ? offset : g.scroll.scrollY,
-          );
-        }
-        g.last = data;
-      } else if (g.scroll && g.ui) {
-        const dx = (g.last.screen.x - data.screen.x) / g.ui.scale,
-          dy = (g.last.screen.y - data.screen.y) / g.ui.scale;
-        this.sampleVelocity(g, data, dx, dy);
-        g.last = data;
-        g.scroll.setScrollPosition(
-          g.scroll.scrollX + dx,
-          g.scroll.scrollY + dy,
-        );
-      } else {
-        g.last = data;
-        g.control?.control?.movePointer(
-          data.screen.x / g.scale,
-          data.screen.y / g.scale,
-        );
-      }
-      if (this.gestures.get(data.pointerId) === g)
-        this.emit(g, PointerMove, this.inside(g, data));
+      this.moveCaptured(g, data);
       return;
     }
-    if (!this.channel || this.channel.disposed) return;
-    const node = this.ui?.hitTest(
-      data.screen.x / this.ui.scale,
-      data.screen.y / this.ui.scale,
+    const scene = this.scene;
+    if (!scene || scene.channel.disposed) return;
+    const ui = scene.ui;
+    const node = ui?.hitTest(
+      data.screen.x / ui.scale,
+      data.screen.y / ui.scale,
     );
-    this.hover(data.pointerId, node, data);
+    if (
+      !this.hover.update(
+        node,
+        data,
+        () => this.scene === scene && !this.owns(id),
+      )
+    )
+      return;
     if (node?.available) {
       this.deliveries++;
       node.events.emit(PointerMove, Object.freeze({ ...data, inside: true }));
     } else if (!node && data.inside) {
       this.deliveries++;
-      this.channel.events.emit(PointerMove, data);
+      scene.channel.events.emit(PointerMove, data);
     }
   }
-  private sampleVelocity(
-    g: Gesture,
-    data: PointerInfo,
-    dx: number,
-    dy: number,
-  ): void {
-    const dt =
-      data.time !== undefined && g.last.time !== undefined
-        ? data.time - g.last.time
-        : 0;
-    if (!Number.isFinite(dt) || dt <= 0 || dt > 0.15) {
-      g.vx = 0;
-      g.vy = 0;
+  private moveCaptured(g: PointerGesture, data: PointerInfo): void {
+    if (g.primary && g.owner.kind === "canvas") {
+      const scroll = g.owner.claim(g.start, data);
+      if (scroll) {
+        if (this.occupied(scroll)) {
+          this.cancel(g.id);
+          return;
+        }
+        const previous = g.owner;
+        g.transfer(scroll, () => this.cancelCurrent(g));
+        cleanupAll(
+          [
+            () => previous.end(true),
+            () => this.presses.pointer(previous.node, g, false),
+            () =>
+              this.emit(
+                g,
+                previous,
+                "cancel",
+                Object.freeze({ ...data, inside: false }),
+              ),
+            () => {
+              if (this.current(g)) this.emit(g, scroll, "down", g.inside(data));
+            },
+          ],
+          "Scroll ownership transfer failed",
+        );
+      }
+    }
+    if (!this.current(g)) return;
+    const owner = g.owner,
+      last = g.last;
+    g.last = data;
+    if (owner.kind === "scroll" && !owner.move(last, data)) {
+      this.cancelCurrent(g);
       return;
     }
-    const a = 1 - Math.exp(-dt / 0.045);
-    g.vx += (Math.max(-3000, Math.min(3000, dx / dt)) - g.vx) * a;
-    g.vy += (Math.max(-3000, Math.min(3000, dy / dt)) - g.vy) * a;
-  }
-  private claimScroll(g: Gesture, data: PointerInfo): void {
-    const ui = this.ui;
-    if (!ui) return;
-    const dx = (g.start.screen.x - data.screen.x) / ui.scale,
-      dy = (g.start.screen.y - data.screen.y) / ui.scale;
-    const candidate = g.candidates.find((n) => {
-      if (n.ui !== ui || !n.available || !n.style.dragScroll) return false;
-      const x =
-        n.style.scroll !== "vertical" &&
-        n.maxScrollX > 0 &&
-        Math.abs(dx) * ui.scale >= n.style.dragThreshold;
-      const y =
-        n.style.scroll !== "horizontal" &&
-        n.maxScrollY > 0 &&
-        Math.abs(dy) * ui.scale >= n.style.dragThreshold;
-      return (
-        (x &&
-          ((dx < 0 && n.scrollX > 0) ||
-            (dx > 0 && n.scrollX < n.maxScrollX))) ||
-        (y &&
-          ((dy < 0 && n.scrollY > 0) || (dy > 0 && n.scrollY < n.maxScrollY)))
-      );
-    });
-    const axis = candidate?.style.scroll;
-    if (!candidate || !axis) return;
-    if (this.scrollOwners.has(candidate)) {
-      this.cancel(data.pointerId);
-      return;
-    }
-    const previous = { ...g };
-    if (g.control) this.controlOwners.delete(g.control);
-    delete g.control;
-    delete g.controlRevision;
-    delete g.controlLocked;
-    g.off?.();
-    g.scroll = candidate;
-    g.node = candidate;
-    g.ui = ui;
-    g.axis = axis;
-    g.revision = candidate.scrollRevision;
-    this.scrollOwners.set(candidate, data.pointerId);
-    g.off = candidate.onDispose(() => this.cancel(data.pointerId));
-    cleanupAll(
-      [
-        () => previous.control?.control?.endPointer(true),
-        () => {
-          if (previous.node?.interactive)
-            this.hold(previous.node, data.pointerId, false);
-        },
-        () =>
-          this.emit(
-            previous,
-            PointerCancel,
-            Object.freeze({ ...data, inside: false }),
-          ),
-        () => {
-          if (this.gestures.get(data.pointerId) === g)
-            this.emit(g, PointerDown, this.inside(g, data));
-        },
-      ],
-      "Scroll ownership transfer failed",
-    );
+    if (owner.kind === "canvas") owner.move(data);
+    if (this.current(g)) this.emit(g, owner, "move", g.inside(data));
   }
   leave(data: PointerInfo): void {
-    if (!this.gestures.has(data.pointerId))
-      this.hover(data.pointerId, undefined, data);
-  }
-  private hover(
-    id: number,
-    node: CanvasNode | undefined,
-    info: PointerInfo,
-  ): void {
-    const previous = this.hovering.get(id);
-    if (previous?.node === node) {
-      if (node) this.hovering.set(id, { node, info });
-      return;
-    }
-    this.hovering.delete(id);
-    if (node) this.hovering.set(id, { node, info });
-    cleanupAll(
-      [
-        () => {
-          if (previous) {
-            previous.node.hovered = [...this.hovering.values()].some(
-              (h) => h.node === previous.node,
-            );
-            previous.node.changed();
-            if (!previous.node.disposed)
-              previous.node.events.emit(
-                PointerLeave,
-                Object.freeze({ ...info, inside: false }),
-              );
-          }
-        },
-        () => {
-          if (node?.available) {
-            node.hovered = true;
-            node.changed();
-            node.events.emit(
-              PointerEnter,
-              Object.freeze({ ...info, inside: true }),
-            );
-          }
-        },
-      ],
-      "Pointer hover handlers failed",
-    );
+    if (!this.has(data.pointerId)) this.hover.leave(data);
   }
   up(data: PointerInfo): void {
     this.validate(data);
-    if (this.suppressed.delete(data.pointerId)) return;
-    let g = this.gestures.get(data.pointerId);
+    const id = data.pointerId;
+    if (this.suppressed.delete(id)) return;
+    const g = this.gestures.get(id);
     if (!g) return;
-    if (data.screen.x !== g.last.screen.x || data.screen.y !== g.last.screen.y)
-      this.move(data);
-    g = this.gestures.get(data.pointerId);
-    if (!g) return;
-    this.gestures.delete(data.pointerId);
-    if (g.target) this.targetOwners.delete(g.target);
-    if (g.control) this.controlOwners.delete(g.control);
-    if (g.scroll) {
-      this.scrollOwners.delete(g.scroll);
-      const fresh =
-        data.time !== undefined &&
-        g.last.time !== undefined &&
-        Number.isFinite(data.time) &&
-        data.time >= g.last.time &&
-        data.time - g.last.time <= 0.08;
-      if (fresh && !g.bar) g.scroll.startScroll(g.vx, g.vy);
+    try {
+      if (
+        data.screen.x !== g.last.screen.x ||
+        data.screen.y !== g.last.screen.y
+      )
+        this.moveCaptured(g, data);
+      if (this.current(g)) this.finish(g, g.inside(data));
+    } catch (error) {
+      if (this.current(g)) {
+        try {
+          this.finish(g);
+        } catch (cleanup) {
+          throw new AggregateError([error, cleanup], "Pointer release failed");
+        }
+      }
+      throw error;
+    } finally {
+      if (!this.has(id)) this.suppressed.delete(id);
     }
-    const info = this.inside(g, data);
-    cleanupAll(
-      [
-        () => g.off?.(),
-        () => this.released(data.pointerId),
-        () => g.control?.control?.endPointer(false),
-        () => {
-          if (g.node?.interactive) this.hold(g.node, data.pointerId, false);
-        },
-        () => {
-          if (!g.node || g.node.available) this.emit(g, PointerUp, info);
-        },
-        () => {
-          if (
-            !g.target &&
-            !g.scroll &&
-            g.primary &&
-            info.inside &&
-            (!g.node || g.node.available)
-          )
-            this.emit(g, PointerClick, info);
-        },
-        () => {
-          if (!g.scroll && g.primary && info.inside && g.node?.available)
-            g.node.activate("pointer");
-        },
-      ],
-      "Pointer up handlers failed",
-    );
   }
   cancel(id: number, retainOwnership = true): void {
     if (!retainOwnership) this.suppressed.delete(id);
     const g = this.gestures.get(id);
     if (!g) return;
-    this.gestures.delete(id);
-    if (g.target) this.targetOwners.delete(g.target);
-    if (g.control) this.controlOwners.delete(g.control);
-    if (g.scroll) {
-      this.scrollOwners.delete(g.scroll);
-      g.scroll.stopScroll();
-    }
     if (retainOwnership) this.suppressed.add(id);
+    this.finish(g);
+  }
+  /** Remove ownership before callbacks. Every exit releases the exact same resources. */
+  private finish(g: PointerGesture, up?: PointerInfo): void {
+    this.gestures.delete(g.id);
+    const owner = g.owner,
+      node = receiverNode(owner);
+    const live = () => this.scene === g.scene && !this.owns(g.id) && g.valid;
+    const click = () =>
+      up?.inside &&
+      g.primary &&
+      owner.kind !== "scroll" &&
+      owner.kind !== "virtual" &&
+      live();
     cleanupAll(
       [
-        () => g.off?.(),
-        () => this.released(id),
-        () => g.control?.control?.endPointer(true),
+        () => g.detach(),
         () => {
-          if (g.node?.interactive) this.hold(g.node, id, false);
+          if (owner.kind === "scroll") owner.finish(g.last, up);
         },
-        () =>
-          this.emit(
-            g,
-            PointerCancel,
-            Object.freeze({ ...g.last, inside: false }),
-          ),
+        () => this.released(g.id),
+        () => {
+          if (owner.kind === "canvas") owner.end(!up);
+        },
+        () => {
+          if (node) this.presses.pointer(node, g, false);
+        },
+        () => {
+          if (!up)
+            this.emit(
+              g,
+              owner,
+              "cancel",
+              Object.freeze({ ...g.last, inside: false }),
+            );
+          else if (live()) this.emit(g, owner, "up", up);
+        },
+        () => {
+          if (up && click()) this.emit(g, owner, "click", up);
+        },
+        () => {
+          if (node && click()) node.activate("pointer");
+        },
       ],
-      "Pointer cancel handlers failed",
+      up ? "Pointer up handlers failed" : "Pointer cancel handlers failed",
+    );
+  }
+  private accepts(node: CanvasNode): boolean {
+    const ui = this.scene?.ui;
+    return (
+      !!ui &&
+      node.ui === ui &&
+      node.interactive &&
+      node.available &&
+      node.style.pointerEvents === "auto"
     );
   }
   /** Control-specific keys take priority over ancestor scrolling. Hosts preserve Tab and native editor input. */
   controlKey(node: CanvasNode, code: string): boolean {
     const port = node.control;
-    if (!port?.keys.includes(code) || node.ui !== this.ui || !node.available)
-      return false;
+    if (!this.accepts(node) || !port?.keys.includes(code)) return false;
     port.key(code);
     return true;
   }
   hasKey(node: CanvasNode, code: string): boolean {
-    return this.keys.get(node)?.has(code) ?? false;
+    return this.presses.hasKey(node, code);
   }
   key(node: CanvasNode, code: string, down: boolean): void {
-    if (code !== "Space" && code !== "Enter") return;
-    if (down && !node.available) return;
-    const set = this.keys.get(node) ?? new Set<string>();
-    const activate = !down && set.has(code);
-    if (down) {
-      if (node.control && !this.keys.has(node))
-        this.keyRevisions.set(node, node.control.revision);
-      set.add(code);
-      this.keys.set(node, set);
-    } else {
-      set.delete(code);
-      if (!set.size) {
-        this.keys.delete(node);
-        this.keyRevisions.delete(node);
-      }
-    }
-    cleanupAll(
-      [
-        () => this.hold(node, `key:${code}`, down),
-        () => {
-          if (activate && node.kind !== "hold-button" && node.available)
-            node.activate("keyboard");
-        },
-      ],
-      "UI keyboard handlers failed",
-    );
+    const scene = this.scene;
+    if (this.accepts(node))
+      this.presses.key(node, code, down, () => this.scene === scene);
   }
   releaseKeys(node: CanvasNode): void {
-    const keys = [...(this.keys.get(node) ?? [])];
-    this.keys.delete(node);
-    this.keyRevisions.delete(node);
-    cleanupAll(
-      keys.map((code) => () => this.hold(node, `key:${code}`, false)),
-      "Keyboard hold cleanup failed",
-    );
+    this.presses.releaseKeys(node);
   }
-  private prune(): void {
+  private cancellations(
+    matches: (g: PointerGesture) => boolean,
+  ): Array<() => void> {
+    return [...this.gestures.values()]
+      .filter(matches)
+      .map((g) => () => this.cancelCurrent(g));
+  }
+  private prune(ui: CanvasUI): void {
     cleanupAll(
       [
-        ...[...this.gestures]
-          .filter(
-            ([, g]) =>
-              (g.node && !g.node.available) ||
-              (g.node?.control &&
-                g.controlRevision !== undefined &&
-                g.node.control.revision !== g.controlRevision) ||
-              (!g.scroll &&
-                g.candidates.some(
-                  (n, i) => n.scrollRevision !== g.candidateRevisions[i],
-                )) ||
-              (g.ui && g.scale !== g.ui.scale) ||
-              (g.scroll &&
-                ((!g.bar && !g.scroll.style.dragScroll) ||
-                  (g.bar &&
-                    !canvasScrollbars(g.scroll).some(
-                      (b) => b.axis === g.bar?.axis && b.enabled,
-                    )) ||
-                  g.axis !== g.scroll.style.scroll ||
-                  g.revision !== g.scroll.scrollRevision)),
-          )
-          .map(
-            ([id]) =>
-              () =>
-                this.cancel(id),
-          ),
-        ...[...this.hovering]
-          .filter(([, h]) => !h.node.available)
-          .map(
-            ([id, h]) =>
-              () =>
-                this.hover(id, undefined, h.info),
-          ),
-        ...[...this.keys.keys()]
-          .filter(
-            (n) =>
-              !n.available ||
-              (n.control && this.keyRevisions.get(n) !== n.control.revision),
-          )
-          .map((n) => () => this.releaseKeys(n)),
+        ...this.cancellations((g) => !g.valid),
+        ...this.hover.releases(true),
+        ...this.presses.releases(ui),
       ],
       "Invalid pointer cleanup failed",
     );
   }
-  release(): void {
-    this.ui?.stopMotion();
+  private releaseAll(ui: CanvasUI | undefined): void {
     cleanupAll(
       [
-        ...[...this.gestures.keys()].map((id) => () => this.cancel(id)),
-        ...[...this.hovering].map(
-          ([id, h]) =>
-            () =>
-              this.hover(id, undefined, h.info),
-        ),
-        ...[...this.keys.keys()].map((n) => () => this.releaseKeys(n)),
+        () => ui?.stopMotion(),
+        ...this.cancellations(() => true),
+        ...this.hover.releases(false),
+        ...this.presses.releases(),
       ],
       "Pointer release failed",
     );
   }
+  release(): void {
+    this.releaseAll(this.scene?.ui);
+  }
   /** @internal Host focus changes interrupt virtual devices without changing Canvas editing rules. */
   releaseVirtual(): void {
     cleanupAll(
-      [...this.gestures]
-        .filter(([, g]) => g.target)
-        .map(
-          ([id]) =>
-            () =>
-              this.cancel(id),
-        ),
+      this.cancellations((g) => g.owner.kind === "virtual"),
       "Virtual pointer release failed",
     );
   }
   dispose(): void {
+    if (this.disposed) return;
+    this.disposed = true;
     try {
       this.reset();
     } finally {
@@ -800,12 +466,10 @@ export class PointerRouting {
     }
   }
   reset(): void {
-    const off = this.subscriptions.splice(0);
-    this.ui?.stopMotion();
-    this.channel = undefined;
-    this.ui = undefined;
+    const scene = this.scene;
+    this.scene = undefined;
     cleanupAll(
-      [...off, () => this.release()],
+      [() => scene?.subscriptions.dispose(), () => this.releaseAll(scene?.ui)],
       "Pointer routing cleanup failed",
     );
   }

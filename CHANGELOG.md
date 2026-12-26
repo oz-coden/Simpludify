@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Breaking** — remove `GameOptions.onError`. Subscribe to `game.logger` before startup and inspect the diagnostic's `level`, `source`, `fatal` and `cause`. Continue to handle rejected promises at the call site.
 - Web renderer factories now return `WebRendererPort`. A plain `RendererPort` remains sufficient for world rendering. Custom adapters can implement Canvas UI, virtual controls and world masks independently. Missing optional features report `RENDERER_CAPABILITY`.
 - Excluding a Tilemap's placement Actor from a raycast also excludes its terrain.
+- Use `PointerRouting.reset()` to detach and rebind. Disposal is terminal. Keyboard contributions are scoped to interactive controls in the active Canvas UI.
 
 ### Fixed
 
@@ -21,6 +22,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Reject steps on a disposed Scene even while paused, before sampling input or advancing the step count.
 - Cancel outstanding setup and preparation waits when the candidate is disposed. Unmounting a presentation also ends its readiness waits, including for retained Scenes.
 - Release acquired resources on partial startup and keep releasing them if a cleanup callback throws. Prevent duplicate startup and drawing the outgoing Scene during activation.
+- Cancel a failed final pointer move and release its hold. Prevent stale hover, clicks and releases from crossing Scene or capture boundaries. Preserve the current route if a replacement cannot subscribe.
+- Keep staged Canvas presentations isolated from window blur. Restore native editing when an overlapping control moves or becomes transparent.
 
 ## [0.3.0] - 2026-11-13
 

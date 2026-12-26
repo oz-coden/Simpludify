@@ -378,8 +378,11 @@ export class CanvasUI implements LifetimeOwner {
   }
   /** Deepest ancestor path for the original hit; overlays cannot scroll content behind them. */
   scrollTargets(x: number, y: number): CanvasNode[] {
-    let hit = this.hitTest(x, y);
-    if (!hit) return [];
+    return this.scrollAncestors(this.hitTest(x, y));
+  }
+  /** @internal A pointer down already resolved its topmost hit, including bars. */
+  scrollAncestors(hit: CanvasNode | undefined): CanvasNode[] {
+    if (!hit || hit.ui !== this) return [];
     const targets: CanvasNode[] = [];
     for (; hit; hit = hit.parent)
       if (hit.style.scroll && hit.available) targets.push(hit);

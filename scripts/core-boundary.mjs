@@ -34,6 +34,12 @@ export function validateCoreDependency(
   // Root files are public export aggregators. Internal modules import concrete files.
   if (from.length === 1) return;
   if (target.length === 1) fail();
+  // A Scene channel, receiver or input adapter must never depend on the router.
+  if (
+    target[0] === "interaction" &&
+    /^pointer-routing(\.[jt]s)?$/.test(target[1])
+  )
+    fail();
   if (from[0] === "interaction" && target[0] === "graphics" && typeOnly) return;
   if (from[0] === "scene" && target[0] === "interaction" && typeOnly) return;
   if (!Object.hasOwn(allowed, from[0]) || !allowed[from[0]].includes(target[0]))

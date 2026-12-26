@@ -6,7 +6,7 @@ import {
   type LifetimeOwner,
 } from "../foundation/lifetime";
 import type { Point, ScreenPoint } from "../graphics/coordinates";
-import type { PointerInfo } from "./pointer-routing";
+import type { PointerInfo } from "./scene-pointer";
 import type { PointerTarget } from "./pointer-target";
 import {
   checkedVirtualRegion,

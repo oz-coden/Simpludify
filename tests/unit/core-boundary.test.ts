@@ -64,3 +64,29 @@ it("enforces data/UI dependency directions while permitting Scene's type-only in
     ),
   ).toThrow("CORE_BOUNDARY");
 });
+
+it("keeps Scene events and gesture helpers independent of the router", () => {
+  for (const name of [
+    "scene-pointer",
+    "pointer-gesture",
+    "pointer-scroll",
+    "virtual-control",
+  ]) {
+    for (const typeOnly of [false, true])
+      expect(() =>
+        validateCoreDependency(
+          "/repo/core",
+          `/repo/core/interaction/${name}.ts`,
+          "./pointer-routing",
+          typeOnly,
+        ),
+      ).toThrow("CORE_BOUNDARY");
+  }
+  expect(() =>
+    validateCoreDependency(
+      "/repo/core",
+      "/repo/core/interaction/pointer-routing.ts",
+      "./pointer-gesture",
+    ),
+  ).not.toThrow();
+});

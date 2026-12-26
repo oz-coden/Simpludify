@@ -603,6 +603,87 @@ for (const fallback of [false, true])
         await page.evaluate(() => window.nativeProbe.screen.playerName.editing),
       ).toBe(false);
     });
+    test("uncovering an unchanged native editor restores typing without remounting", async ({
+      page,
+    }) => {
+      const states = await page.evaluate(async (url) => {
+        const { CanvasTextInput, CanvasButton } = (await import(
+          url
+        )) as typeof import("@simpludify/web");
+        const f = window.nativeProbe;
+        const field = CanvasTextInput(
+          { label: "Cover test" },
+          { width: 156, height: 44, shrink: 0 },
+        );
+        const cover = CanvasButton("Block", () => {}, {
+          width: 156,
+          height: 44,
+          shrink: 0,
+        });
+        f.screen.root.clear();
+        f.screen.root.add(field, cover);
+        f.tick();
+        const input = f.game.element.querySelector<HTMLInputElement>(
+          'input[aria-label="Cover test"]',
+        );
+        if (!input) throw Error("Expected a mounted editor");
+        const disabled = [input.disabled];
+        cover.setPresentation({ offsetY: field.bounds.y - cover.bounds.y });
+        f.tick();
+        disabled.push(input.disabled);
+        cover.setPresentation({ opacity: 0 });
+        f.tick();
+        disabled.push(input.disabled);
+        cover.setPresentation({ opacity: 1 });
+        f.tick();
+        disabled.push(input.disabled);
+        cover.setPresentation({ offsetY: 0 });
+        f.tick();
+        disabled.push(input.disabled);
+        return { disabled, mounted: input.isConnected };
+      }, `/@fs/${process.cwd()}/packages/web/src/index.ts`);
+      expect(states).toEqual({
+        disabled: [false, true, false, true, false],
+        mounted: true,
+      });
+      const field = page.getByRole("textbox", {
+        name: "Cover test",
+        exact: true,
+      });
+      await field.fill("restored");
+      await expect(field).toHaveValue("restored");
+    });
+    test("a staged Canvas presentation cannot clear logical focus on window blur", async ({
+      page,
+    }) => {
+      const result = await page.evaluate(async (url) => {
+        const { Scene, CanvasButton, CanvasUI, CanvasPanel, PointerRouting } =
+          (await import(url)) as typeof import("@simpludify/web");
+        const { game } = window.nativeProbe;
+        const { renderer } = game as unknown as {
+          renderer: import("@simpludify/web").PixiRenderer;
+        };
+        const scene = new Scene("staged");
+        const button = CanvasButton("Staged", () => {});
+        const ui = new CanvasUI(scene, CanvasPanel([button]));
+        ui.layout(300, 200, () => ({ width: 60, height: 20 }));
+        ui.focus(button);
+        const routing = new PointerRouting();
+        const staged = renderer.prepareCanvasUI(ui, routing);
+        window.dispatchEvent(new Event("blur"));
+        const retained = ui.focusedNode === button;
+        const mirrors = game.element.querySelectorAll(
+          ".s-canvas-accessibility",
+        ).length;
+        staged.dispose();
+        staged.dispose();
+        const subscriptions = ui.diagnostics.subscriptions;
+        routing.dispose();
+        scene.dispose();
+        return { retained, mirrors, subscriptions };
+      }, `/@fs/${process.cwd()}/packages/web/src/index.ts`);
+      expect(result).toEqual({ retained: true, mirrors: 1, subscriptions: 0 });
+    });
     test("later Canvas controls retain paint and pointer priority over native editors", async ({
       page,
     }) => {

@@ -17,11 +17,31 @@ const pixiModules = new Set([
   "asset-loaders",
   "shared-images",
   "pixi-ui-cleanup",
-  "canvas-visual",
+  "canvas-paint",
+  "canvas-measure",
   "virtual-input-visual",
   "renderable-visual",
   "tilemap-visual",
   "geometry-tilemap-visual",
+]);
+// The coordinator is the only point that sees both presentation adapters.
+const canvasImports = new Map([
+  [
+    "canvas-visual",
+    [
+      "canvas-frame",
+      "canvas-mirror",
+      "canvas-measure",
+      "canvas-paint",
+      "renderer-port",
+    ],
+  ],
+  ["canvas-frame", []],
+  ["canvas-measure", ["canvas-frame"]],
+  ["canvas-paint", ["canvas-frame"]],
+  ["canvas-mirror", ["canvas-frame", "canvas-native", "canvas-button"]],
+  ["canvas-button", ["ui-keyboard"]],
+  ["canvas-native", []],
 ]);
 const hostModules = new Set([
   "game",
@@ -48,7 +68,13 @@ export function validateWebDependency(root, file, specifier) {
   const to = target.replace(/\.(?:js|ts)$/, "");
   // Assembly happens at the public entry and Game. No other module can reach back into them.
   if (to === "index" || (to === "game" && from !== "index")) fail();
-  if (hostModules.has(from) && from !== "game" && pixiModules.has(to)) fail();
+  if (canvasImports.has(from) && !canvasImports.get(from).includes(to)) fail();
+  if (
+    hostModules.has(from) &&
+    from !== "game" &&
+    (pixiModules.has(to) || canvasImports.has(to))
+  )
+    fail();
   if (
     pixiModules.has(from) &&
     hostModules.has(to) &&

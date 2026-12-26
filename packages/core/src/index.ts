@@ -28,6 +28,7 @@ export * from "./interaction/input-capture";
 export * from "./interaction/key-code";
 export * from "./interaction/physical-input";
 export * from "./interaction/pointer-routing";
+export * from "./interaction/scene-pointer";
 export type {
   VirtualButtonOptions,
   VirtualControlOptions,

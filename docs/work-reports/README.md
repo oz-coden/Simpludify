@@ -27,6 +27,7 @@ This directory contains persistent engineering reports, implementation logs, ver
 
 ### 2026-12-26
 
+- [Canvas presentation and pointer ownership](2026-12-26-canvas-pointer.md)
 - [Engine boundaries and lifetime review](2026-12-26-engine-boundaries.md)
 
 ### 2026-11-13

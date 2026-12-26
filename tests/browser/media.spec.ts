@@ -170,17 +170,19 @@ test("registers a real FontFace, switches the Game default and removes the final
         game as unknown as {
           renderer: {
             canvasPresentations: Set<{
-              entries: Map<
-                object,
-                { text?: { style: { fontFamily: string | string[] } } }
-              >;
+              paint: {
+                entries: Map<
+                  object,
+                  { text?: { style: { fontFamily: string | string[] } } }
+                >;
+              };
             }>;
           };
         }
       ).renderer;
       const canvasFont = (target = label) =>
-        [...renderer.canvasPresentations][0]?.entries.get(target)?.text?.style
-          .fontFamily;
+        [...renderer.canvasPresentations][0]?.paint.entries.get(target)?.text
+          ?.style.fontFamily;
       const canvasApplied = String(canvasFont()).includes(family ?? "missing");
       label.setStyle({ fontFamily: "system-ui, sans-serif" });
       await game.whenReady();

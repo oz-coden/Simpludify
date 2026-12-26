@@ -169,22 +169,24 @@ export async function canvasFixture(responsive = false) {
         ...(
           renderer as unknown as {
             canvasPresentations: Set<{
-              entries: Map<
-                CanvasNode,
-                {
-                  text?: {
-                    text: string;
-                    width: number;
-                    height: number;
-                    style: { fontSize: number; fontFamily: unknown };
-                  };
-                }
-              >;
+              paint: {
+                entries: Map<
+                  CanvasNode,
+                  {
+                    text?: {
+                      text: string;
+                      width: number;
+                      height: number;
+                      style: { fontSize: number; fontFamily: unknown };
+                    };
+                  }
+                >;
+              };
             }>;
           }
         ).canvasPresentations,
       ][0];
-      const text = presentation?.entries.get(node)?.text;
+      const text = presentation?.paint.entries.get(node)?.text;
       if (!text) throw Error("Missing rendered text");
       return {
         text: text.text,

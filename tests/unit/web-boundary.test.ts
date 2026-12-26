@@ -9,6 +9,12 @@ const { rejectCycles, validateWebDependency } = graph;
 const root = resolve("packages/web/src");
 it("limits native dependencies and keeps host services independent of Pixi and Game", () => {
   for (const [from, to] of [
+    ["canvas-mirror", "./canvas-paint"],
+    ["canvas-mirror", "pixi.js"],
+    ["canvas-button", "./canvas-visual"],
+    ["canvas-paint", "./canvas-native"],
+    ["canvas-frame", "./canvas-mirror"],
+    ["canvas-visual", "pixi.js"],
     ["navigation", "./presentation"],
     ["scene-session", "./game"],
     ["game-clock", "./renderer"],
@@ -25,6 +31,9 @@ it("limits native dependencies and keeps host services independent of Pixi and G
       validateWebDependency(root, join(root, `${from}.ts`), to),
     ).toThrow("WEB_BOUNDARY");
   for (const [from, to] of [
+    ["canvas-visual", "./canvas-paint"],
+    ["canvas-mirror", "./canvas-frame"],
+    ["canvas-measure", "pixi.js"],
     ["game", "./renderer"],
     ["presentation", "./renderer-port"],
     ["navigation", "./scene-session"],

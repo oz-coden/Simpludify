@@ -3,12 +3,6 @@ import {
   ActionController,
   defineActions,
   Engine,
-  Scene,
-  screenPoint,
-  worldPoint,
-} from "@simpludify/core";
-import { expect, it } from "vitest";
-import {
   PointerCancel,
   PointerClick,
   PointerDown,
@@ -18,8 +12,12 @@ import {
   PointerMove,
   PointerRouting,
   PointerUp,
+  Scene,
   ScenePointer,
-} from "../../packages/core/src/interaction/pointer-routing";
+  screenPoint,
+  worldPoint,
+} from "@simpludify/core";
+import { expect, it } from "vitest";
 import {
   CanvasButton,
   CanvasHoldButton,
@@ -284,4 +282,136 @@ it("secondary mouse buttons never activate or hold a UI button", () => {
   f.routing.down({ ...right, screen: screenPoint(10, 10) });
   f.routing.up({ ...right, screen: screenPoint(10, 10) });
   expect(f.holds).toEqual([]);
+});
+
+it("cancels and relinquishes a failed final movement exactly once", () => {
+  const f = fixture();
+  const events: string[] = [];
+  f.button.events.on(PointerMove, () => {
+    throw Error("final move");
+  });
+  f.button.events.on(PointerCancel, () => events.push("cancel"));
+  f.button.events.on(PointerClick, () => events.push("click"));
+  f.routing.down(data());
+  expect(() => f.routing.up(data(1, 15))).toThrow();
+  expect(f.released).toEqual([1]);
+  expect(f.holds).toEqual([true, false]);
+  expect(events).toEqual(["cancel"]);
+  expect(f.routing.owns(1)).toBe(false);
+  f.scene.dispose();
+});
+
+it("consumes suppression created by a cancellation during the final move", () => {
+  const f = fixture();
+  f.button.events.on(PointerMove, () => {
+    f.button.enabled = false;
+  });
+  f.routing.down(data());
+  f.routing.up(data(1, 15));
+  expect(f.routing.owns(1)).toBe(false);
+  expect(f.released).toEqual([1]);
+  f.scene.dispose();
+});
+
+it("does not finish a replacement capture started by the final move", () => {
+  const f = fixture();
+  f.button.events.on(PointerMove, () => {
+    f.routing.down(data(1, 15, 60));
+  });
+  f.routing.down(data());
+  f.routing.up(data(1, 15));
+  expect(f.routing.has(1)).toBe(true);
+  expect(f.click.held).toBe(true);
+  f.routing.up(data(1, 15, 60));
+  expect(f.clicks).toEqual(["clicked"]);
+  f.scene.dispose();
+});
+
+it("stops dispatch at a Scene switch even while the outgoing UI remains alive", () => {
+  const f = fixture();
+  const next = new Scene("next");
+  const clicks: string[] = [];
+  f.click.events.on(PointerUp, () =>
+    f.routing.setScene(new ScenePointer(next)),
+  );
+  f.click.events.on(PointerClick, () => clicks.push("click"));
+  f.routing.down(data(1, 15, 60));
+  f.routing.up(data(1, 15, 60));
+  expect(clicks).toEqual([]);
+  expect(f.clicks).toEqual([]);
+  f.scene.dispose();
+  next.dispose();
+});
+
+it("does not forward a hover move into a newly installed world", () => {
+  const f = fixture();
+  const next = new ScenePointer(new Scene("next"));
+  const moves: number[] = [];
+  next.events.on(PointerMove, (e) => moves.push(e.pointerId));
+  f.button.events.on(PointerLeave, () => f.routing.setScene(next));
+  f.routing.move(data());
+  f.routing.move(data(1, 240, 120));
+  expect(moves).toEqual([]);
+  f.routing.move(data(2, 240, 120));
+  expect(moves).toEqual([2]);
+  f.scene.dispose();
+  next.scene.dispose();
+});
+
+it("only accepts key contributions from interactive nodes in the active UI", () => {
+  const f = fixture(),
+    other = fixture();
+  f.routing.key(other.click, "Space", true);
+  f.routing.key(other.click, "Space", false);
+  f.routing.key(f.ui.root, "Enter", true);
+  expect(other.clicks).toEqual([]);
+  expect(f.routing.diagnostics.keyboardNodes).toBe(0);
+  f.routing.reset();
+  f.routing.key(f.button, "Enter", true);
+  expect(f.holds).toEqual([]);
+  f.scene.dispose();
+  other.scene.dispose();
+});
+
+it("leaves the current routing intact when a disposed replacement cannot subscribe", () => {
+  const f = fixture(),
+    next = fixture();
+  next.ui.dispose();
+  f.routing.down(data());
+  expect(() => f.routing.setScene(next.channel, next.ui)).toThrow();
+  next.scene.dispose();
+  expect(f.routing.has(1)).toBe(true);
+  f.routing.up(data());
+  expect(f.holds).toEqual([true, false]);
+  f.scene.dispose();
+});
+
+it("takes the scroll path from the original hit without running another tree search", () => {
+  const f = fixture();
+  const before = f.ui.diagnostics.hitTests;
+  f.routing.down(data(1, 20, 60));
+  for (let i = 0; i < 5; i++) f.routing.move(data(1, 20, 60));
+  f.routing.up(data(1, 20, 60));
+  // Initial pick, inside check after down callbacks, five moves, and final release.
+  expect(f.ui.diagnostics.hitTests - before).toBe(8);
+  expect(f.routing.diagnostics.deliveries).toBe(8);
+  f.scene.dispose();
+});
+
+it("prevents reacquiring subscriptions during terminal disposal", () => {
+  const f = fixture(),
+    next = fixture();
+  const before = next.ui.diagnostics.subscriptions;
+  f.button.events.on(PointerCancel, () => {
+    expect(() => f.routing.setScene(next.channel, next.ui)).toThrow("disposed");
+  });
+  f.routing.down(data());
+  f.routing.dispose();
+  f.routing.dispose();
+  expect(f.routing.owns(1)).toBe(false);
+  expect(f.ui.diagnostics.subscriptions).toBe(0);
+  expect(next.ui.diagnostics.subscriptions).toBe(before);
+  expect(() => f.routing.setScene(f.channel, f.ui)).toThrow("disposed");
+  f.scene.dispose();
+  next.scene.dispose();
 });

@@ -17,23 +17,12 @@ abstract class NativeControl {
   abstract readonly element: HTMLInputElement | HTMLSelectElement;
   readonly revision: number;
   protected readonly abort = new AbortController();
-  private readonly unparent: () => void;
   protected constructor(
     protected readonly node: CanvasNode,
     protected readonly ui: CanvasUI,
-    parentSignal: AbortSignal,
     protected readonly host: NativeControlHost,
   ) {
     this.revision = node.control?.revision ?? 0;
-    const stop = () => {
-      try {
-        this.dispose();
-      } catch (error) {
-        ui.report(error);
-      }
-    };
-    parentSignal.addEventListener("abort", stop, { once: true });
-    this.unparent = () => parentSignal.removeEventListener("abort", stop);
   }
   get disposed(): boolean {
     return this.abort.signal.aborted;
@@ -97,7 +86,6 @@ abstract class NativeControl {
     cleanupAll(
       [
         () => this.abort.abort(),
-        this.unparent,
         () => this.node.control?.native?.end("interrupt"),
         () => this.element.remove(),
       ],
@@ -110,13 +98,8 @@ export class CanvasNativeSelect extends NativeControl {
   readonly element = document.createElement("select");
   private session: CanvasNativeSession<number> | undefined;
   private signature = "";
-  constructor(
-    node: CanvasNode,
-    ui: CanvasUI,
-    signal: AbortSignal,
-    host: NativeControlHost,
-  ) {
-    super(node, ui, signal, host);
+  constructor(node: CanvasNode, ui: CanvasUI, host: NativeControlHost) {
+    super(node, ui, host);
     this.mount();
     const el = this.element,
       options = { signal: this.abort.signal };
@@ -207,13 +190,8 @@ export class CanvasNativeText extends NativeControl {
   private session: CanvasNativeSession<CanvasTextSnapshot> | undefined;
   private composing = false;
   private source: "pointer" | "keyboard" = "keyboard";
-  constructor(
-    node: CanvasNode,
-    ui: CanvasUI,
-    signal: AbortSignal,
-    host: NativeControlHost,
-  ) {
-    super(node, ui, signal, host);
+  constructor(node: CanvasNode, ui: CanvasUI, host: NativeControlHost) {
+    super(node, ui, host);
     const el = this.element;
     el.type = "text";
     el.autocomplete = "off";
@@ -369,9 +347,21 @@ export function clipNativeRegions(
   ui: CanvasUI,
   clip: UIBounds,
   covers: readonly UIBounds[],
+  firstCover: number,
 ): void {
   let regions: UIBounds[] = [intersectUI(node.bounds, clip)];
-  for (const cover of covers) {
+  for (let i = firstCover; i < covers.length; i++) {
+    const cover = covers[i];
+    if (!cover) continue;
+    if (
+      cover.width <= 0 ||
+      cover.height <= 0 ||
+      cover.y >= node.bounds.y + node.bounds.height ||
+      cover.x >= node.bounds.x + node.bounds.width ||
+      cover.y + cover.height <= node.bounds.y ||
+      cover.x + cover.width <= node.bounds.x
+    )
+      continue;
     const next: UIBounds[] = [];
     for (const region of regions) {
       const cut = intersectUI(region, cover);
@@ -426,8 +416,8 @@ export function clipNativeRegions(
     })
     .join(" ");
   element.style.clipPath = path ? `path("${path}")` : "inset(100%)";
-  if (!path) {
-    element.disabled = true;
-    if (document.activeElement === element) element.blur();
-  }
+  // Occlusion can change without changing this editor’s own paint revision.
+  element.disabled =
+    !path || !node.available || node.style.pointerEvents !== "auto";
+  if (element.disabled && document.activeElement === element) element.blur();
 }
