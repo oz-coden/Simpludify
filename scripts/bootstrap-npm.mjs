@@ -109,7 +109,8 @@ function applyCLI(cwd) {
         JSON.stringify({
           name: pkg,
           version: bootstrapVersion,
-          description: "Name reservation only. Reject this stage.",
+          description:
+            "Name reservation only. Never approve. Keep pending until the SDK release is verified.",
         }),
       );
       npm(

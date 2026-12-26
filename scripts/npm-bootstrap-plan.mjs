@@ -86,6 +86,6 @@ export async function configure(entries, cli, pause) {
     );
   }
   console.log(
-    `Verified ${entries.length} publishers. Reject any ${bootstrapVersion} stages. No SDK release published.`,
+    `Verified ${entries.length} publishers. Keep ${bootstrapVersion} stages pending until the SDK release is verified. Never approve them. No SDK release published.`,
   );
 }

@@ -27,6 +27,7 @@ This directory contains persistent engineering reports, implementation logs, ver
 
 ### 2026-12-26
 
+- [Bootstrap stage lifetime](2026-12-26-bootstrap-lifetime.md)
 - [Interactive npm trust verification](2026-12-26-npm-trust-tty.md)
 - [npm split package bootstrap](2026-12-26-npm-bootstrap.md)
 - [Independent package versions and replay contracts](2026-12-26-independent-packages.md)

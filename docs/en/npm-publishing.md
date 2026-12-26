@@ -52,7 +52,9 @@ Use an interactive terminal without output redirection. In PowerShell use `npx.c
 
 The preview only checks public names. The second command uses npm login if needed. Complete npm prompts locally. It checks existing publishers and pending stages before writing. Core and Web are verification-only. Each missing name gets a manifest-only `0.0.0-bootstrap.0` stage tagged `bootstrap`. [npm creates a public placeholder](https://docs.npmjs.com/staged-publishing/) at `0.0.0-stage`. The script configures missing GitHub publishers on the 18 new names and reads them back. It never stages SDK archives or approves stages.
 
-**Reject only the bootstrap stages** on npmjs.com. Never approve them. Check the package and version first. If interrupted, rerun the same command. Investigate unexpected releases or conflicting settings in npm before retrying. Expired publishers require manual removal and recreation. Keep credentials on the maintainer's machine.
+**Leave bootstrap stages pending until the real SDK versions pass registry acceptance. Never approve these stages.** [npm allows direct publication at a different version](https://docs.npmjs.com/cli/v11/commands/npm-stage/). After verification, check the names, versions and tags, then reject only remaining `0.0.0-bootstrap.0` stages tagged `bootstrap`.
+
+If interrupted, rerun the same command. If a reservation disappears after rejection, check the authenticated publisher with `npm trust list @simpludify/grid` (substitute the affected name). Public 404 responses alone cannot verify a publisher. Recheck the registration plan before applying it again. Investigate unexpected releases or conflicting settings in npm before retrying. Expired publishers require manual removal and recreation. Keep credentials on the maintainer's machine.
 
 ## Final approval and manual release
 

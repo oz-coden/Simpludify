@@ -73,6 +73,7 @@ it("protects existing trust settings and detects conflicts", () => {
   expect(() => needsTrust(grid, [publisher, publisher])).toThrow();
 });
 it("checks all existing settings before writing and resumes after interruption", async () => {
+  const log = vi.spyOn(console, "log").mockImplementation(() => {});
   const registered = new Set([core.pkg, random.pkg]);
   const cli = {
     stage: vi.fn(),
@@ -96,6 +97,12 @@ it("checks all existing settings before writing and resumes after interruption",
   await expect(run(grid)).rejects.toThrow("interrupted");
   await run({ ...grid, stage: false });
   await run({ ...grid, stage: false });
+  const message = log.mock.calls.at(-1)?.[0];
+  log.mockRestore();
+  expect(message).toContain(
+    "Keep 0.0.0-bootstrap.0 stages pending until the SDK release is verified",
+  );
+  expect(message).toContain("Never approve");
   expect(cli.stage.mock.calls).toEqual([[grid.pkg]]);
   expect(cli.trust.mock.calls).toEqual([[grid.pkg], [grid.pkg]]);
 });
