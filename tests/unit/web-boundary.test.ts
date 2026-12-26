@@ -1,4 +1,6 @@
 import { join, resolve } from "node:path";
+import { createVirtualFileSystem } from "typescript/unstable/fs";
+import { API } from "typescript/unstable/sync";
 import { expect, it } from "vitest";
 // @ts-expect-error The architecture validator is a JavaScript tooling module.
 import * as graph from "../../scripts/module-graph.mjs";
@@ -44,4 +46,56 @@ it("rejects runtime cycles while allowing multiple modules to use a shared depen
   expect(() => rejectCycles(edges, "WEB")).toThrow(
     "WEB_CYCLE: entry -> one -> shared -> one",
   );
+});
+
+it("reads literal dependencies and distinguishes erased types from modules with side effects", () => {
+  const base = resolve("test-results/dependency-probe").replaceAll("\\", "/");
+  const config = `${base}/tsconfig.json`;
+  const source = `${base}/source.ts`;
+  const invalid = `${base}/invalid.ts`;
+  const fs = createVirtualFileSystem({
+    [config]:
+      '{"compilerOptions":{"noLib":true,"types":[],"verbatimModuleSyntax":true}}',
+    [source]: `
+      // import "./ignored"
+      import "./side";
+      import type { A } from "./a";
+      import { type B } from "./b";
+      export type { C } from "./c";
+      export { type D } from "./d";
+      type E = import("./e").E;
+      const lazy = () => import("./f");
+      require("./g");
+    `,
+    [invalid]: "const lazy = (path: string) => import(path);",
+  });
+  const api = new API({ cwd: process.cwd(), fs });
+  try {
+    const snapshot = api.updateSnapshot({
+      openProjects: [config],
+      openFiles: [source, invalid],
+    });
+    try {
+      const project = snapshot.getDefaultProjectForFile(source);
+      if (!project) throw new Error("Missing dependency probe project");
+      const { program } = project;
+      expect(graph.dependencies(program.getSourceFile(source))).toEqual([
+        { specifier: "./side", typeOnly: false },
+        { specifier: "./a", typeOnly: true },
+        { specifier: "./b", typeOnly: false },
+        { specifier: "./c", typeOnly: true },
+        { specifier: "./d", typeOnly: false },
+        { specifier: "./e", typeOnly: true },
+        { specifier: "./f", typeOnly: false },
+        { specifier: "./g", typeOnly: false },
+      ]);
+      expect(() => graph.dependencies(program.getSourceFile(invalid))).toThrow(
+        "DYNAMIC_DEPENDENCY",
+      );
+    } finally {
+      snapshot.dispose();
+    }
+  } finally {
+    api.close();
+  }
 });

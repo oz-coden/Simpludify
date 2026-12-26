@@ -85,7 +85,7 @@ export class GameClock {
     this.reset();
   }
 
-  step(time: number): number {
+  step(time: number): { elapsed: number; delta: number } {
     const elapsed =
       this.previousTime === undefined
         ? 0
@@ -98,6 +98,7 @@ export class GameClock {
     else this.engine.step(delta);
     if (!this.engine.disposed && !this.engine.scene.disposed)
       this.engine.scene.advancePresentation(delta);
-    return delta;
+    // Inertial scrolling detects long interruptions from real time.
+    return { elapsed, delta };
   }
 }

@@ -34,14 +34,20 @@ export class ScenePresentation {
     const { scene, nodes, canvas, signal } = this.session;
     const preparing = this.renderer.prepare(scene).then((world) => {
       // A late result is released immediately if rollback already ran.
-      this.lifetime.add(() => world.dispose());
       this.world = world;
+      this.lifetime.add(() => {
+        this.world = undefined;
+        world.dispose();
+      });
     });
     await waitFor(preparing, signal);
     signal.throwIfAborted();
     const overlay = mountUI(nodes, this.report);
     this.overlay = overlay;
-    this.lifetime.add(() => overlay.dispose());
+    this.lifetime.add(() => {
+      this.overlay = undefined;
+      overlay.dispose();
+    });
     if (canvas) {
       canvas.setErrorHandler(this.report);
       if (!this.renderer.prepareCanvasUI)
@@ -51,7 +57,10 @@ export class ScenePresentation {
         );
       const visual = this.renderer.prepareCanvasUI(canvas, this.routing);
       this.canvas = visual;
-      this.lifetime.add(() => visual.dispose());
+      this.lifetime.add(() => {
+        this.canvas = undefined;
+        visual.dispose();
+      });
     }
     this.lifetime.add(() => this.virtual?.dispose());
     this.ensureVirtual();

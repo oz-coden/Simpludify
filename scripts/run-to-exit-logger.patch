@@ -1,0 +1,16 @@
+--- a/src/main.ts
++++ b/src/main.ts
+@@ -45,6 +45,9 @@
+-	onError: (e) =>
+-		screen?.runNote.setText(
+-			`ゲームの起動または描画に失敗しました：${errorText(e)}`,
+-		),
++});
++game.logger.subscribe((entry) => {
++	if (entry.level === "error") {
++		screen?.runNote.setText(
++			`ゲームの起動または描画に失敗しました：${errorText(entry.cause ?? entry.message)}`,
++		);
++	}
+ });
+ export let screen: ReturnType<typeof createScreen>;

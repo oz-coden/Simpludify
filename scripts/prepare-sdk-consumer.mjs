@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { execFileSync } from "node:child_process";
 import { cpSync, existsSync, writeFileSync } from "node:fs";
 import { basename, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { installCandidateProject, runConsumerNpm } from "./sdk-candidate.mjs";
@@ -31,6 +32,11 @@ cpSync(resolve(checkout), project, {
   recursive: true,
   filter: (path) => !excluded.has(basename(path)),
 });
+// The pinned game targets v0.1.7. Migrate only its diagnostic subscription
+// in the disposable copy. A changed fixture must fail if the patch no longer applies.
+const migration = join(import.meta.dirname, "run-to-exit-logger.patch");
+execFileSync("git", ["apply", migration], { cwd: project, stdio: "inherit" });
+console.log("Migrated Run To Exit diagnostics in the isolated copy");
 await installCandidateProject(project);
 await runConsumerNpm(project, ["run", "check"]);
 await runConsumerNpm(project, ["test"]);

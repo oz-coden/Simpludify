@@ -377,8 +377,10 @@ export class Game<SceneId extends string = string> {
         new EngineError("GAME_DISPOSED", "Game has been disposed"),
       );
     if (this.startPromise) return this.startPromise;
-    this.startPromise = (async () => {
+    // Publish the shared promise before calling into a custom renderer.
+    this.startPromise = Promise.resolve().then(async () => {
       try {
+        this.assertAlive();
         await waitFor(this.renderer.init(), this.shutdown.signal);
         this.assertAlive();
         this.rendererReady = true;
@@ -400,7 +402,7 @@ export class Game<SceneId extends string = string> {
         this.dispose();
         throw error;
       }
-    })();
+    });
     return this.startPromise;
   }
   changeScene(id: SceneId): Promise<void> {
@@ -583,10 +585,10 @@ export class Game<SceneId extends string = string> {
       if (document.hidden) this.interrupt();
       else {
         if (this.active.currentVirtual) this.updateProjection();
-        const delta = this.clock.step(time);
+        const { elapsed, delta } = this.clock.step(time);
         if (this.dead) return;
         if (this.engine.paused) this.active.canvas?.stopMotion();
-        else this.active.canvas?.advance(delta);
+        else this.active.canvas?.advance(elapsed);
         this.active.currentVirtual?.advance(delta);
         if (this.surface.densityChanged)
           this.surface.resize(this.element, this.renderer);

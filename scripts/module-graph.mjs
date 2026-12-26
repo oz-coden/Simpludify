@@ -76,27 +76,18 @@ export function dependencies(source) {
       throw new Error(`DYNAMIC_DEPENDENCY: ${source.fileName}`);
     imports.push({ specifier: node.text, typeOnly });
   };
-  function allTypes(bindings) {
-    const items = bindings?.elements;
-    return Boolean(items?.length && items.every((item) => item.isTypeOnly));
-  }
   function visit(node) {
     switch (node.kind) {
       case K.ImportDeclaration: {
-        const clause = node.importClause;
+        // With verbatimModuleSyntax, import { type T } still evaluates the module.
         record(
           node.moduleSpecifier,
-          clause?.phaseModifier === K.TypeKeyword ||
-            (!clause?.name && allTypes(clause?.namedBindings)),
+          node.importClause?.phaseModifier === K.TypeKeyword,
         );
         return;
       }
       case K.ExportDeclaration:
-        if (node.moduleSpecifier)
-          record(
-            node.moduleSpecifier,
-            node.isTypeOnly || allTypes(node.exportClause),
-          );
+        if (node.moduleSpecifier) record(node.moduleSpecifier, node.isTypeOnly);
         return;
       case K.ImportType:
         record(node.argument.literal, true);

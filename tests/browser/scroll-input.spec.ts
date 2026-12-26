@@ -236,6 +236,16 @@ for (const fallback of [false, true])
         const f = window.scrollProbe;
         f.game.resume();
         f.fling();
+        f.tick(300);
+      });
+      expect(
+        await page.evaluate(
+          () => window.scrollProbe.ui.diagnostics.activeMomentum,
+        ),
+      ).toBe(0);
+      await page.evaluate(() => {
+        const f = window.scrollProbe;
+        f.fling();
         f.screen.list.setStyle({ inertia: false });
         f.tick();
       });

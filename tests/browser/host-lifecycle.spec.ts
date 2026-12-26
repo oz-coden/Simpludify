@@ -311,3 +311,33 @@ test("cancels stalled renderer preparation and disposes its late result once", a
     calls: ["default", "slow", "next"],
   });
 });
+
+test("startup publishes a single promise before renderer initialization can reenter run", async ({
+  page,
+}) => {
+  const result = await page.evaluate(async (url) => {
+    const { Game } = (await import(url)) as typeof import("@simpludify/web");
+    let starts = 0,
+      frames = 0;
+    let nested: Promise<void> | undefined;
+    const game = new Game({
+      frames: { request: () => ++frames, cancel() {} },
+      renderer: () => ({
+        async init() {
+          if (++starts === 1) nested = game.run();
+        },
+        resize() {},
+        async prepare() {
+          return { render() {}, dispose() {} };
+        },
+        dispose() {},
+      }),
+    });
+    const first = game.run();
+    await first;
+    await nested;
+    game.dispose();
+    return { starts, frames, shared: nested === first };
+  }, sdk);
+  expect(result).toEqual({ starts: 1, frames: 1, shared: true });
+});

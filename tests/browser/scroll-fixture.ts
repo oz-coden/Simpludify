@@ -2,7 +2,9 @@ import {
   type CanvasNode,
   canvasScrollbars,
   Game,
+  PixiRenderer,
   type PointerInfo,
+  type PointerRouting,
   screenPoint,
   worldPoint,
 } from "@simpludify/web";
@@ -15,7 +17,19 @@ export async function scrollFixture() {
   let frame: ((time: number) => void) | undefined,
     time = 0;
   const errors: string[] = [];
+  let routing: PointerRouting | undefined;
   const game = new Game({
+    renderer: (host) => {
+      const renderer = new PixiRenderer(host, undefined, (e) =>
+        errors.push(String(e)),
+      );
+      const prepare = renderer.prepareCanvasUI.bind(renderer);
+      renderer.prepareCanvasUI = (ui, pointers) => {
+        routing = pointers;
+        return prepare(ui, pointers);
+      };
+      return renderer;
+    },
     frames: {
       request(callback) {
         frame = callback;
@@ -118,18 +132,8 @@ export async function scrollFixture() {
     screen.list.setStyle({ inertia: true });
     screen.list.scrollTo(0, 0);
     tick();
-    const p = center(screen.list, 0.3, 0.7),
-      routing = (
-        game as unknown as {
-          pointers: {
-            routing: {
-              down(p: PointerInfo): void;
-              move(p: PointerInfo): void;
-              up(p: PointerInfo): void;
-            };
-          };
-        }
-      ).pointers.routing;
+    const p = center(screen.list, 0.3, 0.7);
+    if (!routing) throw new Error("Canvas UI has not mounted");
     const data = (y: number, t: number): PointerInfo => ({
       pointerId: 91,
       pointerType: "touch",
