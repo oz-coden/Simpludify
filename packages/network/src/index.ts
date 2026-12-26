@@ -65,8 +65,7 @@ function endpoint<T>(write: (value: T) => void, disconnect: () => void) {
       // while listeners are still observing this one.
       if (inbox.push(value) > 1) return;
       try {
-        for (let i = 0; i < inbox.length; i++) {
-          const frame = inbox[i];
+        for (const frame of inbox) {
           for (const listener of [...messages])
             if (messages.has(listener)) listener(frame);
         }

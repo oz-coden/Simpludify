@@ -343,7 +343,7 @@ it.each([60, 90, 120, 144, 240])(
       [0.65, 20],
       [0.1, 130],
       [1 / 60, 780],
-    ]) {
+    ] as const) {
       const clock = new StepClock({ interval });
       let ticks = 0;
       for (let i = 1; i <= hz * 13; i++) {
@@ -415,8 +415,8 @@ it("allows exit and re-entry while orientation is unresolved, ignoring supersede
   await control.toggle();
   expect(render).toHaveBeenLastCalledWith("windowed", false, false);
   await control.toggle();
-  finish[1]();
-  finish[0]();
+  expect(finish).toHaveLength(2);
+  for (const resolve of finish.reverse()) resolve();
   await Promise.resolve();
   expect(orientation.unlock).not.toHaveBeenCalled();
   control.dispose();
