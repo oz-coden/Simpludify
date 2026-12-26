@@ -41,7 +41,13 @@ npm run dev -- --example character
 Run these commands from the root of this checkout. Open **http://127.0.0.1:4173**, click the game or focus it with Tab, then use WASD. The sample HTML supplies a full-height `#app` element. The equivalent SDK code is below.
 
 ```ts verify
-import { Action, Character, defineActions, Game, KeyboardBindings } from "@simpludify/web";
+import {
+  Action,
+  Character,
+  defineActions,
+  Game,
+  KeyboardBindings,
+} from "@simpludify/web";
 
 const parent = document.querySelector<HTMLElement>("#app");
 if (!parent) throw new Error("Missing #app");

@@ -20,7 +20,13 @@ Simpludifyは、TypeScriptを中心に2Dゲームをつくる実験的なゲー�
 高さを設定した `<main id="app"></main>` にゲームを表示します。
 
 ```ts verify
-import { Action, Character, defineActions, Game, KeyboardBindings } from "@simpludify/web";
+import {
+  Action,
+  Character,
+  defineActions,
+  Game,
+  KeyboardBindings,
+} from "@simpludify/web";
 
 const parent = document.querySelector<HTMLElement>("#app");
 if (!parent) throw new Error("Missing #app");

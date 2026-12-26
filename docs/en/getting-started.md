@@ -23,7 +23,13 @@ Open the printed `http://127.0.0.1:4173` URL, click or Tab into the game surface
 Here is the core logic from `examples/character/main.ts`:
 
 ```ts verify
-import { Action, Character, defineActions, Game, KeyboardBindings } from "@simpludify/web";
+import {
+  Action,
+  Character,
+  defineActions,
+  Game,
+  KeyboardBindings,
+} from "@simpludify/web";
 
 const parent = document.querySelector<HTMLElement>("#app");
 if (!parent) throw new Error("Missing #app");

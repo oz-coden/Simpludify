@@ -31,7 +31,9 @@ export function checkSdkDocs(version) {
   for (const language of languages) {
     const path = `docs/${language}/specs/packages.md`;
     const rows = [
-      ...read(path).matchAll(/^\| `([a-z-]+)` \| [^|]+ \| ([^|]+) \|$/gm),
+      ...read(path).matchAll(
+        /^\| *`([a-z-]+)` *\|[^|\n]+\| *([^|\n]+?) *\|$/gm,
+      ),
     ];
     assert.equal(rows.length, sdkNames.length, `SDK package count in ${path}`);
     const graph = Object.fromEntries(

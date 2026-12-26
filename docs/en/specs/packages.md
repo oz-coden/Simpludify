@@ -12,23 +12,23 @@
 
 Prefix each name with `@simpludify/`. Direct SDK dependencies include type references.
 
-| Package | Responsibility | Direct dependencies |
-| --- | --- | --- |
-| `foundation` | Diagnostics, events, lifetime, random streams, grids, timers and numeric tweens | — |
-| `gameplay` | Bounded integers and reusable deadlines | — |
-| `scene` | Scene, Actor, Component and synchronous update order | foundation |
-| `graphics` | Render data, coordinates, cameras and sprite frames | foundation, scene |
-| `ui` | Canvas UI state, layout, focus and virtual lists | foundation |
-| `input` | Input sources, Actions, bindings, virtual controls and scene pointer events | foundation, graphics, scene |
-| `pointer` | Pointer dispatch and arbitration between controls, scroll gestures and the world | foundation, input, ui |
-| `animation` | Sprite playback and actor presentation tweens | foundation, graphics, scene |
-| `motion` | Motion, ActionMovement and the Character preset | foundation, graphics, input, scene |
-| `colliders` | Shapes, contact rules and correction weights | foundation, graphics, scene |
-| `tilemap` | Image and geometry layers, placement and terrain policies | colliders, foundation, graphics, scene |
-| `collision` | Contacts, correction, terrain queries and raycasts | colliders, foundation, graphics, scene, tilemap |
-| `runtime` | Engine, fixed steps, replay and presentation ports | foundation, graphics, input, scene |
-| `core` | Single entry re-exporting the portable SDK | animation, collision, foundation, gameplay, graphics, input, motion, pointer, runtime, scene, tilemap, ui |
-| `web` | Browser startup, PixiJS, DOM, input, assets, asynchronous transitions and Core exports | core, foundation, graphics, input, pointer, runtime, scene, tilemap, ui |
+| Package      | Responsibility                                                                         | Direct dependencies                                                                                       |
+| ------------ | -------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `foundation` | Diagnostics, events, lifetime, random streams, grids, timers and numeric tweens        | —                                                                                                         |
+| `gameplay`   | Bounded integers and reusable deadlines                                                | —                                                                                                         |
+| `scene`      | Scene, Actor, Component and synchronous update order                                   | foundation                                                                                                |
+| `graphics`   | Render data, coordinates, cameras and sprite frames                                    | foundation, scene                                                                                         |
+| `ui`         | Canvas UI state, layout, focus and virtual lists                                       | foundation                                                                                                |
+| `input`      | Input sources, Actions, bindings, virtual controls and scene pointer events            | foundation, graphics, scene                                                                               |
+| `pointer`    | Pointer dispatch and arbitration between controls, scroll gestures and the world       | foundation, input, ui                                                                                     |
+| `animation`  | Sprite playback and actor presentation tweens                                          | foundation, graphics, scene                                                                               |
+| `motion`     | Motion, ActionMovement and the Character preset                                        | foundation, graphics, input, scene                                                                        |
+| `colliders`  | Shapes, contact rules and correction weights                                           | foundation, graphics, scene                                                                               |
+| `tilemap`    | Image and geometry layers, placement and terrain policies                              | colliders, foundation, graphics, scene                                                                    |
+| `collision`  | Contacts, correction, terrain queries and raycasts                                     | colliders, foundation, graphics, scene, tilemap                                                           |
+| `runtime`    | Engine, fixed steps, replay and presentation ports                                     | foundation, graphics, input, scene                                                                        |
+| `core`       | Single entry re-exporting the portable SDK                                             | animation, collision, foundation, gameplay, graphics, input, motion, pointer, runtime, scene, tilemap, ui |
+| `web`        | Browser startup, PixiJS, DOM, input, assets, asynchronous transitions and Core exports | core, foundation, graphics, input, pointer, runtime, scene, tilemap, ui                                   |
 
 Scene compares input owner identities. Runtime and host adapters construct input services. Pointer connects UI and scene input. Tilemap and Collision share policy definitions in Colliders. Placing a tile layer never starts contact resolution.
 
@@ -43,11 +43,11 @@ const energy = new BoundedValue(10, { max: 10 });
 const delay = new Cooldown(1, () => seconds);
 const fire = () => tryConsumeWithCooldown(energy, 3, delay);
 
-fire();              // true, 7
-fire();              // false, 7
+fire(); // true, 7
+fire(); // false, 7
 seconds = 1;
-fire();              // true, 4
-energy.decrease(8);  // 0
+fire(); // true, 4
+energy.decrease(8); // 0
 ```
 
 - `BoundedValue` stores a safe integer within inclusive bounds. The minimum defaults to zero. Changes require positive safe integers. `increase` and `decrease` clamp at the bounds. `canConsume` checks affordability and `tryConsume` deducts only the full amount. Invalid values or bounds raise `RangeError`.

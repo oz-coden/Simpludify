@@ -11,7 +11,13 @@ This reference covers the [0.4.0 development packages](specs/packages.md). The p
 ## Minimal game and defaults
 
 ```ts verify
-import { Action, Character, defineActions, Game, KeyboardBindings } from "@simpludify/web";
+import {
+  Action,
+  Character,
+  defineActions,
+  Game,
+  KeyboardBindings,
+} from "@simpludify/web";
 
 const parent = document.querySelector<HTMLElement>("#app");
 if (!parent) throw new Error("Missing #app");

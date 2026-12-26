@@ -23,7 +23,13 @@ npm run dev -- --example character
 `examples/character/main.ts`の本体です。サンプル共通の起動補助を除いたSDKの使い方は次のとおりです。
 
 ```ts verify
-import { Action, Character, defineActions, Game, KeyboardBindings } from "@simpludify/web";
+import {
+  Action,
+  Character,
+  defineActions,
+  Game,
+  KeyboardBindings,
+} from "@simpludify/web";
 
 const parent = document.querySelector<HTMLElement>("#app");
 if (!parent) throw new Error("Missing #app");

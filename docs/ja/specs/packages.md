@@ -12,23 +12,23 @@
 
 各名前の先頭には `@simpludify/` が付きます。表には型参照も含め、SDK 内の直接依存を載せています。
 
-| 名前 | 担当 | 直接依存 |
-| --- | --- | --- |
-| `foundation` | 診断、イベント、寿命、乱数、Grid、タイマー、数値 Tween | — |
-| `gameplay` | 上下限つき整数と経過時間による再使用制限 | — |
-| `scene` | Scene、Actor、Component、同期更新順序 | foundation |
-| `graphics` | 描画データ、座標、カメラ、画像の切り出し | foundation, scene |
-| `ui` | Canvas UI の状態、レイアウト、フォーカス、仮想リスト | foundation |
-| `input` | 入力元、Action、Binding、仮想操作、Scene のポインターイベント | foundation, graphics, scene |
-| `pointer` | UI とワールド間のポインター配信、ドラッグとスクロールの調停 | foundation, input, ui |
-| `animation` | スプライト再生と Actor の表示用 Tween | foundation, graphics, scene |
-| `motion` | Motion、ActionMovement、Character の合成 | foundation, graphics, input, scene |
-| `colliders` | 形状、接触ルール、位置補正の重み | foundation, graphics, scene |
-| `tilemap` | 画像・幾何タイルの配置、地形セルのルール | colliders, foundation, graphics, scene |
-| `collision` | 接触、位置補正、地形検索、レイ判定 | colliders, foundation, graphics, scene, tilemap |
-| `runtime` | Engine、固定ステップ、リプレイ、描画ポート | foundation, graphics, input, scene |
-| `core` | 全ポータブル機能を再公開する入口 | animation, collision, foundation, gameplay, graphics, input, motion, pointer, runtime, scene, tilemap, ui |
-| `web` | ブラウザ起動、PixiJS、DOM、入力、素材、非同期遷移、Core の再公開 | core, foundation, graphics, input, pointer, runtime, scene, tilemap, ui |
+| 名前         | 担当                                                             | 直接依存                                                                                                  |
+| ------------ | ---------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| `foundation` | 診断、イベント、寿命、乱数、Grid、タイマー、数値 Tween           | —                                                                                                         |
+| `gameplay`   | 上下限つき整数と経過時間による再使用制限                         | —                                                                                                         |
+| `scene`      | Scene、Actor、Component、同期更新順序                            | foundation                                                                                                |
+| `graphics`   | 描画データ、座標、カメラ、画像の切り出し                         | foundation, scene                                                                                         |
+| `ui`         | Canvas UI の状態、レイアウト、フォーカス、仮想リスト             | foundation                                                                                                |
+| `input`      | 入力元、Action、Binding、仮想操作、Scene のポインターイベント    | foundation, graphics, scene                                                                               |
+| `pointer`    | UI とワールド間のポインター配信、ドラッグとスクロールの調停      | foundation, input, ui                                                                                     |
+| `animation`  | スプライト再生と Actor の表示用 Tween                            | foundation, graphics, scene                                                                               |
+| `motion`     | Motion、ActionMovement、Character の合成                         | foundation, graphics, input, scene                                                                        |
+| `colliders`  | 形状、接触ルール、位置補正の重み                                 | foundation, graphics, scene                                                                               |
+| `tilemap`    | 画像・幾何タイルの配置、地形セルのルール                         | colliders, foundation, graphics, scene                                                                    |
+| `collision`  | 接触、位置補正、地形検索、レイ判定                               | colliders, foundation, graphics, scene, tilemap                                                           |
+| `runtime`    | Engine、固定ステップ、リプレイ、描画ポート                       | foundation, graphics, input, scene                                                                        |
+| `core`       | 全ポータブル機能を再公開する入口                                 | animation, collision, foundation, gameplay, graphics, input, motion, pointer, runtime, scene, tilemap, ui |
+| `web`        | ブラウザ起動、PixiJS、DOM、入力、素材、非同期遷移、Core の再公開 | core, foundation, graphics, input, pointer, runtime, scene, tilemap, ui                                   |
 
 Scene は入力の所有者を参照の同一性で確認します。入力デバイスを生成するのは Runtime や Host です。UI と入力を組み合わせる処理は Pointer に集めています。Tilemap と Collision は同じ Colliders のルールを使い、Tilemap 自体が衝突の解決処理を起動することはありません。
 
@@ -43,11 +43,11 @@ const energy = new BoundedValue(10, { max: 10 });
 const delay = new Cooldown(1, () => seconds);
 const fire = () => tryConsumeWithCooldown(energy, 3, delay);
 
-fire();              // true, 7
-fire();              // false, 7
+fire(); // true, 7
+fire(); // false, 7
 seconds = 1;
-fire();              // true, 4
-energy.decrease(8);  // 0
+fire(); // true, 4
+energy.decrease(8); // 0
 ```
 
 - `BoundedValue` は上下限を含む安全な整数を保持します。下限の既定値は 0 です。増減量は正の安全な整数です。`increase` と `decrease` は端で止まります。`canConsume` は残高を調べ、`tryConsume` は全量を引ける場合だけ減らします。不正な数値や範囲で `RangeError` が発生します。
