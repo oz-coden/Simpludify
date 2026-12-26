@@ -4,22 +4,22 @@ Simpludify separates a synchronous, DOM-free simulation from a browser host that
 
 ## Responsibilities and boundaries
 
-| Concept                       | Responsibility                                                                                | Ownership                                                           |
-| ----------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
-| Engine                        | Active Scene, frozen frame input, explicit stepping, seeded randomness, diagnostics/snapshots | One current Scene                                                   |
-| Scene                         | Synchronous lifecycle, Actor membership, update callbacks, local events and simulation timers | Actors and registered cleanup                                       |
-| Actor                         | Identity, membership, enable state, Component composition                                     | Components and registered cleanup                                   |
-| Component                     | One reusable behavior or data capability                                                      | One Actor; its own subscriptions/cleanup                            |
-| EventBus                      | Optional typed synchronous notifications                                                      | Explicit bus owner; optional subscription owners                    |
-| Camera / coordinate functions | World-to-screen projection and its inverse                                                    | Plain Core data; no renderer/DOM knowledge                          |
-| Grid                          | Fixed dense integer-indexed 2D data and rectangular traversal                                 | Plain values/references; no Scene ownership or automatic disposal   |
-| Web Game | Assemble browser services and coordinate activation | Engine, renderer, host element and shutdown |
-| Navigation | Serialize transitions and reuse retained sessions | Factory registry, request queue and candidate |
-| SceneSession | Keep state for the lifetime of a Scene | Setup signal, UI models, pointer and virtual controls |
-| ScenePresentation | Stage, mount and remove one display | Prepared world, DOM overlay, Canvas and virtual input presentations |
-| GameClock / GameView / GameInput | Pace simulation, project coordinates and bind devices independently | Frame request and playback / viewport bindings / input adapters |
-| PixiRenderer                  | Scene presentation and dynamic Renderable reconciliation                                      | Containers, display objects, image textures and pending image loads |
-| DOM UI                        | Native label/button/panel layout, focus, selective text updates                               | One mounted scene overlay                                           |
+| Concept                          | Responsibility                                                                                | Ownership                                                           |
+| -------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Engine                           | Active Scene, frozen frame input, explicit stepping, seeded randomness, diagnostics/snapshots | One current Scene                                                   |
+| Scene                            | Synchronous lifecycle, Actor membership, update callbacks, local events and simulation timers | Actors and registered cleanup                                       |
+| Actor                            | Identity, membership, enable state, Component composition                                     | Components and registered cleanup                                   |
+| Component                        | One reusable behavior or data capability                                                      | One Actor; its own subscriptions/cleanup                            |
+| EventBus                         | Optional typed synchronous notifications                                                      | Explicit bus owner; optional subscription owners                    |
+| Camera / coordinate functions    | World-to-screen projection and its inverse                                                    | Plain Core data; no renderer/DOM knowledge                          |
+| Grid                             | Fixed dense integer-indexed 2D data and rectangular traversal                                 | Plain values/references; no Scene ownership or automatic disposal   |
+| Web Game                         | Assemble browser services and coordinate activation                                           | Engine, renderer, host element and shutdown                         |
+| Navigation                       | Serialize transitions and reuse retained sessions                                             | Factory registry, request queue and candidate                       |
+| SceneSession                     | Keep state for the lifetime of a Scene                                                        | Setup signal, UI models, pointer and virtual controls               |
+| ScenePresentation                | Stage, mount and remove one display                                                           | Prepared world, DOM overlay, Canvas and virtual input presentations |
+| GameClock / GameView / GameInput | Pace simulation, project coordinates and bind devices independently                           | Frame request and playback / viewport bindings / input adapters     |
+| PixiRenderer                     | Scene presentation and dynamic Renderable reconciliation                                      | Containers, display objects, image textures and pending image loads |
+| DOM UI                           | Native label/button/panel layout, focus, selective text updates                               | One mounted scene overlay                                           |
 
 Core compiles with ES2022 libraries and no DOM or Node ambient types. Its renderer contract accepts Scenes and coordinate transforms. The TypeScript dependency check in `npm run check` rejects external Core imports, unapproved Web dependencies and runtime cycles within each package. Web services cannot import Game. The adapter contract in `renderer-port.ts` allows presentation code to call optional features without importing Pixi. Game selects the default renderer and supplies the services at construction.
 

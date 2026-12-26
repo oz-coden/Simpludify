@@ -319,7 +319,8 @@ it("keeps spawn/remove churn bounded during accelerated repeated rounds", () => 
   }
   expect(rounds).toBeGreaterThan(20);
   expect(peak).toBeLessThan(200);
-});
+  // Match the 100,000-step Blockfall soak on shared CI runners.
+}, 30_000);
 it("supports many active bullets/enemies without reusing destroyed actors", () => {
   const { engine, round } = fixture({
     spawnInterval: 100,

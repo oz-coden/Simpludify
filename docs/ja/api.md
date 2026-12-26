@@ -33,21 +33,21 @@ await game.run();
 
 移動キーを使うには、ゲームのホスト領域をクリックするかTabでフォーカスします。Gameはautofocusしません。parentを省略した場合、ホスト要素はdocument.bodyに追加されます。フルスクリーン表示にするには親要素／ページに高さを指定してください。既定のホストCSSは幅・高さ100%で最小の高さ20remです。エンジンが所有するボタンは決定／ナビゲーションキーを消費しますが、無関係なゲーム用キー割り当ては通過させます。ネイティブのテキスト／数値／Select編集は自身のキーを専有し、ブラウザの移動入力をクリアします。TabはUIおよびページの順序でフォーカスを移動します。[キーボード優先順位とフォーカス](./specs/canvas-ui.md#ホバーとキーボード入力の優先規則)を参照してください。ゲームを取り除く際は`game.dispose()`を呼び出します。
 
-| Game option | 既定値                        | 意味                                                           |
-| ----------- | ----------------------------- | -------------------------------------------------------------- |
-| parent      | document.body                 | 既存の親要素。Game自身が追加した子要素のみを除去               |
-| resolution  | `{ width: 800, height: 450 }` | 正の論理表示範囲（論理解像度）                                 |
-| aspect      | Aspect.Fit                    | Fit / Fill / Adaptiveのワールド表示方式                        |
-| camera      | `new Camera()`                | 変更可能なx/yワールド原点と正のzoom                            |
-| viewport    | full host                     | x/yオフセットを含む、ホストローカルの明示的なCSSピクセル矩形   |
-| pixelRatio  | min(devicePixelRatio, 2)      | 物理バッキングバッファ密度。ワールド単位からは独立             |
-| theme       | Theme.Dark                    | DarkまたはLightセマンティックトークン                          |
-| tokens      | 上書きなし                    | background/surface/text/muted/accent/fontの部分的上書き        |
-| seed        | automatic                     | 指定時は検証済みのuint32初期乱数seed                           |
-| maxDelta    | 0.05秒                        | Webフレームdeltaの正の上限                                     |
-| renderer    | PixiRenderer factory          | Game所有のHTMLElementを受け取り、WebRendererPortを返す         |
-| frames      | RAF driver                    | FrameDriverの要求／キャンセル。コールバックは非同期            |
-| logging     | `{ console: true }`           | 診断の購読とは独立にConsole出力を設定する                       |
+| Game option | 既定値                        | 意味                                                         |
+| ----------- | ----------------------------- | ------------------------------------------------------------ |
+| parent      | document.body                 | 既存の親要素。Game自身が追加した子要素のみを除去             |
+| resolution  | `{ width: 800, height: 450 }` | 正の論理表示範囲（論理解像度）                               |
+| aspect      | Aspect.Fit                    | Fit / Fill / Adaptiveのワールド表示方式                      |
+| camera      | `new Camera()`                | 変更可能なx/yワールド原点と正のzoom                          |
+| viewport    | full host                     | x/yオフセットを含む、ホストローカルの明示的なCSSピクセル矩形 |
+| pixelRatio  | min(devicePixelRatio, 2)      | 物理バッキングバッファ密度。ワールド単位からは独立           |
+| theme       | Theme.Dark                    | DarkまたはLightセマンティックトークン                        |
+| tokens      | 上書きなし                    | background/surface/text/muted/accent/fontの部分的上書き      |
+| seed        | automatic                     | 指定時は検証済みのuint32初期乱数seed                         |
+| maxDelta    | 0.05秒                        | Webフレームdeltaの正の上限                                   |
+| renderer    | PixiRenderer factory          | Game所有のHTMLElementを受け取り、WebRendererPortを返す       |
+| frames      | RAF driver                    | FrameDriverの要求／キャンセル。コールバックは非同期          |
+| logging     | `{ console: true }`           | 診断の購読とは独立にConsole出力を設定する                    |
 
 `Game.gamepads`は所有されたGamepadInputアダプターです。`bind(controller, { index, bindings, deadZone?, mapping? })`は、enabled/clear/dispose、assign、rebindを備えたcontroller所有のGamepadSourceを返します。デバイスのスナップショットとonChangeは、推定されたボタン表示名とは別にブラウザの実際の状態を公開します。[ゲームパッドAPI](./specs/gamepads.md)を参照してください。`ActionSource.enabled`、`KeyboardSource.enabled`、コントローラーごとの`keyboardEnabled`は、readerやActorを差し替えることなく既存の入力経路をゲートします。[入力元の契約](./specs/action-input.md#入力元の有効化とゲームパッドv014)を参照してください。
 
@@ -333,7 +333,8 @@ import { Game } from "@simpludify/web";
 
 const game = new Game({ logging: { console: false } });
 game.logger.subscribe((entry) => {
-  if (entry.level === "error") console.error(entry.source, entry.cause ?? entry.message);
+  if (entry.level === "error")
+    console.error(entry.source, entry.cause ?? entry.message);
 });
 await game.run();
 ```

@@ -33,20 +33,20 @@ await game.run();
 
 Click or Tab into the game host to use movement keys. Game does not autofocus. Without parent, the host is appended to document.body; give the parent/page a height for full-screen layout. Default host CSS is 100% width/height with a 20rem minimum height. Engine-owned buttons consume activation/navigation keys and permit unrelated gameplay bindings; native text/number/select editing owns its keys and clears browser movement. Tab navigates UI/page order. See [keyboard priority and focus](./specs/canvas-ui.md#keyboard-and-accessibility-scope). Call game.dispose when removing it.
 
-| Game option | Default                       | Meaning                                                              |
-| ----------- | ----------------------------- | -------------------------------------------------------------------- |
-| parent      | document.body                 | Existing parent; only the Game-owned child is removed                |
-| resolution  | `{ width: 800, height: 450 }` | Positive nominal logical view extent                                 |
-| aspect      | Aspect.Fit                    | Fit / Fill / Adaptive world presentation                             |
-| camera      | `new Camera()`                | Mutable x/y world origin and positive zoom                           |
-| viewport    | full host                     | Explicit host-local CSS-pixel rectangle, including x/y offset        |
-| pixelRatio  | min(devicePixelRatio, 2)      | Positive physical backing-buffer density; independent of world units |
-| theme       | Theme.Dark                    | Dark or Light semantic tokens                                        |
-| tokens      | no overrides                  | Partial background/surface/text/muted/accent/font overrides          |
-| seed        | automatic                     | Optional validated uint32 initial seed                               |
-| maxDelta    | 0.05 seconds                  | Positive Web frame delta cap                                         |
+| Game option | Default                       | Meaning                                                               |
+| ----------- | ----------------------------- | --------------------------------------------------------------------- |
+| parent      | document.body                 | Existing parent; only the Game-owned child is removed                 |
+| resolution  | `{ width: 800, height: 450 }` | Positive nominal logical view extent                                  |
+| aspect      | Aspect.Fit                    | Fit / Fill / Adaptive world presentation                              |
+| camera      | `new Camera()`                | Mutable x/y world origin and positive zoom                            |
+| viewport    | full host                     | Explicit host-local CSS-pixel rectangle, including x/y offset         |
+| pixelRatio  | min(devicePixelRatio, 2)      | Positive physical backing-buffer density; independent of world units  |
+| theme       | Theme.Dark                    | Dark or Light semantic tokens                                         |
+| tokens      | no overrides                  | Partial background/surface/text/muted/accent/font overrides           |
+| seed        | automatic                     | Optional validated uint32 initial seed                                |
+| maxDelta    | 0.05 seconds                  | Positive Web frame delta cap                                          |
 | renderer    | PixiRenderer factory          | Receives the owned HTMLElement and returns a WebRendererPort          |
-| frames      | RAF driver                    | FrameDriver request/cancel; callbacks must be asynchronous           |
+| frames      | RAF driver                    | FrameDriver request/cancel; callbacks must be asynchronous            |
 | logging     | `{ console: true }`           | Configures the Console sink independently of diagnostic subscriptions |
 
 `Game.gamepads` is the owned GamepadInput adapter. `bind(controller,{index,bindings,deadZone?,mapping?})` returns a controller-owned GamepadSource with enabled/clear/dispose, assign and rebind. Device snapshots and onChange expose browser facts separately from inferred button labels. See the [gamepad API](./specs/gamepads.md). `ActionSource.enabled`, `KeyboardSource.enabled` and per-controller `keyboardEnabled` gate existing input paths without replacing readers/Actors. See [source contracts](./specs/action-input.md#source-gating-and-gamepads-v014).
@@ -336,7 +336,8 @@ import { Game } from "@simpludify/web";
 
 const game = new Game({ logging: { console: false } });
 game.logger.subscribe((entry) => {
-  if (entry.level === "error") console.error(entry.source, entry.cause ?? entry.message);
+  if (entry.level === "error")
+    console.error(entry.source, entry.cause ?? entry.message);
 });
 await game.run();
 ```
