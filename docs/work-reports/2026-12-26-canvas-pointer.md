@@ -54,3 +54,17 @@ V8 used heap after forced collection increased by about 0.3 MB over each 30-cycl
 [The second workflow](https://github.com/oz-coden/Simpludify/actions/runs/51903053300) passed the quality job (938 tests), four production examples, both site bases, package and starter checks on Linux/Windows and the 66 Run To Exit checks. One [desktop WebGL test](https://github.com/oz-coden/Simpludify/actions/runs/51903053300/job/160470881743) timed out on an asynchronous state read. The Playwright trace shows focus was already on Entry 12. The first evaluation returned the expected scroll offset 350 after 8.736 seconds, beyond the 5-second polling deadline. The trace does not isolate the cause of the delay. Four local repeats passed with the original assertion.
 
 [The portable sample fixture](../../tests/browser/portable-ui.spec.ts) now keeps its original module binding and samples logical focus, scroll offset and row bounds within the last manually driven frame. It separately checks native focus and compares the resize layout count against its immediate baseline. No timeout was raised. The type check passed. A new full run and local browser verification remain pending at this checkpoint.
+
+## Final verification
+
+The second run finished with 509 of 510 browser tests passing. The only failure was the state-read timeout above. [16ba366](https://github.com/oz-coden/Simpludify/commit/16ba3662f09319e5cf437069174d4361c9f0d87c) changed the portable UI fixture and this report only. Local `npm run test:browser -- tests/browser/portable-ui.spec.ts` passed all eight desktop/narrow WebGL and Canvas2D cases with Chromium 158. `npm run check` and `git diff --check` passed.
+
+[CI on 16ba366](https://github.com/oz-coden/Simpludify/actions/runs/51903817085) passed all 18 applicable jobs. Deployment and published-site verification were skipped on this branch. CI used Playwright's pinned Chromium 156. The following counts come from its logs and exclude local reruns.
+
+- `npm ci`, `npm run check`, `npm test` (938 tests across 73 files), `npm run bench`, `npm run bench:practical` and `npm run bench:response` passed.
+- `npm run test:browser` passed all 510 cases across six shards, 255 each for desktop and narrow viewports. [The formerly failing WebGL case](https://github.com/oz-coden/Simpludify/actions/runs/51903817085/job/160473204633) passed with the additional geometry and logical focus assertions.
+- `npm run test:build`, `npm run test:build:game` and production smoke checks for Canvas UI and Tween passed at both viewport sizes under `/Simpludify/`.
+- Packed SDK and independent starter checks passed on Linux and Windows. The external Run To Exit consumer passed 66 cases across compact, Canvas2D, narrow and desktop runs with the existing consumer migration fixture.
+- `npm run site:build`, `npm run site:check` and `npm run test:site` passed for `/` and `/Simpludify/`. Each base covered 104 HTML documents, 6,675 links or assets and 111 standalone examples.
+
+The checked scope covers Chromium, simulated input and software rendering. Physical touch devices, OS-level IME interaction, other browser engines and hardware GPU measurements were outside this pass. Large lists still use full-tree hit tests and layout. No new package or main integration was performed. Integration SHA remains inapplicable.
