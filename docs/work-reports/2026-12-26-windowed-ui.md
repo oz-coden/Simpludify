@@ -1,0 +1,9 @@
+# Bounded UI work and WebGL shutdown
+
+Baseline [5724c62](https://github.com/oz-coden/Simpludify/commit/5724c62620dd65c68572c23e7ea80ca0c37448b9) on `refactor/engine-boundaries`. This follows [Canvas traversal](2026-12-26-canvas-traversal.md). No main integration SHA applies.
+
+## Scene and renderer checkpoint
+
+- Scene, Actor and ComponentIndex register the actual component IDs on attach, removal and rollback. Candidate snapshots contain only matching Actors, sorted by their original Scene insertion order. UpdateRoster receives the set of updating Actors. PixiRenderer reconciles the three visual types separately using the same insertion order for depth ties. Storage grows with component memberships. An invalidated group of k members may need O(k log k) sorting.
+- An isolated Linux baseline run of `CHROMIUM_PATH=/tmp/chromium node scripts/benchmark-canvas-ui-browser.mjs` measured synchronous WebGL shutdown at 2,836 ms for 100 buttons and 2,684 ms for 5,000. The previous report traced the wait to explicit context loss after a burst of draws. WebGL2 now separates that final driver request from synchronous Pixi and host cleanup. The pinned Pixi adapter takes the optional extension out of its own registry during destruction and restores it immediately. No prototype, browser extension or other renderer is modified. A zero-timeout fence poll yields to the event loop. `Game.disposeAsync()` provides a completion boundary, including late Pixi initialization. The browser workload measures both times. Hardware throughput and native resource reclamation are outside this test.
+- `npm test` with targeted Vitest paths passed 47 Scene, collision and ray cases and three WebGL retirement cases. The TypeScript check initially required a structural guard on the Pixi renderer union. `node_modules/.bin/tsc` passed after narrowing. Full browser, package and benchmark validation and UI changes are pending.

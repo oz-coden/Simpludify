@@ -137,3 +137,45 @@ it("captures changed plans and eligibility once without rescanning stable Actors
   expect(capture).toHaveBeenCalledTimes(4);
   engine.dispose();
 });
+
+it("rebuilds phase plans from updating Actors only, including late membership", () => {
+  const engine = new Engine();
+  const early = engine.scene.add(new Actor());
+  const idle = engine.scene.add(new Actor());
+  const late = new Actor();
+  const calls: string[] = [];
+  late.add(new Task(ComponentPhase.Input, () => calls.push("late")));
+  engine.scene.add(late);
+  const visited = vi.spyOn(idle, "hasUpdates", "get");
+  engine.step(0);
+  const task = early.add(
+    new Task(ComponentPhase.Input, () => calls.push("early")),
+  );
+  engine.step(0);
+  early.remove(task.type);
+  engine.step(0);
+  late.dispose();
+  engine.step(0);
+  expect(calls).toEqual(["late", "early", "late", "late"]);
+  expect(visited).not.toHaveBeenCalled();
+  engine.dispose();
+});
+
+it("keeps previous candidate snapshots stable when membership changes during iteration", () => {
+  const engine = new Engine();
+  const scene = engine.scene;
+  const first = scene.add(new Actor());
+  const next = new Actor();
+  next.add(new Transform());
+  scene.add(next);
+  const saved = scene.actorsWith(Transform.type);
+  expect(saved).toEqual([next]);
+  first.add(new Transform());
+  expect(scene.actorsWith(Transform.type)).toEqual([first, next]);
+  next.dispose();
+  expect(saved).toEqual([next]);
+  expect(scene.actorsWith(Transform.type)).toEqual([first]);
+  first.remove(Transform.type);
+  expect(scene.actorsWith(Transform.type)).toHaveLength(0);
+  engine.dispose();
+});

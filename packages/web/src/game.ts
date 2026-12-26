@@ -612,6 +612,11 @@ export class Game<SceneId extends string = string> {
     this.errorBox.textContent = message;
     this.errorBox.hidden = false;
   };
+  /** Detach immediately and also await renderer-specific release work. */
+  async disposeAsync(): Promise<void> {
+    this.dispose();
+    await this.renderer.whenReleased?.();
+  }
   dispose(): void {
     if (this.dead) return;
     this.shutdown.abort(

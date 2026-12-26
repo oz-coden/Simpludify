@@ -10,7 +10,7 @@ import { TweenScheduler } from "../foundation/tween";
 import type { InputSystem } from "../interaction/input";
 import type { Actor } from "./actor";
 import type { ComponentType, UpdateContext } from "./component";
-import { ComponentIndex } from "./component-index";
+import { ComponentIndex, OrderedActors } from "./component-index";
 import { UpdateRoster } from "./update-roster";
 
 /** Identity and input ownership only; Scene does not depend on the Engine implementation. */
@@ -36,6 +36,8 @@ export class Scene {
   private roster: readonly Actor[] | undefined;
   private readonly components = new ComponentIndex();
   private nextId = 0;
+  private nextOrder = 0;
+  private updating = new OrderedActors();
   private updatesDirty = false;
   private scheduled: UpdateRoster | undefined;
   private readonly pendingCaptures = new Set<Actor>();
@@ -68,23 +70,24 @@ export class Scene {
     this.roster ??= [...this.members.values()];
     return this.roster;
   }
-  /** @internal Lazy structural candidates, including disabled Actors. Geometry and
+  /** @internal Ordered structural candidates, including disabled Actors. Geometry and
    * eligibility remain live. Component insertion order cannot change Scene order. */
   actorsWith(type: ComponentType): readonly Actor[] {
-    return this.components.candidates(type, this.members);
+    return this.components.candidates(type);
   }
   /** @internal Compare successive reads for the same fixed set of types. */
   componentRevision(types: readonly ComponentType[]): number {
     return this.components.revision(types);
   }
   /** @internal Change membership before attachment or destruction callbacks can query it. */
-  invalidateComponent(type: ComponentType): void {
-    this.components.invalidate(type);
+  componentChanged(actor: Actor, type: ComponentType, present: boolean): void {
+    if (!this.disposed) this.components.set(actor, type.id, present);
   }
-  private membershipChanged(actor: Actor): void {
+  private membershipChanged(actor: Actor, present: boolean): void {
     this.roster = undefined;
-    this.components.membershipChanged(actor);
-    this.touch(actor.hasUpdates);
+    for (const id of actor.componentIds())
+      this.components.set(actor, id, present);
+    this.touch(actor.hasUpdates ? actor : undefined, present);
   }
   get events(): EventBus {
     this.assertAlive();
@@ -145,10 +148,10 @@ export class Scene {
         sceneId: this.id,
         actorId: id,
       });
-    actor.attachTo(this, id);
+    actor.attachTo(this, id, this.nextOrder++);
     this.members.set(id, actor);
     if (actor.hasUpdates) this.queueCapture(actor);
-    this.membershipChanged(actor);
+    this.membershipChanged(actor, true);
     return actor;
   }
   find(id: string): Actor | undefined {
@@ -166,7 +169,7 @@ export class Scene {
       return false;
     this.members.delete(actor.id);
     this.pendingCaptures.delete(actor);
-    this.membershipChanged(actor);
+    this.membershipChanged(actor, false);
     actor.destroyOwned();
     return true;
   }
@@ -176,9 +179,12 @@ export class Scene {
     this.pendingCaptures.add(actor);
   }
   /** @internal The public structural revision includes passive components. */
-  touch(phasesChanged: boolean): void {
+  touch(changed?: Actor, present = true): void {
     this.version++;
-    if (phasesChanged) this.updatesDirty = true;
+    if (changed && !this.disposed) {
+      this.updating.set(changed, present && changed.hasUpdates);
+      this.updatesDirty = true;
+    }
   }
   onUpdate(callback: (seconds: number) => void): () => void {
     this.assertAlive();
@@ -305,7 +311,7 @@ export class Scene {
     this.timers?.beginStep();
     this.simulationAnimation?.beginStep();
     if (this.updatesDirty) {
-      this.scheduled = new UpdateRoster(this.members.values());
+      this.scheduled = new UpdateRoster(this.updating.read());
       this.updatesDirty = false;
     }
     if (this.pendingCaptures.size) {
@@ -342,7 +348,8 @@ export class Scene {
     this.components.clear();
     this.pendingCaptures.clear();
     this.roster = [];
-    this.touch(false);
+    this.updating = new OrderedActors();
+    this.touch();
     try {
       cleanupAll(
         [

@@ -190,6 +190,8 @@ export async function browserWorkload(count: number) {
   const end = performance.now();
   game.dispose();
   const disposeMs = performance.now() - end;
+  await game.disposeAsync();
+  const releaseMs = performance.now() - end;
   const released = {
     ...renderer.canvasDiagnostics,
     mirrors: document.querySelectorAll(".s-canvas-accessibility").length,
@@ -232,6 +234,7 @@ export async function browserWorkload(count: number) {
       (afterPointer.hitVisits - beforePointer.hitVisits) / 30,
     hitTestsPerGesture: (afterPointer.hitTests - beforePointer.hitTests) / 30,
     disposeMs,
+    releaseMs,
     disposalPhases,
     released,
   };

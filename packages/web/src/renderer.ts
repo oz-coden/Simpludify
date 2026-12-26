@@ -34,6 +34,7 @@ import type {
 import type { ImageLease, SharedImages } from "./shared-images";
 import { TilemapVisual } from "./tilemap-visual";
 import { VirtualInputVisual } from "./virtual-input-visual";
+import { retireContext } from "./webgl-retirement";
 import type { WorldMaskRegion } from "./world-mask";
 
 const visualTypes = [
@@ -234,7 +235,13 @@ export class PixiRenderer implements WebRendererPort {
       assetServices?.images ??
       createImagePool((...args) => this.image(...args));
   }
-  async init(): Promise<void> {
+  private initializing: Promise<void> | undefined;
+  private retirement: Promise<void> | undefined;
+  init(): Promise<void> {
+    this.initializing = this.initialize();
+    return this.initializing;
+  }
+  private async initialize(): Promise<void> {
     await this.app.init({
       width: 800,
       height: 450,
@@ -425,8 +432,7 @@ export class PixiRenderer implements WebRendererPort {
           geometryTilemaps.delete(actor);
         }
       }
-      let order = 0;
-      for (const actor of scene.actors) {
+      for (const actor of scene.actorsWith(TilemapLayer.type)) {
         const layer = actor.get(TilemapLayer.type);
         if (layer && !layer.disposed && !layer.map.disposed) {
           let tile = tilemaps.get(actor);
@@ -448,8 +454,10 @@ export class PixiRenderer implements WebRendererPort {
             tilemaps.set(actor, tile);
             this.tilemaps.add(tile);
           }
-          tile.order = order;
+          tile.order = actor.sceneOrder;
         }
+      }
+      for (const actor of scene.actorsWith(GeometryTilemapLayer.type)) {
         const geometryLayer = actor.get(GeometryTilemapLayer.type);
         if (
           geometryLayer &&
@@ -467,8 +475,10 @@ export class PixiRenderer implements WebRendererPort {
             geometryTilemaps.set(actor, tile);
             this.geometryTilemaps.add(created);
           }
-          tile.order = order;
+          tile.order = actor.sceneOrder;
         }
+      }
+      for (const actor of scene.actorsWith(Renderable.type)) {
         const component = actor.get(Renderable.type);
         if (component) {
           let entry = visuals.get(actor);
@@ -477,9 +487,8 @@ export class PixiRenderer implements WebRendererPort {
             this.visualCount++;
             visuals.set(actor, entry);
           }
-          entry.order = order;
+          entry.order = actor.sceneOrder;
         }
-        order++;
       }
     };
     const sync = () => {
@@ -637,10 +646,44 @@ export class PixiRenderer implements WebRendererPort {
     this.app.renderer.resolution = devicePixelRatio;
     this.app.renderer.resize(width, height);
   }
+  /** After disposal, also wait for a late initialization and the GPU release request. */
+  async whenReleased(): Promise<void> {
+    await this.initializing?.catch(() => {});
+    await this.retirement;
+  }
   private destroyApp(): void {
-    if (this.ready) {
-      this.ready = false;
+    if (!this.ready) return;
+    this.ready = false;
+    const renderer = this.app.renderer;
+    const destroy = () =>
       this.app.destroy({ removeView: true }, { children: true, context: true });
+    if (
+      renderer.type !== RendererType.WEBGL ||
+      !("gl" in renderer) ||
+      renderer.context.webGLVersion !== 2
+    ) {
+      destroy();
+      return;
+    }
+    // Pixi 8 calls its context-local loss extension synchronously on destroy.
+    // Take ownership of that optional call alone. Do not patch the browser
+    // extension, change other renderers or keep Pixi resources alive while waiting.
+    const {
+      gl,
+      context: { extensions },
+    } = renderer;
+    const extension = extensions.loseContext;
+    if (!extension || typeof gl.fenceSync !== "function") {
+      destroy();
+      return;
+    }
+    delete extensions.loseContext;
+    try {
+      destroy();
+    } finally {
+      extensions.loseContext = extension;
+      this.retirement = retireContext(gl, extension);
+      void this.retirement.catch(this.onError);
     }
   }
   dispose(): void {

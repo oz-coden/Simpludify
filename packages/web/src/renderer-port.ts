@@ -22,6 +22,8 @@ export interface VirtualInputPresentation {
 
 /** Optional capabilities belong to the Web host. Core renderers can implement just RendererPort. */
 export interface WebRendererPort extends RendererPort {
+  /** Optional completion after synchronous owner disposal. */
+  whenReleased?(): Promise<void>;
   prepareCanvasUI?(ui: CanvasUI, routing: PointerRouting): CanvasPresentation;
   prepareVirtualInput?(input: VirtualInput): VirtualInputPresentation;
   /** Receives a validated copy. Preserve the mask across reactivation of this Scene. */

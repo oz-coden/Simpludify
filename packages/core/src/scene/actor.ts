@@ -27,6 +27,15 @@ export interface ActorOptions {
 const emptyPlan: readonly Component[] = Object.freeze([]);
 const phases = Object.values(ComponentPhase);
 export class Actor {
+  private insertion = -1;
+  /** @internal Stable within the Scene, including late component additions. */
+  get sceneOrder(): number {
+    return this.insertion;
+  }
+  /** @internal Index precomposed Actors on entry and remove them before disposal. */
+  componentIds(): Iterable<symbol> {
+    return this.components.keys();
+  }
   private identifier: string | undefined;
   private owner: Scene | undefined;
   private readonly components = new Map<symbol, Component>();
@@ -156,7 +165,7 @@ export class Actor {
         "Cannot add a disposed component",
       );
     this.components.set(component.type.id, component);
-    this.owner?.invalidateComponent(component.type);
+    this.owner?.componentChanged(this, component.type, true);
     this.attaching = true;
     try {
       component.attachTo(this);
@@ -168,7 +177,7 @@ export class Actor {
         );
     } catch (error) {
       this.components.delete(component.type.id);
-      this.owner?.invalidateComponent(component.type);
+      this.owner?.componentChanged(this, component.type, false);
       throw error;
     } finally {
       this.attaching = false;
@@ -197,7 +206,7 @@ export class Actor {
           },
         );
     this.components.delete(type.id);
-    this.owner?.invalidateComponent(type);
+    this.owner?.componentChanged(this, type, false);
     this.rebuild();
     component.destroyOwned();
     return true;
@@ -238,11 +247,11 @@ export class Actor {
     this.integratePlan = integrate ?? emptyPlan;
     this.latePlan = late ?? emptyPlan;
     if (this.owner) {
-      this.owner.touch(phasesChanged);
+      this.owner.touch(phasesChanged ? this : undefined);
       if (phasesChanged || this.hasUpdates) this.owner.queueCapture(this);
     }
   }
-  /** @internal */ attachTo(scene: Scene, id: string): void {
+  /** @internal */ attachTo(scene: Scene, id: string, order: number): void {
     this.assertAlive();
     if (this.owner)
       throw new EngineError(
@@ -251,6 +260,7 @@ export class Actor {
         { actorId: this.id },
       );
     this.identifier = id;
+    this.insertion = order;
     this.owner = scene;
   }
   /** @internal */ get hasUpdates(): boolean {

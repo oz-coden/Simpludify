@@ -1,62 +1,65 @@
 import type { Actor } from "./actor";
 import type { ComponentType } from "./component";
 
-interface Group {
-  readonly type: ComponentType;
-  revision: number;
-  actors: readonly Actor[] | undefined;
+const empty: readonly Actor[] = Object.freeze([]);
+
+/** A late attachment must keep the Actor's original place. Captured arrays
+ * never change in flight, including during component callbacks. */
+export class OrderedActors {
+  private readonly members = new Set<Actor>();
+  private snapshot: readonly Actor[] | undefined;
+  get size(): number {
+    return this.members.size;
+  }
+  set(actor: Actor, present: boolean): void {
+    if (present === this.members.has(actor)) return;
+    if (present) this.members.add(actor);
+    else this.members.delete(actor);
+    this.snapshot = undefined;
+  }
+  read(): readonly Actor[] {
+    this.snapshot ??= [...this.members].sort(
+      (a, b) => a.sceneOrder - b.sceneOrder,
+    );
+    return this.snapshot;
+  }
 }
 
-/** Track only the component types requested by a Scene's consumers. A revision
- * check never materializes an Actor list. All groups share one change sequence
- * so the maximum for a fixed set advances on every relevant mutation. */
+/** Index actual membership at the mutation boundary. Only watched types need
+ * a change sequence after the last member leaves. No query scans Scene. */
 export class ComponentIndex {
-  private readonly groups = new Map<symbol, Group>();
+  private readonly groups = new Map<symbol, OrderedActors>();
+  private readonly watched = new Map<symbol, number>();
   private sequence = 0;
-
-  private group(type: ComponentType): Group {
-    let group = this.groups.get(type.id);
-    if (!group) {
-      group = { type, revision: 0, actors: undefined };
-      this.groups.set(type.id, group);
-    }
-    return group;
-  }
 
   revision(types: readonly ComponentType[]): number {
     let latest = 0;
-    for (const type of types)
-      latest = Math.max(latest, this.group(type).revision);
+    for (const { id } of types) {
+      const version = this.watched.get(id);
+      if (version === undefined) this.watched.set(id, 0);
+      else latest = Math.max(latest, version);
+    }
     return latest;
   }
 
-  candidates(
-    type: ComponentType,
-    members: ReadonlyMap<string, Actor>,
-  ): readonly Actor[] {
-    const group = this.group(type);
-    if (group.actors) return group.actors;
-    const actors: Actor[] = [];
-    for (const actor of members.values())
-      if (actor.get(type)) actors.push(actor);
-    group.actors = actors;
-    return actors;
+  candidates(type: ComponentType): readonly Actor[] {
+    return this.groups.get(type.id)?.read() ?? empty;
   }
 
-  invalidate(type: ComponentType): void {
-    const group = this.groups.get(type.id);
-    if (group) {
-      group.revision = ++this.sequence;
-      group.actors = undefined;
+  set(actor: Actor, id: symbol, present: boolean): void {
+    let group = this.groups.get(id);
+    if (!group) {
+      if (!present) return;
+      group = new OrderedActors();
+      this.groups.set(id, group);
     }
-  }
-
-  membershipChanged(actor: Actor): void {
-    for (const { type } of this.groups.values())
-      if (actor.get(type)) this.invalidate(type);
+    group.set(actor, present);
+    if (!group.size) this.groups.delete(id);
+    if (this.watched.has(id)) this.watched.set(id, ++this.sequence);
   }
 
   clear(): void {
     this.groups.clear();
+    this.watched.clear();
   }
 }

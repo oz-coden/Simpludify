@@ -245,7 +245,7 @@ it("reuses ordered candidate groups across unrelated changes while positions and
   const read = vi.spyOn(passive, "get");
   const ray = segment(0, 0, 10, 0);
   expect(world.raycast(ray)?.kind).toBe("collider");
-  expect(read).toHaveBeenCalledTimes(2);
+  expect(read).not.toHaveBeenCalled();
   passive.add(new Transform());
   const extra = scene.add(new Actor());
   extra.add(new Transform());
@@ -261,7 +261,7 @@ it("reuses ordered candidate groups across unrelated changes while positions and
   expect(read).not.toHaveBeenCalled();
   earlier.add(new Collider({ width: 2, height: 2, response: R.Solid }));
   expect(world.raycast(ray)).toMatchObject({ actor: earlier });
-  expect(read).toHaveBeenCalledTimes(1);
+  expect(read).not.toHaveBeenCalled();
   earlier.remove(Collider.type);
   expect(world.raycast(ray)).toMatchObject({ actor: hit.actor });
   earlier.add(new Collider({ width: 2, height: 2, response: R.Solid }));
