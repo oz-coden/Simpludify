@@ -8,6 +8,19 @@
 - Use `@simpludify/core` to get the full portable SDK. This entry only re-exports APIs.
 - For a smaller installation, select packages such as `@simpludify/runtime` and `@simpludify/motion`. Neither requires Canvas UI, Web or PixiJS. Declare every package you import directly.
 
+## Try selected packages
+
+After `npm ci` at the repository root, create an ESM project in a new directory. The last command prints `5`.
+
+```sh
+npm run create -- ../logic --packages gameplay,animation
+cd ../logic
+npm install --offline
+node --input-type=module -e "import { BoundedValue } from '@simpludify/gameplay'; console.log(new BoundedValue(5, { max: 7 }).value)"
+```
+
+Use comma-separated names without the `@simpludify/` scope. This example includes five archives in `.sdk/` covering the selected pair plus foundation, scene and graphics. Keep them with the generated lockfile. Selecting web also requires the external PixiJS dependency. Omit `--packages` to generate a Vite starter with game code.
+
 ## Responsibilities and direct dependencies
 
 Prefix each name with `@simpludify/`. Direct SDK dependencies include type references.
@@ -53,6 +66,8 @@ energy.decrease(8); // 0
 - `BoundedValue` stores a safe integer within inclusive bounds. The minimum defaults to zero. Changes require positive safe integers. `increase` and `decrease` clamp at the bounds. `canConsume` checks affordability and `tryConsume` deducts only the full amount. Invalid values or bounds raise `RangeError`.
 - Give `Cooldown` a duration in seconds and a pure, monotonic elapsed-seconds reader. A successful `tryStart()` records a deadline. `ready` and `remaining` (seconds) sample the clock on demand. `reset()` clears the deadline. Absolute samples, durations and deadlines must fit nonnegative safe integer microseconds. Zero permits immediate reuse. Positive durations that round to zero raise `RangeError`.
 - `tryConsumeWithCooldown` returns false on insufficient balance or an active cooldown, leaving both objects unchanged. A successful call deducts the cost and starts the delay. Share the clock across objects. No per-frame countdown is required. Use scene timers for scheduled callbacks.
+
+Deadlines belong to one clock. If elapsed time restarts at a Scene change, construct another Cooldown or reset the existing one with its reader pointing at the new clock. Replays need identical starting values, time steps, pauses and operation order. Wall time cannot guarantee repeatable results.
 
 [Signal Run](../../../examples/signal-run/logic.ts) and [Prism Raid](../../../examples/prism-raid/logic.ts) use the same preset for ordinary hits. Prism Raid directly decrements the same value when an enemy crosses the defense line. Each game owns this exception and decides when its clock pauses.
 

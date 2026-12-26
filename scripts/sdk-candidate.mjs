@@ -10,7 +10,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
-import { sdkNames } from "./sdk-packages.mjs";
+import { dependencyOrder, sdkNames } from "./sdk-packages.mjs";
 import { sdkVersion } from "./sdk-version.mjs";
 
 export const candidateDirectory = resolve(
@@ -20,9 +20,9 @@ export const candidateDirectory = resolve(
 export { sdkNames };
 export const readJson = (path) => JSON.parse(readFileSync(path, "utf8"));
 
-export function readCandidate() {
+export function readCandidate(targets = sdkNames) {
   return Object.fromEntries(
-    sdkNames.map((name) => {
+    targets.map((name) => {
       const [packed] = readJson(join(candidateDirectory, `${name}-pack.json`));
       assert.equal(packed.name, `@simpludify/${name}`);
       assert.equal(packed.version, sdkVersion);
@@ -98,8 +98,9 @@ export function assertInstalledSdk(
 export const publicSdkUrl = (name, version = sdkVersion) =>
   `${publicRegistry}@simpludify/${name}/-/${name}-${version}.tgz`;
 
-export function stageCandidate(project) {
-  const candidate = readCandidate();
+export function stageCandidate(project, requested) {
+  const targets = dependencyOrder(requested);
+  const candidate = readCandidate(targets);
   mkdirSync(join(project, ".sdk"));
   for (const { path, packed } of Object.values(candidate))
     copyFileSync(path, join(project, ".sdk", packed.filename));
@@ -108,7 +109,7 @@ export function stageCandidate(project) {
   const manifest = readJson(file);
   // Exact local files keep a generated project portable across workspaces.
   manifest.overrides ??= {};
-  for (const name of sdkNames) {
+  for (const name of targets) {
     const specifier = `@simpludify/${name}`;
     manifest.dependencies[specifier] =
       `file:.sdk/${candidate[name].packed.filename}`;

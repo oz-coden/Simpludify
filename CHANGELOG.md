@@ -12,7 +12,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Split simulation, UI, input routing, rendering data, terrain, collisions and host services into [independent packages](docs/en/specs/packages.md). Core and Web provide convenience entry points.
 - Added bounded integer values, demand-driven cooldowns and a consumption preset. Signal Run and Prism Raid use simulation-clock deadlines for hit immunity.
-- `npm run create` generates a Vite project with matching local archives. Run `npm install` in the new project and commit its lockfile and `.sdk/` together.
+- `npm run create` generates a Vite project with matching local archives. Add `--packages gameplay,animation` for an ESM project with only the selected modules and their dependencies. Run `npm install` in the new project and commit its lockfile and `.sdk/` together.
 
 ### Changed
 

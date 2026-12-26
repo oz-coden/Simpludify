@@ -15,8 +15,10 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { chromium } from "playwright";
 import { build, preview, createServer as viteServer } from "vite";
+import { createProject } from "./create-project.mjs";
 import {
   assertInstalledSdk,
+  blockedSdkRegistry,
   candidateDirectory,
   installFlags,
   publicRegistry,
@@ -194,6 +196,30 @@ try {
     ],
     selected,
   );
+  if (tarballs) {
+    const local = join(temporary, "local-modules");
+    const staged = createProject(local, modules);
+    assert.deepEqual(Object.keys(staged), dependencyOrder(modules));
+    assert.equal(readdirSync(join(local, ".sdk")).length, 5);
+    writeSdkRegistry(local, blockedSdkRegistry);
+    await run(
+      npm,
+      ["install", "--ignore-scripts", "--offline", ...installFlags],
+      local,
+    );
+    const lock = JSON.parse(
+      readFileSync(join(local, "package-lock.json"), "utf8"),
+    );
+    assert.equal(Object.keys(lock.packages).length, 6);
+    for (const [name, { packed }] of Object.entries(staged)) {
+      const entry = lock.packages[`node_modules/@simpludify/${name}`];
+      assert.equal(entry.integrity, packed.integrity);
+      assert.equal(entry.resolved, `file:.sdk/${packed.filename}`);
+    }
+    checks(
+      "Selected local archives install offline without unrelated SDK packages",
+    );
+  }
   const installed = JSON.parse(
     readFileSync(join(selected, "package-lock.json"), "utf8"),
   ).packages;

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync } from "node:fs";
+import { existsSync } from "node:fs";
 import { dirname, isAbsolute, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isPathInside, physicalPath } from "./path-boundary.mjs";
@@ -142,10 +142,23 @@ try {
       ok({ target, example, output: "dist" });
     }
   } else if (command === "create") {
+    const selection = option("--packages");
+    const modules = selection?.split(",");
+    const { sdkNames } = await import("./sdk-packages.mjs");
+    if (modules?.some((name) => !sdkNames.includes(name)))
+      fail(
+        "INVALID_ARGUMENT",
+        `Choose comma-separated package names from ${sdkNames.join(", ")}`,
+        2,
+      );
     const destination = args.shift();
     noArgs();
     if (!destination || destination.startsWith("-"))
-      fail("INVALID_ARGUMENT", "Usage: npm run create -- <new-directory>", 2);
+      fail(
+        "INVALID_ARGUMENT",
+        "Usage: npm run create -- <new-directory> [--packages name,...]",
+        2,
+      );
     const output = isAbsolute(destination)
       ? destination
       : resolve(process.cwd(), destination);
@@ -157,20 +170,13 @@ try {
         "Choose a destination outside the repository",
         2,
       );
-    run("scripts/pack-packages.mjs", []);
-    const { stageCandidate } = await import("./sdk-candidate.mjs");
-    cpSync(join(root, "templates/npm-vite"), output, {
-      recursive: true,
-      filter: (source) =>
-        !/[\\/](?:node_modules|dist|\.sdk)(?:[\\/]|$)/.test(
-          source.slice(root.length),
-        ),
-    });
-    stageCandidate(output);
-    ok({ output });
+    run("scripts/pack-packages.mjs", modules ?? []);
+    const { createProject } = await import("./create-project.mjs");
+    const installed = createProject(output, modules);
+    ok({ output, packages: Object.keys(installed) });
     if (!json)
       console.log(
-        `Created ${output}\nNext: cd into the directory, run npm install, then npm run dev.`,
+        `Created ${output}\nNext: cd into the directory, run npm install${modules ? "" : ", then npm run dev"}.`,
       );
   } else
     fail(

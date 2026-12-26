@@ -7,7 +7,7 @@ import {
   type CanvasNode,
   CanvasRow,
   CanvasScroll,
-} from "@simpludify/core";
+} from "@simpludify/ui";
 
 export function createPortableScreen(
   back: () => void | Promise<void> = () => {},

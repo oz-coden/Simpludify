@@ -41,6 +41,18 @@ it("emits structured diagnostics and meaningful exit codes", () => {
   });
 });
 
+it.each(["gameplay,missing", "gameplay,", "../web", "gameplay/presets"])(
+  "rejects invalid SDK selection %s before creating a directory",
+  (invalid) => {
+    expect(
+      cli("create", "../unused-project", "--packages", invalid),
+    ).toMatchObject({
+      status: 2,
+      data: { diagnostics: [{ code: "INVALID_ARGUMENT" }] },
+    });
+  },
+);
+
 it("serves static files inside root with nosniff and rejects encoded path traversal", async () => {
   const server = await serveSite({
     base: "/Simpludify/",

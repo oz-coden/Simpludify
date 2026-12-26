@@ -120,7 +120,7 @@ npm run dev -- --example canvas-ui
 
 The **Settings lab** builds sound/grid checkboxes, volume/speed sliders, difficulty Select, player-name TextInput, synchronized volume NumberInput and Apply/Reset using [standard Canvas value controls](docs/en/specs/canvas-controls.md). [Native editing contracts](docs/en/specs/text-input-design.md) explain draft/commit behavior and unverified OS IME/mobile targets.
 
-The **UI list lab** in Canvas trail builds dynamic lists entirely from Core APIs, including touch/mouse dragging, per-viewport inertia, draggable overlay bars, nested content and live policy switches. It is shared with headless tests; [scroll contracts](docs/en/specs/scrolling.md) define ownership and limits.
+The **UI list lab** in Canvas trail builds dynamic lists with `@simpludify/ui`, including touch/mouse dragging, per-viewport inertia, draggable overlay bars, nested content and live policy switches. It is shared with headless tests; [scroll contracts](docs/en/specs/scrolling.md) define ownership and limits.
 
 [Canvas trail](examples/canvas-ui/README.md) combines Action keyboard/touch input, Canvas title/HUD/buttons, a bounded Flex layout, SpriteAnimation, Tilemap collision, Pause and Scene recreation. [Canvas UI contracts](docs/en/specs/canvas-ui.md) explain screen coordinates, fixed pointer ownership, native keyboard mirrors and how the existing DOM UI remains available.
 
@@ -137,25 +137,27 @@ npm run dev
 
 Edit `main.ts`. The project includes Vite tooling and local SDK archives under `.sdk/`. Keep the archives and the generated lockfile together. See [npm and Vite](docs/en/npm.md) or [npm導入ガイド](docs/ja/npm.md).
 
+To use selected modules in a minimal ESM project, run `npm run create -- ../logic --packages gameplay,animation`. This includes the selected archives and their dependencies. See the [module-only example](docs/en/specs/packages.md).
+
 ## Commands
 
-| Command                                             | Purpose                                                                                                        |
-| --------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`                                       | Start the UI/scenes example on localhost:4173                                                                  |
-| `npm run check`                                     | Strict typechecking, DOM-free core check, lint/format, boundary/file validation, dependency license validation |
-| `npm test`                                          | Node-only unit and CLI contract tests                                                                          |
-| `npm run test:build:game`                           | Build and smoke-test Signal Run under `/Simpludify/` at both viewport sizes                                    |
-| `npm run test:build`                                | Build and smoke-test production output under `/Simpludify/` at two viewport sizes                              |
-| `npm run test:browser`                              | Playwright integration tests at two viewport sizes                                                             |
-| `npm run build -- --target web`                     | Static Web output in `dist/`, including dependency notices and inventory                                       |
-| `npm run build -- --target web --example character` | Build the minimal example                                                                                      |
-| `npm run doctor -- --json`                          | Machine-readable tooling diagnostics                                                                           |
-| `npm run bench`                                     | Headless idle and 1,000-character baseline as JSON                                                             |
-| `npm run bench:browser`                             | Browser workload measurements as JSON                                                                          |
-| `npm run bench:practical`                           | Contact workloads, accelerated sessions and forced-GC disposal observations                                    |
-| `npm run bench:response`                            | Trigger/Solid costs, pair churn and memory; browser mode separates simulation and draw CPU                     |
-| `npm run licenses -- --out dist`                    | Regenerate dependency notices/inventory                                                                        |
-| `npm run format`                                    | Apply Biome formatting and safe lint fixes                                                                     |
+| Command                                             | Purpose                                                                                                       |
+| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`                                       | Start the UI/scenes example on localhost:4173                                                                 |
+| `npm run check`                                     | Strict typechecking, DOM-free SDK check, lint/format, boundary/file validation, dependency license validation |
+| `npm test`                                          | Node-only unit and CLI contract tests                                                                         |
+| `npm run test:build:game`                           | Build and smoke-test Signal Run under `/Simpludify/` at both viewport sizes                                   |
+| `npm run test:build`                                | Build and smoke-test production output under `/Simpludify/` at two viewport sizes                             |
+| `npm run test:browser`                              | Playwright integration tests at two viewport sizes                                                            |
+| `npm run build -- --target web`                     | Static Web output in `dist/`, including dependency notices and inventory                                      |
+| `npm run build -- --target web --example character` | Build the minimal example                                                                                     |
+| `npm run doctor -- --json`                          | Machine-readable tooling diagnostics                                                                          |
+| `npm run bench`                                     | Headless idle and 1,000-character baseline as JSON                                                            |
+| `npm run bench:browser`                             | Browser workload measurements as JSON                                                                         |
+| `npm run bench:practical`                           | Contact workloads, accelerated sessions and forced-GC disposal observations                                   |
+| `npm run bench:response`                            | Trigger/Solid costs, pair churn and memory; browser mode separates simulation and draw CPU                    |
+| `npm run licenses -- --out dist`                    | Regenerate dependency notices/inventory                                                                       |
+| `npm run format`                                    | Apply Biome formatting and safe lint fixes                                                                    |
 
 Before running browser tests for the first time:
 

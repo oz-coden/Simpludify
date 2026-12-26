@@ -29,6 +29,8 @@ npm run dev
 
 Edit `main.ts` and use `index.html` for the host element and page size. The project stores the matching SDK archives in `.sdk/`. File dependencies and overrides in `package.json` pin transitive dependencies as well. Keep those files with your new lockfile. Use `npm ci` for subsequent clean installs, `npm run check` for types and `npm run build -- --base /my-game/` for deployment. The generated project is independent and will not track later engine edits. See [package choices](specs/packages.md).
 
+For a smaller project, [select just the packages you need](specs/packages.md).
+
 ## 2. Manually set up the published 0.3.0 release
 
 Skip this section if you generated the development starter. These commands target the registry release.

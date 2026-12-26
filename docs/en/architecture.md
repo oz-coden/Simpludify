@@ -2,7 +2,7 @@
 
 This guide targets the **0.4.0 development workspace**. Use the source checkout for the modular SDK. See [packages](specs/packages.md) and the [independent game guide](npm.md).
 
-Simpludify separates a synchronous, DOM-free simulation from a browser host that owns asynchronous readiness, rendering, input events and DOM UI. The experimental SDK workspaces are `@simpludify/core` and `@simpludify/web`. No Electron, AI service or generic ECS scheduler is part of the Core.
+Simpludify separates a synchronous, DOM-free simulation from a browser host that owns asynchronous readiness, rendering, input events and DOM UI. In this guide, Core means the portable functionality of the SDK. The `@simpludify/core` package re-exports those APIs. The execution loop lives in `@simpludify/runtime` and browser integration in `@simpludify/web`. No Electron, AI service or generic ECS scheduler is part of the Core.
 
 ## Responsibilities and boundaries
 

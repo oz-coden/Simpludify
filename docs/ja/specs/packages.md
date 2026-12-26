@@ -8,6 +8,19 @@
 - 描画なしですべての標準機能を試すなら `@simpludify/core` を使います。Core は再公開だけを担当します。
 - 必要な機能だけを導入するときは、たとえば `@simpludify/runtime` と `@simpludify/motion` を直接指定します。これらは Canvas UI、Web、PixiJS に依存しません。直接 import するパッケージは自身の依存に宣言してください。
 
+## パッケージを選んで試す
+
+リポジトリのルートで `npm ci` を済ませてから実行します。新しいディレクトリに最小の ESM プロジェクトが作られます。最後のコマンドは `5` を表示します。
+
+```sh
+npm run create -- ../logic --packages gameplay,animation
+cd ../logic
+npm install --offline
+node --input-type=module -e "import { BoundedValue } from '@simpludify/gameplay'; console.log(new BoundedValue(5, { max: 7 }).value)"
+```
+
+名前は `@simpludify/` を除いてカンマで区切ります。この例では指定した 2 つと foundation、scene、graphics の合計 5 つのアーカイブが `.sdk/` に入ります。生成した lockfile と一緒に保存してください。`web` を指定した場合は外部依存の PixiJS も必要です。Vite と起動用のコードも用意する場合は `--packages` を省略します。
+
 ## 責務と直接依存
 
 各名前の先頭には `@simpludify/` が付きます。表には型参照も含め、SDK 内の直接依存を載せています。
@@ -53,6 +66,8 @@ energy.decrease(8); // 0
 - `BoundedValue` は上下限を含む安全な整数を保持します。下限の既定値は 0 です。増減量は正の安全な整数です。`increase` と `decrease` は端で止まります。`canConsume` は残高を調べ、`tryConsume` は全量を引ける場合だけ減らします。不正な数値や範囲で `RangeError` が発生します。
 - `Cooldown` には秒数と、単調に進む経過秒数を副作用なしで返す関数を渡します。`tryStart()` が成功すると期限を記録し、`ready` と `remaining`（秒）は読み取り時に計算します。`reset()` で即座に解除できます。時刻・期間・期限は非負の安全な整数マイクロ秒に収まる必要があります。0 秒は即時再使用できます。正の期間が丸めで 0 になると `RangeError` です。
 - `tryConsumeWithCooldown` は残量不足と待ち時間中に false を返し、値も期限も変えません。使用可能な場合に消費して期限を設定します。例では同じ時計を共有し、各値をフレームごとに更新する必要はありません。自動通知が必要な場合は Scene のタイマーが使えます。
+
+期限は時計を共有する間だけ有効です。Scene の再作成などで経過時間が 0 に戻るときは、新しい Cooldown を作成するか、同じ時計関数が新しい時刻を返す状態で `reset()` します。リプレイでは同じ初期値、ステップ、ポーズと操作順を再現します。実時間を使うと再現性は保証されません。
 
 [Signal Run](../../../examples/signal-run/logic.ts) と [Prism Raid](../../../examples/prism-raid/logic.ts) は通常の被弾に同じプリセットを使います。Prism Raid で敵の通過時に無敵時間を無視する処理はゲーム側に置き、同じ残量を直接減らします。ポーズ中に時計を止めるかどうかも利用側が決めます。
 
