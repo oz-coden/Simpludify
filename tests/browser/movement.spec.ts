@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { cancelTouches } from "../helpers/touch";
 
 const root = `/@fs${process.cwd()}`;
 
@@ -51,16 +52,19 @@ test("Prism Raid uses real Shift and multi-touch DASH without changing its Actio
       { id: 2, x: d.x + d.width / 2, y: d.y + d.height / 2 },
     ],
   });
+  await expect(right).toHaveAttribute("aria-pressed", "true");
+  await expect(dash).toHaveAttribute("aria-pressed", "true");
   const tapped = await sample();
+  expect(tapped.move).toEqual({ x: 1, y: 0 });
   expect(tapped.dx).toBeCloseTo(4.4);
   expect(tapped.sprint).toBe(true);
-  await touch.send("Input.dispatchTouchEvent", {
-    type: "touchCancel",
-    touchPoints: [],
-  });
+  await cancelTouches(page, touch, 2);
   const released = await sample();
   expect(released.dx).toBe(0);
+  expect(released.move).toEqual({ x: 0, y: 0 });
   expect(released.sprint).toBe(false);
+  await expect(right).toHaveAttribute("aria-pressed", "false");
+  await expect(dash).toHaveAttribute("aria-pressed", "false");
   await touch.detach();
   await page.evaluate(() => window.prismRaid.game.dispose());
   expect(

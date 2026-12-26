@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { cancelTouches } from "../helpers/touch";
 
 const fixture = `/@fs/${process.cwd()}/tests/browser/scroll-fixture.ts`;
 for (const fallback of [false, true])
@@ -176,10 +177,7 @@ for (const fallback of [false, true])
           () => window.scrollProbe.game.pointerDiagnostics.scrollDrags,
         ),
       ).toBe(2);
-      await client.send("Input.dispatchTouchEvent", {
-        type: "touchCancel",
-        touchPoints: [],
-      });
+      await cancelTouches(page, client, 2);
       expect(
         await page.evaluate(
           () => window.scrollProbe.game.pointerDiagnostics.captures,

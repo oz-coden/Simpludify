@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import type { Scene } from "@simpludify/core";
 import type { Raid } from "../../examples/prism-raid/logic";
+import { cancelTouches } from "../helpers/touch";
 
 const url = `/@fs/${process.cwd()}/examples/prism-raid/index.html`;
 declare global {
@@ -117,10 +118,7 @@ test("composes movement and fire from real simultaneous touch points", async ({
       (window.prismRaid.round?.snapshot().units.find((u) => u.kind === "player")
         ?.x ?? 0) > 195 && (window.prismRaid.round?.shotsFired ?? 0) >= 4,
   );
-  await session.send("Input.dispatchTouchEvent", {
-    type: "touchCancel",
-    touchPoints: [],
-  });
+  await cancelTouches(page, session, 2);
   await session.detach();
   await page.waitForFunction(() => {
     const c = window.prismRaid.round?.controls;

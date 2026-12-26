@@ -1,5 +1,6 @@
 import { expect, type Page, test } from "@playwright/test";
 import type { CharacterActor } from "@simpludify/web";
+import { cancelTouches } from "../helpers/touch";
 
 const url = `/@fs/${process.cwd()}/tests/browser/canvas-ui-fixture.ts`;
 const sample = `/@fs/${process.cwd()}/examples/canvas-ui/main.ts`;
@@ -577,10 +578,7 @@ for (const fallback of [false, true])
       expect(await page.evaluate(() => window.canvasProbe.holdEvents)).toEqual([
         true,
       ]);
-      await client.send("Input.dispatchTouchEvent", {
-        type: "touchCancel",
-        touchPoints: [],
-      });
+      await cancelTouches(page, client, 1);
       await expect.poll(captures).toBe(0);
       expect(await page.evaluate(() => window.canvasProbe.holdEvents)).toEqual([
         true,

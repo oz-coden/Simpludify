@@ -1,4 +1,5 @@
 import { expect, type Page, test } from "@playwright/test";
+import { cancelTouches } from "../helpers/touch";
 
 const sample = `/@fs/${process.cwd()}/examples/virtual-input/main.ts`;
 const route = `/@fs/${process.cwd()}/examples/virtual-input/index.html`;
@@ -123,10 +124,7 @@ for (const fallback of [false, true])
       });
       await expect.poll(async () => (await values(page)).commits).toBe(1);
       expect((await values(page)).ids).toEqual(before.ids);
-      await cdp.send("Input.dispatchTouchEvent", {
-        type: "touchCancel",
-        touchPoints: [],
-      });
+      await cancelTouches(page, cdp, 2);
       const end = await values(page);
       expect(end.move).toEqual({ x: 0, y: 0 });
       expect(end.aim).toEqual({ x: 0, y: 0 });

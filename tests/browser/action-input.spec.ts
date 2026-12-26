@@ -5,6 +5,7 @@ import type {
   ActionToken,
   Game,
 } from "@simpludify/web";
+import { cancelTouches } from "../helpers/touch";
 
 type ProbeActions = {
   readonly Fire: ActionToken<"button", "Fire">;
@@ -398,10 +399,7 @@ test("real touch and keyboard contributions coexist and releasing either source 
   await page.locator(".simpludify").focus();
   await page.keyboard.down("Space");
   await page.evaluate(() => window.actionProbe.game.engine.step(0));
-  await touch.send("Input.dispatchTouchEvent", {
-    type: "touchCancel",
-    touchPoints: [],
-  });
+  await cancelTouches(page, touch, 1);
   const held = await page.evaluate(() => {
     const p = window.actionProbe;
     p.game.engine.step(0);
