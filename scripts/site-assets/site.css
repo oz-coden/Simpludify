@@ -77,6 +77,10 @@ button:hover {
 [hidden] {
   display: none;
 }
+.language-fallback-banner a {
+  color: var(--accent);
+  font-weight: 600;
+}
 .skip {
   position: fixed;
   top: -6rem;
@@ -316,10 +320,6 @@ pre.shiki span {
 }
 .language-fallback-banner p {
   margin: 0.25rem 0;
-}
-.language-fallback-banner a {
-  color: var(--accent);
-  font-weight: 600;
 }
 .lang-tag {
   display: inline-block;

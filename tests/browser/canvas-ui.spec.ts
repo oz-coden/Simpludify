@@ -79,7 +79,9 @@ for (const fallback of [false, true])
       ).toHaveCount(1);
       await page.evaluate(() => {
         const f = window.canvasProbe;
-        f.root.focus(f.root.root.children[0]!.children.at(-1)!.children[1]);
+        const button = f.root.root.children[0]?.children.at(-1)?.children[1];
+        if (!button) throw new Error("Missing the final scroll item button");
+        f.root.focus(button);
         f.step();
       });
       await expect(
@@ -122,7 +124,9 @@ for (const fallback of [false, true])
             }>;
           }
         ).canvasPresentations;
-        const display = [...presentations][0]!.display;
+        const [mounted] = presentations;
+        if (!mounted) throw new Error("Missing Canvas presentation");
+        const { display } = mounted;
         const initialCache = display.isCachedAsTexture;
         button.setStyle({ background: 0x008800 });
         f.step();

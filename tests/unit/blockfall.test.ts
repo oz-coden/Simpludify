@@ -21,6 +21,11 @@ function fixture(seed = 42) {
 function piece(kind: Kind, x = 3, y = 4, rotation = 0): Piece {
   return { kind, x, y, rotation };
 }
+function boardRow(puzzle: Puzzle, y: number) {
+  const row = puzzle.board[y];
+  if (!row) throw new Error(`Missing Blockfall board row ${y}`);
+  return row;
+}
 function fillRows(puzzle: Puzzle, count: number) {
   for (const row of puzzle.board) row.fill(null);
   for (let y = 20 - count; y < 20; y++)
@@ -64,7 +69,7 @@ describe("Blockfall integer-grid rules", () => {
     puzzle.active = piece("O", 0, 18);
     expect(puzzle.move(-1)).toBe(false);
     expect(puzzle.move(0, 1)).toBe(false);
-    puzzle.board[18]![2] = "J";
+    boardRow(puzzle, 18)[2] = "J";
     expect(puzzle.move(1)).toBe(false);
     expect(puzzle.active).toEqual(piece("O", 0, 18));
     puzzle.active = piece("T", -1, 4, 1);
@@ -77,7 +82,7 @@ describe("Blockfall integer-grid rules", () => {
     const { engine, puzzle } = fixture();
     puzzle.active = piece("T", 3, 8);
     for (const row of puzzle.board) row.fill("J");
-    for (const { x, y } of cells(puzzle.active)) puzzle.board[y]![x] = null;
+    for (const { x, y } of cells(puzzle.active)) boardRow(puzzle, y)[x] = null;
     const before = { ...puzzle.active };
     expect(puzzle.rotate(1)).toBe(false);
     expect(puzzle.active).toEqual(before);
@@ -151,7 +156,7 @@ describe("Blockfall integer-grid rules", () => {
   });
   it("ends on blocked spawn or fixation above the visible board", () => {
     const first = fixture();
-    first.puzzle.board[0]!.fill("J");
+    boardRow(first.puzzle, 0).fill("J");
     first.puzzle.hold();
     expect(first.puzzle.over).toBe(true);
     const snapshot = first.puzzle.snapshot();
@@ -162,10 +167,10 @@ describe("Blockfall integer-grid rules", () => {
     first.engine.dispose();
     const second = fixture();
     second.puzzle.active = piece("O", 0, -1);
-    second.puzzle.board[1]![0] = "J";
+    boardRow(second.puzzle, 1)[0] = "J";
     second.puzzle.hardDrop();
     expect(second.puzzle.over).toBe(true);
-    expect(second.puzzle.board[0]![0]).toBe(null);
+    expect(boardRow(second.puzzle, 0)[0]).toBe(null);
     second.engine.dispose();
   });
 });

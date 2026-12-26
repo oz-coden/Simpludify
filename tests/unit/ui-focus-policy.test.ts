@@ -158,10 +158,12 @@ it("refocusing the same control reveals its new position after a list reorder", 
   const scene = new Scene("same-focus"),
     ui = new CanvasUI(scene, root);
   ui.layout(300, 200, () => ({ width: 100, height: 20 }));
-  ui.focus(nodes[0]);
-  root.move(nodes[0]!, 3);
-  ui.focus(nodes[0]);
-  expect(ui.focusedNode).toBe(nodes[0]);
+  const [first] = nodes;
+  if (!first) throw new Error("Missing initial focus target");
+  ui.focus(first);
+  root.move(first, 3);
+  ui.focus(first);
+  expect(ui.focusedNode).toBe(first);
   expect(root.scrollY).toBeGreaterThan(100);
   scene.dispose();
 });

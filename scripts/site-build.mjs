@@ -78,7 +78,7 @@ const langAliasMap = {
 const md = new MarkdownIt({ html: true, linkify: true });
 const sourceRoutes = new Map(pages.map((page) => [page.source, page.route]));
 
-md.renderer.rules.fence = (tokens, index, options, env) => {
+md.renderer.rules.fence = (tokens, index, _options, env) => {
   const token = tokens[index];
   const info = token.info ? token.info.trim() : "";
   const rawLang = (info.split(/\s+/)[0] || "").toLowerCase();

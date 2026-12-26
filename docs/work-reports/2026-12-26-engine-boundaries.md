@@ -30,3 +30,9 @@ Asset tests exposed two assertion failures and one unhandled rejection. A caller
 ## Verification checkpoint
 
 [The fourth checkpoint](https://github.com/oz-coden/Simpludify/commit/7c9a36e05f6fcd62829c51c2b575c33adceee69b) built successfully for Web. The initial check rejected four Markdown table formats. Biome has formatted the two API and two architecture pages. With the browser suite active, 925 of 926 unit cases passed. The 100,000-step Prism Raid ownership test took 5158 ms against the default 5000 ms timeout. That case now has the same 30-second limit as the 100,000-step Blockfall test. The workload, cleanup assertions and peak population limit are unchanged. This is a test timeout change, with no measured runtime speedup claimed.
+
+## Fixture checkpoint
+
+[The fifth checkpoint](https://github.com/oz-coden/Simpludify/commit/47ef538adfc9c75849fb760ef06e31943798bd3e) passed `npm run check` and `npm test -- --maxWorkers=2` (926 tests in 72 files). The interrupted mouse, keyboard and gamepad case passed again on WebGL and Canvas2D. A focused desktop run passed all 11 cases including the seven host lifetime tests and two scroll momentum cases. The project site built successfully and site:check verified 104 documents, 6,675 link and asset references and 111 standalone examples.
+
+Eleven preexisting Biome warnings were addressed by checking fixture elements and board rows explicitly, naming an unused Markdown callback argument and ordering the language fallback link rule before more specific navigation links. The follow-up Biome scan reported only informational template-string suggestions. Tests of these final fixture and site changes are pending.
