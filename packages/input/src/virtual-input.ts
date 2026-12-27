@@ -168,12 +168,13 @@ export class VirtualInput implements InputAdapter, PointerTargetProvider {
       clear: () => source.clear(),
       dispose: () => source.dispose(),
       active: () => controller.active,
-      write: (direction, pressed) =>
+      write: (direction, pressed, time) =>
         source.set(
           action,
           (action.kind === "axis2d" ? direction : pressed) as ActionInputValue<
             A[keyof A]["kind"]
           >,
+          time,
         ),
     };
   }

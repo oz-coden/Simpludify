@@ -4,7 +4,7 @@ import {
   type LifetimeOwner,
 } from "@simpludify/foundation";
 import type { ActionFrame } from "./action-frame";
-import { OwnedInputSource } from "./input-source";
+import { OwnedInputSource, validateInputTime } from "./input-source";
 import { type KeyCode, parseKeyCode } from "./key-code";
 import { type MouseButton, parseMouseButton } from "./physical-input";
 /** Host device adapter. Sampled before all Action frames; reset flushes held device state. */
@@ -19,7 +19,7 @@ export interface ActionInputPort {
   readonly sourceCount: number;
   accepts(code: KeyCode): boolean;
   acceptsMouse(button: MouseButton): boolean;
-  keyChanged(): void;
+  keyChanged(time?: number): void;
   capture(frame?: ActionFrame): void;
   dispatch(): void;
   reset(): void;
@@ -32,11 +32,13 @@ export class KeyboardSource extends OwnedInputSource {
   /** @internal */ constructor(private readonly input: InputSystem) {
     super();
   }
-  set(code: KeyCode, pressed: boolean): void {
+  /** Optional source timestamp in seconds. */
+  set(code: KeyCode, pressed: boolean, time?: number): void {
+    validateInputTime(time);
     parseKeyCode(code);
     if (typeof pressed !== "boolean")
       throw new EngineError("INVALID_VALUE", "Keyboard state must be boolean");
-    if (this.writable(!pressed)) this.input.writeKey(this, code, pressed);
+    if (this.writable(!pressed)) this.input.writeKey(this, code, pressed, time);
   }
   protected release(remove: boolean): void {
     this.input.releaseKeyboard(this, remove);
@@ -47,11 +49,14 @@ export class MouseSource extends OwnedInputSource {
   /** @internal */ constructor(private readonly input: InputSystem) {
     super();
   }
-  set(button: MouseButton, pressed: boolean): void {
+  /** Optional source timestamp in seconds. */
+  set(button: MouseButton, pressed: boolean, time?: number): void {
+    validateInputTime(time);
     parseMouseButton(button);
     if (typeof pressed !== "boolean")
       throw new EngineError("INVALID_VALUE", "Mouse state must be boolean");
-    if (this.writable(!pressed)) this.input.writeMouse(this, button, pressed);
+    if (this.writable(!pressed))
+      this.input.writeMouse(this, button, pressed, time);
   }
   protected release(remove: boolean): void {
     this.input.releaseMouse(this, remove);
@@ -109,8 +114,8 @@ export class InputSystem {
       if (buttons.has(button)) return true;
     return false;
   }
-  private notify(): void {
-    for (const actions of this.actions) actions.keyChanged();
+  private notify(time?: number): void {
+    for (const actions of this.actions) actions.keyChanged(time);
   }
   /** @internal Device state is resolved only through Action bindings. */
   keyDown(code: KeyCode): boolean {
@@ -172,6 +177,7 @@ export class InputSystem {
     source: MouseSource,
     button: MouseButton,
     pressed: boolean,
+    time?: number,
   ): void {
     this.assertWrite(!pressed);
     const buttons = this.mice.get(source);
@@ -182,7 +188,7 @@ export class InputSystem {
     const before = this.mouseDown(button);
     if (pressed) buttons.add(button);
     else buttons.delete(button);
-    if (before !== this.mouseDown(button)) this.notify();
+    if (before !== this.mouseDown(button)) this.notify(time);
   }
   /** @internal */ releaseMouse(source: MouseSource, remove: boolean): void {
     const buttons = this.mice.get(source);
@@ -196,6 +202,7 @@ export class InputSystem {
     source: KeyboardSource,
     code: KeyCode,
     pressed: boolean,
+    time?: number,
   ): void {
     this.assertWrite(!pressed);
     const keys = this.keyboards.get(source);
@@ -206,7 +213,7 @@ export class InputSystem {
     const before = this.keyDown(code);
     if (pressed) keys.add(code);
     else keys.delete(code);
-    if (before !== this.keyDown(code)) this.notify();
+    if (before !== this.keyDown(code)) this.notify(time);
   }
   /** @internal */ releaseKeyboard(
     source: KeyboardSource,

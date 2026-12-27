@@ -57,7 +57,7 @@ import {
 } from "@simpludify/foundation";
 import { type Scene, SceneState } from "@simpludify/scene";
 import type { ActionInputPort, InputSystem } from "./input";
-import { OwnedInputSource } from "./input-source";
+import { OwnedInputSource, validateInputTime } from "./input-source";
 import type { KeyCode } from "./key-code";
 import type { MouseButton } from "./physical-input";
 
@@ -108,6 +108,8 @@ export interface ButtonTransition<
 > {
   readonly action: T;
   readonly down: boolean;
+  /** Live source time, in seconds. Absent on synthetic cleanup and replay. */
+  readonly time?: number;
 }
 interface Entry {
   value: Value;
@@ -383,6 +385,7 @@ export class ActionController<A extends ActionSet>
     action: ActionToken,
     value: Value,
     edges = true,
+    time?: number,
   ): void {
     this.options.input.assertWrite(isNeutral(value));
     this.entry(action);
@@ -393,7 +396,7 @@ export class ActionController<A extends ActionSet>
         "Action source has been disposed",
       );
     values.set(action, value);
-    this.recompute(action, edges);
+    this.recompute(action, edges, time);
   }
   /** @internal */ clearSource(source: ActionSource<A>, remove: boolean): void {
     const values = this.sources.get(source);
@@ -431,7 +434,7 @@ export class ActionController<A extends ActionSet>
       ? { x: axis(b.x), y: axis(b.y) }
       : { x: axis(b.x), y: axis(b.y), z: axis(b.z) };
   }
-  private recompute(action: ActionToken, edges = true): void {
+  private recompute(action: ActionToken, edges = true, time?: number): void {
     const entry = this.entry(action);
     let value = this.keyboard(action);
     for (const values of this.sources.values()) {
@@ -464,11 +467,12 @@ export class ActionController<A extends ActionSet>
         Object.freeze({
           action: action as ActionToken<"button">,
           down: value as boolean,
+          ...(time === undefined ? {} : { time }),
         }),
       );
     entry.value = value;
   }
-  /** @internal */ keyChanged(): void {
+  /** @internal */ keyChanged(time?: number): void {
     for (const key of this.blockedKeys)
       if (!this.options.input.keyDown(key)) this.blockedKeys.delete(key);
     for (const button of this.blockedMouse)
@@ -483,7 +487,8 @@ export class ActionController<A extends ActionSet>
         (this.options.scene.state === SceneState.Preparing ||
           this.options.scene.state === SceneState.Ready))
     )
-      for (const action of this.entries.keys()) this.recompute(action);
+      for (const action of this.entries.keys())
+        this.recompute(action, true, time);
   }
   /** @internal */ accepts(code: KeyCode): boolean {
     return (
@@ -770,10 +775,12 @@ export class ActionSource<A extends ActionSet> extends OwnedInputSource {
   set<T extends Token<A>>(
     action: T,
     value: NoInfer<ActionInputValue<T["kind"]>>,
+    time?: number,
   ): void {
+    validateInputTime(time);
     const checked = checkedActionValue(action, value);
     if (this.writable(isNeutral(checked)))
-      this.controller.write(this, action, checked);
+      this.controller.write(this, action, checked, true, time);
   }
   /** @internal Reset one device binding without synthesizing logical edges. */
   resetBinding(action: Token<A>): void {

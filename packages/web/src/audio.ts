@@ -4,6 +4,7 @@ import {
   type LifetimeOwner,
   type Logger,
 } from "@simpludify/foundation";
+import { TimeMapping } from "@simpludify/time";
 import type { AssetHandle, AssetStore } from "./assets";
 
 export interface AudioGroupOptions {
@@ -17,6 +18,12 @@ export interface AudioPlayOptions {
   readonly owner?: LifetimeOwner;
   readonly volume?: number;
   readonly loop?: boolean;
+  /** Seconds from the start of the buffer. Defaults to zero. */
+  readonly offset?: number;
+  /** Seconds to wait once both the device and the asset are ready. */
+  readonly delay?: number;
+  /** Optional positive playback budget in seconds, excluding delays and pauses. */
+  readonly duration?: number;
   /** Optional cap for simultaneous instances of this asset. */
   readonly maxVoices?: number;
 }
@@ -27,6 +34,23 @@ export type AudioPlaybackState =
   | "playing"
   | "paused"
   | AudioEndReason;
+
+function checkTiming(options: AudioPlayOptions): void {
+  for (const field of ["offset", "delay", "duration"] as const) {
+    const value = options[field];
+    if (
+      value !== undefined &&
+      (!Number.isFinite(value) ||
+        value < 0 ||
+        (field === "duration" && value === 0))
+    )
+      throw new EngineError(
+        "INVALID_VALUE",
+        "Expected a finite audio time in seconds",
+        { field },
+      );
+  }
+}
 
 function volume(value: number): number {
   if (!Number.isFinite(value) || value < 0 || value > 1)
@@ -95,7 +119,11 @@ export class AudioPlayback {
   private source: AudioBufferSourceNode | undefined;
   private gain: GainNode | undefined;
   private buffer: AudioBuffer | null | undefined;
-  private position = 0;
+  private position: number;
+  private readonly offset: number;
+  private readonly duration: number | undefined;
+  private delay: number;
+  private played = 0;
   private startedAt = 0;
   private level: number;
   private looping: boolean;
@@ -109,6 +137,9 @@ export class AudioPlayback {
     options: AudioPlayOptions,
   ) {
     this.assetId = use.id;
+    this.position = this.offset = options.offset ?? 0;
+    this.duration = options.duration;
+    this.delay = options.delay ?? 0;
     this.level = volume(options.volume ?? 1);
     this.looping = options.loop ?? false;
     this.finished = new Promise((resolve) => {
@@ -118,6 +149,36 @@ export class AudioPlayback {
     void use.ready
       .then(() => this.startIfReady())
       .catch((cause) => this.fail(cause));
+  }
+
+  /**
+   * Snapshot from monotonic host seconds to unwrapped buffer seconds.
+   * Available only for a scheduled or playing source on a running device.
+   * Resample after pause, resume or device interruption.
+   */
+  get timeline(): TimeMapping | undefined {
+    if (this.phase !== "playing" || !this.source) return undefined;
+    const device = this.audio.device();
+    if (device.state !== "running") return undefined;
+    const now = performance.now() / 1000;
+    const output = device.getOutputTimestamp?.();
+    const stamp = output?.performanceTime,
+      context = output?.contextTime;
+    const usable =
+      typeof stamp === "number" &&
+      Number.isFinite(stamp) &&
+      stamp > 0 &&
+      typeof context === "number" &&
+      Number.isFinite(context) &&
+      context > 0 &&
+      Math.abs(stamp / 1000 - now) < 0.35;
+    return new TimeMapping({
+      sourceTime: usable ? stamp / 1000 : now,
+      localTime:
+        this.offset +
+        this.played +
+        ((usable ? context : device.currentTime) - this.startedAt),
+    });
   }
 
   get state(): AudioPlaybackState {
@@ -144,10 +205,13 @@ export class AudioPlayback {
     if (this.phase !== "playing" && this.phase !== "pending") return;
     try {
       if (this.phase === "playing") {
-        this.position += Math.max(
-          0,
-          this.audio.device().currentTime - this.startedAt,
-        );
+        const delta = this.audio.device().currentTime - this.startedAt;
+        // Freeze the remaining lead-in separately from consumed audio.
+        this.delay = Math.max(0, -delta);
+        const advanced = Math.max(0, delta);
+        this.played += advanced;
+        this.position += advanced;
+        if (this.looping && this.buffer) this.position %= this.buffer.duration;
         this.clearSource(true);
       }
       this.phase = "paused";
@@ -181,7 +245,9 @@ export class AudioPlayback {
       if (context.state !== "running") return;
       this.buffer = current;
       const buffer = current ?? context.createBuffer(1, 1, context.sampleRate);
-      if (buffer.duration <= 0) {
+      const remaining =
+        this.duration === undefined ? undefined : this.duration - this.played;
+      if (buffer.duration <= 0 || (remaining !== undefined && remaining <= 0)) {
         this.finish("ended");
         return;
       }
@@ -205,8 +271,10 @@ export class AudioPlayback {
       source.onended = () => {
         if (this.source === source) this.finish("ended");
       };
-      this.startedAt = context.currentTime;
-      source.start(0, this.position);
+      this.startedAt = context.currentTime + this.delay;
+      const when = this.delay === 0 ? 0 : this.startedAt;
+      if (remaining === undefined) source.start(when, this.position);
+      else source.start(when, this.position, remaining);
       this.phase = "playing";
     } catch (cause) {
       this.fail(cause);
@@ -329,6 +397,7 @@ export class GameAudio {
         "Audio playback owner is disposed",
       );
     volume(options.volume ?? 1);
+    checkTiming(options);
     if (options.loop !== undefined && typeof options.loop !== "boolean")
       throw new EngineError("INVALID_VALUE", "Audio loop must be boolean");
     const limit = voiceLimit(options.maxVoices);

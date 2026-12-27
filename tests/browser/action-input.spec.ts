@@ -571,3 +571,66 @@ test("suppresses composing game-surface keys and resumes only after composition 
     ),
   ).toBe(true);
 });
+
+test("maps live button times into a delayed audio segment without changing replay frames", async ({
+  page,
+}) => {
+  await probe(page);
+  await page.evaluate(() => {
+    const { game } = window.actionProbe;
+    game.element.addEventListener(
+      "keydown",
+      () => {
+        void game.audio.unlock();
+      },
+      { once: true },
+    );
+  });
+  await page.keyboard.press("KeyX");
+  const sample = await page.evaluate(async () => {
+    const { game, controls } = window.actionProbe;
+    if (!(await game.audio.unlock()))
+      throw Error("Audio unavailable after user input");
+    const h = game.assets.createPcm({
+      sampleRate: 8000,
+      channels: [new Float32Array(32000)],
+    });
+    const v = game.audio.play(h, { offset: 1.5, delay: 0.25, duration: 0.15 });
+    h.release();
+    await Promise.resolve();
+    await Promise.resolve();
+    const mapping = v.timeline;
+    if (!mapping) throw Error("Missing audio timeline");
+    const start = mapping.sourceTime + (1.5 - mapping.localTime);
+    const stamps = [start - 0.075, start + 0.025];
+    for (const [i, stamp] of stamps.entries()) {
+      const event = new KeyboardEvent(i ? "keyup" : "keydown", {
+        code: "Space",
+        bubbles: true,
+        cancelable: true,
+      });
+      Object.defineProperty(event, "timeStamp", { value: stamp * 1000 });
+      game.element.dispatchEvent(event);
+    }
+    game.engine.step(0);
+    const projected = controls.events.map((e) => [
+      e.down,
+      Math.round(mapping.at(e.time ?? NaN) * 1000),
+    ]);
+    const frame = controls.frame();
+    const end = await v.finished;
+    const released = v.timeline === undefined;
+    game.dispose();
+    return { projected, frame, end, released };
+  });
+  expect(sample.projected).toEqual([
+    [true, 1425],
+    [false, 1525],
+  ]);
+  expect(sample.frame.events).toEqual([
+    { name: "Fire", down: true },
+    { name: "Fire", down: false },
+  ]);
+  expect(sample.end).toBe("ended");
+  expect(sample.released).toBe(true);
+});
