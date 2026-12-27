@@ -23,7 +23,7 @@ Output is purely static files deployable to any HTTP(S) host. The generator clea
 
 ## Playground
 
-`playground.html` and `en/playground.html` open TypeScript examples for editing and execution. The editor comes from a pinned [Simpludify-Playground](https://github.com/oz-coden/Simpludify-Playground) revision in the root development dependencies. Regular guides load only links. The editor page loads CodeMirror and a browser TypeScript 6 worker. The repository uses TypeScript 7 to emit declarations from the same SDK sources as the runtime. Diagnostics can differ between these compilers.
+`playground.html` and `en/playground.html` open TypeScript examples for editing and execution. The editor is a private npm workspace in `apps/playground`. The site adapter in `scripts/playground` supplies the SDK, declarations and examples at build time. Regular guides load only links. The editor page loads CodeMirror and a browser TypeScript 6 worker. The repository uses TypeScript 7 to emit declarations from the same SDK sources as the runtime. Diagnostics can differ between these compilers.
 
 Only built-in examples start automatically. Drafts and shared source in the URL fragment require an explicit run. Each run uses a fresh `sandbox="allow-scripts"` iframe with a dedicated MessageChannel for logs and inspection. The preview restricts external resource loading. It cannot guarantee time or memory limits, so run only trusted code.
 

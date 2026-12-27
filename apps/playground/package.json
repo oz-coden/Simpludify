@@ -1,0 +1,30 @@
+{
+  "name": "simpludify-playground",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Browser editor, TypeScript language service and isolated preview for Simpludify documentation.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.12.0"
+  },
+  "exports": {
+    ".": "./index.mjs",
+    "./editor": "./browser/editor.js",
+    "./style.css": "./browser/editor.css"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "devDependencies": {
+    "@codemirror/autocomplete": "6.20.4",
+    "@codemirror/lang-javascript": "6.2.5",
+    "@codemirror/language": "6.13.1",
+    "@codemirror/lint": "6.9.8",
+    "@codemirror/view": "6.44.5",
+    "@lezer/highlight": "1.2.5",
+    "codemirror": "6.0.2",
+    "fflate": "0.8.4",
+    "typescript-browser": "npm:typescript@6.0.3"
+  }
+}

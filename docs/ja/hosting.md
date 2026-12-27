@@ -23,7 +23,7 @@ npm run site:build -- --base /
 
 ## Playground
 
-`playground.html` と `en/playground.html` は掲載中の TypeScript を編集・実行するページです。エディタは [Simpludify-Playground](https://github.com/oz-coden/Simpludify-Playground) のコミットを固定して開発用依存関係に加えています。通常の文書にはリンクだけを出力します。エディタを開いたときだけ CodeMirror とブラウザ用 TypeScript 6 の Worker を読み込みます。型宣言はサイトのビルド時にリポジトリの TypeScript 7 で生成し、SDK とともに配信します。ブラウザ側とリポジトリ側で診断が異なる場合があります。
+`playground.html` と `en/playground.html` は掲載中の TypeScript を編集・実行するページです。エディタは本体と同じリポジトリの `apps/playground` で管理し、npm には公開しません。サイトのビルド時に `scripts/playground` が SDK、型宣言、コード例をエディタに渡します。通常の文書にはリンクだけを出力します。エディタを開いたときだけ CodeMirror とブラウザ用 TypeScript 6 の Worker を読み込みます。型宣言はサイトのビルド時にリポジトリの TypeScript 7 で生成し、SDK とともに配信します。ブラウザ側とリポジトリ側で診断が異なる場合があります。
 
 標準で実行するのは組み込みの例です。保存した編集内容と URL フラグメントから復元したソースは、実行ボタンを押すまで動きません。プレビューには実行のたびに新しい `sandbox="allow-scripts"` の iframe を作り、専用の MessageChannel でログと状態を受け取ります。外部ファイルの読み込みは制限しますが、無限ループやリソース消費を完全には防げません。信頼できるコードのみを実行してください。
 

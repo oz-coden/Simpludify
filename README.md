@@ -2,6 +2,8 @@
 
 **Simpludify 0.5.2** · [互換性](docs/ja/compatibility.md) · [Compatibility](docs/en/compatibility.md) · [パッケージ構成](docs/ja/specs/packages.md) · [最初のゲーム](docs/ja/getting-started.md) · [Packages](docs/en/specs/packages.md) · [First game](docs/en/getting-started.md)
 
+[ブラウザで試す](https://github.oz-coden.com/Simpludify/playground.html) · [Open the TypeScript Playground](https://github.oz-coden.com/Simpludify/en/playground.html)
+
 Install the published [v0.5.2 SDK](https://github.com/oz-coden/Simpludify/releases/tag/v0.5.2) from npm or run the examples from this checkout.
 
 [パッケージ別の仕様とコード例](docs/ja/specs/packages.md)では、経路探索、ステップ制御、履歴、保存、入力検証、通信、セッションの7機能と Web の画面制御を紹介しています。
@@ -204,6 +206,8 @@ npm run site:serve
 ```
 
 This integrates documentation and all browser examples into `site-dist/`, independently of the existing game-only `dist/`. Use `--base /` for root/custom-domain hosting. `npm run test:site` validates production pages, gallery controls and cleanup at desktop/narrow sizes. [Site build, deployment and validation](./docs/archive/site-validation.md) explains Pages Actions and language coverage. No domain or DNS settings are changed by the build.
+
+The [Playground](apps/playground/README.md) is a private workspace. Run `npm test --workspace=simpludify-playground` for the compiler and staging tests. After building the site, run `npm run test:playground` with Playwright Chromium to exercise the editor and all TypeScript examples. With `SITE_URL` set to a deployed site root ending in `/`, the same command runs the editor workflow against that deployment.
 
 ## Documentation
 

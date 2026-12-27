@@ -4,12 +4,10 @@ import { strFromU8, unzipSync } from "fflate";
 import { chromium } from "playwright";
 import { serveSite } from "../site-server.mjs";
 
-const { base, playground } = JSON.parse(
-  readFileSync("site-dist/site-manifest.json", "utf8"),
-);
-const { examples } = JSON.parse(
-  readFileSync(`site-dist/${playground}/examples.json`, "utf8"),
-);
+const deployed = process.env.SITE_URL;
+const { base, playground } = deployed
+  ? { base: new URL(deployed).pathname }
+  : JSON.parse(readFileSync("site-dist/site-manifest.json", "utf8"));
 const output = "test-results/site";
 mkdirSync(output, { recursive: true });
 const browser = await chromium.launch({
@@ -23,9 +21,10 @@ const browser = await chromium.launch({
     "--enable-unsafe-swiftshader",
   ],
 });
-const server = await serveSite({ base, port: 0 });
+const server = deployed ? undefined : await serveSite({ base, port: 0 });
+const url = deployed ?? server.url;
 const page = await browser.newPage();
-page.setDefaultTimeout(15000);
+page.setDefaultTimeout(deployed ? 30000 : 15000);
 const errors = [];
 page.on("pageerror", (error) => {
   if (error.message !== "fixture fault") errors.push(error.message);
@@ -51,7 +50,7 @@ async function edit(text) {
   await page.keyboard.insertText(text);
 }
 async function workflow() {
-  await page.goto(`${server.url}getting-started.html`);
+  await page.goto(`${url}getting-started.html`);
   assert.equal(await page.locator("[data-play-example]").count(), 1);
   assert.equal(
     await page.evaluate(() =>
@@ -128,7 +127,7 @@ async function workflow() {
   );
   const shared = await page.evaluate(() => navigator.clipboard.readText());
   assert.match(shared, /#code=/);
-  await page.goto(`${server.url}en/playground.html${new URL(shared).hash}`);
+  await page.goto(`${url}en/playground.html${new URL(shared).hash}`);
   await page.locator("#run:enabled").waitFor();
   assert.equal(await page.locator("iframe").count(), 0);
   assert.match(await page.locator(".cm-content").textContent(), /draft/);
@@ -195,7 +194,10 @@ async function workflow() {
 }
 
 async function catalog() {
-  await page.goto(`${server.url}playground.html`);
+  const { examples } = JSON.parse(
+    readFileSync(`site-dist/${playground}/examples.json`, "utf8"),
+  );
+  await page.goto(`${url}playground.html`);
   await finished();
   assert.equal(await page.locator("#samples option").count(), examples.length);
   const results = [];
@@ -238,9 +240,9 @@ try {
   console.log(
     "Playground editing, input, storage, sharing, ZIP and responsive layout passed.",
   );
-  await catalog();
+  if (!deployed) await catalog();
   assert.deepEqual(errors, []);
 } finally {
   await browser.close();
-  await server.close();
+  await server?.close();
 }

@@ -4,7 +4,8 @@
   "private": true,
   "type": "module",
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "apps/playground"
   ],
   "engines": {
     "node": ">=22.12.0"
@@ -57,7 +58,7 @@
     "fflate": "0.8.4",
     "markdown-it": "15.0.3",
     "shiki": "^4.6.0",
-    "simpludify-playground": "https://codeload.github.com/oz-coden/Simpludify-Playground/tar.gz/2d23481ace6364e6e1a9e675fe9e35daebbe6799",
+    "simpludify-playground": "file:apps/playground",
     "typescript": "7.0.2",
     "vite": "8.3.5",
     "vitest": "5.0.5"
