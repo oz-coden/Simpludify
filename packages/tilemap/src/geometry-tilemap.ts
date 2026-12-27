@@ -87,10 +87,15 @@ export class GeometryTilemap {
     }
     const first = this.geometry.bounds(0, 0),
       last = this.geometry.bounds(this.width - 1, this.height - 1);
+    // On a diamond grid rows run down-left and columns down-right.
+    // The horizontal extrema lie on the two off-diagonal corners.
+    const diamond = this.geometry.kind === "diamond";
+    const left = diamond ? this.geometry.bounds(0, this.height - 1) : first;
+    const right = diamond ? this.geometry.bounds(this.width - 1, 0) : last;
     this.extent = {
-      x: first.x,
+      x: left.x,
       y: first.y,
-      width: finite(last.x + last.width - first.x),
+      width: finite(right.x + right.width - left.x),
       height: finite(last.y + last.height - first.y),
     };
     this.x = options.x ?? 0;

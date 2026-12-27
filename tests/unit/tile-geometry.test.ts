@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 const geometries = [
   TileGeometry.square({ width: 30, height: 20 }),
   TileGeometry.triangle({ width: 30 }),
+  TileGeometry.diamond({ width: 56, height: 30 }),
   ...Object.values(HexOrientation).map((orientation) =>
     TileGeometry.hex({ radius: 20, orientation }),
   ),

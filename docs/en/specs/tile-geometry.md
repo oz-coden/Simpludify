@@ -29,12 +29,21 @@ A cell is a 24-bit RGB integer (including zero/black), or `null` for no drawing.
 | Geometry factory                          | Indices / origin                                              | Shape / size                                                              |
 | ----------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | `TileGeometry.square({width,height?})`    | column/row; (0,0) bounding origin (0,0)                       | half-open rectangular cells; height defaults to width                     |
+| `TileGeometry.diamond({width,height?})`   | column/row; top vertex of (0,0) at the origin                 | full diagonals; height defaults to half the width (source checkout)       |
 | `TileGeometry.triangle({width,height?})`  | column/row; horizontal stride width/2, vertical stride height | even column+row points up; odd points down; height defaults to width×√3/2 |
 | `TileGeometry.hex({radius,orientation?})` | axial q/r as x/y; (0,0) center (0,0)                          | regular hexagon; radius is center-to-vertex; default Pointy               |
 
 `HexOrientation.Pointy` has horizontal center spacing √3×radius and row contribution half that spacing; vertical row spacing is 1.5×radius. `HexOrientation.Flat` has horizontal q spacing 1.5×radius, vertical r spacing √3×radius, and q contributes half the vertical spacing. Both share axial neighbor/distance logic. Finite hex storage is a q/r parallelogram, not a staggered rectangular screen region. The (0,0) hex extends left/up of its placement origin; use `tileBounds` when positioning the whole map. Raw geometry supports signed safe-integer indices; finite maps use 0≤x<width and 0≤y<height.
 
 `geometry.center(x,y)`, `.vertices(x,y)` and `.bounds(x,y)` return fresh local-space data. Vertices run clockwise in the y-down world. Triangle center means centroid (at 2/3 height for up, 1/3 for down), not bounding-box center. Map `tileToWorld(x,y)` returns its bounding-box origin; `{center:true}` returns the centroid, and `tileVertices/tileBounds` include map translation. The origin of a polygon bounding box need not lie inside that polygon.
+
+### Diamond tiles and fractional positions (source checkout)
+
+Spatial, Core and Web export `TileGeometry.diamond` and `DiamondProjection` in the development tree. These APIs are absent from SDK 0.7.0 on npm. Include `"diamond"` in exhaustive switches over `TileGeometryKind`.
+
+`new DiamondProjection({ width: 64, height: 32 })` is immutable. Dimensions and their halves must be positive and finite. Columns run down-right and rows run down-left. `project(column,row)` maps integers to vertices. Add 0.5 to both indices for a center. For example, `project(2.5, 1.5)` gives (32, 64). `unproject(32, 64)` returns the fractional position (2.5, 1.5). Apply placement and camera transforms separately.
+
+`worldToTile` inverts this projection and assigns a shared edge or corner to the smallest row, then column. Values within 2×10⁻¹⁰ of an integer on either grid axis lie on the boundary. The origin belongs to (−1, −1). `tilesInBounds` uses the bounding-box contract below. Nonfinite positions and unsafe indices are errors.
 
 ### Selection and boundaries
 
@@ -71,7 +80,7 @@ await game.run();
 
 ## Neighbors, ranges and distance
 
-`geometry.neighbors(x,y)` returns 4 square, 3 triangle or 6 hex edge neighbors. Triangle order is left, right, then vertical across its horizontal edge (down for up-facing tiles, up for down-facing tiles). Hex axial direction order is (1,0), (1,-1), (0,-1), (-1,0), (-1,1), (0,1), independent of orientation. `map.neighbors` excludes indices outside storage.
+`geometry.neighbors(x,y)` returns 4 square or diamond, 3 triangle or 6 hex edge neighbors. Triangle order is left, right, then vertical across its horizontal edge (down for up-facing tiles, up for down-facing tiles). Hex axial direction order is (1,0), (1,-1), (0,-1), (-1,0), (-1,1), (0,1), independent of orientation. `map.neighbors` excludes indices outside storage.
 
 `hex.distance(a,b)` is (|dq|+|dr|+|dq+dr|)/2. `hex.withinRadius(q,r,radius)` lazily enumerates an inclusive graph-distance disk, row-major; radius must be a nonnegative safe integer. These two methods reject non-hex geometry. `triangle.pointsUp(x,y)` exposes parity and rejects other geometries. No terrain costs or pathfinding are attached.
 
@@ -108,6 +117,6 @@ Hexagon is pointy and centered on Transform, with full bounding width/height. Fo
 
 ## Scope and validation
 
-Color square/triangle/hex layers are supported; arbitrary image/SpriteSheet/UV mapping inside polygons is deferred. Existing square image Tilemap remains the image path. No triangle/hex/N-gon Collider, SAT, automatic polygon terrain Collision, pathfinding, strategy state or new Scene scheduler is introduced. Map rotation/scaling, infinite streaming, texture masks and native/mobile browser hardware verification remain outside this implementation.
+Color square/diamond/triangle/hex layers are supported; arbitrary image/SpriteSheet/UV mapping inside polygons is deferred. Existing square image Tilemap remains the image path. No triangle/hex/N-gon Collider, SAT, automatic polygon terrain Collision, pathfinding, strategy state or new Scene scheduler is introduced. Map rotation/scaling, infinite streaming, texture masks and native/mobile browser hardware verification remain outside this implementation.
 
 [Tile geometry lab](../../../examples/tile-geometry/README.md) demonstrates both hex orientations, selection/painting, edge-neighbor highlights, null visibility, Camera pan/zoom, Scene recreation, Canvas UI and rotating Triangle/Hexagon Actors. [Work report](../../work-reports/2026-11-01-tilemap-geometry.md) records actual test/benchmark evidence and integration status.

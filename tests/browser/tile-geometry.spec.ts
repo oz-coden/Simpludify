@@ -93,7 +93,7 @@ for (const fallback of [false, true])
       await page.waitForFunction(
         () => window.geometryDemo?.game.engine.scene.state === "active",
       );
-      for (const kind of ["square", "triangle", "pointy", "flat"]) {
+      for (const kind of ["square", "diamond", "triangle", "pointy", "flat"]) {
         await page.locator("#geometry").selectOption(kind);
         await expect
           .poll(() =>

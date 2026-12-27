@@ -32,6 +32,7 @@ export let terrain: GeometryTilemap;
 export let selected: TilePoint | undefined;
 const geometries = {
   square: TileGeometry.square({ width: 44 }),
+  diamond: TileGeometry.diamond({ width: 64 }),
   triangle: TileGeometry.triangle({ width: 52 }),
   pointy: TileGeometry.hex({ radius: 26 }),
   flat: TileGeometry.hex({ radius: 26, orientation: HexOrientation.Flat }),
@@ -52,16 +53,17 @@ game.scene("lab", ({ scene, add, pointer, canvasUI, actions: bind }) => {
   setStatus("Select a tile.");
   const kind = select?.value as keyof typeof geometries;
   const geometry = geometries[kind] ?? geometries.pointy;
+  const originX = geometry.kind === "diamond" ? 350 : 70;
   terrain = new GeometryTilemap({
     geometry,
     tiles: Grid.generate(24, 18, (x, y) => ((x + y) % 2 ? 0x305c70 : 0x397c87)),
-    x: 70,
+    x: originX,
     y: 80,
   }).place(scene);
   const highlight = new GeometryTilemap({
     geometry,
     tiles: new Grid<number | null>(24, 18, null),
-    x: 70,
+    x: originX,
     y: 80,
     zIndex: 1,
   }).place(scene);

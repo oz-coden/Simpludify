@@ -11,6 +11,8 @@ This directory contains persistent engineering reports, implementation logs, ver
 
 ## Development checkpoints
 
+- [2026-12-28 Diamond tile geometry](2026-12-28-diamond-tiles.md)
+
 - [2026-12-27 Clock mapping, timed controls and playback](2026-12-27-timed-input.md)
 
 - [2026-12-27 Button names and generated audio](2026-12-27-accessible-buttons-pcm.md)

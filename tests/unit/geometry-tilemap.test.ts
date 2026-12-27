@@ -17,6 +17,7 @@ import { GeometryTilemapVisual } from "../../packages/web/src/geometry-tilemap-v
 const geometries = [
   TileGeometry.square({ width: 32 }),
   TileGeometry.triangle({ width: 32 }),
+  TileGeometry.diamond({ width: 56, height: 30 }),
   ...Object.values(HexOrientation).map((orientation) =>
     TileGeometry.hex({ radius: 20, orientation }),
   ),

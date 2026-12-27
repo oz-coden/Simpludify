@@ -412,6 +412,8 @@ Tilemapは新しいワールド空間セル矩形を取得する`tileBounds(x,y)
 
 ## 多角形タイル幾何（TileGeometry）
 
+ソース版では `TileGeometry.diamond({ width: 64 })` でひし形のセルを作れます。小数座標の投影と逆変換には `DiamondProjection` を使います。どちらも npm の 0.7.0 には含まれていません。
+
 [幾何タイル](./specs/tile-geometry.md)は、TileGeometry.square/triangle/hex、有限のGeometryTilemap RGB/nullレイヤー、決定論的な多角形選択、隣接／範囲、Actor Shape.Hexagonを規定します。既存の正方形画像Tilemapおよび円／箱Collisionはそのまま機能します。多角形の画像や物理演算は含まれません。
 
 CanvasLabelは文字列またはCanvasLabelOptions（textと任意の`role: "status" | "alert"`、または`role: "heading"`と`level: 1..6`）を受け取ります。これらの作成時テキストセマンティクスはフォーカス／ポインター所有権を追加せず、Webが見出しやアトミックライブ領域のセマンティクスを供給します。[セマンティックLabelテキスト](./specs/canvas-ui.md#sdk-013の入力改善)を参照してください。

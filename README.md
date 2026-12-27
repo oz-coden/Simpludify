@@ -133,7 +133,7 @@ npm run dev -- --example tilemap
 npm run dev -- --example tile-geometry
 ```
 
-[Tile geometry lab](examples/tile-geometry/README.md) compares square, triangle and both axial hex orientations, with pointer painting, neighbor highlights and Camera controls. [GeometryTilemap](docs/en/specs/tile-geometry.md) draws real polygon color fills and supports local cell updates; `Shape.Hexagon` is also available for ordinary Actors. Polygon image masks and polygon Colliders are not included.
+[Tile geometry lab](examples/tile-geometry/README.md) compares square, diamond (source checkout), triangle and both axial hex orientations, with pointer painting, neighbor highlights and Camera controls. [GeometryTilemap](docs/en/specs/tile-geometry.md) draws real polygon color fills and supports local cell updates; `Shape.Hexagon` is also available for ordinary Actors. Polygon image masks and polygon Colliders are not included.
 
 ## Canvas UI and Pointer input
 
