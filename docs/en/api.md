@@ -538,7 +538,9 @@ await game.run();
 
 `TimeMapping` from Time, Core and Web converts seconds on one clock to seconds on another. Construct it with `{ sourceTime, localTime, rate? }`. All numbers must be finite. The rate defaults to 1. `map.at(t)` returns `localTime + (t - sourceTime) * rate`, including times before the anchor. `map.withRate(t, rate)` returns a new immutable segment continuous at t. Zero freezes time and negative rates reverse it. Retain older segments when converting events from before a rate change. Neither mapping changes a simulation, an audio node or the system clock.
 
-```ts
+<!-- playground: clock-mapping -->
+
+```ts verify
 import { TimeMapping } from "@simpludify/core";
 
 const animation = new TimeMapping({ sourceTime: 10, localTime: 0 });

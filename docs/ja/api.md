@@ -540,7 +540,9 @@ await game.run();
 
 Time・Core・Web から利用できる `TimeMapping` は、ある時計の秒数を別の時計の秒数に変換します。`{ sourceTime, localTime, rate? }` で基準を設定し、`map.at(t)` で `localTime + (t - sourceTime) * rate` を求めます。すべて有限値を指定します。倍率の初期値は1です。`map.withRate(t, rate)` は t で時刻が連続する新しい区間を返します。0で静止し、負の倍率で逆方向に進みます。過去のイベントには変更前の区間を使います。変換は不変で、シミュレーションや音声の再生速度には影響しません。
 
-```ts
+<!-- playground: clock-mapping -->
+
+```ts verify
 import { TimeMapping } from "@simpludify/core";
 
 const animation = new TimeMapping({ sourceTime: 10, localTime: 0 });
