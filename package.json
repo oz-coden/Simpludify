@@ -30,6 +30,7 @@
     "site:build": "node scripts/site-build.mjs",
     "site:check": "node scripts/site-check.mjs",
     "site:serve": "node scripts/site-serve.mjs",
+    "test:playground": "node scripts/playground/test.mjs",
     "test:site": "node scripts/site-smoke.mjs",
     "bench:shooter": "node --expose-gc scripts/benchmark-shooter.mjs",
     "replay:demo": "node scripts/replay-demo.mjs",
@@ -53,8 +54,10 @@
     "@biomejs/biome": "2.6.3",
     "@playwright/test": "1.64.1",
     "@types/node": "24.10.0",
+    "fflate": "0.8.4",
     "markdown-it": "15.0.3",
     "shiki": "^4.6.0",
+    "simpludify-playground": "https://codeload.github.com/oz-coden/Simpludify-Playground/tar.gz/2d23481ace6364e6e1a9e675fe9e35daebbe6799",
     "typescript": "7.0.2",
     "vite": "8.3.5",
     "vitest": "5.0.5"

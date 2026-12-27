@@ -11,6 +11,8 @@ import {
 import { dirname, posix, resolve } from "node:path";
 import MarkdownIt from "markdown-it";
 import { createHighlighter } from "shiki";
+import { buildPlayground } from "./playground/build.mjs";
+import { exampleSource } from "./playground/examples.mjs";
 import { catalog } from "./sdk-catalog.mjs";
 import { sdkVersion } from "./sdk-version.mjs";
 import { examples, languagePairs, pages, repository } from "./site-config.mjs";
@@ -80,6 +82,7 @@ const langAliasMap = {
 };
 
 const md = new MarkdownIt({ html: true, linkify: true });
+const snippets = [];
 const sourceRoutes = new Map(pages.map((page) => [page.source, page.route]));
 
 md.renderer.rules.fence = (tokens, index, _options, env) => {
@@ -96,6 +99,26 @@ md.renderer.rules.fence = (tokens, index, _options, env) => {
   const isEnglish = env?.lang === "en";
   const copyLabel = isEnglish ? "Copy" : "コピー";
   const copyAria = isEnglish ? "Copy code" : "コードをコピー";
+  if (finalLang === "typescript") {
+    const number = ++env.snippet;
+    const anchor = `example-${number}`;
+    const id = `${env.page.route.slice(0, -5)}-${number}`;
+    const example = exampleSource(env.page, number, token);
+    snippets.push({
+      id,
+      route: env.page.route,
+      anchor,
+      lang: env.lang,
+      title: env.page.title,
+      heading: env.heading,
+      number,
+      ...example,
+    });
+    const link = url(
+      `${isEnglish ? "en/" : ""}playground.html?example=${encodeURIComponent(id)}`,
+    );
+    return `<div class="code-block" id="${anchor}" data-lang="typescript"><div class="code-actions"><a data-play-example href="${link}">${isEnglish ? "Open in Playground" : "Playground で開く"} ↗</a><button type="button" class="copy-button" aria-label="${copyAria}" data-copy-code>${copyLabel}</button></div>${highlighted}</div>`;
+  }
   return `<div class="code-block" data-lang="${escapeHtml(finalLang)}"><button type="button" class="copy-button" aria-label="${copyAria}" data-copy-code>${copyLabel}</button>${highlighted}</div>`;
 };
 
@@ -135,6 +158,7 @@ md.renderer.rules.link_open = (tokens, index, options, env, self) => {
 const headingOpen = md.renderer.rules.heading_open;
 md.renderer.rules.heading_open = (tokens, index, options, env, self) => {
   const label = tokens[index + 1].content;
+  env.heading = label.replace(/<[^>]*>/g, "").replaceAll("`", "");
   const slug = label
     .toLowerCase()
     .replace(/<[^>]*>/g, "")
@@ -278,6 +302,9 @@ for (const page of pages) {
         page: "このページ",
       };
   const env = {
+    page,
+    snippet: 0,
+    heading: "",
     source: page.source,
     lang: page.lang,
     ids: new Map(),
@@ -310,11 +337,19 @@ for (const page of pages) {
     ? `Experimental APIs. Current user guides are available in Japanese and English; historical records and sample instructions have partial translation coverage. <a href="${url("index.html")}">日本語版トップ</a>`
     : `実験段階のAPIです。現行の主要ガイドは日英で掲載し、履歴資料・サンプル説明は一部の翻訳です。 <a href="${url("en/index.html")}">English documentation</a>`;
 
-  const html = `<!doctype html><html lang="${page.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Simpludify — TypeScriptでつくる、コード中心の2Dゲームエンジン。設計・API・実行可能なサンプル。">${alternate ? `<link vite-ignore rel="alternate" hreflang="${english ? "ja" : "en"}" href="${url(alternate)}">` : ""}<meta name="color-scheme" content="light dark"><title>${escapeHtml(page.title)} | Simpludify</title><script>${readFileSync("scripts/site-assets/theme-init.js", "utf8")}</script><link rel="stylesheet" href="${prefix}assets/site.css"><script type="module" src="${prefix}assets/site.js"></script></head><body data-base="${base}"><a class="skip" href="#main">本文へスキップ / Skip to content</a><header class="site-header"><a class="brand" href="${url(homeRoute)}"><span class="brand-mark" aria-hidden="true">S</span>Simpludify<span class="badge">v${sdkVersion} · EXPERIMENTAL</span></a><nav aria-label="${label.main}"><a href="${url(startRoute)}">${label.start}</a><a href="${url(examplesRoute)}">${label.samples}</a>${languageLink}<a href="${repository}">GitHub ↗</a><button type="button" data-theme-toggle aria-pressed="false" aria-label="${label.theme}">◐</button><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar">${label.menu}</button></nav></header><div class="layout"><aside id="sidebar" aria-label="${label.docs}">${sidebar}</aside><main id="main" tabindex="-1"><article class="${articleClass}">${body}</article><footer><p>${footerNote}</p><a href="${repository}/blob/main/${page.source}">${label.edit}</a><p><a href="${url("LICENSE.txt")}">MIT License</a> · <a href="${url("THIRD-PARTY-NOTICES.txt")}">Third-party notices</a> · <a href="${url("sbom.json")}">Dependency inventory</a></p></footer></main><nav class="on-page" aria-label="${label.page}"><p>${label.page}</p>${env.toc.map((item) => `<a href="#${item.id}">${escapeHtml(item.label)}</a>`).join("")}</nav></div></body></html>`;
+  const html = `<!doctype html><html lang="${page.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Simpludify — TypeScriptでつくる、コード中心の2Dゲームエンジン。設計・API・実行可能なサンプル。">${alternate ? `<link vite-ignore rel="alternate" hreflang="${english ? "ja" : "en"}" href="${url(alternate)}">` : ""}<meta name="color-scheme" content="light dark"><title>${escapeHtml(page.title)} | Simpludify</title><script>${readFileSync("scripts/site-assets/theme-init.js", "utf8")}</script><link rel="stylesheet" href="${prefix}assets/site.css"><script type="module" src="${prefix}assets/site.js"></script></head><body data-base="${base}"><a class="skip" href="#main">本文へスキップ / Skip to content</a><header class="site-header"><a class="brand" href="${url(homeRoute)}"><span class="brand-mark" aria-hidden="true">S</span>Simpludify<span class="badge">v${sdkVersion} · EXPERIMENTAL</span></a><nav aria-label="${label.main}"><a href="${url(startRoute)}">${label.start}</a><a href="${url(examplesRoute)}">${label.samples}</a><a href="${url(english ? "en/playground.html" : "playground.html")}">Playground</a>${languageLink}<a href="${repository}">GitHub ↗</a><button type="button" data-theme-toggle aria-pressed="false" aria-label="${label.theme}">◐</button><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar">${label.menu}</button></nav></header><div class="layout"><aside id="sidebar" aria-label="${label.docs}">${sidebar}</aside><main id="main" tabindex="-1"><article class="${articleClass}">${body}</article><footer><p>${footerNote}</p><a href="${repository}/blob/main/${page.source}">${label.edit}</a><p><a href="${url("LICENSE.txt")}">MIT License</a> · <a href="${url("THIRD-PARTY-NOTICES.txt")}">Third-party notices</a> · <a href="${url("sbom.json")}">Dependency inventory</a></p></footer></main><nav class="on-page" aria-label="${label.page}"><p>${label.page}</p>${env.toc.map((item) => `<a href="#${item.id}">${escapeHtml(item.label)}</a>`).join("")}</nav></div></body></html>`;
   const path = `${stage}/${page.route}`;
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, html);
 }
+const { dir, routes: labRoutes } = await buildPlayground({
+  stage,
+  output,
+  base,
+  examples: snippets,
+  version: sdkVersion,
+  theme: readFileSync("scripts/site-assets/theme-init.js", "utf8"),
+});
 await build({
   configFile: false,
   root: stage,
@@ -322,7 +357,11 @@ await build({
   build: {
     outDir: output,
     emptyOutDir: false,
-    rollupOptions: { input: pages.map((page) => `${stage}/${page.route}`) },
+    rollupOptions: {
+      input: [...pages.map((p) => p.route), ...labRoutes].map(
+        (route) => `${stage}/${route}`,
+      ),
+    },
   },
 });
 writeFileSync(
@@ -343,6 +382,6 @@ execFileSync(process.execPath, ["scripts/licenses.mjs", "--out", output], {
 writeFileSync(`${output}/.nojekyll`, "");
 writeFileSync(
   `${output}/site-manifest.json`,
-  `${JSON.stringify({ base, pages: pages.map(({ route, lang }) => ({ route, lang })), examples: examples.map(({ id }) => id) }, null, 2)}\n`,
+  `${JSON.stringify({ base, playground: dir, pages: pages.map(({ route, lang }) => ({ route, lang })), examples: examples.map(({ id }) => id) }, null, 2)}\n`,
 );
 console.log(`Official site built in site-dist with base ${base}`);

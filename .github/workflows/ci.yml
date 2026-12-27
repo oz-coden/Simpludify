@@ -122,6 +122,7 @@ jobs:
       - run: npm run site:build -- --base "${{ matrix.base }}"
       - run: npm run site:check
       - run: npm run test:site
+      - run: npm run test:playground
       - run: node scripts/site-sdk-integration-live.mjs
         env:
           SITE_BASE: ${{ matrix.base }}

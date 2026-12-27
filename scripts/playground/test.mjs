@@ -1,0 +1,246 @@
+import assert from "node:assert/strict";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { strFromU8, unzipSync } from "fflate";
+import { chromium } from "playwright";
+import { serveSite } from "../site-server.mjs";
+
+const { base, playground } = JSON.parse(
+  readFileSync("site-dist/site-manifest.json", "utf8"),
+);
+const { examples } = JSON.parse(
+  readFileSync(`site-dist/${playground}/examples.json`, "utf8"),
+);
+const output = "test-results/site";
+mkdirSync(output, { recursive: true });
+const browser = await chromium.launch({
+  ...(process.env.CHROMIUM_PATH
+    ? { executablePath: process.env.CHROMIUM_PATH }
+    : {}),
+  args: [
+    "--enable-webgl",
+    "--use-gl=angle",
+    "--use-angle=swiftshader",
+    "--enable-unsafe-swiftshader",
+  ],
+});
+const server = await serveSite({ base, port: 0 });
+const page = await browser.newPage();
+page.setDefaultTimeout(15000);
+const errors = [];
+page.on("pageerror", (error) => {
+  if (error.message !== "fixture fault") errors.push(error.message);
+});
+page.on("response", (response) => {
+  if (response.status() >= 400)
+    errors.push(`${response.status()} ${response.url()}`);
+});
+const phases = page.locator(
+  '#state:is([data-phase="done"],[data-phase="error"])',
+);
+async function finished() {
+  await phases.waitFor();
+  assert.equal(
+    await phases.getAttribute("data-phase"),
+    "done",
+    await page.locator("#logs").textContent(),
+  );
+}
+async function edit(text) {
+  await page.locator(".cm-content").focus();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.insertText(text);
+}
+async function workflow() {
+  await page.goto(`${server.url}getting-started.html`);
+  assert.equal(await page.locator("[data-play-example]").count(), 1);
+  assert.equal(
+    await page.evaluate(() =>
+      performance
+        .getEntriesByType("resource")
+        .some((r) => r.name.includes("typescript.js")),
+    ),
+    false,
+  );
+  await page.locator("[data-play-example]").click();
+  await finished();
+  const frame = page.frameLocator("iframe");
+  assert.equal(
+    await page.locator("iframe").getAttribute("sandbox"),
+    "allow-scripts",
+  );
+  await page.click("#inspect");
+  await frame.locator("canvas").first().click();
+  await page.keyboard.down("d");
+  await page.waitForFunction(
+    () =>
+      Number(
+        /Transform\s+x ([\d.]+)/.exec(
+          document.querySelector("#actors").textContent,
+        )?.[1],
+      ) > 400,
+  );
+  await page.keyboard.up("d");
+  await page.waitForFunction(() =>
+    document.querySelector("#actors").textContent.includes("Motion"),
+  );
+  assert.match(await page.locator("#actors").textContent(), /speed 180/);
+  const x = async () =>
+    Number(
+      /Transform\s+x ([\d.]+)/.exec(
+        await page.locator("#actors").textContent(),
+      )?.[1],
+    );
+  assert((await x()) > 400, "WASD should move Character");
+  await page.click("#pause");
+  await page.locator("#step:enabled").waitFor();
+  await page.click("#stop");
+  assert.equal(await page.locator("iframe").count(), 0);
+  await edit(
+    'import { Game } from "@simpludify/web";\nconst game = new Game();\ngame.',
+  );
+  await page.keyboard.press("Control+Space");
+  await page.locator(".cm-tooltip-autocomplete").waitFor();
+  assert.match(
+    await page.locator(".cm-tooltip-autocomplete").textContent(),
+    /run|add|actions/,
+  );
+  await page.keyboard.press("Escape");
+  await edit(
+    'import { Character } from "@simpludify/web";\nCharacter({ speed: "fast" });',
+  );
+  await page.click("#run");
+  await phases.waitFor();
+  assert.match(await page.locator("#logs").textContent(), /main\.ts:2.*TS2322/);
+  assert.equal(await page.locator("iframe").count(), 0);
+  await edit('console.log("draft <b>text</b>");');
+  await page.keyboard.press("ControlOrMeta+Enter");
+  await finished();
+  assert.equal(await page.locator("#logs b").count(), 0);
+  assert.match(await page.locator("#logs").textContent(), /draft <b>text/);
+  await page.reload();
+  await page.locator("#run:enabled").waitFor();
+  assert.equal(await page.locator("iframe").count(), 0);
+  assert.match(await page.locator(".cm-content").textContent(), /draft/);
+  await page.context().grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.click("#share");
+  await page.waitForFunction(() =>
+    document.getElementById("notice").textContent.includes("コピー"),
+  );
+  const shared = await page.evaluate(() => navigator.clipboard.readText());
+  assert.match(shared, /#code=/);
+  await page.goto(`${server.url}en/playground.html${new URL(shared).hash}`);
+  await page.locator("#run:enabled").waitFor();
+  assert.equal(await page.locator("iframe").count(), 0);
+  assert.match(await page.locator(".cm-content").textContent(), /draft/);
+  await edit("throw Error('fixture fault');");
+  await page.click("#run");
+  await page.locator('#state[data-phase="error"]').waitFor();
+  assert.match(await page.locator("#logs").textContent(), /fixture fault/);
+  await edit("console.log(self.origin);");
+  await page.click("#run");
+  await finished();
+  assert.equal((await page.locator("#logs").textContent()).trim(), "null");
+  await page.selectOption("#samples", "concepts-1");
+  await finished();
+  await page.click("#inspect");
+  await page.waitForFunction(() =>
+    document.querySelector("#actors").textContent.includes("courier"),
+  );
+  await page.click("#pause");
+  await page.locator("#step:enabled").waitFor();
+  const frozen = await x();
+  await page.click("#step");
+  await page.waitForFunction(
+    (start) =>
+      Number(
+        /Transform\s+x ([\d.]+)/.exec(
+          document.querySelector("#actors").textContent,
+        )?.[1],
+      ) > start,
+    frozen,
+  );
+  assert(
+    Math.abs((await x()) - frozen - 80 / 60) < 0.02,
+    "one frame of 80 units/s",
+  );
+  await page.selectOption("#samples", "en/sprites-1");
+  await finished();
+  const download = page.waitForEvent("download");
+  await page.click("#zip");
+  const path = `${output}/playground.zip`;
+  await (await download).saveAs(path);
+  const zip = unzipSync(readFileSync(path));
+  assert(zip["hero.svg"] && zip["index.html"]);
+  assert.match(strFromU8(zip["main.ts"]), /hero\.svg\?url/);
+  assert(
+    JSON.parse(strFromU8(zip["package.json"])).dependencies["@simpludify/web"],
+  );
+  for (const width of [320, 390, 768, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 860 });
+    await page.click("[data-theme-toggle]");
+    assert(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth + 1,
+      ),
+      `overflow: ${width}`,
+    );
+  }
+  await page.selectOption("#samples", "getting-started-1");
+  assert.match(await page.locator(".cm-content").textContent(), /draft/);
+  page.once("dialog", (d) => d.accept());
+  await page.click("#reset");
+  await finished();
+  await page.click("#original");
+  await page.waitForURL("**/getting-started.html#example-1");
+}
+
+async function catalog() {
+  await page.goto(`${server.url}playground.html`);
+  await finished();
+  assert.equal(await page.locator("#samples option").count(), examples.length);
+  const results = [];
+  for (const { id } of examples) {
+    try {
+      await page.selectOption("#samples", id);
+      // The capture example resolves only after a real input.
+      if (id.endsWith("input-bindings-2")) {
+        await page.frameLocator("iframe").locator("canvas").first().click();
+        await page.keyboard.press("k");
+      }
+      await finished();
+      await page.waitForTimeout(60);
+      assert.equal(
+        await page.locator("#logs .error").count(),
+        0,
+        await page.locator("#logs").textContent(),
+      );
+      assert.equal(await phases.getAttribute("data-phase"), "done");
+      results.push({ id, pass: true });
+      if (results.length % 25 === 0)
+        console.log(`Playground: ${results.length}/${examples.length}`);
+    } catch (error) {
+      console.error(id, error.message);
+      results.push({ id, pass: false, error: error.message });
+    }
+  }
+  writeFileSync(
+    `${output}/playground.json`,
+    JSON.stringify({ base, results, errors }, null, 2),
+  );
+  assert.deepEqual(
+    results.filter((row) => !row.pass),
+    [],
+  );
+  console.log(`Playground: ${results.length} examples passed at ${base}`);
+}
+try {
+  await workflow();
+  console.log(
+    "Playground editing, input, storage, sharing, ZIP and responsive layout passed.",
+  );
+  await catalog();
+  assert.deepEqual(errors, []);
+} finally {
+  await browser.close();
+  await server.close();
+}

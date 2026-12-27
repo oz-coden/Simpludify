@@ -266,6 +266,11 @@ pre code {
     background 0.15s ease;
   z-index: 2;
 }
+.code-actions .copy-button {
+  position: static;
+  font-size: inherit;
+  opacity: 1;
+}
 .code-block:hover .copy-button,
 .copy-button:focus-visible {
   opacity: 1;
@@ -622,4 +627,22 @@ footer {
 /* Long API names wrap in prose; code blocks and tables keep their own scrollers. */
 article {
   overflow-wrap: anywhere;
+}
+
+.code-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 1rem;
+  padding-bottom: 0.4rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.code-block[id] {
+  scroll-margin-top: 1rem;
+}
+@media (max-width: 960px) {
+  .site-header .badge {
+    display: none;
+  }
 }
