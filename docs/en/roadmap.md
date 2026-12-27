@@ -23,7 +23,7 @@ Priority labels reflect importance, not necessarily development order. Work in t
 
 | Priority          | Area                                            | Planned outcomes                                                                                                                                             | Key design/verification questions                                                                                                     |
 | ----------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| High              | **Audio**                                       | Evaluate fades and streaming against game requirements                                                                                                       | Unlock/autoplay policies, host adapter, scene/actor ownership, simultaneous voices and cleanup                                        |
+| High              | **Audio**                                       | Evaluate streaming against game requirements                                                                                                                 | Unlock/autoplay policies, host adapter, scene/actor ownership, simultaneous voices and cleanup                                        |
 | High              | **Save and Load**                               | Explicit game-state serialization and restoration, versioned application data and safe failure/migration paths                                               | Keep this distinct from input Replay and generic Engine snapshots; make storage backend optional                                      |
 | High              | **Assets**                                      | Evaluate manifests and larger loading batches against real games                                                                                             | Resource leases, overlapping scenes, cancellation, eviction and safe URLs; build on existing renderer image sharing                   |
 | High              | **Scene lifecycle and composition**             | Support overlays/modal scenes and composable transition policies                                                                                             | Input focus, pause/update/render policy, async readiness, scene ownership, suspension and failure rollback                            |
@@ -60,7 +60,7 @@ The [registry acceptance workflow](npm-publishing.md) verifies the exact publish
 
 #### Audio and asset infrastructure
 
-- Use v0.2.0 for buffered playback, category volume and explicit preloading. Evaluate streaming, fades and manifests when a game needs them.
+- Use buffered playback, category volume and explicit preloading. Version 0.7.0 adds scheduled clips and optional linear fades. Evaluate streaming and manifests when a game needs them.
 - Decide which resources are application-wide versus Scene-owned. Verify cancellation, overlapping Scene lifetimes, repeated loads, failures and disposal. Avoid unbounded implicit caching.
 
 #### Persistent game state
@@ -149,7 +149,7 @@ The [registry acceptance workflow](npm-publishing.md) verifies the exact publish
 
 ## Pending and limits
 
-Windows/Electron packaging and Windows executable smoke tests are pending. There is no portable executable guarantee or cross-language SDK. Compiled ESM/type SDK packages and external tarball validation are implemented; npm provides Core and Web 0.6.0, UI 0.2.0, Network 0.1.2, Pointer, Session and Simulation 0.1.1 and 20 other packages at 0.1.0. Automated vendored-engine upgrades remain pending. See [npm distribution and publishing](npm-publishing.md).
+Windows/Electron packaging and Windows executable smoke tests are pending. There is no portable executable guarantee or cross-language SDK. The SDK ships compiled ESM and type declarations. External consumers test the packed archives. The npm release includes Core and Web 0.7.0, Time and Input 0.2.0, UI 0.2.1, Pointer and Network 0.1.2, 12 packages at 0.1.1 and eight at 0.1.0. Automated vendored-engine upgrades remain pending. See [npm distribution and publishing](npm-publishing.md).
 
 No impulse/angular rigid-body simulation or continuous collision detection, multiple cameras/viewports, infinite maps, automatic Scene serialization, hosted multiplayer, generic ECS, asset manifests or a visual editor is implemented. Actors/components are destroyed on removal; pooling is application-owned and Scene reactivation requires explicit retention. Dynamic images load asynchronously and can fail independently of logical Actors.
 
