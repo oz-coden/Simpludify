@@ -26,6 +26,7 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm test
+      - run: npm test --workspace=simpludify-playground
       - run: mkdir -p test-results
       - run: npm run bench
       - run: npm run bench:practical -- --out test-results/practical-core.json
@@ -122,6 +123,7 @@ jobs:
       - run: npm run site:build -- --base "${{ matrix.base }}"
       - run: npm run site:check
       - run: npm run test:site
+      - run: npm run test:playground
       - run: node scripts/site-sdk-integration-live.mjs
         env:
           SITE_BASE: ${{ matrix.base }}
@@ -351,6 +353,7 @@ jobs:
           done
           echo "::error::Pages is not serving $GITHUB_SHA"
           exit 1
+      - run: npm run test:playground
       - run: node scripts/site-sdk-integration-live.mjs
       - run: node scripts/site-tween-live.mjs
       - run: node scripts/site-tilemap-live.mjs

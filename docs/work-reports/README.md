@@ -11,6 +11,8 @@ This directory contains persistent engineering reports, implementation logs, ver
 
 ## Development checkpoints
 
+- [2026-12-27 Documentation playground](2026-12-27-docs-playground.md)
+
 - [2026-12-27 Network delivery and snapshot ownership](2026-12-27-network-delivery.md)
 
 - [2026-12-27 v0.5.1 reliability and consumer costs](2026-12-27-v0.5.1-reliability.md)

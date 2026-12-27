@@ -21,6 +21,14 @@ npm run site:build -- --base /
 
 Output is purely static files deployable to any HTTP(S) host. The generator cleans and regenerates only `.site-build/` and `site-dist/`; the example CLI `dist/` is separate. Always serve over HTTP(S), not `file://`.
 
+## Playground
+
+`playground.html` and `en/playground.html` open TypeScript examples for editing and execution. The editor is a private npm workspace in `apps/playground`. The site adapter in `scripts/playground` supplies the SDK, declarations and examples at build time. Regular guides load only links. The editor page loads CodeMirror and a browser TypeScript 6 worker. The repository uses TypeScript 7 to emit declarations from the same SDK sources as the runtime. Diagnostics can differ between these compilers.
+
+Only built-in examples start automatically. Drafts and shared source in the URL fragment require an explicit run. Each run uses a fresh `sandbox="allow-scripts"` iframe with a dedicated MessageChannel for logs and inspection. The preview restricts external resource loading. It cannot guarantee time or memory limits, so run only trusted code.
+
+Use a `ts verify` fence for an independently typecheckable example. For a partial `ts` fence, register setup or output in `scripts/playground/examples.mjs`. Keys use the file stem and one-based TypeScript block number, optionally qualified by language. After inserting or reordering fences, run `npm run site:check` for links and types and `npm run test:playground` for browser execution.
+
 ## Technology choices and site generator
 
 The site generator uses Vite to build static pages and compiled sample bundles, converting Markdown into HTML using markdown-it at build time. No runtime Markdown parser, Vue, React, or heavy client-side documentation framework is shipped. Pages and sample metadata are defined in `scripts/site-config.mjs`, with source documents residing under `docs/ja/` and `docs/en/`. Relative links between documents are rewritten to site routes at build time, while links to repository files outside the site link out to GitHub.

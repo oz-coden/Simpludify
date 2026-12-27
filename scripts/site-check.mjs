@@ -243,4 +243,4 @@ console.log(
   `Site references verified: ${documents.length} HTML documents, ${references} links/assets, base ${manifest.base}`,
 );
 
-checkSnippets();
+checkSnippets(manifest);

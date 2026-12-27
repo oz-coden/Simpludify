@@ -1,0 +1,34 @@
+# Simpludify Playground
+
+[日本語](#日本語) · [English](#english) · [Simpludify](https://github.com/oz-coden/Simpludify)
+
+## 日本語
+
+Simpludify のドキュメントに掲載された TypeScript をブラウザで編集・実行するためのパッケージです。公開サイトでは各コード例から「Playground で開く」を選択します。Ctrl + Space で補完、Ctrl + Enter（macOS では Command + Enter）で再実行できます。
+
+- エディタは CodeMirror、補完と型検査はブラウザ用 TypeScript 6 の Worker を使用します。
+- プレビューは実行ごとに独立した iframe で起動します。標準の Game は描画の一時停止と 1 コマ送りに対応します。インスペクタでは先頭の 50 Actor までを確認できます。
+- 下書きはブラウザに保存します。共有リンクにはコード全文が含まれます。リンク経由のコードと編集済みの下書きは自動実行しません。
+- 編集できるのは main.ts 1 ファイルです。対象は本体が用意した SDK とサンプル素材です。ZIP で保存してローカルの Vite プロジェクトに移せます。
+
+## English
+
+This package provides the editor, browser TypeScript worker, isolated game preview, read-only inspector and ZIP export for the Simpludify documentation. The [site adapter](../../scripts/playground) and [documentation builder](../../scripts/site-build.mjs) own the Markdown examples, any required setup code, SDK sources, fixtures, bilingual guide routes and final site deployment. Both language routes and the SDK are built together. This private npm workspace is built and deployed with the documentation. Only the SDK packages in `packages/` participate in SDK releases.
+
+### Development
+
+Use Node.js 22.12 or later. From the repository root run `npm ci` and `npm test --workspace=simpludify-playground`. The tests exercise staging, path validation and the worker with a minimal SDK declaration. For end-to-end checks, run `npm run site:build -- --base /Simpludify/`, then `npm run site:check` and `npm run test:playground` with Playwright Chromium installed.
+
+### Host contract
+
+Import `preparePlayground` from `simpludify-playground` in the documentation generator. Provide fresh staging and output directories, a slash-delimited site base, SDK version, trusted theme initializer, examples, asset data URLs, package versions, Vite and TypeScript versions for exported projects and a declaration map keyed by `/sdk/<package>/src/*.d.ts`. The staged `runtime` directory must contain `sdk.css` and a self-contained `sdk.js` ES module whose named export `modules` maps public import specifiers to their namespaces. The host supplies `assets/site.css` and `assets/site.js` for the site shell and theme.
+
+Each example has a unique `id`, `lang`, `route`, `anchor`, `number`, `title`, `heading`, `code` and `adapted` flag. Include a getting-started entry in each language. The return value contains `routes` for the Vite HTML inputs and `dir` for the content-versioned runtime. Serve the resulting site over HTTP or HTTPS.
+
+### Execution limits
+
+Run only trusted code. The sandbox omits same-origin privileges and restricts external resource loading. It does not enforce time or memory quotas. An infinite loop can block a browser tab. Do not include secrets in code or share URLs. Media and device support depend on browser policies. For a custom FrameDriver, the application controls timing.
+
+## License
+
+[MIT](../../LICENSE). The host distribution includes third-party notices.

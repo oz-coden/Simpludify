@@ -76,7 +76,7 @@ touch.set(Actions.Fire, true);
 ## 実行中のリバインドと保存
 
 ```ts
-controls.rebind(Actions.Fire, { keys: [KeyCode.KeyJ, KeyCode.KeyZ] });
+controls.rebind(Actions.Fire, { keys: [KeyCode.J, KeyCode.Z] });
 const saved = JSON.stringify(controls.exportBindings());
 controls.importBindings(JSON.parse(saved));
 console.log(controls.conflicts(), controls.getBinding(Actions.Fire));

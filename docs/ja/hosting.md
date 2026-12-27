@@ -21,11 +21,19 @@ npm run site:build -- --base /
 
 出力全体を任意の静的ホストへ置けます。`.site-build/`と`site-dist/`だけを生成し直し、既存CLIの`dist/`は変更しません。`file://`で直接開かずHTTP(S)で配信してください。
 
+## Playground
+
+`playground.html` と `en/playground.html` は掲載中の TypeScript を編集・実行するページです。エディタは本体と同じリポジトリの `apps/playground` で管理し、npm には公開しません。サイトのビルド時に `scripts/playground` が SDK、型宣言、コード例をエディタに渡します。通常の文書にはリンクだけを出力します。エディタを開いたときだけ CodeMirror とブラウザ用 TypeScript 6 の Worker を読み込みます。型宣言はサイトのビルド時にリポジトリの TypeScript 7 で生成し、SDK とともに配信します。ブラウザ側とリポジトリ側で診断が異なる場合があります。
+
+標準で実行するのは組み込みの例です。保存した編集内容と URL フラグメントから復元したソースは、実行ボタンを押すまで動きません。プレビューには実行のたびに新しい `sandbox="allow-scripts"` の iframe を作り、専用の MessageChannel でログと状態を受け取ります。外部ファイルの読み込みは制限しますが、無限ループやリソース消費を完全には防げません。信頼できるコードのみを実行してください。
+
+`ts verify` のフェンスには単体で型検査できるコードを置きます。前後に処理が必要な断片は `ts` として、`scripts/playground/examples.mjs` に実行用の補足を登録します。キーはファイル名とページ内の TypeScript の出現順（1 から開始）で、必要なら言語を指定します。例を追加または並べ替えたら `npm run site:check` でリンクと型を、`npm run test:playground` でブラウザ上の実行を検証してください。
+
 ## 技術選定
 
 既存のViteで複数HTMLと登録済みサンプルをビルドし、Markdownはmarkdown-itで静的HTMLへ変換します。文書表示にVueやReact、実行時Markdown変換は不要です。VitePressも比較しましたが、確認時の安定版1.6.4は別のVite 5とVue等を追加するため、今回は小規模な構成を選びました。
 
-ページ一覧・言語・サンプル定義は`site/config.mjs`、日本語本文は`site/ja/`です。既存英語文書を直接取り込み、複製によるずれを防ぎます。本文内の相対Markdownリンクはビルド時にサイトのルートへ変換します。見つからないリポジトリ内資料はGitHubへリンクし、全ローカルリンクとanchorを検査します。
+ページ一覧・言語・サンプル定義は `scripts/site-config.mjs`、日本語本文は `docs/ja/`です。既存英語文書を直接取り込み、複製によるずれを防ぎます。本文内の相対Markdownリンクはビルド時にサイトのルートへ変換します。見つからないリポジトリ内資料はGitHubへリンクし、全ローカルリンクとanchorを検査します。
 
 ## GitHub Pages
 

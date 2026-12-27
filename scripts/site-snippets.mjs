@@ -6,7 +6,7 @@ import { pages } from "./site-config.mjs";
 
 // Mark complete, independently compilable examples with a `ts verify` fence.
 // Partial snippets remain explicitly contextual examples, not false standalone fixtures.
-export function checkSnippets() {
+export function checkSnippets({ base, playground }) {
   const folder = resolve(".site-build/snippets");
   mkdirSync(folder, { recursive: true });
   const files = [],
@@ -30,6 +30,38 @@ export function checkSnippets() {
     files.length >= 5,
     "Standalone documentation fixtures must not disappear silently",
   );
+  const standalone = files.length;
+  const { examples } = JSON.parse(
+    readFileSync(`site-dist/${playground}/examples.json`, "utf8"),
+  );
+  const links = [];
+  for (const { route, lang } of pages) {
+    const html = readFileSync(`site-dist/${route}`, "utf8");
+    const buttons = [...html.matchAll(/data-play-example href="([^"]+)"/g)];
+    assert.equal(
+      buttons.length,
+      html.match(/data-lang="typescript"/g)?.length ?? 0,
+      route,
+    );
+    for (const match of buttons) links.push([route, lang, match[1]]);
+  }
+  assert.equal(links.length, examples.length);
+  assert(examples.length >= 166, "Unexpected drop in Playground coverage");
+  assert.equal(new Set(examples.map((e) => e.id)).size, examples.length);
+  for (const [i, { id, route, lang, code, anchor }] of examples.entries()) {
+    assert.deepEqual(links[i], [
+      route,
+      lang,
+      `${base}${lang === "en" ? "en/" : ""}playground.html?example=${encodeURIComponent(id)}`,
+    ]);
+    assert(
+      readFileSync(`site-dist/${route}`, "utf8").includes(`id="${anchor}"`),
+    );
+    const file = `${folder}/play-${i}.ts`;
+    writeFileSync(file, code);
+    origins.set(file, id);
+    files.push(file);
+  }
   const config = `${folder}/tsconfig.json`;
   writeFileSync(
     config,
@@ -54,5 +86,7 @@ export function checkSnippets() {
     console.error("Source examples:", Object.fromEntries(origins));
     throw new Error("Documentation code examples do not typecheck");
   }
-  console.log(`Standalone documentation examples typechecked: ${files.length}`);
+  console.log(
+    `Standalone documentation examples typechecked: ${standalone}, Playground entries: ${examples.length}`,
+  );
 }

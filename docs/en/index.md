@@ -2,6 +2,8 @@
 
 This guide covers **Simpludify 0.5.2**. Check [compatibility](compatibility.md) for published package versions. See [packages](specs/packages.md) and the [independent game guide](npm.md).
 
+<div class="actions"><a class="primary" href="playground.html">Edit in Playground →</a><a href="examples.html">Play the examples</a></div>
+
 ## Start here
 
 - [First game](./getting-started.md) and [independent npm SDK setup](./npm.md)
