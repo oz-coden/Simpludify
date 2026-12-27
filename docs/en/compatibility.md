@@ -12,7 +12,7 @@ Choose a package and version to see all required SDK versions, including indirec
 
 ## Choosing versions
 
-Web 0.5.2 requires Core 0.5.2. Adding Core 0.5.1 directly can load two different copies of Core, so classes with the same name can have different identities. Install Web alone if it exposes all the APIs you use.
+Web 0.6.0 requires Core 0.6.0. Adding Core 0.5.2 directly can load two different copies of Core, so classes with the same name can have different identities. Install Web alone if it exposes all the APIs you use.
 
 Each package has its own version and exact internal pins. The checker follows each version's declared dependencies. Gameplay alone has no Core version requirement.
 
