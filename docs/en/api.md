@@ -513,7 +513,12 @@ Game validates and copies the region data before passing it to the renderer. Set
 Press the button to hear a short click. Create the buffer once and reuse it for each press.
 
 ```ts verify
-import { CanvasButton, CanvasColumn, Game, type PcmSource } from "@simpludify/web";
+import {
+  CanvasButton,
+  CanvasColumn,
+  Game,
+  type PcmSource,
+} from "@simpludify/web";
 
 const game = new Game();
 const samples = new Float32Array(640);

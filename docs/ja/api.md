@@ -512,7 +512,12 @@ Gameが領域を検証してからコピーを描画側へ渡します。形が�
 ボタンを押すと短いクリック音が鳴ります。音源は一度だけ作り、押すたびに再生します。
 
 ```ts verify
-import { CanvasButton, CanvasColumn, Game, type PcmSource } from "@simpludify/web";
+import {
+  CanvasButton,
+  CanvasColumn,
+  Game,
+  type PcmSource,
+} from "@simpludify/web";
 
 const game = new Game();
 const samples = new Float32Array(640);
@@ -521,9 +526,12 @@ for (let i = 0; i < samples.length; i++) {
 }
 const source: PcmSource = { sampleRate: 32000, channels: [samples] };
 const click = game.assets.createPcm(source);
-const button = CanvasButton({ text: "▶", accessibleName: "クリック音を再生" }, () => {
-  game.audio.play(click, { group: "effects" });
-});
+const button = CanvasButton(
+  { text: "▶", accessibleName: "クリック音を再生" },
+  () => {
+    game.audio.play(click, { group: "effects" });
+  },
+);
 game.canvasUI(CanvasColumn([button], { padding: 32 }));
 await game.run();
 ```

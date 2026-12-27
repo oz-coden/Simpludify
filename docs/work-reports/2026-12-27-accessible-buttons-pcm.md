@@ -16,9 +16,11 @@ Local checks passed for `npm run check`, all 1,030 unit tests, the six focused C
 
 ### Local candidate digests
 
-| Package | Version | SHA-512 integrity |
-| --- | --- | --- |
-| @simpludify/ui | 0.2.0 | `sha512-y8zEfk2FCSn3rUJwAbjE2+juV2Iu+SciJ/UGi5eiFVf/djbEOH5KAZptwnFqI1f9cBLFTG2ftLDtV2UJiI2kIg==` |
-| @simpludify/pointer | 0.1.1 | `sha512-SsYA2dAxIp9eIg/Or16/Qcdq4Ec9X/729aME1TNZVXOHx1hf/sDsNXTOCLuaehRMQAe+GxyldYpnQQcz4brE4A==` |
-| @simpludify/core | 0.6.0 | `sha512-M10+jMBXl8LKs0HKC39uSJ8UD8ShFd/5L+ESincOTWr0LiV+c/XDzQ4Dz8fJlC39DU4narjRCKRdT98uqLCxTQ==` |
-| @simpludify/web | 0.6.0 | `sha512-HrIXKfGuTdfuUhaNIHyRWcIFYHBYmZ7qtMnOi1G1JfWLWgrqLWreYlupOpdS3avGk/AcXfI0oiAcEMTIJ1lolw==` |
+| Package             | Version | SHA-512 integrity                                                                                 |
+| ------------------- | ------- | ------------------------------------------------------------------------------------------------- |
+| @simpludify/ui      | 0.2.0   | `sha512-y8zEfk2FCSn3rUJwAbjE2+juV2Iu+SciJ/UGi5eiFVf/djbEOH5KAZptwnFqI1f9cBLFTG2ftLDtV2UJiI2kIg==` |
+| @simpludify/pointer | 0.1.1   | `sha512-SsYA2dAxIp9eIg/Or16/Qcdq4Ec9X/729aME1TNZVXOHx1hf/sDsNXTOCLuaehRMQAe+GxyldYpnQQcz4brE4A==` |
+| @simpludify/core    | 0.6.0   | `sha512-M10+jMBXl8LKs0HKC39uSJ8UD8ShFd/5L+ESincOTWr0LiV+c/XDzQ4Dz8fJlC39DU4narjRCKRdT98uqLCxTQ==` |
+| @simpludify/web     | 0.6.0   | `sha512-HrIXKfGuTdfuUhaNIHyRWcIFYHBYmZ7qtMnOi1G1JfWLWgrqLWreYlupOpdS3avGk/AcXfI0oiAcEMTIJ1lolw==` |
+
+The [follow-up run](https://github.com/oz-coden/Simpludify/actions/runs/52102322274) flagged Markdown formatting in both new API examples and the integrity table. Applied the repository formatter and rechecked all tracked inputs. Local `npm run test:packages` and `npm run test:starter -- --packed` passed, including independent installations and scoped CSS. The nonpublishing `node scripts/publish-packages.mjs` preflight compared all 27 archives. The four listed versions were absent and the 23 published digests matched. No npm writes were attempted during preflight.
