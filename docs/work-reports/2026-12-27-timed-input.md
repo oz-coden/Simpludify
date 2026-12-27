@@ -47,7 +47,7 @@ A standalone Node exercise used the packed Core package. A Charge button combine
 
 The application replaces its separate clock projection and input merging helpers with the SDK. The adapter still selects the judgement tail, applies calibration, converts seconds to milliseconds and owns the scoring log. Its 22 local unit tests passed. In Chromium the demo ended at 1,000,000 points with 59 notes and all eight cues. An intentionally delayed key event corrected a displayed miss to 125,000 points and one cue out of eight in the single-button mode. The editor exercised local decoding, rejection of invalid files, export and reimport, legacy chart playback, retry, interruption, mobile layout and offline use.
 
-### Integration limits
+### Limits of the first preview
 
 The game preview omits the previous short fades at clip boundaries. Output latency on physical devices and long-term drift have not been measured. A fresh timeline is required after a pause or device interruption. The portable frame format deliberately cannot replay sub-frame timing. Applications needing that precision should record projected event times.
 
@@ -62,3 +62,31 @@ Two additional audio tests failed against the preview. A throwing optional outpu
 The four additional audio tests plus the existing seven passed. The batching exercise above now runs as a portable regression test. The focused suite across three files passed 36 tests and TypeScript passed. A real Chromium playback test now requests fades. The 0.7.0 candidate updates Time and Input to 0.2.0, Core and Web to 0.7.0 and twelve dependent patch versions. The manifests, lockfile, starter, exports, README files, package guides and changelog reflect those selections. Full candidate, game, package and site checks are pending at this checkpoint.
 
 The main branch integrated the registry guide as [b1405bd](https://github.com/oz-coden/Simpludify/commit/b1405bdea1caeec3b11d571974f0d3e43fb7ce29). The source and the original documentation branch have byte-identical trees for that change. [038798b](https://github.com/oz-coden/Simpludify/commit/038798bd96928d7d87c9f0a75b86bb97efdf3149) reconciles the two histories. The clean check found one formatting error in this report's earlier verification table. The table was reformatted before rerunning the checks.
+
+## Integrated SDK and downstream verification
+
+[PR #20](https://github.com/oz-coden/Simpludify/pull/20) merged at [e80a3ce](https://github.com/oz-coden/Simpludify/commit/e80a3ceafb383aa7e135e316e4030c560ef874e6). The reviewed [583a7a7](https://github.com/oz-coden/Simpludify/commit/583a7a7cb30e9f2ce22d6fba8cad1e71eca3af67) and the integration commit share tree `12a4a39dd4714e97d528c5e6ca1c63a094fc42a4`. Both the [branch](https://github.com/oz-coden/Simpludify/actions/runs/52115623025) and [PR](https://github.com/oz-coden/Simpludify/actions/runs/52115627413) passed all 18 applicable jobs. Their two deployment jobs are restricted to main. The workflows include the Run To Exit consumer, independent Linux and Windows package installs, browser suites at both widths and the site at both base paths.
+
+### Local checks on the integrated tree
+
+- Node 24, `npm ci --offline --no-audit --no-fund` and `npm run check` passed. In the first full unit run one npm bootstrap fixture exceeded its five-second timeout. `npm test -- --maxWorkers=2` passed all 1,043 cases in 84 files with the original timeout. CI passed at its usual concurrency.
+- `npm run build -- --target web`, `npm run test:build` (1440×900 and 390×844) and all six focused browser cases described above passed. Browser output went into a separate directory.
+- `npm run pack:packages`, `npm run test:packages -- --packed` (11 isolated checks) and `npm run test:starter -- --packed` passed. The starter's missing-notice diagnostic is an expected negative test.
+- `node scripts/publish-packages.mjs` in dry-run mode found 11 previously published archives with identical integrity and 16 versions absent from npm. The SHA-512 values of all 27 local tarballs matched the PR candidate and the [main candidate](https://github.com/oz-coden/Simpludify/actions/runs/52116634118/job/161151698486).
+- A separate Chromium `OfflineAudioContext` rendered a constant unit signal at 48 kHz with a 250 ms delay, gain 0.5, a 15 ms attack and an 80 ms release. The output was silent before and after playback, measured 0.5 on the plateau and differed from 0.25 by less than 0.0000002 at both ramp midpoints. This checks the digital envelope only.
+
+### Downstream clock and playback checks
+
+[Aurora Rhythm #2](https://github.com/oz-coden/Aurora-Rhythm/pull/2) at [9d68ae7](https://github.com/oz-coden/Aurora-Rhythm/commit/9d68ae77e0fcf12e7ba90c084971b3949b31156c) consumes the exact SDK tree above. The adapter now uses scene-owned actions. It restores the short fades for both full playback and selected regions, limiting each fade to one third of the clip. Calibration, delayed judgement corrections and the end-of-clip grace period stay in application code.
+
+An [earlier run](https://github.com/oz-coden/Aurora-Rhythm/actions/runs/52115717127) exposed a test that treated a rounded negative zero as a different time. The replacement compares each of the four gain points to its expected start or end offset within one microsecond. [Game CI](https://github.com/oz-coden/Aurora-Rhythm/actions/runs/52116080360) passed the clean source build, type checks, 22 unit tests and both browser suites. Two local Chromium attempts stopped with a renderer crash at different stages. A complete isolated run of `npm run test:browser` passed unchanged, including 59 notes, eight cues, 1,000,000 points, late input correction, retry, file import, editing, legacy charts, narrow screens and offline operation. Chromium logged audio read timeouts during the local run. Neither this check nor the offline render establishes physical latency, uninterrupted device output or long-term clock drift.
+
+The game also passed type checking, 22 unit tests and a production build in a disposable copy with the candidate package versions and integrity values installed from the local cache. Its source preview remains reproducible without requiring a new public npm version.
+
+### Main validation and release scope
+
+The local site build at `/Simpludify/` and `npm run site:check` verified 110 HTML documents, 7,549 links and assets, 127 type-checked examples and 172 Playground entries. The local Chromium check followed the clock mapping links on both API pages. The [Japanese](https://github.oz-coden.com/Simpludify/playground.html?example=api-clock-mapping) and [English](https://github.oz-coden.com/Simpludify/en/playground.html?example=en%2Fapi-clock-mapping) examples each printed `2.5 3` for a half-speed segment followed by a pause.
+
+The proposed `v0.7.0` distribution adds Time and Input 0.2.0, Core and Web 0.7.0, UI 0.2.1, Pointer 0.1.2 and ten exact-pin updates to 0.1.1 (Scene, Spatial, Graphics, Motion, Animation, Character, Colliders, Tilemap, Collision World and Runtime). The remaining eleven versions already match the registry. No new npm package name is needed.
+
+The [main push](https://github.com/oz-coden/Simpludify/actions/runs/52116634118) for `e80a3ceafb383aa7e135e316e4030c560ef874e6` passed all 20 jobs, including Pages deployment and tests against that live revision. This checkpoint precedes tag creation and npm publication.
