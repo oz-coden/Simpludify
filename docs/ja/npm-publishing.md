@@ -1,12 +1,12 @@
 # npm SDKの公開と運用
 
-このガイドは **Simpludify 0.6.0** の公開手順を扱います。[0.4.0](../work-reports/2026-12-26-v0.4.0-publication.md) からパッケージごとにバージョンを管理しています。公開対象は [SDK の全パッケージ](specs/packages.md) です。依存順と対象名の正本は [sdk-packages.mjs](../../scripts/sdk-packages.mjs) です。最新の公開版は[互換性一覧](compatibility.md)で確認できます。[0.3.0 の記録](../work-reports/2026-11-13-v0.3.0-world-queries.md#publication)も参照できます。
+このガイドは **Simpludify 0.7.0** の公開手順を扱います。[0.4.0](../work-reports/2026-12-26-v0.4.0-publication.md) からパッケージごとにバージョンを管理しています。公開対象は [SDK の全パッケージ](specs/packages.md) です。依存順と対象名の正本は [sdk-packages.mjs](../../scripts/sdk-packages.mjs) です。最新の公開版は[互換性一覧](compatibility.md)で確認できます。[0.3.0 の記録](../work-reports/2026-11-13-v0.3.0-world-queries.md#publication)も参照できます。
 
 ## リリース準備と検証手順
 
-開発には Node.js 22.12 以上、CI には Node.js 24 を使います。リリース番号はタグとサイトを識別します。0.6.0 の構成は Core と Web が 0.6.0、UI が 0.2.0、Pointer・Session・Simulation が 0.1.1、Network が 0.1.2、残る20個が 0.1.0 です。公開処理はリリース単位で各 manifest の版を検証し、既に同じ内容で公開済みの版をスキップします。
+開発には Node.js 22.12 以上、CI には Node.js 24 を使います。リリース番号はタグとサイトを識別します。0.7.0 の構成は Core と Web が 0.7.0、Time と Input が 0.2.0、UI が 0.2.1、Pointer と Network が 0.1.2、12個が 0.1.1、残る8個が 0.1.0 です。公開処理はリリース単位で各 manifest の版を検証し、既に同じ内容で公開済みの版をスキップします。
 
-`npm run version:sdk -- --dry-run grid=0.1.1 release=0.6.1` で変更案を確認します。適用するときは `--dry-run` を外します。各パッケージの直接依存を固定しているため、依存先の更新を取り込む側も再帰的にパッチ版を一度ずつ上げます。破壊的変更や API 追加では必要な版を個別に指定してください。例の Grid 修正では Tilemap、Collision World、Core、Web の版も変わり、Random は変わりません。`release` は別に明示し、タグ作成前に更新します。
+`npm run version:sdk -- --dry-run grid=0.1.1 release=0.7.1` で変更案を確認します。適用するときは `--dry-run` を外します。各パッケージの直接依存を固定しているため、依存先の更新を取り込む側も再帰的にパッチ版を一度ずつ上げます。破壊的変更や API 追加では必要な版を個別に指定してください。例の Grid 修正では Tilemap、Collision World、Core、Web の版も変わり、Random は変わりません。`release` は別に明示し、タグ作成前に更新します。
 
 ```sh
 npm ci

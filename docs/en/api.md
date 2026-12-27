@@ -1,6 +1,6 @@
 # API
 
-This reference covers the [0.6.0 package set](specs/packages.md). Version 0.4.0 removes `GameOptions.onError`. Subscribe to `game.logger` before startup. For scoped Assets, retained Scenes and structured diagnostics, see the [v0.2.0 migration guide](migrate-0.2.0.md).
+This reference covers the [0.7.0 package set](specs/packages.md). Version 0.4.0 removes `GameOptions.onError`. Subscribe to `game.logger` before startup. For scoped Assets, retained Scenes and structured diagnostics, see the [v0.2.0 migration guide](migrate-0.2.0.md).
 
 See [package contracts and examples](specs/packages.md) for the seven standalone additions and Web’s `Game.speed`, `observeLayout`, `fullscreenControl` and `simpludify-safe-area`.
 
@@ -534,7 +534,7 @@ game.canvasUI(CanvasColumn([button], { padding: 32 }));
 await game.run();
 ```
 
-## Clock mapping and timed input (source preview)
+## Clock mapping and timed input
 
 `TimeMapping` from Time, Core and Web converts seconds on one clock to seconds on another. Construct it with `{ sourceTime, localTime, rate? }`. All numbers must be finite. The rate defaults to 1. `map.at(t)` returns `localTime + (t - sourceTime) * rate`, including times before the anchor. `map.withRate(t, rate)` returns a new immutable segment continuous at t. Zero freezes time and negative rates reverse it. Retain older segments when converting events from before a rate change. Neither mapping changes a simulation, an audio node or the system clock.
 
@@ -552,5 +552,7 @@ console.log(slow.at(13), frozen.at(20)); // 2.5, 3
 The existing `controls.events` list exposes optional `time` on each Button transition. Web keyboard, mouse and virtual button events use monotonic seconds from `event.timeStamp / 1000`. Keyboard, mouse and Action sources accept a finite timestamp as the third argument to `set`. Use the same clock origin for all inputs you compare. Edges keep delivery order, even if timestamps tie or arrive out of order. Only a change to the combined Button state emits an edge. A press shared by two sources keeps the first press and final release times. The controller captures these events once per step. Source clearing, untimed adapters and replay may omit the time. `frame()` keeps its original portable format. Record a separate local timeline for replay logic that requires sub-frame precision.
 
 With a ready audio handle, call `game.audio.play(handle, { offset: 1.5, delay: 0.25, duration: 2 })`. The offset and delay default to zero and must be finite and nonnegative. Duration is an optional positive finite budget of playing seconds, including wraps of a looping buffer. A non-looping buffer ends at its natural end if that comes first. An offset at or past the end finishes a non-looping voice and wraps a looping voice. The delay starts when both the asset and the unlocked device are ready. The voice is playing once scheduled. A pause preserves the remaining delay and playing budget. Invalid parameters throw before a voice is retained or replaced.
+
+Use `fadeIn` and `fadeOut` for optional linear ramps in nonnegative, finite seconds. Both default to zero. Each ramp is independent of the voice volume. Overlapping ramps shorten proportionally. Pausing preserves progress, including a pending delay. The fade ends at the earlier of the natural end and playback budget. A loop without a duration has no scheduled fade-out until looping is disabled. Explicit stops are immediate.
 
 `await voice.scheduled` resolves with the first mapping on scheduling, or undefined if the voice terminates first. Unlock audio from a user gesture. Waiting for this promise before unlocking can leave a pending voice waiting indefinitely. `voice.timeline` gives a fresh snapshot only while a source is scheduled on a running device. Project a timed edge with `mapping.at(edge.time)` after checking both values. The result includes the offset, can precede it during the delay and advances across loops without wrapping. Refresh after a pause or device interruption. A saved mapping extrapolates outside its segment. Web prefers recent output timestamps and otherwise samples the audio and performance clocks together. This fallback cannot compensate for every device's output latency.

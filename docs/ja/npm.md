@@ -1,6 +1,6 @@
 # npm SDKからゲームを始める
 
-**Simpludify 0.6.0** の導入方法を説明します。第1節ではソースから [Vite スターター](../../templates/npm-vite/README.md)を生成し、第2節では公開済みの npm パッケージを使います。複数のパッケージを使う場合は[互換性](compatibility.md)を確認してください。
+**Simpludify 0.7.0** の導入方法を説明します。第1節ではソースから [Vite スターター](../../templates/npm-vite/README.md)を生成し、第2節では公開済みの npm パッケージを使います。複数のパッケージを使う場合は[互換性](compatibility.md)を確認してください。
 
 ## 1. 必要な環境とパッケージ
 
@@ -31,7 +31,7 @@ npm run dev
 
 ブラウザを使わずに一部の機能だけ使う場合は、[パッケージを指定して作成](specs/packages.md)できます。
 
-## 2. 公開済み 0.5.2 で手動作成する場合
+## 2. 公開済み 0.6.0 で手動作成する場合
 
 第1節でスターターを生成した場合はこの節をスキップしてください。
 
@@ -41,7 +41,7 @@ cd my-game
 npm init -y
 npm pkg set type=module
 npm pkg set scripts.dev=vite scripts.build="tsc --noEmit && vite build" scripts.preview="vite preview"
-npm install --save-exact @simpludify/web@0.5.2
+npm install --save-exact @simpludify/web@0.6.0
 npm install --save-dev vite typescript
 ```
 

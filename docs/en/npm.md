@@ -1,6 +1,6 @@
 # Start an independent npm SDK project
 
-Start with **Simpludify 0.6.0** by generating a [Vite starter](../../templates/npm-vite/README.md) from source in section 1. Section 2 installs the published 0.5.2 SDK. Check [package compatibility](compatibility.md) before combining versions.
+Start with **Simpludify 0.7.0** by generating a [Vite starter](../../templates/npm-vite/README.md) from source in section 1. Section 2 installs the published 0.6.0 SDK. Check [package compatibility](compatibility.md) before combining versions.
 
 ## 1. Requirements and packages
 
@@ -31,7 +31,7 @@ Edit `main.ts` and use `index.html` for the host element and page size. The proj
 
 For a smaller project, [select just the packages you need](specs/packages.md).
 
-## 2. Manually set up the published 0.5.2 release
+## 2. Manually set up the published 0.6.0 release
 
 Skip this section if you generated the starter in section 1. These commands target the registry release.
 
@@ -41,7 +41,7 @@ cd my-game
 npm init -y
 npm pkg set type=module
 npm pkg set scripts.dev=vite scripts.build="tsc --noEmit && vite build" scripts.preview="vite preview"
-npm install --save-exact @simpludify/web@0.5.2
+npm install --save-exact @simpludify/web@0.6.0
 npm install --save-dev vite typescript
 ```
 

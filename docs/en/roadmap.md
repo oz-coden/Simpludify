@@ -1,6 +1,6 @@
 # Implementation status
 
-This guide covers **Simpludify 0.6.0**. Check [compatibility](compatibility.md) for published package versions. See [packages](specs/packages.md) and the [independent game guide](npm.md).
+This guide covers **Simpludify 0.7.0**. Check [compatibility](compatibility.md) for published package versions. See [packages](specs/packages.md) and the [independent game guide](npm.md).
 
 The [standalone packages](specs/packages.md) implement versioned JSON saves, message links, participant permissions and revisioned state. Applications select the state to save and handle authentication and server operation.
 
@@ -149,7 +149,7 @@ The [registry acceptance workflow](npm-publishing.md) verifies the exact publish
 
 ## Pending and limits
 
-Windows/Electron packaging and Windows executable smoke tests are pending. There is no portable executable guarantee or cross-language SDK. Compiled ESM/type SDK packages and external tarball validation are implemented; npm provides Core and Web 0.5.2, Network 0.1.2, Session and Simulation 0.1.1 and 22 other packages at 0.1.0. Automated vendored-engine upgrades remain pending. See [npm distribution and publishing](npm-publishing.md).
+Windows/Electron packaging and Windows executable smoke tests are pending. There is no portable executable guarantee or cross-language SDK. Compiled ESM/type SDK packages and external tarball validation are implemented; npm provides Core and Web 0.6.0, UI 0.2.0, Network 0.1.2, Pointer, Session and Simulation 0.1.1 and 20 other packages at 0.1.0. Automated vendored-engine upgrades remain pending. See [npm distribution and publishing](npm-publishing.md).
 
 No impulse/angular rigid-body simulation or continuous collision detection, multiple cameras/viewports, infinite maps, automatic Scene serialization, hosted multiplayer, generic ECS, asset manifests or a visual editor is implemented. Actors/components are destroyed on removal; pooling is application-owned and Scene reactivation requires explicit retention. Dynamic images load asynchronously and can fail independently of logical Actors.
 

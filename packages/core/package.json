@@ -1,6 +1,6 @@
 {
   "name": "@simpludify/core",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "type": "module",
   "exports": {
     ".": {
@@ -42,29 +42,29 @@
     "registry": "https://registry.npmjs.org/"
   },
   "dependencies": {
-    "@simpludify/animation": "0.1.0",
-    "@simpludify/character": "0.1.0",
-    "@simpludify/collision-world": "0.1.0",
+    "@simpludify/animation": "0.1.1",
+    "@simpludify/character": "0.1.1",
+    "@simpludify/collision-world": "0.1.1",
     "@simpludify/foundation": "0.1.0",
     "@simpludify/gameplay": "0.1.0",
-    "@simpludify/graphics": "0.1.0",
+    "@simpludify/graphics": "0.1.1",
     "@simpludify/grid": "0.1.0",
     "@simpludify/history": "0.1.0",
-    "@simpludify/input": "0.1.0",
-    "@simpludify/motion": "0.1.0",
+    "@simpludify/input": "0.2.0",
+    "@simpludify/motion": "0.1.1",
     "@simpludify/network": "0.1.2",
     "@simpludify/pathfinding": "0.1.0",
     "@simpludify/persistence": "0.1.0",
-    "@simpludify/pointer": "0.1.1",
+    "@simpludify/pointer": "0.1.2",
     "@simpludify/random": "0.1.0",
-    "@simpludify/runtime": "0.1.0",
-    "@simpludify/scene": "0.1.0",
+    "@simpludify/runtime": "0.1.1",
+    "@simpludify/scene": "0.1.1",
     "@simpludify/session": "0.1.1",
     "@simpludify/simulation": "0.1.1",
-    "@simpludify/spatial": "0.1.0",
-    "@simpludify/tilemap": "0.1.0",
-    "@simpludify/time": "0.1.0",
-    "@simpludify/ui": "0.2.0",
+    "@simpludify/spatial": "0.1.1",
+    "@simpludify/tilemap": "0.1.1",
+    "@simpludify/time": "0.2.0",
+    "@simpludify/ui": "0.2.1",
     "@simpludify/validation": "0.1.0"
   }
 }

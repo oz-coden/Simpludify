@@ -1,5 +1,5 @@
 {
-  "registryCheckedAt": "2026-12-26T18:02:22.850Z",
+  "registryCheckedAt": "2026-12-27T12:42:13.563Z",
   "releases": [
     {
       "name": "foundation",
@@ -186,6 +186,18 @@
     },
     {
       "name": "ui",
+      "version": "0.2.0",
+      "channel": "npm",
+      "requires": {
+        "time": "0.1.0",
+        "foundation": "0.1.0"
+      },
+      "external": {},
+      "node": ">=22.12.0",
+      "integrity": "sha512-y8zEfk2FCSn3rUJwAbjE2+juV2Iu+SciJ/UGi5eiFVf/djbEOH5KAZptwnFqI1f9cBLFTG2ftLDtV2UJiI2kIg=="
+    },
+    {
+      "name": "ui",
       "version": "0.1.0",
       "channel": "npm",
       "requires": {
@@ -208,6 +220,19 @@
       "external": {},
       "node": ">=22.12.0",
       "integrity": "sha512-2hKlv9j2Q6gMJ8w1gt/z7lUFHQyS2dqVicKVVXl94JGUQt0Ij/A2S/LcGLqKcRpRjE0E/mLiTDVML2gfPXKDOA=="
+    },
+    {
+      "name": "pointer",
+      "version": "0.1.1",
+      "channel": "npm",
+      "requires": {
+        "ui": "0.2.0",
+        "input": "0.1.0",
+        "foundation": "0.1.0"
+      },
+      "external": {},
+      "node": ">=22.12.0",
+      "integrity": "sha512-SsYA2dAxIp9eIg/Or16/Qcdq4Ec9X/729aME1TNZVXOHx1hf/sDsNXTOCLuaehRMQAe+GxyldYpnQQcz4brE4A=="
     },
     {
       "name": "pointer",
@@ -321,6 +346,40 @@
       "external": {},
       "node": ">=22.12.0",
       "integrity": "sha512-u+qYME/1JbBnl9lU/YFWUCDzsSrpIQjtvHCTuDhIBFC76rIsiNHXCIoYzBykVOm4d3W/Ej21DmWAv68ddiJU2Q=="
+    },
+    {
+      "name": "core",
+      "version": "0.6.0",
+      "channel": "npm",
+      "requires": {
+        "ui": "0.2.0",
+        "grid": "0.1.0",
+        "time": "0.1.0",
+        "input": "0.1.0",
+        "scene": "0.1.0",
+        "motion": "0.1.0",
+        "random": "0.1.0",
+        "history": "0.1.0",
+        "network": "0.1.2",
+        "pointer": "0.1.1",
+        "runtime": "0.1.0",
+        "session": "0.1.1",
+        "spatial": "0.1.0",
+        "tilemap": "0.1.0",
+        "gameplay": "0.1.0",
+        "graphics": "0.1.0",
+        "animation": "0.1.0",
+        "character": "0.1.0",
+        "foundation": "0.1.0",
+        "simulation": "0.1.1",
+        "validation": "0.1.0",
+        "pathfinding": "0.1.0",
+        "persistence": "0.1.0",
+        "collision-world": "0.1.0"
+      },
+      "external": {},
+      "node": ">=22.12.0",
+      "integrity": "sha512-M10+jMBXl8LKs0HKC39uSJ8UD8ShFd/5L+ESincOTWr0LiV+c/XDzQ4Dz8fJlC39DU4narjRCKRdT98uqLCxTQ=="
     },
     {
       "name": "core",
@@ -549,6 +608,29 @@
       "external": {},
       "node": ">=22.12.0",
       "integrity": "sha512-IsWuwaPiu/yWg1PeG+SShMhb+GQx7L6UKEL8Mmg3719kwIg6wnvwB+OGK6KPjCoZtnBnd2j/og+/Y8MMDoD3ug=="
+    },
+    {
+      "name": "web",
+      "version": "0.6.0",
+      "channel": "npm",
+      "requires": {
+        "ui": "0.2.0",
+        "core": "0.6.0",
+        "time": "0.1.0",
+        "input": "0.1.0",
+        "scene": "0.1.0",
+        "pointer": "0.1.1",
+        "runtime": "0.1.0",
+        "spatial": "0.1.0",
+        "tilemap": "0.1.0",
+        "graphics": "0.1.0",
+        "foundation": "0.1.0"
+      },
+      "external": {
+        "pixi.js": "8.22.0"
+      },
+      "node": ">=22.12.0",
+      "integrity": "sha512-HrIXKfGuTdfuUhaNIHyRWcIFYHBYmZ7qtMnOi1G1JfWLWgrqLWreYlupOpdS3avGk/AcXfI0oiAcEMTIJ1lolw=="
     },
     {
       "name": "web",

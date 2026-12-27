@@ -1,6 +1,6 @@
 {
   "name": "@simpludify/tilemap",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "exports": {
     ".": {
@@ -42,11 +42,11 @@
     "registry": "https://registry.npmjs.org/"
   },
   "dependencies": {
-    "@simpludify/colliders": "0.1.0",
+    "@simpludify/colliders": "0.1.1",
     "@simpludify/foundation": "0.1.0",
-    "@simpludify/graphics": "0.1.0",
+    "@simpludify/graphics": "0.1.1",
     "@simpludify/grid": "0.1.0",
-    "@simpludify/scene": "0.1.0",
-    "@simpludify/spatial": "0.1.0"
+    "@simpludify/scene": "0.1.1",
+    "@simpludify/spatial": "0.1.1"
   }
 }

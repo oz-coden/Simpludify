@@ -8,7 +8,12 @@ import {
 import { GameAudio } from "../../packages/web/src/audio";
 
 class Gain {
-  gain = { value: 0 };
+  gain = {
+    value: 0,
+    cancelScheduledValues: vi.fn(),
+    setValueAtTime: vi.fn(),
+    linearRampToValueAtTime: vi.fn(),
+  };
   output: Gain | object | undefined;
   connect(output: Gain | object) {
     this.output = output;
@@ -385,6 +390,8 @@ it("rejects invalid timing before voice replacement and never starts a disposed 
       { delay: -1 },
       { duration: 0 },
       { duration: NaN },
+      { fadeIn: -0.1 },
+      { fadeOut: Infinity },
       { offset: Infinity },
       { offset: -0.1 },
     ]) {
@@ -400,4 +407,100 @@ it("rejects invalid timing before voice replacement and never starts a disposed 
     expect(await past.finished).toBe("ended");
     expect(await past.scheduled).toBeUndefined();
     expect(device.sources).toHaveLength(0);
+  }));
+
+it("falls back to the clock pair when the optional output timestamp throws", () =>
+  withClock(async (audio, asset, device) => {
+    await audio.unlock();
+    Object.assign(device, {
+      getOutputTimestamp() {
+        throw new Error("unavailable");
+      },
+    });
+    const voice = audio.play(asset, { offset: 1.25, delay: 0.5 });
+    expect((await voice.scheduled)?.localTime).toBe(0.75);
+    device.currentTime = 1;
+    expect(voice.timeline?.localTime).toBe(1.75);
+    expect(voice.state).toBe("playing");
+  }));
+
+it("retains the wrapped position if looping is switched off before pausing", () =>
+  withClock(async (audio, asset, device) => {
+    await audio.unlock();
+    const voice = audio.play(asset, { loop: true, offset: 3, duration: 9 });
+    await voice.scheduled;
+    device.currentTime = 5.5;
+    voice.loop = false;
+    device.currentTime = 6;
+    voice.pause();
+    voice.resume();
+    expect(device.sources[1]?.start).toHaveBeenCalledWith(0, 1, 3);
+    expect(voice.timeline?.localTime).toBe(9);
+  }));
+
+it("resumes fades in playing time without overriding live volume", () =>
+  withClock(async (audio, asset, device) => {
+    await audio.unlock();
+    const voice = audio.play(asset, {
+      offset: 2,
+      duration: 3,
+      delay: 1,
+      fadeIn: 0.5,
+      fadeOut: 0.5,
+    });
+    await voice.scheduled;
+    const envelope = device.sources[0]?.output;
+    if (!envelope) throw Error("missing fade gain");
+    const volume = envelope.output as Gain;
+    voice.volume = 0.3;
+    expect(volume.gain.value).toBe(0.3);
+    expect(envelope.gain.setValueAtTime.mock.calls).toEqual([
+      [0, 1],
+      [1, 2.5],
+    ]);
+    expect(envelope.gain.linearRampToValueAtTime.mock.calls).toEqual([
+      [1, 1.5],
+      [0, 3],
+    ]);
+    device.currentTime = 1.25;
+    voice.pause();
+    device.currentTime = 10;
+    voice.resume();
+    expect(envelope.gain.setValueAtTime).toHaveBeenCalledWith(0.5, 10);
+    expect(envelope.gain.linearRampToValueAtTime).toHaveBeenCalledWith(
+      1,
+      10.25,
+    );
+    device.currentTime = 11.5;
+    voice.pause();
+    device.currentTime = 20;
+    voice.resume();
+    expect(envelope.gain.setValueAtTime).toHaveBeenLastCalledWith(0.5, 20);
+    expect(envelope.gain.linearRampToValueAtTime).toHaveBeenLastCalledWith(
+      0,
+      20.25,
+    );
+    voice.stop();
+    expect(envelope.output).toBeUndefined();
+    expect(volume.output).toBeUndefined();
+  }));
+
+it("shortens overlapping fades and waits for a known loop end", () =>
+  withClock(async (audio, asset, device) => {
+    await audio.unlock();
+    const clip = audio.play(asset, { duration: 1, fadeIn: 1, fadeOut: 3 });
+    await clip.scheduled;
+    expect(
+      device.sources[0]?.output?.gain.linearRampToValueAtTime.mock.calls,
+    ).toEqual([
+      [1, 0.25],
+      [0, 1],
+    ]);
+    const loop = audio.play(asset, { loop: true, fadeOut: 1 });
+    await loop.scheduled;
+    const param = device.sources[1]?.output?.gain;
+    expect(param?.linearRampToValueAtTime).not.toHaveBeenCalled();
+    device.currentTime = 4.5;
+    loop.loop = false;
+    expect(param?.linearRampToValueAtTime).toHaveBeenLastCalledWith(0, 8);
   }));

@@ -24,6 +24,9 @@ export interface AudioPlayOptions {
   readonly delay?: number;
   /** Optional positive playback budget in seconds, excluding delays and pauses. */
   readonly duration?: number;
+  /** Optional linear fade lengths in playing seconds. Both default to zero. */
+  readonly fadeIn?: number;
+  readonly fadeOut?: number;
   /** Optional cap for simultaneous instances of this asset. */
   readonly maxVoices?: number;
 }
@@ -36,7 +39,13 @@ export type AudioPlaybackState =
   | AudioEndReason;
 
 function checkTiming(options: AudioPlayOptions): void {
-  for (const field of ["offset", "delay", "duration"] as const) {
+  for (const field of [
+    "offset",
+    "delay",
+    "duration",
+    "fadeIn",
+    "fadeOut",
+  ] as const) {
     const value = options[field];
     if (
       value !== undefined &&
@@ -49,6 +58,15 @@ function checkTiming(options: AudioPlayOptions): void {
         "Expected a finite audio time in seconds",
         { field },
       );
+  }
+}
+
+function sampleOutput(device: AudioContext): AudioTimestamp | undefined {
+  // Missing output telemetry must never prevent a source from playing.
+  try {
+    return device.getOutputTimestamp?.();
+  } catch {
+    return undefined;
   }
 }
 
@@ -124,6 +142,9 @@ export class AudioPlayback {
   private source: AudioBufferSourceNode | undefined;
   private gain: GainNode | undefined;
   private buffer: AudioBuffer | null | undefined;
+  private envelope: GainNode | undefined;
+  private readonly fadeIn: number;
+  private readonly fadeOut: number;
   private position: number;
   private readonly offset: number;
   private readonly duration: number | undefined;
@@ -144,6 +165,8 @@ export class AudioPlayback {
     this.assetId = use.id;
     this.position = this.offset = options.offset ?? 0;
     this.duration = options.duration;
+    this.fadeIn = options.fadeIn ?? 0;
+    this.fadeOut = options.fadeOut ?? 0;
     this.delay = options.delay ?? 0;
     this.level = volume(options.volume ?? 1);
     this.looping = options.loop ?? false;
@@ -169,7 +192,7 @@ export class AudioPlayback {
     const device = this.audio.device();
     if (device.state !== "running") return undefined;
     const now = performance.now() / 1000;
-    const output = device.getOutputTimestamp?.();
+    const output = sampleOutput(device);
     const stamp = output?.performanceTime,
       context = output?.contextTime;
     const usable =
@@ -205,21 +228,68 @@ export class AudioPlayback {
   set loop(value: boolean) {
     if (typeof value !== "boolean")
       throw new EngineError("INVALID_VALUE", "Audio loop must be boolean");
+    if (this.looping === value) return;
+    // Capture wraps using the old mode before changing how position advances.
+    if (this.source) {
+      this.captureProgress();
+      this.source.loop = value;
+    }
     this.looping = value;
-    if (this.source) this.source.loop = value;
+    if (this.source) this.scheduleEnvelope();
+  }
+
+  private captureProgress(): void {
+    const now = this.audio.device().currentTime;
+    const delta = now - this.startedAt;
+    this.delay = Math.max(0, -delta);
+    const advanced = Math.max(0, delta);
+    this.played += advanced;
+    this.position += advanced;
+    this.startedAt = Math.max(now, this.startedAt);
+    if (this.looping && this.buffer) this.position %= this.buffer.duration;
+  }
+
+  private scheduleEnvelope(): void {
+    const param = this.envelope?.gain;
+    if (!param) return;
+    const start = this.startedAt;
+    const elapsed = this.played;
+    const span = Math.min(
+      this.duration ?? Infinity,
+      this.looping
+        ? Infinity
+        : elapsed +
+            Math.max(0, (this.source?.buffer?.duration ?? 0) - this.position),
+    );
+    const remaining = span - elapsed;
+    if (remaining <= 0) return;
+    // Shorten overlapping ramps proportionally. A pause keeps the original slope.
+    const scale = Number.isFinite(span)
+      ? Math.min(1, span / (this.fadeIn + this.fadeOut))
+      : 1;
+    const attack = this.fadeIn * scale;
+    const release = Number.isFinite(span) ? this.fadeOut * scale : 0;
+    const level = Math.min(
+      1,
+      attack ? elapsed / attack : 1,
+      release ? remaining / release : 1,
+    );
+    param.cancelScheduledValues(0);
+    param.setValueAtTime(level, start);
+    if (elapsed < attack)
+      param.linearRampToValueAtTime(1, start + (attack - elapsed));
+    if (release > 0) {
+      if (remaining > release && span - release > attack)
+        param.setValueAtTime(1, start + (remaining - release));
+      param.linearRampToValueAtTime(0, start + remaining);
+    }
   }
 
   pause(): void {
     if (this.phase !== "playing" && this.phase !== "pending") return;
     try {
       if (this.phase === "playing") {
-        const delta = this.audio.device().currentTime - this.startedAt;
-        // Freeze the remaining lead-in separately from consumed audio.
-        this.delay = Math.max(0, -delta);
-        const advanced = Math.max(0, delta);
-        this.played += advanced;
-        this.position += advanced;
-        if (this.looping && this.buffer) this.position %= this.buffer.duration;
+        this.captureProgress();
         this.clearSource(true);
       }
       this.phase = "paused";
@@ -275,11 +345,16 @@ export class AudioPlayback {
       this.source = source;
       source.buffer = buffer;
       source.loop = this.looping;
-      source.connect(this.gain);
+      if ((this.fadeIn || this.fadeOut) && !this.envelope) {
+        this.envelope = context.createGain();
+        this.envelope.connect(this.gain);
+      }
+      source.connect(this.envelope ?? this.gain);
       source.onended = () => {
         if (this.source === source) this.finish("ended");
       };
       this.startedAt = context.currentTime + this.delay;
+      this.scheduleEnvelope();
       const when = this.delay === 0 ? 0 : this.startedAt;
       if (remaining === undefined) source.start(when, this.position);
       else source.start(when, this.position, remaining);
@@ -321,6 +396,7 @@ export class AudioPlayback {
       cleanupAll(
         [
           () => this.clearSource(reason !== "ended"),
+          () => this.envelope?.disconnect(),
           () => this.gain?.disconnect(),
           () => this.offOwner?.(),
           () => this.use.release(),
@@ -331,6 +407,7 @@ export class AudioPlayback {
       this.audio.report(cause, "Audio playback cleanup failed");
     } finally {
       this.offOwner = undefined;
+      this.envelope = undefined;
       this.gain = undefined;
       this.resolve(reason);
     }

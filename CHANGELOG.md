@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-27
+
+- Time 0.2.0 adds immutable `TimeMapping` segments for projecting timestamps across clocks. Rate changes preserve local time at the boundary.
+- Input 0.2.0 preserves optional seconds on live logical Button transitions, including contributions from multiple devices. Existing replay frames keep their format.
+- Web 0.7.0 adds scheduled audio segments, optional linear fades, a first-schedule promise and a playback timeline. Position survives disabling a loop before pausing. An unavailable output timestamp falls back to the paired device and browser clocks.
+- Core and Web target 0.7.0. Twelve dependent packages have new patch versions for exact dependency pins. Eleven packages retain their existing versions.
+
 ## [0.6.0] - 2026-12-27
 
 - UI 0.2.0 adds an independent accessible name to Canvas buttons and hold buttons. Web updates the native control in place. String captions keep their existing behavior.

@@ -106,3 +106,36 @@ it("rejects invalid event times atomically and never reuses timestamps on cleanu
   engine.step(0);
   expect(pad.events).toHaveLength(0);
 });
+
+it("gives the same charge across a slow interval, a freeze and different capture batches", () => {
+  const initial = new TimeMapping({ sourceTime: 10, localTime: 0 });
+  const slow = initial.withRate(11, 0.5);
+  const paused = slow.withRate(12, 0);
+  const resumed = paused.withRate(14, 1);
+  function project(t: number) {
+    const segment =
+      [resumed, paused, slow].find((s) => s.sourceTime <= t) ?? initial;
+    return segment.at(t);
+  }
+  for (const batches of [1, 4, 30, 60, 240]) {
+    const { engine, pad, keyboard, program } = setup();
+    const inputs: [number, (t: number) => void][] = [
+      [10.25, (t) => keyboard.set(KeyCode.Space, true, t)],
+      [11.25, (t) => program.set(controls.Trigger, true, t)],
+      [11.75, (t) => keyboard.set(KeyCode.Space, false, t)],
+      [14.5, (t) => program.set(controls.Trigger, false, t)],
+    ];
+    const observed: number[] = [];
+    for (let i = 1; i <= batches; i++) {
+      while (inputs[0] && inputs[0][0] <= 10 + (5 * i) / batches) {
+        const [t, deliver] = inputs[0];
+        inputs.shift();
+        deliver(t);
+      }
+      engine.step(1 / 60);
+      for (const edge of pad.events) observed.push(project(edge.time ?? NaN));
+    }
+    expect(observed).toEqual([0.25, 2]);
+    engine.dispose();
+  }
+});

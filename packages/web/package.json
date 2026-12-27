@@ -1,6 +1,6 @@
 {
   "name": "@simpludify/web",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "type": "module",
   "exports": {
     ".": {
@@ -51,17 +51,17 @@
     "registry": "https://registry.npmjs.org/"
   },
   "dependencies": {
-    "@simpludify/core": "0.6.0",
+    "@simpludify/core": "0.7.0",
     "@simpludify/foundation": "0.1.0",
-    "@simpludify/graphics": "0.1.0",
-    "@simpludify/input": "0.1.0",
-    "@simpludify/pointer": "0.1.1",
-    "@simpludify/runtime": "0.1.0",
-    "@simpludify/scene": "0.1.0",
-    "@simpludify/spatial": "0.1.0",
-    "@simpludify/tilemap": "0.1.0",
-    "@simpludify/time": "0.1.0",
-    "@simpludify/ui": "0.2.0",
+    "@simpludify/graphics": "0.1.1",
+    "@simpludify/input": "0.2.0",
+    "@simpludify/pointer": "0.1.2",
+    "@simpludify/runtime": "0.1.1",
+    "@simpludify/scene": "0.1.1",
+    "@simpludify/spatial": "0.1.1",
+    "@simpludify/tilemap": "0.1.1",
+    "@simpludify/time": "0.2.0",
+    "@simpludify/ui": "0.2.1",
     "pixi.js": "8.22.0"
   }
 }

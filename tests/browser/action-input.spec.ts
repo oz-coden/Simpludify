@@ -595,7 +595,13 @@ test("maps live button times into a delayed audio segment without changing repla
       sampleRate: 8000,
       channels: [new Float32Array(32000)],
     });
-    const v = game.audio.play(h, { offset: 1.5, delay: 0.25, duration: 0.15 });
+    const v = game.audio.play(h, {
+      offset: 1.5,
+      delay: 0.25,
+      duration: 0.15,
+      fadeIn: 0.015,
+      fadeOut: 0.08,
+    });
     h.release();
     const mapping = await v.scheduled;
     if (!mapping) throw Error("Missing audio timeline");
