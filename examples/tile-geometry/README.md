@@ -1,6 +1,6 @@
 # Tile geometry lab
 
-A small color-layer comparison of square, alternating triangle, axial pointy hex and axial flat hex tilings. Run `npm run dev -- --example tile-geometry` or open it in the official sample gallery.
+A small color-layer comparison of square, diamond, alternating triangle, axial pointy hex and axial flat hex tilings. Run `npm run dev -- --example tile-geometry` or open it in the official sample gallery.
 
 1. Choose Geometry. Click/tap a cell to paint it and show its coordinates/center; gold cells share an edge.
 2. Paint selected toggles its color. Hide / show selected switches its value to/from null; hidden cells remain selectable.

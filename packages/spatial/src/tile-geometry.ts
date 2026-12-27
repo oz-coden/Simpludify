@@ -1,6 +1,8 @@
 import { EngineError, positive } from "@simpludify/foundation";
 import type { Point, TilePoint } from "./coordinates";
 
+import { DiamondProjection } from "./diamond-projection";
+
 export interface TileBounds extends Point {
   readonly width: number;
   readonly height: number;
@@ -8,7 +10,7 @@ export interface TileBounds extends Point {
 export const HexOrientation = { Pointy: "pointy", Flat: "flat" } as const;
 export type HexOrientation =
   (typeof HexOrientation)[keyof typeof HexOrientation];
-export type TileGeometryKind = "square" | "triangle" | "hex";
+export type TileGeometryKind = "square" | "diamond" | "triangle" | "hex";
 function finite(...values: number[]): void {
   if (values.some((v) => !Number.isFinite(v)))
     throw new EngineError(
@@ -46,6 +48,7 @@ const directions = [
 
 /** Immutable local-space tiling; x/y are axial q/r for hexagons. No cell storage. */
 export class TileGeometry {
+  private readonly projection?: DiamondProjection;
   private constructor(
     readonly kind: TileGeometryKind,
     readonly width: number,
@@ -54,6 +57,8 @@ export class TileGeometry {
   ) {
     positive(width, "tile width");
     positive(height, "tile height");
+    if (kind === "diamond")
+      this.projection = new DiamondProjection({ width, height });
     Object.freeze(this);
   }
   static square(options: { width: number; height?: number }): TileGeometry {
@@ -61,6 +66,14 @@ export class TileGeometry {
       "square",
       options.width,
       options.height ?? options.width,
+    );
+  }
+  /** A projected square grid with a top vertex at local (0,0). */
+  static diamond(options: { width: number; height?: number }): TileGeometry {
+    return new TileGeometry(
+      "diamond",
+      options.width,
+      options.height ?? options.width / 2,
     );
   }
   static triangle(options: { width: number; height?: number }): TileGeometry {
@@ -97,6 +110,7 @@ export class TileGeometry {
   }
   center(x: number, y: number): Point {
     integer(x, y);
+    if (this.projection) return this.projection.project(x + 0.5, y + 0.5);
     let cx: number, cy: number;
     if (this.kind === "hex") {
       cx =
@@ -142,35 +156,42 @@ export class TileGeometry {
             [w, h],
             [0, h],
           ]
-        : this.kind === "triangle"
-          ? this.pointsUp(x, y)
-            ? [
-                [w / 2, 0],
-                [w, h],
-                [0, h],
-              ]
-            : [
-                [0, 0],
-                [w, 0],
-                [w / 2, h],
-              ]
-          : this.orientation === HexOrientation.Pointy
-            ? [
-                [w / 2, 0],
-                [w, h / 4],
-                [w, (3 * h) / 4],
-                [w / 2, h],
-                [0, (3 * h) / 4],
-                [0, h / 4],
-              ]
-            : [
-                [w / 4, 0],
-                [(3 * w) / 4, 0],
-                [w, h / 2],
-                [(3 * w) / 4, h],
-                [w / 4, h],
-                [0, h / 2],
-              ];
+        : this.kind === "diamond"
+          ? [
+              [w / 2, 0],
+              [w, h / 2],
+              [w / 2, h],
+              [0, h / 2],
+            ]
+          : this.kind === "triangle"
+            ? this.pointsUp(x, y)
+              ? [
+                  [w / 2, 0],
+                  [w, h],
+                  [0, h],
+                ]
+              : [
+                  [0, 0],
+                  [w, 0],
+                  [w / 2, h],
+                ]
+            : this.orientation === HexOrientation.Pointy
+              ? [
+                  [w / 2, 0],
+                  [w, h / 4],
+                  [w, (3 * h) / 4],
+                  [w / 2, h],
+                  [0, (3 * h) / 4],
+                  [0, h / 4],
+                ]
+              : [
+                  [w / 4, 0],
+                  [(3 * w) / 4, 0],
+                  [w, h / 2],
+                  [(3 * w) / 4, h],
+                  [w / 4, h],
+                  [0, h / 2],
+                ];
     return coords.map(([dx, dy]) => ({
       x: b.x + (dx ?? 0),
       y: b.y + (dy ?? 0),
@@ -188,7 +209,7 @@ export class TileGeometry {
       ];
     return [tile(x + 1, y), tile(x, y + 1), tile(x - 1, y), tile(x, y - 1)];
   }
-  /** Hex graph distance; square/triangle do not silently use a different metric. */
+  /** Hex graph distance. Other tilings require an explicit metric. */
   distance(a: Point, b: Point): number {
     integer(a.x, a.y);
     integer(b.x, b.y);
@@ -200,6 +221,7 @@ export class TileGeometry {
   }
   /** Infinite tiling ownership. Square is half-open; polygon ties use lowest y then x. */
   worldToTile(x: number, y: number): TilePoint {
+    if (this.projection) return this.projection.worldToTile(x, y);
     finite(x, y);
     if (this.kind === "square")
       return tile(Math.floor(x / this.width), Math.floor(y / this.height));
@@ -246,6 +268,10 @@ export class TileGeometry {
     bounds: TileBounds,
     limit?: TileBounds,
   ): IterableIterator<TilePoint> {
+    if (this.projection) {
+      yield* this.projection.tilesInBounds(bounds, limit);
+      return;
+    }
     rect(bounds);
     if (limit) {
       rect(limit);

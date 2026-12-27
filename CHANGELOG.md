@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Spatial adds `TileGeometry.diamond` and `DiamondProjection` for diamond grids, fractional positioning, cell picking and clipped visibility queries. The tile geometry lab includes a Diamond mode. Exhaustive checks over `TileGeometryKind` should include the new `"diamond"` case.
+
 ## [0.7.0] - 2026-12-27
 
 - Time 0.2.0 adds immutable `TimeMapping` segments for projecting timestamps across clocks. Rate changes preserve local time at the boundary.

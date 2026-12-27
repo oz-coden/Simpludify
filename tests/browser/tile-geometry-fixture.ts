@@ -20,6 +20,7 @@ export async function polygons() {
   for (const geometry of [
     TileGeometry.square({ width: 30 }),
     TileGeometry.triangle({ width: 40, height: 32 }),
+    TileGeometry.diamond({ width: 56, height: 30 }),
     ...Object.values(HexOrientation).map((orientation) =>
       TileGeometry.hex({ radius: 20, orientation }),
     ),
@@ -27,7 +28,7 @@ export async function polygons() {
     const map = new GeometryTilemap({
       geometry,
       tiles: new Grid<number | null>(100, 100, 0xff0000),
-      x: 30,
+      x: geometry.kind === "diamond" ? 184 : 30,
       y: 30,
     }).place(f.game.engine.scene);
     await f.game.whenReady();
