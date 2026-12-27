@@ -1,5 +1,6 @@
 import type { CancellationSignal } from "@simpludify/foundation";
 import {
+  type CanvasButtonOptions,
   type CanvasNode,
   type CanvasStyle,
   CanvasButton as CoreCanvasButton,
@@ -13,7 +14,7 @@ export function browserAbortSignal(signal: CancellationSignal): AbortSignal {
 }
 /** Preserve Web callbacks' native AbortSignal; portable definitions import Core's factory. */
 export function CanvasButton(
-  text: string,
+  text: string | CanvasButtonOptions,
   click: (signal: AbortSignal) => void | Promise<void>,
   style: CanvasStyle = {},
 ): CanvasNode {

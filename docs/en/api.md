@@ -1,6 +1,6 @@
 # API
 
-This reference covers the [0.5.2 package set](specs/packages.md). Version 0.4.0 removes `GameOptions.onError`. Subscribe to `game.logger` before startup. For scoped Assets, retained Scenes and structured diagnostics, see the [v0.2.0 migration guide](migrate-0.2.0.md).
+This reference covers the [0.6.0 package set](specs/packages.md). Version 0.4.0 removes `GameOptions.onError`. Subscribe to `game.logger` before startup. For scoped Assets, retained Scenes and structured diagnostics, see the [v0.2.0 migration guide](migrate-0.2.0.md).
 
 See [package contracts and examples](specs/packages.md) for the seven standalone additions and Web’s `Game.speed`, `observeLayout`, `fullscreenControl` and `simpludify-safe-area`.
 
@@ -292,6 +292,8 @@ Text and IME commits use native input/textarea value, input and composition even
 
 ## Canvas UI and Pointer
 
+`CanvasButton` and `CanvasHoldButton` accept either a string or `{ text, accessibleName? }`. Layout and paint use `text`. Give an icon a name that identifies its action and target. `setAccessibleName(name)` changes only the name. Omit the argument to resume using the current caption. Empty and whitespace-only overrides are invalid.
+
 `CanvasVirtualList({ count, rowHeight, createRow, overscan?, nextFocusableRow? }, style?)` creates a vertical window of fixed-height rows. See [virtual lists](./specs/canvas-ui.md#virtual-lists) for ownership, Tab traversal, `getRow`, `scrollToRow` and `refresh`.
 
 Web `context.actions(definitions, bindings?)` creates the existing ActionController with the factory's Scene and Game input. `game.actions` uses the current Scene; Core explicit construction is unchanged. `context.canvasUI(root, {scale?})` owns one staged Canvas tree; `game.canvasUI` configures the default Scene before run. Core CanvasPanel/Row/Column/Scroll/Label/Button/HoldButton (reexported by Web) expose validated style patches, text changes, visibility, enablement, node events and Scene-linked cleanup. A bounded Flex subset runs on dirty geometry/content only. UI units are host CSS pixels / UI scale, independent of Camera and DPR.
@@ -368,6 +370,10 @@ A Game defaults to disposing the outgoing Scene. Use `new Game({ sceneRetention:
 When a retained Scene is inactive, its Actors, simulation timers, tweens, subscriptions and Asset scope remain owned. Its simulation, presentation and ordinary input stop, while pending Asset loads can complete. Returning to it runs activation hooks again and rebuilds the browser presentation from the same Scene models. Navigation to the already active retained Scene completes without restarting it. The default disposal policy still creates a fresh instance on each completed request. Game disposal releases every retained Scene.
 
 ## Audio and fonts
+
+Use `game.assets.createPcm(source)` or a Scene's `context.assets.createPcm(source)` for generated effects. A `PcmSource` has an integer `sampleRate` from 8,000 to 96,000 Hz and `channels` containing 1–32 nonempty Float32Array buffers of equal length in playback order. Samples must be finite values in [−1, 1]. Invalid input throws `INVALID_VALUE` synchronously. Registration copies the samples so callers can reuse their arrays.
+
+Each call returns a distinct, ready `AssetHandle<"audio">`. Its `url` is an opaque ID. `reload()` rejects with `INVALID_VALUE`. Playback retains its own reference. The last release skips the idle cache. Normal browser audio unlock rules still apply.
 
 Audio and fonts use the same Asset scopes and handles. Load `kind: "audio"` for both music and effects. `game.audio.play(handle, options)` returns an independent playback with `pause()`, `resume()`, `stop()`, `volume`, `loop`, `state` and a `finished` Promise. A playback retains its own use of the decoded buffer. Set `owner: scene` or another lifetime to stop that playback on disposal. The Game owns playback by default. A retained Scene can keep playing while inactive.
 
@@ -501,3 +507,29 @@ console.log(game.lastInputDevice ?? "No input yet");
 Game validates and copies the region data before passing it to the renderer. Set a fresh mask when its shape changes. The mask affects world visuals including Tilemaps. It leaves the background, DOM and Canvas UI, hit testing and simulation alone. Retained Scenes keep their mask settings. Simple polygons can be concave. Use non-self-intersecting outlines without holes. The API provides a binary intersection with the viewport and a union within it. Per-layer, inverse and soft masks are outside this API.
 
 `game.lastInputDevice` is a read-only value of type `ActiveInputDevice | undefined`. It starts unset. Accepted bound keydowns record `"keyboard"`. A routed mouse press or scroll records `"mouse"`, as does movement of at least eight logical screen pixels on the focused world surface. An accepted touch gesture start records `"touch"`. Release, cancel and touch motion do not switch devices. A neutral-armed, enabled gamepad binding records `"gamepad"` on a button activation or when an axis reaches 0.12 after its binding dead zone. A sustained actuation does not repeatedly claim the device. Focus loss and disconnection clear held input while retaining the last observation. Inactive bindings, key repeat, text editing, program Action sources and replay do not report activity. Read the value wherever the game chooses its own input prompts.
+
+## Play a generated sound from an icon button
+
+Press the button to hear a short click. Create the buffer once and reuse it for each press.
+
+```ts verify
+import {
+  CanvasButton,
+  CanvasColumn,
+  Game,
+  type PcmSource,
+} from "@simpludify/web";
+
+const game = new Game();
+const samples = new Float32Array(640);
+for (let i = 0; i < samples.length; i++) {
+  samples[i] = 0.25 * Math.sin(i * 0.19) * Math.exp(-i / 96);
+}
+const source: PcmSource = { sampleRate: 32000, channels: [samples] };
+const click = game.assets.createPcm(source);
+const button = CanvasButton({ text: "▶", accessibleName: "Play click" }, () => {
+  game.audio.play(click, { group: "effects" });
+});
+game.canvasUI(CanvasColumn([button], { padding: 32 }));
+await game.run();
+```

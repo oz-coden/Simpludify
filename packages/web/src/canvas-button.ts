@@ -112,6 +112,15 @@ export class CanvasButtonMirror {
       options,
     );
   }
+  updateName(): void {
+    const { node, element } = this;
+    const name = node.accessibleName;
+    if (name === node.text) {
+      if (element.hasAttribute("aria-label"))
+        element.removeAttribute("aria-label");
+    } else if (element.getAttribute("aria-label") !== name)
+      element.setAttribute("aria-label", name);
+  }
   update(clip: UIBounds): void {
     const node = this.node,
       button = this.element,
@@ -132,6 +141,7 @@ export class CanvasButtonMirror {
     if (node.kind === "hold-button")
       button.setAttribute("aria-pressed", String(node.held));
     const model = node.control?.model;
+    if (!model) this.updateName();
     if (model) {
       button.setAttribute("role", model.kind);
       button.setAttribute("aria-label", node.text);

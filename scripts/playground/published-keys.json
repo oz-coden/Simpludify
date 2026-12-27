@@ -18,7 +18,8 @@
     "ea58f2ae1c535ada07cf0b0d",
     "1b80c8bba5bb45b91213d854",
     "fbd5e44c092ac0a70475f625",
-    "50f0d6c475c910a8376264ea"
+    "50f0d6c475c910a8376264ea",
+    "0a7b0e338356a030b93dcf4f"
   ],
   "guides/input-bindings.html": [
     "acd064677a69aed66f0f02b0",
@@ -65,7 +66,8 @@
   "guides/canvas-ui.html": [
     "21a93fab4fabd36d07001944",
     "c010bdf9d31014d53a353126",
-    "eac9531fdf2cbd1afdd9ea3f"
+    "eac9531fdf2cbd1afdd9ea3f",
+    "d1eb7682c21c1bf0669acd7f"
   ],
   "guides/tilemap.html": [
     "39cab2683211b5324d5e3f84",
@@ -142,7 +144,8 @@
     "ea58f2ae1c535ada07cf0b0d",
     "1b80c8bba5bb45b91213d854",
     "fbd5e44c092ac0a70475f625",
-    "efd1907830850e645c610170"
+    "efd1907830850e645c610170",
+    "42686ff365f3247951c108d0"
   ],
   "en/input-bindings.html": [
     "acd064677a69aed66f0f02b0",
@@ -165,7 +168,8 @@
     "e7742cd918aabb2f5f39661e",
     "6064c8f1d4c7a4329c560e1e",
     "74a700c8720b1f483d89ad19",
-    "c010bdf9d31014d53a353126"
+    "c010bdf9d31014d53a353126",
+    "af21d6903622903fe5060af2"
   ],
   "en/canvas-controls.html": ["31f708da01e120731e1b945e"],
   "en/text-input-design.html": [

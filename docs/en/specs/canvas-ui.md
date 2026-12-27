@@ -173,6 +173,10 @@ The one Game-owned capture-phase DOM adapter routes these events. UI Pixi contai
 
 ## Keyboard and accessibility scope
 
+`CanvasButton` and `CanvasHoldButton` accept either a string or `{ text, accessibleName? }`. Layout and paint use `text`. Give an icon a name that identifies its action and target. `setAccessibleName(name)` changes only the name. Omit the argument to resume using the current caption. Empty and whitespace-only overrides are invalid.
+
+Web updates the matching native button in place. Changing the name alone preserves focus without requesting a layout or repaint.
+
 Rendered buttons have native, invisible, pointer-transparent button mirrors using the same resolved/clipped bounds, name, busy/disabled/held state and tree order. Tab/Shift-Tab focus them; Canvas draws a gold focus ring. Enter/Space press/release the focused control; autorepeat does not create repeated presses and an unmatched keyup cannot activate. Blur releases keyboard holds. Invisible/clipped/disabled controls are excluded or disabled in the native mirror; Core traversal can reveal offscreen entries in a scroll container. Native input/select fields use their existing [editing sessions](text-input-design.md).
 
 Only mounted presentations listen for host focus events. Native editors are clipped against later interactive surfaces and scrollbar tracks in paint order. Uncovering a fully covered editor restores its availability even if the editor itself has not changed.
@@ -258,3 +262,23 @@ export const inventory = { list, selection: () => selected };
 Web releases the Pixi objects of fully clipped nodes. Ordinary screens retain their semantic controls and labels. Revealed items rejoin the original paint order. `PixiRenderer.canvasDiagnostics.visibleNodes` counts paint-visible entries separately from model nodes. Bounded WebGL scroll screens automatically cache their composed UI until changes; Canvas2D and ordinary non-scroll HUDs draw directly. The cache follows renderer DPR and UI scale, and is skipped above a 4096-physical-pixel host edge. No game configuration is needed.
 
 Disabling or disposing the UI returns its intact texture lease to Pixi's pool for reuse. Idle pool backing is not a live Scene allocation; the renderer releases its managed GPU data at Game disposal. Do not unload only a pooled texture source: its cached framebuffer must remain synchronized. No application or global pool clearing is required.
+
+## Update the caption and accessible name independently
+
+Press the arrow to change its destination. The third press restores the caption as the accessible name.
+
+```ts verify
+import { CanvasButton, CanvasColumn, CanvasLabel, Game } from "@simpludify/web";
+
+const game = new Game();
+let step = 1;
+const current = CanvasLabel("Step 1");
+const next = CanvasButton({ text: "→", accessibleName: "Go to step 2" }, () => {
+  step = step === 4 ? 1 : step + 1;
+  current.setText(`Step ${step}`);
+  next.setText(step === 4 ? "Restart" : "→");
+  next.setAccessibleName(step === 4 ? undefined : `Go to step ${step + 1}`);
+});
+game.canvasUI(CanvasColumn([current, next], { padding: 32, gap: 12 }));
+await game.run();
+```

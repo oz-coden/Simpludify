@@ -23,7 +23,6 @@ export type {
   GameAudio,
 } from "./audio";
 export { browserAbortSignal, CanvasButton } from "./canvas-node";
-
 export * from "./display";
 export * from "./game";
 export type { GamepadInfo, GamepadLayout } from "./gamepad-layout";
@@ -31,6 +30,7 @@ export { gamepadButtonLabel } from "./gamepad-layout";
 export type { GamepadOptions, GamepadPoll, GamepadState } from "./gamepads";
 export { GamepadInput, GamepadSource } from "./gamepads";
 export { BrowserInput } from "./input";
+export type { PcmSource } from "./pcm";
 export { PixiRenderer } from "./renderer";
 export type {
   CanvasPresentation,

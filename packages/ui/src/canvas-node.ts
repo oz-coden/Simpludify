@@ -15,7 +15,7 @@ export type CanvasMutation = "paint" | "project" | "geometry" | "layout";
 export type CanvasInvalidation =
   | { readonly kind: "input" | "layout" | "frame" }
   | {
-      readonly kind: "paint" | "project" | "geometry";
+      readonly kind: "paint" | "project" | "geometry" | "semantics";
       readonly node: CanvasNode;
     };
 export interface CanvasNodeOwner {
@@ -79,6 +79,24 @@ export interface CanvasPresentationStyle {
   readonly offsetY: number;
   readonly opacity: number;
 }
+export interface CanvasButtonOptions {
+  /** Visible caption used for measurement and rendering. */
+  readonly text: string;
+  /** Optional nonblank name for assistive technologies. Defaults to the caption. */
+  readonly accessibleName?: string;
+}
+
+function buttonContent(
+  content: string | CanvasButtonOptions,
+): CanvasButtonOptions {
+  if (typeof content === "string") return { text: content };
+  if (!content || typeof content.text !== "string")
+    throw new EngineError("INVALID_UI", "A button requires a text caption");
+  return content.accessibleName === undefined
+    ? { text: content.text }
+    : { text: content.text, accessibleName: content.accessibleName };
+}
+
 /** Portable text semantics; headings require a document level. */
 export type CanvasLabelOptions = { readonly text: string } & (
   | { readonly role?: "status" | "alert"; readonly level?: never }
@@ -240,6 +258,7 @@ export class CanvasNode implements LifetimeOwner {
   private config: ResolvedCanvasStyle;
   private ownFont: boolean;
   private captionValue: string;
+  private buttonName: string | undefined;
   private shown = true;
   private active = true;
   private working = false;
@@ -378,6 +397,7 @@ export class CanvasNode implements LifetimeOwner {
     readonly kind: CanvasNodeKind,
     options: {
       text?: string;
+      accessibleName?: string;
       label?: Omit<CanvasLabelOptions, "text">;
       style?: CanvasStyle;
       click?: (signal: CancellationSignal) => void | Promise<void>;
@@ -387,6 +407,8 @@ export class CanvasNode implements LifetimeOwner {
     this.captionValue = options.text ?? "";
     if (typeof this.captionValue !== "string")
       throw new EngineError("INVALID_UI", "UI text must be a string");
+    if (options.accessibleName !== undefined)
+      this.setAccessibleName(options.accessibleName);
     if (options.label) {
       const { role, level } = options.label;
       if (
@@ -467,6 +489,26 @@ export class CanvasNode implements LifetimeOwner {
   get text(): string {
     return this.captionValue;
   }
+  /** The effective name, including the fallback after setText(). */
+  get accessibleName(): string {
+    return this.buttonName ?? this.text;
+  }
+
+  /** Reset to the visible caption by omitting the argument. */
+  setAccessibleName(name?: string): void {
+    this.assertAlive();
+    if (this.kind !== "button" && this.kind !== "hold-button")
+      throw new EngineError(
+        "INVALID_UI",
+        "Only buttons accept an accessible name",
+      );
+    if (name !== undefined && (typeof name !== "string" || !name.trim()))
+      throw new EngineError("INVALID_UI", "Button name must be nonblank text");
+    if (this.buttonName === name) return;
+    this.buttonName = name;
+    this.ui?.invalidate({ kind: "semantics", node: this });
+  }
+
   get bounds(): UIBounds {
     return this.boundsValue;
   }
@@ -801,12 +843,12 @@ export function CanvasLabel(
   return new CanvasNode("label", { text, label, style });
 }
 export function CanvasButton(
-  text: string,
+  content: string | CanvasButtonOptions,
   click: (signal: CancellationSignal) => void | Promise<void>,
   style: CanvasStyle = {},
 ): CanvasNode {
   return new CanvasNode("button", {
-    text,
+    ...buttonContent(content),
     click,
     style: {
       padding: 12,
@@ -817,12 +859,12 @@ export function CanvasButton(
   });
 }
 export function CanvasHoldButton(
-  text: string,
+  content: string | CanvasButtonOptions,
   hold: (held: boolean) => void,
   style: CanvasStyle = {},
 ): CanvasNode {
   return new CanvasNode("hold-button", {
-    text,
+    ...buttonContent(content),
     hold,
     style: {
       padding: 12,

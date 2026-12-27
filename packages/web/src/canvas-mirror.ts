@@ -189,6 +189,10 @@ export class CanvasMirror implements NativeControlHost {
     );
     return { kind: "button", control, element: control.element };
   }
+  updateName(node: CanvasNode): void {
+    const entry = this.entries.get(node);
+    if (entry?.kind === "button") entry.control.updateName();
+  }
   update(frame: CanvasFrame): void {
     if (!this.mounted) this.mount();
     if (!frame.partial) {

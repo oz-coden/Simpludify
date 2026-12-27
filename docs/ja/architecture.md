@@ -1,6 +1,6 @@
 # 設計思想とアーキテクチャ
 
-このガイドは **Simpludify 0.5.2** を対象にしています。npm の公開状況は[互換性一覧](compatibility.md)で確認できます。[パッケージ一覧](specs/packages.md)と[独立したゲームの作成方法](npm.md)も参照してください。
+このガイドは **Simpludify 0.6.0** を対象にしています。npm の公開状況は[互換性一覧](compatibility.md)で確認できます。[パッケージ一覧](specs/packages.md)と[独立したゲームの作成方法](npm.md)も参照してください。
 
 Simpludifyは、同期的なDOM非依存シミュレーションと、非同期の準備・描画・入力イベント・DOM UIを所有するブラウザホストを明確に分離します。以降の「Core」は移植可能な機能全体を指します。`@simpludify/core` は各パッケージの API を再公開し、実行ループは `@simpludify/runtime`、ブラウザとの接続は `@simpludify/web` が担当します。Electron、AIサービス、汎用ECSスケジューラなどはCoreに含まれません。最小の行数や最大の機能数を目標にせず、理解しやすく、一貫していて、柔軟で保守しやすいAPIを優先します。
 
@@ -164,6 +164,8 @@ SpriteSheetには変更不可な画像／フレームメタデータのみが含
 `Tilemap.place(scene)`は内部Actorと受動的なTilemapLayerを使用して所有権を再利用し、独立した`map.get(x,y)` APIを保持します。データはコピーされた非公開Gridです。プレゼンテーションはセルの無効化を購読し、既存の寿命と共に購読とリソースを除去します。専用のtilemap-visualモジュールは可視セルのSpriteとシートリースのみを所有します。描画グループはRenderable順序を共有し、逆ViewTransform.clipがカリングを供給します。任意の[Tilemap衝突](./specs/tilemap-collision.md)は同期的なCoreデータであり、既存のCollisionWorldによって問い合わせられます。Actorとタイルのペアはポリシー、フィルタ、ナローフェーズ、応答、観測、順序付けされた配信、および寿命機構を共有します。
 
 ## Canvas UIのホスト統合
+
+ボタン名の変更は UI が個別の通知として送り、Web が該当する補助 DOM へ反映します。生成 PCM の検証・コピーは Web の AssetScope に閉じ、Core は AudioBuffer や DOM に依存しません。
 
 Canvas UIはCoreが所有する論理ツリーであり、ActorやComponentではありません。Sceneまたは単純なLifetimeがその同期状態を所有します。GameはDOM UIおよび視覚準備と並行して1つのルートをステージングし、Pixiプレゼンテーションはコミット時にワールドの上にマウントされます。CoreのPointerRoutingインスタンスがジェスチャーを所有します。1つのDOMキャプチャフェーズアダプターがブラウザ入力を供給し、ScenePointerワールドバスとCanvasノードバスを提供します。Downによって受信者が固定され、無効化されたジェスチャーIDは物理的な解放まで抑制されたままになります。独立したActionSourceが標準的な論理ゲームプレイパスのままです。ネイティブボタンミラーがポインターディスパッチを重複させることなくフォーカスとキーボードセマンティクスを提供します。[Canvas契約](./specs/canvas-ui.md)を参照してください。
 

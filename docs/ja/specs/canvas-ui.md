@@ -161,6 +161,10 @@ GameがDOMキャプチャ段階で一度だけルーティングし、Canvas UI�
 
 ## 寿命・Pause・キーボード
 
+`CanvasButton` と `CanvasHoldButton` は文字列または `{ text, accessibleName? }` を受け取ります。表示と計測には `text` を使います。記号だけでは意味が伝わりにくい場合に、操作と対象を示す名前を指定します。`setAccessibleName(name)` は名前だけを変更します。引数を省くと現在の表示文字に戻ります。空文字と空白だけの名前は指定できません。
+
+Web は補助 DOM の該当ボタンだけを更新します。名前だけを変更してもフォーカスを維持し、レイアウト計算や再描画を要求しません。
+
 SceneごとにCanvas UIルートは一つです。ノードは一つの親に属し、removeはその部分木の破棄です。Scene切り替えでUI・イベント・長押し・ActionSource・Pixi表示・DOM補助ボタンを解放します。非同期ボタンにはAbortSignalを渡し、待機中はbusyになります。準備失敗なら候補だけを破棄し、旧Sceneを維持します。
 
 Tab／Shift-TabはRow・Column・入れ子Panelを含むツリーの宣言順／逆順で操作部品へ移動し、Canvasに金色の枠を描きます。非操作コンテナ、無効・非表示の祖先を持つ要素は除外し、読み取り専用の部品は対象に残します。追加・削除・move後も順序を更新し、Scroll内の対象は表示範囲へ移動します。ゲーム領域でTabを押すと最初の対象へ入り、先頭・末尾では通常のブラウザ移動へ戻ります。循環や正のtabindexによる順序指定は行いません。Enter／Spaceで部品を押下・解放します。Pointer操作の所有権とUI論理フォーカス、DOMフォーカス、ゲーム入力は独立しています。Button・Checkboxのクリック、Slider・Scrollのドラッグ／ホイールはWASDを不必要に解除しません。標準DOM Buttonも同じ規則です。ゲームの空き領域を明示的にクリックしたときはゲーム領域へフォーカスし、Enter／Spaceを含むゲームの割り当てを利用できます。この移動では無関係な押下を解除しません。`game.pause/resume`は操作を解除し、Coreの入力リセットも維持します。Pause中もUIとPointerは動きます。
@@ -215,3 +219,23 @@ UIが消費したkeydownをActionへ重複配送しません。keyupはUIが伝�
 0.1.3では、CanvasLabelの説明文もセマンティックミラーへ渡し、動的リストやフォーム直後のフォーカスと破棄を改善しています。`CanvasTextInput({inputMode: "numeric"})` は文字列を正規化せず、数値用のソフトキーボードを要求する設定です。値の検証はゲーム側で行います。これらの機能には0.1.3以降が必要です。実機IME・読み上げソフトでの動作保証とは区別してください。
 
 見出し・状態通知・入力エラーは `CanvasLabel({text: "計画", role: "heading", level: 2})`、`CanvasLabel({text: "計画中", role: "status"})`、`CanvasLabel({text: "", role: "alert"})` で表せます。見出しレベルは1〜6。通知は同じノードを保持し、setTextで更新します。statusはpolite、alertはassertiveのatomic live regionとなります。毎ステップやログ全行を通知対象にしないでください。実際の読み上げは利用環境で別途確認が必要です。
+
+## 表示と読み上げ名を別々に更新する
+
+右矢印を押すと次の行き先が変わります。3 回目は表示文字を使う設定に戻ります。
+
+```ts verify
+import { CanvasButton, CanvasColumn, CanvasLabel, Game } from "@simpludify/web";
+
+const game = new Game();
+let step = 1;
+const current = CanvasLabel("Step 1");
+const next = CanvasButton({ text: "→", accessibleName: "ステップ2へ" }, () => {
+  step = step === 4 ? 1 : step + 1;
+  current.setText(`Step ${step}`);
+  next.setText(step === 4 ? "最初に戻る" : "→");
+  next.setAccessibleName(step === 4 ? undefined : `ステップ${step + 1}へ`);
+});
+game.canvasUI(CanvasColumn([current, next], { padding: 32, gap: 12 }));
+await game.run();
+```

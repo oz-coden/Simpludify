@@ -33,6 +33,11 @@ export class CanvasVisual implements CanvasPresentation {
   ) {
     const invalidate = (change: CanvasInvalidation = { kind: "frame" }) => {
       if (change.kind === "input") return;
+      // A name-only update never affects layout, input projection or texture caches.
+      if (change.kind === "semantics") {
+        this.mirror.updateName(change.node);
+        return;
+      }
       if (!("node" in change)) {
         this.full = true;
         this.changes.clear();

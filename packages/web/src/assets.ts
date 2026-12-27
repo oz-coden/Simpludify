@@ -15,6 +15,7 @@ import {
   timeoutFault,
 } from "./asset-policy";
 import { waitFor } from "./host-lifetime";
+import { type PcmSource, pcmBuffer } from "./pcm";
 import type { ImageLease } from "./shared-images";
 
 export interface AssetData {
@@ -77,6 +78,7 @@ export interface AssetAdapter {
 }
 
 interface Entry {
+  readonly generated: boolean;
   readonly key: string;
   readonly kind: AssetKind;
   readonly url: string;
@@ -218,6 +220,7 @@ export class AssetHandle<K extends AssetKind> {
 
   async reload(options: AssetLoadOptions = {}): Promise<this> {
     if (this.cancelled.signal.aborted) throw cancelled();
+    if (this.entry.generated) throw invalidAsset("reload of generated audio");
     await waitFor(
       this.store.start(this.entry, assetPolicy(options), true),
       this.cancelled.signal,
@@ -280,16 +283,31 @@ export class AssetScope implements LifetimeOwner {
     const entry = this.store.entry(request);
     const existing = this.handles.get(entry);
     if (existing) return existing as AssetHandle<K>;
+    const handle = this.claim(request.kind, entry);
+    if (entry.status === "loading" && !entry.task) {
+      void this.store.start(entry, policy, false).catch(() => {});
+    } else this.store.changed();
+    return handle;
+  }
+
+  /** Register a fresh, immediately playable buffer in this scope. No URL or idle cache. */
+  createPcm(source: PcmSource): AssetHandle<"audio"> {
+    if (this.disposed) throw cancelled();
+    const buffer = pcmBuffer(source);
+    if (this.disposed) throw cancelled();
+    const handle = this.claim("audio", this.store.generatedAudio(buffer));
+    this.store.changed();
+    return handle;
+  }
+
+  private claim<K extends AssetKind>(kind: K, entry: Entry): AssetHandle<K> {
     let drop: () => void = () => {};
-    const handle = new AssetHandle(request.kind, entry, this.store, () => {
+    const handle = new AssetHandle(kind, entry, this.store, () => {
       this.handles.delete(entry);
       drop();
     });
     this.handles.set(entry, handle as AssetHandle<AssetKind>);
     drop = this.store.retain(entry, () => handle.release());
-    if (entry.status === "loading" && !entry.task) {
-      void this.store.start(entry, policy, false).catch(() => {});
-    } else this.store.changed();
     return handle;
   }
 
@@ -434,6 +452,21 @@ export class AssetStore {
     const key = `${request.kind}\0${url}`;
     const existing = this.entries.get(key);
     if (existing) return existing;
+    return this.createEntry(request.kind, key, url);
+  }
+
+  // A generated handle has a unique opaque identity, never a fetchable URL.
+  generatedAudio(buffer: AudioBuffer): Entry {
+    if (this.dead) throw cancelled();
+    const entry = this.createEntry("audio");
+    entry.asset = { value: buffer, release() {} };
+    entry.status = "ready";
+    entry.usable();
+    return entry;
+  }
+
+  private createEntry(kind: AssetKind, key?: string, url?: string): Entry {
+    const id = this.prefix + ++this.sequence;
     let usable: () => void = () => {};
     let fail: (error: unknown) => void = () => {};
     const first = new Promise<void>((resolve, reject) => {
@@ -442,10 +475,11 @@ export class AssetStore {
     });
     void first.catch(() => {});
     const entry: Entry = {
-      key,
-      url,
-      kind: request.kind,
-      id: this.prefix + ++this.sequence,
+      key: key ?? id,
+      url: url ?? id,
+      generated: url === undefined,
+      kind,
+      id,
       first,
       usable,
       fail,
@@ -457,7 +491,7 @@ export class AssetStore {
       task: undefined,
       error: undefined,
     };
-    this.entries.set(key, entry);
+    this.entries.set(entry.key, entry);
     if (entry.kind === "image") this.images.set(entry.id, entry);
     return entry;
   }
@@ -470,6 +504,7 @@ export class AssetStore {
       if (!entry.users.size) {
         if (
           !this.dead &&
+          !entry.generated &&
           !entry.task &&
           entry.status === "ready" &&
           this.capacity

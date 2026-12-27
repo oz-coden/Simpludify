@@ -5,7 +5,7 @@ const sdk = `/@fs/${process.cwd()}/packages/web/src/index.ts`;
 // Synthetic one-glyph TrueType fixture. The glyph is a simple triangle.
 const font = readFileSync("tests/fixtures/triangle.txt", "utf8").trim();
 
-test("shares decoded audio, resumes through a browser gesture and releases Scene-owned voices", async ({
+test("plays PCM and shares decoded audio, resumes through a browser gesture and releases Scene-owned voices", async ({
   page,
 }) => {
   await page.goto("/");
@@ -61,11 +61,26 @@ test("shares decoded audio, resumes through a browser gesture and releases Scene
       loop: true,
       volume: 0.4,
     });
+    const samples = new Float32Array(8000);
+    samples[0] = 0.25;
+    const generated = scope.createPcm({
+      sampleRate: 8000,
+      channels: [samples, new Float32Array(8000)],
+    });
+    samples[0] = 0;
+    const stereo = generated.value?.numberOfChannels;
+    const copied = generated.value?.getChannelData(0)[0];
+    const effect = game.audio.play(generated, {
+      owner: game.engine.scene,
+      loop: true,
+      volume: 0,
+    });
     const fallback = game.audio.play(silent);
     scope.dispose();
     Object.assign(window, {
       mediaState: () => music.state,
       mediaResult: async () => {
+        const pcm = effect.state;
         const beforePause = music.state;
         music.pause();
         const paused = music.state;
@@ -77,6 +92,8 @@ test("shares decoded audio, resumes through a browser gesture and releases Scene
         const silentEnded = await fallback.finished;
         game.dispose();
         return {
+          pcm,
+          effectEnd: await effect.finished,
           beforePause,
           paused,
           resumed,
@@ -90,6 +107,8 @@ test("shares decoded audio, resumes through a browser gesture and releases Scene
       },
     });
     return {
+      stereo,
+      copied,
       duration: sound.value?.duration,
       shared: sound.id === shared.id,
       replaced: await first.finished,
@@ -99,6 +118,8 @@ test("shares decoded audio, resumes through a browser gesture and releases Scene
     };
   }, sdk);
   expect(setup).toMatchObject({
+    stereo: 2,
+    copied: 0.25,
     duration: 1,
     shared: true,
     replaced: "replaced",
@@ -115,6 +136,8 @@ test("shares decoded audio, resumes through a browser gesture and releases Scene
     (window as unknown as { mediaResult(): Promise<unknown> }).mediaResult(),
   );
   expect(result).toEqual({
+    pcm: "playing",
+    effectEnd: "stopped",
     beforePause: "playing",
     paused: "paused",
     resumed: "playing",

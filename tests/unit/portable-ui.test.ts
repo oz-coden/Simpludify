@@ -2,6 +2,7 @@ import {
   Cancellation,
   CanvasButton,
   CanvasColumn,
+  CanvasHoldButton,
   CanvasLabel,
   CanvasPanel,
   CanvasScroll,
@@ -302,4 +303,46 @@ it("accepts quoted punctuation and CSS escapes in font families", () => {
     label.setStyle({ fontFamily });
     label.dispose();
   }
+});
+
+it("names icon buttons independently of paint, layout and caption changes", () => {
+  const button = CanvasButton(
+    { text: "→", accessibleName: "Move right" },
+    () => {},
+  );
+  const hold = CanvasHoldButton(
+    { text: "↓", accessibleName: "Duck" },
+    () => {},
+  );
+  const f = mount(CanvasPanel([button, hold]));
+  const changed = vi.fn();
+  f.ui.subscribe(changed);
+  const revision = button.paintRevision;
+  const bounds = button.bounds;
+  expect(button.accessibleName).toBe("Move right");
+  expect(hold.accessibleName).toBe("Duck");
+  button.setAccessibleName("Step 2, right");
+  button.setAccessibleName("Step 2, right");
+  expect(changed).toHaveBeenCalledExactlyOnceWith({
+    kind: "semantics",
+    node: button,
+  });
+  expect(f.layout()).toBe(false);
+  expect(button.paintRevision).toBe(revision);
+  expect(button.bounds).toBe(bounds);
+  expect(button.text).toBe("→");
+  button.setText("Next");
+  expect(button.accessibleName).toBe("Step 2, right");
+  button.setAccessibleName();
+  expect(button.accessibleName).toBe("Next");
+  button.setText("Go");
+  expect(button.accessibleName).toBe("Go");
+  expect(() => hold.setAccessibleName("  ")).toThrow("nonblank");
+  expect(hold.accessibleName).toBe("Duck");
+  expect(() =>
+    CanvasButton({ text: "", accessibleName: "" }, () => {}),
+  ).toThrow("nonblank");
+  expect(() => f.ui.root.setAccessibleName("panel")).toThrow("Only buttons");
+  f.owner.dispose();
+  expect(() => button.setAccessibleName("gone")).toThrow();
 });

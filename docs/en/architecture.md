@@ -1,6 +1,6 @@
 # Architecture
 
-This guide covers **Simpludify 0.5.2**. Check [compatibility](compatibility.md) for published package versions. See [packages](specs/packages.md) and the [independent game guide](npm.md).
+This guide covers **Simpludify 0.6.0**. Check [compatibility](compatibility.md) for published package versions. See [packages](specs/packages.md) and the [independent game guide](npm.md).
 
 Simpludify separates a synchronous, DOM-free simulation from a browser host that owns asynchronous readiness, rendering, input events and DOM UI. In this guide, Core means the portable functionality of the SDK. The `@simpludify/core` package re-exports those APIs. The execution loop lives in `@simpludify/runtime` and browser integration in `@simpludify/web`. No Electron, AI service or generic ECS scheduler is part of the Core.
 
@@ -167,6 +167,8 @@ SpriteSheet contains only immutable image/frame metadata; SpriteAnimation copies
 Tilemap.place(scene) uses an internal Actor and passive TilemapLayer to reuse ownership while preserving a separate map.get(x,y) API. Data is a copied private Grid; presentations subscribe to cell invalidation and remove subscriptions/resources with their existing lifetimes. A dedicated tilemap-visual module owns only visible-cell Sprites and a sheet lease. Draw groups share Renderable ordering; inverse ViewTransform.clip supplies culling. [Design comparison](../archive/tilemap-design.md) records ownership/rendering alternatives. Optional [Tilemap collision](./specs/tilemap-collision.md) is synchronous Core data, queried by the existing CollisionWorld. Actor and tile pairs share policy/filter, narrow phase, response, observation, ordered delivery and lifetime machinery. Separate typed public event families preserve Actor Contact without target branching. Equal-policy neighbor features suppress internal tile response seams; there is no new Scene registry or collision scheduler.
 
 ## Canvas UI host integration
+
+UI emits a targeted semantic change for button names. Web applies it to the matching native mirror. Web also owns the conversion of PCM into a scoped AudioBuffer. Neither native controls nor browser audio types cross into Core.
 
 Canvas UI is a Core-owned logical tree, not Actors or Components. A Scene or plain Lifetime owns its synchronous state. The Game stages one root alongside DOM UI and visual preparation; the Pixi presentation mounts above the world at commit. A Core PointerRouting instance owns gestures; one DOM capture-phase adapter supplies browser input, with a ScenePointer world bus and Canvas node buses. Down fixes the receiver; invalidated gesture IDs remain suppressed through physical release. Independent ActionSources remain the only standard logical gameplay path. Native button mirrors provide scoped focus/keyboard semantics without duplicating pointer dispatch. Core RendererPort has no DOM/UI type dependency. [Canvas contracts](./specs/canvas-ui.md) specify the Flex subset, dirty root invalidation and resource lifetime.
 
