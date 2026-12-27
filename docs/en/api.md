@@ -373,20 +373,6 @@ When a retained Scene is inactive, its Actors, simulation timers, tweens, subscr
 
 Use `game.assets.createPcm(source)` or a Scene's `context.assets.createPcm(source)` for generated effects. A `PcmSource` has an integer `sampleRate` from 8,000 to 96,000 Hz and `channels` containing 1–32 nonempty Float32Array buffers of equal length in playback order. Samples must be finite values in [−1, 1]. Invalid input throws `INVALID_VALUE` synchronously. Registration copies the samples so callers can reuse their arrays.
 
-```ts verify
-import type { Game, PcmSource } from "@simpludify/web";
-
-function playClick(game: Game) {
-  const samples = new Float32Array(320);
-  samples.set([0.18, -0.12, 0.07, -0.03]);
-  const source: PcmSource = { sampleRate: 32000, channels: [samples] };
-  const click = game.assets.createPcm(source);
-  const voice = game.audio.play(click, { group: "effects" });
-  click.release();
-  return voice;
-}
-```
-
 Each call returns a distinct, ready `AssetHandle<"audio">`. Its `url` is an opaque ID. `reload()` rejects with `INVALID_VALUE`. Playback retains its own reference. The last release skips the idle cache. Normal browser audio unlock rules still apply.
 
 Audio and fonts use the same Asset scopes and handles. Load `kind: "audio"` for both music and effects. `game.audio.play(handle, options)` returns an independent playback with `pause()`, `resume()`, `stop()`, `volume`, `loop`, `state` and a `finished` Promise. A playback retains its own use of the decoded buffer. Set `owner: scene` or another lifetime to stop that playback on disposal. The Game owns playback by default. A retained Scene can keep playing while inactive.
@@ -521,3 +507,24 @@ console.log(game.lastInputDevice ?? "No input yet");
 Game validates and copies the region data before passing it to the renderer. Set a fresh mask when its shape changes. The mask affects world visuals including Tilemaps. It leaves the background, DOM and Canvas UI, hit testing and simulation alone. Retained Scenes keep their mask settings. Simple polygons can be concave. Use non-self-intersecting outlines without holes. The API provides a binary intersection with the viewport and a union within it. Per-layer, inverse and soft masks are outside this API.
 
 `game.lastInputDevice` is a read-only value of type `ActiveInputDevice | undefined`. It starts unset. Accepted bound keydowns record `"keyboard"`. A routed mouse press or scroll records `"mouse"`, as does movement of at least eight logical screen pixels on the focused world surface. An accepted touch gesture start records `"touch"`. Release, cancel and touch motion do not switch devices. A neutral-armed, enabled gamepad binding records `"gamepad"` on a button activation or when an axis reaches 0.12 after its binding dead zone. A sustained actuation does not repeatedly claim the device. Focus loss and disconnection clear held input while retaining the last observation. Inactive bindings, key repeat, text editing, program Action sources and replay do not report activity. Read the value wherever the game chooses its own input prompts.
+
+## Play a generated sound from an icon button
+
+Press the button to hear a short click. Create the buffer once and reuse it for each press.
+
+```ts verify
+import { CanvasButton, CanvasColumn, Game, type PcmSource } from "@simpludify/web";
+
+const game = new Game();
+const samples = new Float32Array(640);
+for (let i = 0; i < samples.length; i++) {
+  samples[i] = 0.25 * Math.sin(i * 0.19) * Math.exp(-i / 96);
+}
+const source: PcmSource = { sampleRate: 32000, channels: [samples] };
+const click = game.assets.createPcm(source);
+const button = CanvasButton({ text: "▶", accessibleName: "Play click" }, () => {
+  game.audio.play(click, { group: "effects" });
+});
+game.canvasUI(CanvasColumn([button], { padding: 32 }));
+await game.run();
+```

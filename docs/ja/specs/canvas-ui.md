@@ -163,15 +163,6 @@ GameがDOMキャプチャ段階で一度だけルーティングし、Canvas UI�
 
 `CanvasButton` と `CanvasHoldButton` は文字列または `{ text, accessibleName? }` を受け取ります。表示と計測には `text` を使います。記号だけでは意味が伝わりにくい場合に、操作と対象を示す名前を指定します。`setAccessibleName(name)` は名前だけを変更します。引数を省くと現在の表示文字に戻ります。空文字と空白だけの名前は指定できません。
 
-```ts verify
-import { CanvasButton } from "@simpludify/web";
-
-const next = CanvasButton({ text: "→", accessibleName: "Next step" }, () => {});
-next.setAccessibleName("Go to step 3");
-next.setText("Next");
-next.setAccessibleName();
-```
-
 Web は補助 DOM の該当ボタンだけを更新します。名前だけを変更してもフォーカスを維持し、レイアウト計算や再描画を要求しません。
 
 SceneごとにCanvas UIルートは一つです。ノードは一つの親に属し、removeはその部分木の破棄です。Scene切り替えでUI・イベント・長押し・ActionSource・Pixi表示・DOM補助ボタンを解放します。非同期ボタンにはAbortSignalを渡し、待機中はbusyになります。準備失敗なら候補だけを破棄し、旧Sceneを維持します。
@@ -228,3 +219,23 @@ UIが消費したkeydownをActionへ重複配送しません。keyupはUIが伝�
 0.1.3では、CanvasLabelの説明文もセマンティックミラーへ渡し、動的リストやフォーム直後のフォーカスと破棄を改善しています。`CanvasTextInput({inputMode: "numeric"})` は文字列を正規化せず、数値用のソフトキーボードを要求する設定です。値の検証はゲーム側で行います。これらの機能には0.1.3以降が必要です。実機IME・読み上げソフトでの動作保証とは区別してください。
 
 見出し・状態通知・入力エラーは `CanvasLabel({text: "計画", role: "heading", level: 2})`、`CanvasLabel({text: "計画中", role: "status"})`、`CanvasLabel({text: "", role: "alert"})` で表せます。見出しレベルは1〜6。通知は同じノードを保持し、setTextで更新します。statusはpolite、alertはassertiveのatomic live regionとなります。毎ステップやログ全行を通知対象にしないでください。実際の読み上げは利用環境で別途確認が必要です。
+
+## 表示と読み上げ名を別々に更新する
+
+右矢印を押すと次の行き先が変わります。3 回目は表示文字を使う設定に戻ります。
+
+```ts verify
+import { CanvasButton, CanvasColumn, CanvasLabel, Game } from "@simpludify/web";
+
+const game = new Game();
+let step = 1;
+const current = CanvasLabel("Step 1");
+const next = CanvasButton({ text: "→", accessibleName: "ステップ2へ" }, () => {
+  step = step === 4 ? 1 : step + 1;
+  current.setText(`Step ${step}`);
+  next.setText(step === 4 ? "最初に戻る" : "→");
+  next.setAccessibleName(step === 4 ? undefined : `ステップ${step + 1}へ`);
+});
+game.canvasUI(CanvasColumn([current, next], { padding: 32, gap: 12 }));
+await game.run();
+```

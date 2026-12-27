@@ -372,20 +372,6 @@ Gameは既定で切り替え前のSceneを破棄します。`new Game({ sceneRet
 
 生成した効果音は `game.assets.createPcm(source)` または Scene の `context.assets.createPcm(source)` で登録します。`PcmSource` の `sampleRate` は 8,000～96,000 Hz の整数です。`channels` は等しい長さの空でない Float32Array を再生順に 1～32 本並べた配列です。各サンプルは有限な −1～1 の値とします。入力不正は同期的に `INVALID_VALUE` で拒否します。登録時にサンプルをコピーするため、呼び出し元の配列は再利用できます。
 
-```ts verify
-import type { Game, PcmSource } from "@simpludify/web";
-
-function playClick(game: Game) {
-  const samples = new Float32Array(320);
-  samples.set([0.18, -0.12, 0.07, -0.03]);
-  const source: PcmSource = { sampleRate: 32000, channels: [samples] };
-  const click = game.assets.createPcm(source);
-  const voice = game.audio.play(click, { group: "effects" });
-  click.release();
-  return voice;
-}
-```
-
 戻り値は登録ごとに独立した準備済みの `AssetHandle<"audio">` です。`url` は識別子で、再取得できません。`reload()` は `INVALID_VALUE` で拒否されます。再生側は独立した参照を持ち、最後の参照を解放すると待機キャッシュに残りません。再生には通常のブラウザの音声制限が適用されます。
 
 BGM・効果音はどちらも `kind: "audio"` でロードします。`game.audio.play(handle, options)` は再生ごとに独立したインスタンスを返し、`pause()`、`resume()`、`stop()`、`volume`、`loop`、`state` と終了を待つ `finished` を持ちます。再生側もデコード済みデータへの参照を保持します。既定の再生所有者はGameです。保持Sceneは非アクティブになっても再生を維持できます。`owner: scene` や別のLifetimeを指定すると、その所有者の破棄で停止します。
@@ -520,3 +506,24 @@ console.log(game.lastInputDevice ?? "入力待ち");
 Gameが領域を検証してからコピーを描画側へ渡します。形が変わるときは新しい領域を設定してください。マスクはTilemapを含むワールド描画に適用されます。背景、DOM／Canvas UI、入力の当たり判定、シミュレーションには影響しません。保持されたSceneはマスク設定も保持します。凹多角形を使う場合も、自己交差や穴のない輪郭を指定します。レイヤー別のマスク、反転、ぼかしはこのAPIの対象外です。
 
 読み取り専用の `game.lastInputDevice` は `ActiveInputDevice | undefined` 型で、初期値は `undefined` です。有効なキー割り当ての押下は `"keyboard"`、受理されたマウスの押下やスクロール、フォーカス中のワールド上で論理画面上8ピクセル以上の移動は `"mouse"` になります。受理されたタッチの開始は `"touch"` です。タッチ移動・終了・キャンセルでは切り替わりません。ゲームパッドは有効な割り当てがニュートラルを通過したあと、ボタンの押下またはデッドゾーン適用後の軸が0.12に達した時に `"gamepad"` になります。押し続けるだけでは更新しません。切断やフォーカス喪失で保持入力は解除され、最後の入力元は残ります。無効な割り当て、キーリピート、文字入力、プログラムによるActionとリプレイは記録しません。
+
+## 記号ボタンから生成音を鳴らす
+
+ボタンを押すと短いクリック音が鳴ります。音源は一度だけ作り、押すたびに再生します。
+
+```ts verify
+import { CanvasButton, CanvasColumn, Game, type PcmSource } from "@simpludify/web";
+
+const game = new Game();
+const samples = new Float32Array(640);
+for (let i = 0; i < samples.length; i++) {
+  samples[i] = 0.25 * Math.sin(i * 0.19) * Math.exp(-i / 96);
+}
+const source: PcmSource = { sampleRate: 32000, channels: [samples] };
+const click = game.assets.createPcm(source);
+const button = CanvasButton({ text: "▶", accessibleName: "クリック音を再生" }, () => {
+  game.audio.play(click, { group: "effects" });
+});
+game.canvasUI(CanvasColumn([button], { padding: 32 }));
+await game.run();
+```
