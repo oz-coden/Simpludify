@@ -24,3 +24,31 @@ The browser probe initially assumed two microtasks were sufficient to schedule a
 [9c17f3f](https://github.com/oz-coden/Simpludify/commit/9c17f3f5e3a043e99b143557f97d2baa8e23c1cd) passed `npm run check`, `npm test` (1,038 tests in 84 files), `npm run build -- --target web`, `npm run test:build` at both resolutions and the focused Chromium run (6/6). The browser checks use the action-input and media specifications, filtered to the mapping, real short key tap and PCM cases. Local site generation and both site-base jobs in [CI](https://github.com/oz-coden/Simpludify/actions/runs/52111759157) rejected a missing Playground identifier. Both API guides now give the standalone TypeScript example the same stable `clock-mapping` key and mark it for verification. `npm run site:build -- --base /Simpludify/` and `npm run site:check` passed with 110 pages, 7,549 references, 127 standalone snippets and 172 Playground entries.
 
 The first revised package verification ran alongside Playwright. The shared test-results directory disappeared before validation.json could be written (ENOENT). An isolated run, site smoke tests and the external integration are tracked separately below.
+
+## Verification of the source preview
+
+The tested SDK revision is [fa0d618](https://github.com/oz-coden/Simpludify/commit/fa0d618e5a29eed5200d3900ba949ce6c34e4057) in [PR #20](https://github.com/oz-coden/Simpludify/pull/20). The two earlier push runs linked above were superseded and cancelled. The [replacement push run](https://github.com/oz-coden/Simpludify/actions/runs/52112178164) passed all 18 applicable jobs. The [pull request run](https://github.com/oz-coden/Simpludify/actions/runs/52112513539) independently passed the same 18 jobs. The two deployment jobs were skipped on both runs. Coverage includes all desktop and narrow browser shards, Linux and Windows package checks, the existing Run To Exit fixture, both site bases and the Playground. The subsequent report-only commit leaves the tested SDK and examples unchanged.
+
+| Check | Observed result |
+| --- | --- |
+| Node 24, `npm ci --offline --no-audit --no-fund`, `npm run check`, `npm test` | Type checks, package boundaries and 1,038 cases in 84 files passed |
+| `npm run build -- --target web`, `npm run test:build` | Production output at 1440×900 and 390×844 passed |
+| `npm run test:browser -- tests/browser/action-input.spec.ts tests/browser/media.spec.ts --grep 'maps live button times\|real short key taps\|plays PCM'` | Six focused cases passed in Chromium. Synthetic event times 75 ms before and 25 ms after the scheduled start of a segment at 1.5 s mapped to 1,425 ms and 1,525 ms. Replay retained just the button name and state. |
+| `npm run pack:packages`, then `npm run test:packages -- --packed` | 27 local archives and all 11 isolated checks passed on rerun. The checks include NodeNext types, Core without a browser, development and production Vite consumers. Keep Playwright output cleanup separate from packaging. |
+| `npm run test:site` after the site build and reference check | 93 pages and 15 samples per viewport, keyboard, synthetic touch, cleanup, startup failure and fallback rendering passed |
+
+### Non-audio consumer
+
+A standalone Node exercise used the packed Core package. A Charge button combined a keyboard source pressed from 10.25 to 11.75 s and an overlapping action source pressed from 11.25 to 14.5 s. The mapping started at source 10 s, local 0 s. At source times 11, 12 and 14 s, successive `withRate` calls changed the rate to 0.5, 0 and 1. Each event used the latest segment anchored at or before its timestamp. The single logical hold spanned 4.25 host seconds and 1.75 game seconds. Batching the inputs across 1, 4, 30, 60 and 240 captures always produced the same two edges, at local times 0.25 and 2 s. Segment selection and charge rules belong to the caller.
+
+### External game
+
+[Aurora Rhythm PR #2](https://github.com/oz-coden/Aurora-Rhythm/pull/2) uses [10aee97](https://github.com/oz-coden/Aurora-Rhythm/commit/10aee973de631bd9662e6d39a9255c8aacd9f74b), based on [0ed8682](https://github.com/oz-coden/Aurora-Rhythm/commit/0ed86825d4ad5d16901d8715c3b2b76dcad131b9). The game pins the SDK source revision in its verification workflow. The local reproduction uses `npm ci`, `npm run sdk:preview -- <packed-directory>`, `npm run check`, `npm test`, `npm run build` and `npm run test:browser`. The preview installer leaves the release lockfile intact. The [game CI run](https://github.com/oz-coden/Aurora-Rhythm/actions/runs/52113013757) built the pinned SDK from a separate checkout and passed the game checks, production build and both browser suites.
+
+The application replaces its separate clock projection and input merging helpers with the SDK. The adapter still selects the judgement tail, applies calibration, converts seconds to milliseconds and owns the scoring log. Its 22 local unit tests passed. In Chromium the demo ended at 1,000,000 points with 59 notes and all eight cues. An intentionally delayed key event corrected a displayed miss to 125,000 points and one cue out of eight in the single-button mode. The editor exercised local decoding, rejection of invalid files, export and reimport, legacy chart playback, retry, interruption, mobile layout and offline use.
+
+### Integration limits
+
+The game preview omits the previous short fades at clip boundaries. Output latency on physical devices and long-term drift have not been measured. A fresh timeline is required after a pause or device interruption. The portable frame format deliberately cannot replay sub-frame timing. Applications needing that precision should record projected event times.
+
+The preview has no integration SHA. Both changes remain on draft branches. No tag, publication, Pages deployment or dependency version change was made. A planning run with `node scripts/set-sdk-version.mjs --dry-run release=0.7.0 input=0.2.0 time=0.2.0 core=0.7.0 web=0.7.0` reached 16 packages through exact pins. Those values are an example for estimating scope. Reconcile the version set and public examples before integration. Replace the game's preview setup with published dependencies only after that distribution is available.
