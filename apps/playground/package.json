@@ -22,6 +22,7 @@
     "@codemirror/language": "6.13.1",
     "@codemirror/lint": "6.9.8",
     "@codemirror/view": "6.44.5",
+    "@jridgewell/trace-mapping": "0.3.31",
     "@lezer/highlight": "1.2.5",
     "codemirror": "6.0.2",
     "fflate": "0.8.4",

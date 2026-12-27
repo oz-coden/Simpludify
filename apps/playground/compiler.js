@@ -10,6 +10,7 @@ const options = {
   moduleResolution: compiler.ModuleResolutionKind.Bundler,
   moduleDetection: compiler.ModuleDetectionKind.Force,
   strict: true,
+  sourceMap: true,
   skipLibCheck: true,
   noUncheckedIndexedAccess: true,
   exactOptionalPropertyTypes: true,
@@ -80,11 +81,15 @@ async function initialize() {
         message: `TS${code} · ${compiler.flattenDiagnosticMessageText(messageText, "\n")}`,
       }));
     if (kind === "lint" || errors.length) return { errors };
-    const js = service
-      .getEmitOutput(main)
-      .outputFiles.find((f) => f.name.endsWith(".js"));
-    if (!js) throw Error("TypeScript did not emit JavaScript");
-    return { errors, js: js.text };
+    const output = service.getEmitOutput(main).outputFiles;
+    const js = output.find((f) => f.name.endsWith(".js"));
+    const map = output.find((f) => f.name.endsWith(".js.map"));
+    if (!js || !map) throw Error("Missing TypeScript output");
+    return {
+      errors,
+      js: js.text.replace(/\n\/\/# sourceMappingURL=.*\s*$/, ""),
+      map: map.text,
+    };
   };
 }
 const compilerReady = initialize().then(

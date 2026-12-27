@@ -12,7 +12,7 @@ import { dirname, posix, resolve } from "node:path";
 import MarkdownIt from "markdown-it";
 import { createHighlighter } from "shiki";
 import { buildPlayground } from "./playground/build.mjs";
-import { exampleSource } from "./playground/examples.mjs";
+import { exampleKey, exampleSource } from "./playground/examples.mjs";
 import { catalog } from "./sdk-catalog.mjs";
 import { sdkVersion } from "./sdk-version.mjs";
 import { examples, languagePairs, pages, repository } from "./site-config.mjs";
@@ -101,9 +101,10 @@ md.renderer.rules.fence = (tokens, index, _options, env) => {
   const copyAria = isEnglish ? "Copy code" : "コードをコピー";
   if (finalLang === "typescript") {
     const number = ++env.snippet;
-    const anchor = `example-${number}`;
-    const id = `${env.page.route.slice(0, -5)}-${number}`;
-    const example = exampleSource(env.page, number, token);
+    const key = exampleKey(tokens[index - 1], env.page, token);
+    const anchor = `example-${key}`;
+    const id = `${env.page.route.slice(0, -5)}-${key}`;
+    const example = exampleSource(env.page, key, token);
     snippets.push({
       id,
       route: env.page.route,

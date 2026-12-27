@@ -1,3 +1,4 @@
+import { openDraft, savedShares, shareKey } from "./drafts.js";
 import { project } from "./export.js";
 import { log, preview, report, status, stop, t } from "./preview.js";
 import { editor } from "./typescript.js";
@@ -13,22 +14,72 @@ let sample,
   metadata,
   runtime,
   revision = 0,
-  shared = false;
-const storageKey = () => `simpludify:${base}:${sample.id}`;
+  draft,
+  unsaved = false;
+const shareGroup = document.createElement("optgroup");
+shareGroup.label = t(
+  "このタブの共有コードの下書き",
+  "Shared drafts in this tab",
+);
+const shares = new Map();
+let shareSerial = 0;
+const options = new Map();
+function syncShare(example, hash, edited) {
+  const key = shareKey(base, example.id, hash);
+  const existing = shares.get(key);
+  if (edited && !existing) {
+    shareSerial++;
+    const option = new Option(
+      `${options.get(example.id).text} · ${shareSerial}`,
+      `shared-${shareSerial}`,
+    );
+    shares.set(key, { example, hash, option });
+    shareGroup.append(option);
+    if (!shareGroup.isConnected) select.prepend(shareGroup);
+  } else if (!edited && existing) {
+    existing.option.remove();
+    shares.delete(key);
+    if (!shares.size) shareGroup.remove();
+  }
+}
+function selectCurrent() {
+  select.value = shares.get(draft.key)?.option.value ?? sample.id;
+}
+function beforeLeave(event) {
+  event.preventDefault();
+  event.returnValue = true;
+}
+function markUnsaved(value) {
+  unsaved = value;
+  if (value) window.addEventListener("beforeunload", beforeLeave);
+  else window.removeEventListener("beforeunload", beforeLeave);
+}
+function mayLeave() {
+  return (
+    !unsaved ||
+    confirm(t("未保存の変更を破棄しますか？", "Discard unsaved changes?"))
+  );
+}
+function showSaved() {
+  el("changes").textContent = unsaved
+    ? t("未保存", "Not saved")
+    : !draft.edited
+      ? ""
+      : draft.hash
+        ? t("タブ内に保存済み", "Saved in tab")
+        : t("保存済み", "Saved");
+}
 function remember(code) {
   revision++;
   if (el("state").dataset.phase === "checking") stop();
   check.textContent = "TypeScript…";
-  const changed = code !== sample.code;
-  el("changes").textContent = changed ? t("編集中", "Edited") : "";
-  if (shared) return;
-  try {
-    if (changed) localStorage.setItem(storageKey(), code);
-    else localStorage.removeItem(storageKey());
-    el("changes").textContent = changed ? t("保存済み", "Saved") : "";
-  } catch {
-    el("changes").textContent = t("保存不可", "Not saved");
+  const edited = draft.edited;
+  markUnsaved(!draft.save(code));
+  if (draft.hash && edited !== draft.edited) {
+    syncShare(sample, draft.hash, draft.edited);
+    selectCurrent();
   }
+  showSaved();
 }
 async function get(file, json = false) {
   const response = await fetch(dir + file);
@@ -59,7 +110,7 @@ async function run() {
     }
     runtime ??= Promise.all([get("sdk.js"), get("sdk.css")]);
     const [sdk, css] = await runtime;
-    if (token === revision) preview(result.js, sdk, css, metadata.assets);
+    if (token === revision) preview(result, sdk, css, metadata.assets);
   } catch (error) {
     runtime = undefined;
     if (token === revision) report(error);
@@ -70,7 +121,9 @@ function load(example, hash = "") {
   el("logs").replaceChildren();
   el("console").click();
   sample = example;
-  select.value = sample.id;
+  draft = openDraft(base, sample, hash);
+  markUnsaved(false);
+  selectCurrent();
   el("original").href = `${base}${sample.route}#${sample.anchor}`;
   const url = new URL(location.href);
   url.search = "";
@@ -79,23 +132,22 @@ function load(example, hash = "") {
   history.replaceState(null, "", url);
   url.pathname = `${base}${en ? "" : "en/"}playground.html`;
   el("language").href = url.href;
-  shared = Boolean(hash);
-  let code = sample.code;
-  el("changes").textContent = "";
-  if (shared) {
+  showSaved();
+  if (draft.invalid) {
     notice.textContent = t(
-      "共有されたコードです。実行前に内容を確認してください。下書きは上書きしません。",
-      "Shared code. Review it before running. Your draft is separate.",
+      "共有リンクを読み込めないため、元の例を表示しています。",
+      "Invalid share link. Showing the original example.",
     );
-    try {
-      if (!hash.startsWith("#code=") || hash.length > 65536) throw Error();
-      code = decodeURIComponent(hash.slice(6));
-    } catch {
-      notice.textContent = t(
-        "共有リンクを読み込めないため、元の例を表示しています。",
-        "Invalid share link. Showing the original example.",
-      );
-    }
+  } else if (hash) {
+    notice.textContent = t(
+      "共有コードです。実行前に確認してください。変更はこのタブ内だけに保存します。",
+      "Review shared code before running. Changes are saved only in this tab.",
+    );
+  } else if (draft.edited) {
+    notice.textContent = t(
+      "このブラウザの下書きを復元しました。",
+      "Restored a draft from this browser.",
+    );
   } else {
     notice.textContent = sample.adapted
       ? t(
@@ -103,26 +155,11 @@ function load(example, hash = "") {
           "Includes setup, output or demo assets for this example.",
         )
       : "";
-    try {
-      const saved = localStorage.getItem(storageKey());
-      if (saved !== null) {
-        code = saved;
-        el("changes").textContent = t("保存済み", "Saved");
-        notice.textContent = t(
-          "このブラウザの下書きを復元しました。",
-          "Restored a draft from this browser.",
-        );
-      }
-    } catch {
-      /* Storage is optional. */
-    }
   }
   check.textContent = "TypeScript…";
-  source.load(code);
+  source.load(draft.code);
   el("run").disabled = false;
-  // Only a pristine, build-time example can auto-start. Neither a fragment
-  // nor a stored edit is an execution instruction.
-  if (!shared && code === sample.code) run();
+  if (!hash && !draft.edited) run();
 }
 async function start() {
   metadata = await get("examples.json", true);
@@ -135,9 +172,15 @@ async function start() {
         item.title === item.heading
           ? item.title
           : `${item.title} · ${item.heading}`;
-      group.append(new Option(`${title}  #${item.number}`, item.id));
+      const option = new Option(`${title}  #${item.number}`, item.id);
+      options.set(item.id, option);
+      group.append(option);
     }
     select.append(group);
+  }
+  for (const { id, hash } of savedShares(base)) {
+    const example = examples.find((e) => e.id === id);
+    if (example) syncShare(example, hash, true);
   }
   source = editor({
     parent: el("editor"),
@@ -153,6 +196,12 @@ async function start() {
     },
   });
   const open = () => {
+    if (!mayLeave()) {
+      const url = new URL(location.href);
+      url.hash = draft.hash;
+      history.replaceState(null, "", url);
+      return;
+    }
     const key = new URL(location.href).searchParams.get("example");
     load(
       examples.find((e) => e.id === key) ??
@@ -162,7 +211,12 @@ async function start() {
       location.hash,
     );
   };
-  select.onchange = () => load(examples.find((e) => e.id === select.value));
+  select.onchange = () => {
+    if (!mayLeave()) return selectCurrent();
+    const shared = [...shares.values()].find((s) => s.option.selected);
+    if (shared) load(shared.example, shared.hash);
+    else load(examples.find((e) => e.id === select.value));
+  };
   el("run").onclick = run;
   el("stop").onclick = () => {
     retire();
@@ -170,23 +224,29 @@ async function start() {
   };
   el("reset").onclick = () => {
     if (
-      source.read() !== sample.code &&
+      source.read() !== draft.original &&
       !confirm(
-        t(
-          "編集内容を破棄して元の例に戻しますか？",
-          "Discard edits and restore the original?",
-        ),
+        draft.hash
+          ? t(
+              "変更を破棄して共有時のコードに戻しますか？",
+              "Discard edits and restore the shared code?",
+            )
+          : t(
+              "編集内容を破棄して元の例に戻しますか？",
+              "Discard edits and restore the original?",
+            ),
       )
     )
       return;
-    if (!shared) {
-      try {
-        localStorage.removeItem(storageKey());
-      } catch {
-        /* No persistent storage. */
-      }
+    if (!draft.save(draft.original)) {
+      notice.textContent = t(
+        "下書きを削除できませんでした。",
+        "Could not remove the draft.",
+      );
+      return;
     }
-    load(sample);
+    if (draft.hash) syncShare(sample, draft.hash, false);
+    load(sample, draft.hash);
   };
   el("share").onclick = async () => {
     const url = new URL(location.href);

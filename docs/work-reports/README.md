@@ -13,6 +13,8 @@ This directory contains persistent engineering reports, implementation logs, ver
 
 - [2026-12-27 Button names and generated audio](2026-12-27-accessible-buttons-pcm.md)
 
+- [2026-12-27 Playground editing and runtime fixes](2026-12-27-playground-fixes.md)
+
 - [2026-12-27 Documentation playground](2026-12-27-docs-playground.md)
 
 - [2026-12-27 Network delivery and snapshot ownership](2026-12-27-network-delivery.md)
