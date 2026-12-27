@@ -171,3 +171,124 @@ it("handles zero-duration audio buffers and non-running context pauses without N
     vi.unstubAllGlobals();
   }
 });
+
+class SampleBuffer {
+  readonly data: Float32Array[];
+  readonly duration: number;
+  constructor({ length, numberOfChannels, sampleRate }: AudioBufferOptions) {
+    this.data = Array.from(
+      { length: numberOfChannels ?? 1 },
+      () => new Float32Array(length),
+    );
+    this.duration = length / sampleRate;
+  }
+  getChannelData(index: number) {
+    return this.data[index];
+  }
+}
+
+it("copies planar PCM into a scoped handle without decoding or opening a device", async () => {
+  Device.last = undefined;
+  vi.stubGlobal("AudioBuffer", SampleBuffer);
+  vi.stubGlobal("AudioContext", Device);
+  vi.stubGlobal("navigator", { userActivation: { isActive: true } });
+  const logger = new Logger();
+  const load = vi.fn(async () => {
+    throw new Error("unexpected load");
+  });
+  const adapter: AssetAdapter = { load, fallback: async () => undefined };
+  const store = new AssetStore(adapter, logger, "https://game.example/");
+  const assets = new AssetScope(store, undefined, true);
+  const child = assets.scope();
+  const audio = new GameAudio(new EventTarget() as HTMLElement, store, logger);
+  try {
+    const a = new Float32Array([1, 0, -1]);
+    const b = new Float32Array([0, 0.5, -0.5]);
+    const source = { channels: [a, b], sampleRate: 32000 };
+    const handle = child.createPcm(source);
+    expect(handle.status).toBe("ready");
+    expect(handle.url).toBe(handle.id);
+    expect(handle.value?.duration).toBe(3 / 32000);
+    const second = child.createPcm(source);
+    expect(second.id).not.toBe(handle.id);
+    second.release();
+    expect(child.progress).toMatchObject({
+      total: 1,
+      completed: 1,
+      loading: 0,
+    });
+    a.fill(0);
+    b.fill(0);
+    expect(handle.value?.getChannelData(0)).toEqual(
+      new Float32Array([1, 0, -1]),
+    );
+    expect(handle.value?.getChannelData(1)).toEqual(
+      new Float32Array([0, 0.5, -0.5]),
+    );
+    expect(await handle.ready).toBe(handle);
+    await expect(handle.reload()).rejects.toMatchObject({
+      code: "INVALID_VALUE",
+    });
+    expect(load).not.toHaveBeenCalled();
+    expect(Device.last).toBeUndefined();
+    await audio.unlock();
+    const owner = new Lifetime();
+    const voice = audio.play(handle, { owner, loop: true, group: "effects" });
+    await vi.waitFor(() => expect(voice.state).toBe("playing"));
+    child.dispose();
+    expect(handle.status).toBe("released");
+    expect(voice.state).toBe("playing");
+    expect(assets.progress.total).toBe(1);
+    owner.dispose();
+    expect(await voice.finished).toBe("stopped");
+    expect(assets.progress.total).toBe(0);
+    expect(() => child.createPcm(source)).toThrow();
+  } finally {
+    audio.dispose();
+    store.dispose();
+    vi.unstubAllGlobals();
+  }
+});
+
+it("rejects malformed PCM atomically", () => {
+  vi.stubGlobal("AudioBuffer", SampleBuffer);
+  const store = new AssetStore(
+    {
+      load: async () => {
+        throw new Error("unexpected load");
+      },
+      fallback: async () => undefined,
+    },
+    new Logger(),
+    "https://game.example/",
+  );
+  const assets = new AssetScope(store, undefined, true);
+  try {
+    const channel = new Float32Array(1);
+    for (const sampleRate of [7999, 96001, 32000.5, Number.NaN]) {
+      expect(() =>
+        assets.createPcm({ channels: [channel], sampleRate }),
+      ).toThrow("sample rate");
+    }
+    for (const channels of [
+      [],
+      [new Float32Array(0)],
+      [channel, new Float32Array(2)],
+      Array<Float32Array>(33).fill(channel),
+      Array<Float32Array>(2),
+      [new Uint8Array(1) as unknown as Float32Array],
+      ...[Number.NaN, Number.POSITIVE_INFINITY, 1.001, -1.001].map((x) => [
+        channel,
+        new Float32Array([x]),
+      ]),
+    ]) {
+      expect(() => assets.createPcm({ channels, sampleRate: 8000 })).toThrow(
+        "PCM",
+      );
+      expect(assets.progress.total).toBe(0);
+    }
+  } finally {
+    store.dispose();
+    vi.unstubAllGlobals();
+  }
+});

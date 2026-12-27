@@ -1,8 +1,10 @@
 # Simpludify
 
-**Simpludify 0.5.2** · [互換性](docs/ja/compatibility.md) · [Compatibility](docs/en/compatibility.md) · [パッケージ構成](docs/ja/specs/packages.md) · [最初のゲーム](docs/ja/getting-started.md) · [Packages](docs/en/specs/packages.md) · [First game](docs/en/getting-started.md)
+**Simpludify 0.6.0** · [互換性](docs/ja/compatibility.md) · [Compatibility](docs/en/compatibility.md) · [パッケージ構成](docs/ja/specs/packages.md) · [最初のゲーム](docs/ja/getting-started.md) · [Packages](docs/en/specs/packages.md) · [First game](docs/en/getting-started.md)
 
 [ブラウザで試す](https://github.oz-coden.com/Simpludify/playground.html) · [Open the TypeScript Playground](https://github.oz-coden.com/Simpludify/en/playground.html)
+
+**0.6.0 のソース版**では、[Canvas ボタンの読み上げ名](docs/ja/specs/canvas-ui.md)と[PCM 音源の直接登録](docs/ja/api.md)を利用できます。
 
 Install the published [v0.5.2 SDK](https://github.com/oz-coden/Simpludify/releases/tag/v0.5.2) from npm or run the examples from this checkout.
 

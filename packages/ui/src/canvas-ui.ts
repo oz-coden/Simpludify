@@ -326,7 +326,7 @@ export class CanvasUI implements LifetimeOwner {
         this.projectionRoots.clear();
         change = { kind: "layout" };
       }
-    } else if ("node" in change) {
+    } else if ("node" in change && change.kind !== "semantics") {
       this.index?.refresh(change.node);
       if (change.kind === "project" && !this.dirty)
         this.projectionRoots.add(change.node);

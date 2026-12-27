@@ -1,6 +1,6 @@
 {
   "name": "@simpludify/pointer",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "type": "module",
   "exports": {
     ".": {
@@ -44,6 +44,6 @@
   "dependencies": {
     "@simpludify/foundation": "0.1.0",
     "@simpludify/input": "0.1.0",
-    "@simpludify/ui": "0.1.0"
+    "@simpludify/ui": "0.2.0"
   }
 }

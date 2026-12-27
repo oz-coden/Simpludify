@@ -1,6 +1,6 @@
 # APIリファレンス
 
-このリファレンスは[0.5.2 のパッケージ構成](specs/packages.md)を対象とします。v0.4.0 で `GameOptions.onError` を廃止しました。診断は起動前に `game.logger.subscribe()` で購読します。Assetのスコープ、Scene保持、構造化診断は[v0.2.0への移行ガイド](migrate-0.2.0.md)も参照してください。
+このリファレンスは[0.6.0 のパッケージ構成](specs/packages.md)を対象とします。v0.4.0 で `GameOptions.onError` を廃止しました。診断は起動前に `game.logger.subscribe()` で購読します。Assetのスコープ、Scene保持、構造化診断は[v0.2.0への移行ガイド](migrate-0.2.0.md)も参照してください。
 
 [パッケージ別仕様とコード例](specs/packages.md) では、単体の7機能に加え、Web の `Game.speed`、`observeLayout`、`fullscreenControl`、`simpludify-safe-area` を扱います。
 
@@ -289,6 +289,8 @@ Gameは単一のBrowserInputを自動的に所有し、フォーカスされた�
 
 ## Canvas UIとPointer
 
+`CanvasButton` と `CanvasHoldButton` は文字列または `{ text, accessibleName? }` を受け取ります。表示と計測には `text` を使います。記号だけでは意味が伝わりにくい場合に、操作と対象を示す名前を指定します。`setAccessibleName(name)` は名前だけを変更します。引数を省くと現在の表示文字に戻ります。空文字と空白だけの名前は指定できません。
+
 `CanvasVirtualList({ count, rowHeight, createRow, overscan?, nextFocusableRow? }, style?)` は固定行高の縦リストを作ります。行の寿命、Tab移動、`getRow`、`scrollToRow`、`refresh` は[仮想リスト](./specs/canvas-ui.md#仮想リスト)を参照してください。
 
 Webの`context.actions(definitions, bindings?)`は、factoryのSceneとGame入力を使用してActionControllerを作成します。`game.actions`は現在のSceneを使用します。Coreの明示的な構築も変更ありません。`context.canvasUI(root, { scale? })`はステージされた単一のCanvasツリーを所有し、`game.canvasUI`はrunの前に既定のSceneを設定します。CoreのCanvasPanel / Row / Column / Scroll / Label / Button / HoldButton（Webによって再export）は、検証済みのスタイル変更、テキスト変更、可視性、有効化、ノードイベント、およびScene連動のクリーンアップを公開します。有界なFlexサブセットがダーティな幾何形状／コンテンツでのみ実行されます。UI単位はホストCSSピクセル / UI scaleであり、CameraやDPRから独立しています。
@@ -367,6 +369,24 @@ Gameは既定で切り替え前のSceneを破棄します。`new Game({ sceneRet
 非アクティブの保持Sceneでは、Actor、タイマー、Tween、購読、Assetスコープの所有権を維持します。シミュレーション、描画、通常の入力を止め、進行中のAssetロードは継続できます。再入場では同じSceneモデルからブラウザ表示を作り直し、活性化フックを再実行します。現在の保持Sceneへの遷移は再初期化せず完了します。破棄方針のSceneはこれまでどおり、新しいインスタンスを作ります。Gameの破棄時は保持Sceneも解放します。
 
 ## Audioとフォント
+
+生成した効果音は `game.assets.createPcm(source)` または Scene の `context.assets.createPcm(source)` で登録します。`PcmSource` の `sampleRate` は 8,000～96,000 Hz の整数です。`channels` は等しい長さの空でない Float32Array を再生順に 1～32 本並べた配列です。各サンプルは有限な −1～1 の値とします。入力不正は同期的に `INVALID_VALUE` で拒否します。登録時にサンプルをコピーするため、呼び出し元の配列は再利用できます。
+
+```ts verify
+import type { Game, PcmSource } from "@simpludify/web";
+
+function playClick(game: Game) {
+  const samples = new Float32Array(320);
+  samples.set([0.18, -0.12, 0.07, -0.03]);
+  const source: PcmSource = { sampleRate: 32000, channels: [samples] };
+  const click = game.assets.createPcm(source);
+  const voice = game.audio.play(click, { group: "effects" });
+  click.release();
+  return voice;
+}
+```
+
+戻り値は登録ごとに独立した準備済みの `AssetHandle<"audio">` です。`url` は識別子で、再取得できません。`reload()` は `INVALID_VALUE` で拒否されます。再生側は独立した参照を持ち、最後の参照を解放すると待機キャッシュに残りません。再生には通常のブラウザの音声制限が適用されます。
 
 BGM・効果音はどちらも `kind: "audio"` でロードします。`game.audio.play(handle, options)` は再生ごとに独立したインスタンスを返し、`pause()`、`resume()`、`stop()`、`volume`、`loop`、`state` と終了を待つ `finished` を持ちます。再生側もデコード済みデータへの参照を保持します。既定の再生所有者はGameです。保持Sceneは非アクティブになっても再生を維持できます。`owner: scene` や別のLifetimeを指定すると、その所有者の破棄で停止します。
 

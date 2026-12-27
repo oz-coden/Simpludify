@@ -1,6 +1,6 @@
 # SDK packages and dependencies
 
-**Simpludify 0.5.2** targets Core and Web 0.5.2, Network 0.1.2, Session and Simulation 0.1.1, and the remaining 22 packages at 0.1.0. See [installation](../npm.md) and [package compatibility](../compatibility.md).
+**Simpludify 0.6.0** targets Core and Web 0.6.0, UI 0.2.0, Pointer, Session and Simulation 0.1.1, Network 0.1.2 and 20 packages at 0.1.0. See [installation](../npm.md) and [package compatibility](../compatibility.md).
 
 ## Choose an entry
 

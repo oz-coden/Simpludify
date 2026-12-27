@@ -8,6 +8,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-27
+
+- UI 0.2.0 adds an independent accessible name to Canvas buttons and hold buttons. Web updates the native control in place. String captions keep their existing behavior.
+- Web 0.6.0 adds `AssetScope.createPcm()` for generated audio. It copies normalized planar samples directly into a scoped audio buffer and uses the existing playback, volume, unlock and disposal paths.
+- Pointer 0.1.1, Core 0.6.0 and Web 0.6.0 pin the updated UI dependency. The other 23 package versions are unchanged.
+
 ## [0.5.2] - 2026-12-27
 
 - Network 0.1.2 preserves queued messages after synchronous subscriber failures. Delivery skips removed listeners and defers new subscriptions until the next frame without copying the listener list. Core and Web 0.5.2 pin the updated dependency.

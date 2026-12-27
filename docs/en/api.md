@@ -1,6 +1,6 @@
 # API
 
-This reference covers the [0.5.2 package set](specs/packages.md). Version 0.4.0 removes `GameOptions.onError`. Subscribe to `game.logger` before startup. For scoped Assets, retained Scenes and structured diagnostics, see the [v0.2.0 migration guide](migrate-0.2.0.md).
+This reference covers the [0.6.0 package set](specs/packages.md). Version 0.4.0 removes `GameOptions.onError`. Subscribe to `game.logger` before startup. For scoped Assets, retained Scenes and structured diagnostics, see the [v0.2.0 migration guide](migrate-0.2.0.md).
 
 See [package contracts and examples](specs/packages.md) for the seven standalone additions and Web’s `Game.speed`, `observeLayout`, `fullscreenControl` and `simpludify-safe-area`.
 
@@ -292,6 +292,8 @@ Text and IME commits use native input/textarea value, input and composition even
 
 ## Canvas UI and Pointer
 
+`CanvasButton` and `CanvasHoldButton` accept either a string or `{ text, accessibleName? }`. Layout and paint use `text`. Give an icon a name that identifies its action and target. `setAccessibleName(name)` changes only the name. Omit the argument to resume using the current caption. Empty and whitespace-only overrides are invalid.
+
 `CanvasVirtualList({ count, rowHeight, createRow, overscan?, nextFocusableRow? }, style?)` creates a vertical window of fixed-height rows. See [virtual lists](./specs/canvas-ui.md#virtual-lists) for ownership, Tab traversal, `getRow`, `scrollToRow` and `refresh`.
 
 Web `context.actions(definitions, bindings?)` creates the existing ActionController with the factory's Scene and Game input. `game.actions` uses the current Scene; Core explicit construction is unchanged. `context.canvasUI(root, {scale?})` owns one staged Canvas tree; `game.canvasUI` configures the default Scene before run. Core CanvasPanel/Row/Column/Scroll/Label/Button/HoldButton (reexported by Web) expose validated style patches, text changes, visibility, enablement, node events and Scene-linked cleanup. A bounded Flex subset runs on dirty geometry/content only. UI units are host CSS pixels / UI scale, independent of Camera and DPR.
@@ -368,6 +370,24 @@ A Game defaults to disposing the outgoing Scene. Use `new Game({ sceneRetention:
 When a retained Scene is inactive, its Actors, simulation timers, tweens, subscriptions and Asset scope remain owned. Its simulation, presentation and ordinary input stop, while pending Asset loads can complete. Returning to it runs activation hooks again and rebuilds the browser presentation from the same Scene models. Navigation to the already active retained Scene completes without restarting it. The default disposal policy still creates a fresh instance on each completed request. Game disposal releases every retained Scene.
 
 ## Audio and fonts
+
+Use `game.assets.createPcm(source)` or a Scene's `context.assets.createPcm(source)` for generated effects. A `PcmSource` has an integer `sampleRate` from 8,000 to 96,000 Hz and `channels` containing 1–32 nonempty Float32Array buffers of equal length in playback order. Samples must be finite values in [−1, 1]. Invalid input throws `INVALID_VALUE` synchronously. Registration copies the samples so callers can reuse their arrays.
+
+```ts verify
+import type { Game, PcmSource } from "@simpludify/web";
+
+function playClick(game: Game) {
+  const samples = new Float32Array(320);
+  samples.set([0.18, -0.12, 0.07, -0.03]);
+  const source: PcmSource = { sampleRate: 32000, channels: [samples] };
+  const click = game.assets.createPcm(source);
+  const voice = game.audio.play(click, { group: "effects" });
+  click.release();
+  return voice;
+}
+```
+
+Each call returns a distinct, ready `AssetHandle<"audio">`. Its `url` is an opaque ID. `reload()` rejects with `INVALID_VALUE`. Playback retains its own reference. The last release skips the idle cache. Normal browser audio unlock rules still apply.
 
 Audio and fonts use the same Asset scopes and handles. Load `kind: "audio"` for both music and effects. `game.audio.play(handle, options)` returns an independent playback with `pause()`, `resume()`, `stop()`, `volume`, `loop`, `state` and a `finished` Promise. A playback retains its own use of the decoded buffer. Set `owner: scene` or another lifetime to stop that playback on disposal. The Game owns playback by default. A retained Scene can keep playing while inactive.
 

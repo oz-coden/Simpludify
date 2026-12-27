@@ -1,11 +1,13 @@
 # @simpludify/web
 
-Experimental v0.5.2 browser SDK for Simpludify, a code-first TypeScript 2D engine. APIs may change between 0.x releases. Includes Game, PixiJS rendering, browser input and Canvas/DOM UI adapters; re-exports the host-independent Core API. Core and PixiJS are installed as runtime dependencies, not bundled into this package.
+Experimental v0.6.0 browser SDK for Simpludify, a code-first TypeScript 2D engine. APIs may change between 0.x releases. Includes Game, PixiJS rendering, browser input and Canvas/DOM UI adapters; re-exports the host-independent Core API. Core and PixiJS are installed as runtime dependencies, not bundled into this package.
+
+For generated sound effects, pass normalized samples to `game.assets.createPcm({ sampleRate: 32000, channels: [samples] })`. Each channel is a Float32Array. Play the returned handle with `game.audio.play` and release it with its owning scope.
 
 Install after publication. For a development build, use the [source instructions](https://github.com/oz-coden/Simpludify/blob/main/docs/en/npm.md).
 
 ```sh
-npm install @simpludify/web@0.5.2
+npm install @simpludify/web@0.6.0
 npm install --save-dev vite typescript
 ```
 

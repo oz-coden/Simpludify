@@ -50,6 +50,49 @@ for (const fallback of [false, true])
       await page.waitForFunction(() => !!window.demo);
     });
     test.afterEach(() => expect(errors).toEqual([]));
+    test("updates a focused icon button's accessible name without a render pass", async ({
+      page,
+    }) => {
+      await boot(page);
+      await page.evaluate(async (source) => {
+        const { CanvasButton } = (await import(
+          source
+        )) as typeof import("@simpludify/web");
+        const f = window.canvasProbe;
+        f.root.root.clear();
+        f.root.root.add(
+          CanvasButton({ text: "→", accessibleName: "Move right" }, () => {}, {
+            width: 110,
+            height: 44,
+          }),
+        );
+        f.step();
+      }, `/@fs/${process.cwd()}/packages/web/src/index.ts`);
+      const icon = page.getByRole("button", {
+        name: "Move right",
+        exact: true,
+      });
+      await expect(icon).toHaveText("→");
+      await icon.focus();
+      await page.evaluate(() =>
+        window.canvasProbe.root.root.children[0]?.setAccessibleName(
+          "Move east",
+        ),
+      );
+      await expect(
+        page.getByRole("button", { name: "Move east", exact: true }),
+      ).toBeFocused();
+      await page.evaluate(() => {
+        const f = window.canvasProbe;
+        const button = f.root.root.children[0];
+        button?.setText("Next");
+        f.step();
+        button?.setAccessibleName();
+      });
+      const fallback = page.getByRole("button", { name: "Next", exact: true });
+      await expect(fallback).toBeFocused();
+      await expect(fallback).not.toHaveAttribute("aria-label", /.*/);
+    });
     test("patches a single fixed-size control and a scrolled branch without visiting siblings", async ({
       page,
     }) => {
