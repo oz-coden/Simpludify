@@ -58,7 +58,7 @@ export function playgroundPage({ base, lang, version, dir, theme }) {
 </section>
 </div>
 <details><summary>${t("操作方法と制限", "Controls and limits")}</summary>
-<p>${t("実行ごとにプレビューを作り直します。Ctrl + Space で補完。下書きはこのブラウザ内に例ごとに保存します。共有リンクにはソース全文が入ります。秘密情報は含めず、信頼できるコードだけを実行してください。無限ループでタブが応答しなくなる場合があります。", "Run replaces the preview. Ctrl + Space opens completions. Drafts are stored per example in this browser. Share links contain the entire source. Keep secrets out and only run code you trust. Infinite loops can hang the tab.")}</p>
+<p>${t("実行ごとにプレビューを作り直します。Ctrl + Space で補完。通常の下書きは例ごとにブラウザに保存します。共有リンクの編集内容はこのタブでのみ保存し、コード例の一覧から開き直せます。コンソールは200件で記録を止めます。「クリア」で再開できます。共有リンクにはソース全文が入ります。秘密情報は含めず、信頼できるコードだけを実行してください。無限ループでタブが応答しなくなる場合があります。", "Run replaces the preview. Ctrl + Space opens completions. Drafts are saved per example in this browser. Edits to shared links are saved in this tab only. Reopen them from the sample list. Logging stops at 200 messages. Select Clear to resume. Share links contain the entire source. Keep secrets out and only run code you trust. Infinite loops can hang the tab.")}</p>
 <p>${t("Simpludify の公開モジュール、付属のサンプル素材、main.ts 1ファイルに対応。外部ファイルの取得や任意の npm パッケージの追加には対応していません。画像・フォント・無音の音声はデモ用です。実機のゲームパッドや音声はブラウザの権限に依存します。コマ送りは標準の Game の描画時計を 1/60 秒進めます。", "One main.ts file, Simpludify modules and bundled demo assets are supported. External downloads and arbitrary npm dependencies are unavailable. Images, font and silent audio are fixtures. Gamepads and audio depend on browser permissions. Step advances the default Game frame driver by 1/60 second.")}</p>
 <p>${t("ZIP は展開後に npm install と npm run dev で起動できます。", "Unzip, then run npm install and npm run dev.")} <a href="${base}THIRD-PARTY-NOTICES.txt">Third-party notices</a></p>
 </details>

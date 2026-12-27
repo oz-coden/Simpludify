@@ -1,3 +1,4 @@
+import { originalPositionFor, TraceMap } from "@jridgewell/trace-mapping";
 import runner from "./runner.js?raw";
 
 const el = (id) => document.getElementById(id);
@@ -90,33 +91,51 @@ export function stop() {
   el("stop").disabled = true;
   status("idle", t("停止中", "Stopped"));
 }
-function message({ kind, value }) {
-  if (kind === "failure") report(value);
+function finished(live) {
+  if (state.dataset.phase === "error") return;
+  status("done", live ? t("実行中", "Running") : t("完了", "Finished"));
+  empty.hidden = live;
+  if (!live) {
+    empty.textContent = t(
+      "描画はありません。コンソールで結果を確認できます。",
+      "No active view. Check the console for output.",
+    );
+    if (!logs.childElementCount)
+      log(t("実行が完了しました。", "Execution finished."));
+  }
+}
+function message({ kind, value }, map) {
+  if (kind === "failure") {
+    let prefix = "";
+    if (value.position) {
+      const [line, column] = value.position;
+      if (
+        Number.isSafeInteger(line) &&
+        line > 0 &&
+        Number.isSafeInteger(column) &&
+        column > 0
+      ) {
+        const source = originalPositionFor(map, { line, column: column - 1 });
+        if (source.line != null)
+          prefix = `main.ts:${source.line}:${source.column + 1} · `;
+      }
+    }
+    report(prefix + value.message);
+  }
   if (kind === "log") log(value.text, value.level);
   if (kind === "controls") {
     controls(value);
-    if (value.live) {
-      empty.hidden = true;
-      if (state.dataset.phase === "starting")
-        status("loading", t("実行中", "Running"));
-    }
+    if (state.dataset.phase === "done" && empty.hidden !== value.live)
+      finished(value.live);
+    else if (value.live && state.dataset.phase === "starting")
+      status("loading", t("実行中", "Running"));
   }
   if (kind === "snapshot") inspect(value);
-  if (kind === "done" && state.dataset.phase !== "error") {
-    status("done", value ? t("実行中", "Running") : t("完了", "Finished"));
-    if (!value) {
-      empty.hidden = false;
-      empty.textContent = t(
-        "描画はありません。コンソールで結果を確認できます。",
-        "No active view. Check the console for output.",
-      );
-      if (!logs.childElementCount)
-        log(t("実行が完了しました。", "Execution finished."));
-    }
-  }
+  if (kind === "done") finished(value);
 }
 
-export function preview(js, sdk, css, assets) {
+export function preview({ js, map }, sdk, css, assets) {
+  const positions = new TraceMap(map);
   status("starting", t("起動中", "Starting"));
   empty.hidden = true;
   const iframe = document.createElement("iframe");
@@ -144,7 +163,7 @@ export function preview(js, sdk, css, assets) {
     const channel = new MessageChannel();
     port = channel.port1;
     port.onmessage = (event) => {
-      if (channel.port1 === port) message(event.data);
+      if (channel.port1 === port) message(event.data, positions);
     };
     iframe.contentWindow.postMessage({ js, sdk, css, assets }, "*", [
       channel.port2,
@@ -156,6 +175,9 @@ export function preview(js, sdk, css, assets) {
 }
 el("pause").onclick = () => port?.postMessage("pause");
 el("step").onclick = () => port?.postMessage("step");
-el("clear").onclick = () => logs.replaceChildren();
+el("clear").onclick = () => {
+  logs.replaceChildren();
+  port?.postMessage("clear");
+};
 el("inspect").onclick = () => tabs(true);
 el("console").onclick = () => tabs(false);

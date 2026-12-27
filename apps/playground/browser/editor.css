@@ -134,11 +134,10 @@
 #editor {
   flex: 1;
   min-height: 0;
-  position: relative;
+  contain: size;
 }
 #editor .cm-editor {
-  position: absolute;
-  inset: 0;
+  height: 100%;
   line-height: 1.7;
   font-size: 14px;
 }

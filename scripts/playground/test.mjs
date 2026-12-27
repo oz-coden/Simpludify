@@ -127,18 +127,61 @@ async function workflow() {
   );
   const shared = await page.evaluate(() => navigator.clipboard.readText());
   assert.match(shared, /#code=/);
-  await page.goto(`${url}en/playground.html${new URL(shared).hash}`);
+  await page.goto(
+    `${url}en/playground.html${new URL(shared).search}${new URL(shared).hash}`,
+  );
   await page.locator("#run:enabled").waitFor();
   assert.equal(await page.locator("iframe").count(), 0);
   assert.match(await page.locator(".cm-content").textContent(), /draft/);
-  await edit("throw Error('fixture fault');");
+  await edit(
+    "type Label = string;\n\nconst message: Label = 'fixture fault';\nthrow new Error(message);",
+  );
   await page.click("#run");
   await page.locator('#state[data-phase="error"]').waitFor();
-  assert.match(await page.locator("#logs").textContent(), /fixture fault/);
+  assert.match(
+    await page.locator("#logs").textContent(),
+    /main\.ts:4:\d+.*fixture fault/,
+  );
+  await edit('import icon from "./playre.svg?url";console.log(icon);');
+  await page.click("#run");
+  await page.locator('#state[data-phase="error"]').waitFor();
+  assert.match(
+    await page.locator("#logs").textContent(),
+    /main\.ts:1.*TS2307.*playre/,
+  );
+  assert.equal(await page.locator("iframe").count(), 0);
   await edit("console.log(self.origin);");
   await page.click("#run");
   await finished();
   assert.equal((await page.locator("#logs").textContent()).trim(), "null");
+  // A shared draft survives translation and reload without replacing the ordinary draft.
+  const sharedId = await page.locator("#samples").inputValue();
+  assert.match(sharedId, /^shared-/);
+  await page.click("#language");
+  await page.waitForURL(
+    (u) =>
+      u.pathname === new URL("playground.html", url).pathname &&
+      u.hash.startsWith("#code="),
+  );
+  await page.locator("#run:enabled").waitFor();
+  await page.reload();
+  await page.locator("#run:enabled").waitFor();
+  assert.match(await page.locator(".cm-content").textContent(), /self.origin/);
+  assert.equal(await page.locator("iframe").count(), 0);
+  await page.selectOption("#samples", "getting-started-1");
+  assert.match(await page.locator(".cm-content").textContent(), /draft/);
+  await page.selectOption("#samples", sharedId);
+  assert.match(await page.locator(".cm-content").textContent(), /self.origin/);
+  page.once("dialog", (d) => d.accept());
+  await page.click("#reset");
+  await page.waitForFunction(() =>
+    document.querySelector(".cm-content").textContent.includes("draft"),
+  );
+  assert.equal(await page.locator("iframe").count(), 0);
+  assert.equal(
+    await page.locator('#samples option[value^="shared-"]').count(),
+    0,
+  );
   await page.selectOption("#samples", "concepts-1");
   await finished();
   await page.click("#inspect");
@@ -174,9 +217,30 @@ async function workflow() {
   assert(
     JSON.parse(strFromU8(zip["package.json"])).dependencies["@simpludify/web"],
   );
+  await page.selectOption("#samples", "guides/movement-3");
+  await finished();
   for (const width of [320, 390, 768, 1024, 1440]) {
     await page.setViewportSize({ width, height: 860 });
     await page.click("[data-theme-toggle]");
+    const content = page.locator(".cm-content");
+    await content.focus();
+    await page.keyboard.press("ControlOrMeta+Home");
+    await page.keyboard.press("ControlOrMeta+End");
+    await page.waitForFunction(() => {
+      const rect = (selector) =>
+        document.querySelector(selector).getBoundingClientRect();
+      const area = rect("#editor"),
+        last = Array.from(document.querySelectorAll(".cm-content .cm-line"))
+          .at(-1)
+          ?.getBoundingClientRect();
+      if (!last) return false;
+      return (
+        area.bottom <= rect("#editor + .bottom").top + 1 &&
+        rect(".cm-editor").bottom <= area.bottom + 1 &&
+        last.top >= area.top - 1 &&
+        last.bottom <= area.bottom + 1
+      );
+    });
     assert(
       await page.evaluate(
         () => document.documentElement.scrollWidth <= innerWidth + 1,
@@ -184,6 +248,37 @@ async function workflow() {
       `overflow: ${width}`,
     );
   }
+  await page.selectOption("#samples", "guides/input-3");
+  await finished();
+  assert.equal(await page.locator("#pause").isDisabled(), true);
+  assert.equal(await page.locator("#placeholder").isVisible(), true);
+  // The final stop can occur after the entry module has already resolved.
+  await edit(
+    'import {Game} from "@simpludify/web"; const game = new Game(); await game.run(); setTimeout(()=>{game.dispose(); console.log("released");},150);',
+  );
+  await page.click("#run");
+  await finished();
+  await page.waitForFunction(
+    () =>
+      document.querySelector("#logs").textContent.includes("released") &&
+      document.querySelector("#pause").disabled &&
+      !document.querySelector("#placeholder").hidden,
+  );
+  assert.equal(await page.locator("#state").textContent(), "完了");
+  // The cap protects the host until Clear starts a new batch.
+  await edit(
+    'for(let i=0;i<210;i++) console.log(i); setInterval(()=>console.log("new batch"),100);',
+  );
+  await page.click("#run");
+  await finished();
+  assert.equal(await page.locator("#logs div").count(), 200);
+  await page.click("#clear");
+  await page.waitForFunction(() =>
+    document.querySelector("#logs").textContent.includes("new batch"),
+  );
+  page.once("dialog", (d) => d.accept());
+  await page.click("#reset");
+  await finished();
   await page.selectOption("#samples", "getting-started-1");
   assert.match(await page.locator(".cm-content").textContent(), /draft/);
   page.once("dialog", (d) => d.accept());

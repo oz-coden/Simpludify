@@ -27,6 +27,7 @@ function build(t, base) {
     version: "1.0.0",
     theme: "",
     examples,
+    assets: { "hero.svg": "data:," },
     declarations: {
       "/sdk/web/src/index.d.ts":
         "export declare class Game { run(): Promise<void>; }",
@@ -73,6 +74,12 @@ test("worker checks SDK declarations, offers completions and emits module JS", a
     assert.equal(message.error, undefined);
     return message.result;
   };
+  const asset = 'import hero from "./hero.svg?url";console.log(hero)';
+  const result = await request("emit", asset);
+  assert.deepEqual(JSON.parse(result.map).sources, ["main.ts"]);
+  assert.doesNotMatch(result.js, /sourceMappingURL/);
+  const missing = await request("lint", asset.replace("hero.svg", "heor.svg"));
+  assert.match(missing.errors[0].message, /TS2307.*heor/);
   const code =
     'import { Game } from "@simpludify/web"; const game: Game = new Game();';
   assert.match(

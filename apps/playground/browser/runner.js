@@ -4,11 +4,12 @@ const nonce = document.currentScript.nonce;
 function moduleUrl(js) {
   return URL.createObjectURL(new Blob([js], { type: "text/javascript" }));
 }
-function installScript(type, text) {
+function installScript(type, text, onError) {
   const script = document.createElement("script");
   script.type = type;
   script.nonce = nonce;
   script.textContent = text;
+  if (onError) script.addEventListener("error", onError, { once: true });
   document.head.append(script);
 }
 function formatValue(value) {
@@ -109,8 +110,18 @@ function snapshot(game, sdk) {
 async function launch(data, port) {
   let lines = 0;
   const send = (kind, value) => port.postMessage({ kind, value });
-  const fail = (error) => send("failure", formatValue(error).slice(0, 2048));
-  addEventListener("error", (e) => fail(e.error ?? e.message));
+  const fail = (error, event) => {
+    const frame =
+      typeof error?.stack === "string" &&
+      /\bmain\.js:(\d+):(\d+)/.exec(error.stack);
+    const position = frame
+      ? [+frame[1], +frame[2]]
+      : event?.filename?.endsWith("main.js")
+        ? [event.lineno, event.colno]
+        : undefined;
+    send("failure", { message: formatValue(error).slice(0, 2048), position });
+  };
+  addEventListener("error", (e) => fail(e.error ?? e.message, e));
   addEventListener("unhandledrejection", (e) => fail(e.reason));
   for (const level of ["log", "info", "debug", "warn", "error"]) {
     console[level] = (...args) => {
@@ -131,11 +142,13 @@ async function launch(data, port) {
     const games = new Map();
     let inspecting = false;
     function current() {
-      for (const [game, clock] of games) {
-        if (!game.engine.disposed) return { game, clock };
-        games.delete(game);
+      let active;
+      for (const [game, state] of games) {
+        if (game.engine.disposed) games.delete(game);
+        else if (state.running && !active)
+          active = { game, clock: state.clock };
       }
-      return {};
+      return active ?? {};
     }
     function report() {
       const { game, clock } = current();
@@ -150,11 +163,19 @@ async function launch(data, port) {
       constructor(options = {}) {
         const clock = options.frames ? undefined : driver();
         super(clock ? { ...options, frames: clock } : options);
-        games.set(this, clock);
+        games.set(this, { clock, running: false });
         this.logger.subscribe((entry) => {
           if (entry.fatal) fail(entry.cause ?? entry.message);
         });
-        report();
+      }
+      run(...args) {
+        const result = super.run(...args);
+        const state = games.get(this);
+        if (state && !state.running) {
+          state.running = true;
+          report();
+        }
+        return result;
       }
     }
     modules["@simpludify/web"] = { ...web, Game };
@@ -177,6 +198,10 @@ async function launch(data, port) {
     }
     installScript("importmap", JSON.stringify({ imports }));
     port.onmessage = ({ data: command }) => {
+      if (command === "clear") {
+        lines = 0;
+        return;
+      }
       if (command === "pause") current().clock?.pause();
       if (command === "step") current().clock?.step();
       if (command === "inspect" || command === "console")
@@ -203,6 +228,7 @@ async function launch(data, port) {
     installScript(
       "module",
       `${data.js}\n;globalThis.playgroundDone();\n//# sourceURL=main.js`,
+      () => fail(new Error("Could not load main.ts or one of its imports.")),
     );
   } catch (error) {
     fail(error);

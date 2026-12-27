@@ -1,3 +1,6 @@
+import { createHash } from "node:crypto";
+import published from "./published-keys.json" with { type: "json" };
+
 // Only the surrounding setup belongs here. The editor's source of truth is the
 // same MarkdownIt token that Shiki highlights and the docs copy button copies.
 const game = `import { Game } from "@simpludify/web";
@@ -234,16 +237,37 @@ ${run}`,
   ],
 };
 
-export function exampleSource(page, number, token) {
+// The frozen lists record the one-based IDs of the first published examples.
+// Their order must never follow later Markdown edits. Use an explicit marker
+// for new examples and to carry a published key across a source change.
+export function exampleKey(previous, page, token) {
+  const match =
+    previous?.type === "html_block" &&
+    /^<!-- playground: ([a-z0-9]+(?:-[a-z0-9]+)*) -->$/.exec(
+      previous.content.trim(),
+    );
+  if (match) return match[1];
+  const digest = createHash("sha256")
+    .update(token.content.trim())
+    .digest("hex")
+    .slice(0, 24);
+  const index = published[page.route]?.indexOf(digest) ?? -1;
+  if (index >= 0) return String(index + 1);
+  throw Error(
+    `Missing Playground key at ${page.source}:${token.map[0] + 1}. Add <!-- playground: name --> before the fence. For an edit, use the existing example's URL suffix.`,
+  );
+}
+
+export function exampleSource(page, keyPart, token) {
   const name = page.source
     .replace(/(\/README)?\.md$/, "")
     .split("/")
     .at(-1);
-  const key = `${name}:${number}`;
+  const key = `${name}:${keyPart}`;
   const recipe = recipes[`${page.lang}/${key}`] ?? recipes[key];
   if (!recipe && token.info.trim() !== "ts verify")
     throw Error(
-      `Missing Playground context for ${page.source} snippet ${number}`,
+      `Missing Playground context for ${page.source} snippet ${keyPart}`,
     );
   const [before = "", after = ""] = recipe ?? [];
   const imports = new Set();

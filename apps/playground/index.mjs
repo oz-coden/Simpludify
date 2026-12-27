@@ -17,7 +17,7 @@ const compilerDir = join(
   ),
   "lib",
 );
-function typeFiles(declarations) {
+function typeFiles(declarations, assets = {}) {
   const files = { ...declarations };
   function addLib(name) {
     const file = `lib.${name}.d.ts`;
@@ -28,8 +28,11 @@ function typeFiles(declarations) {
       addLib(match[1]);
   }
   addLib("es2022.full");
-  files["/env.d.ts"] =
-    'declare module "*?url" { const url: string; export default url; }\ndeclare module "@simpludify/web/style.css" {}';
+  // Mirror the import map. A wildcard would also accept misspelled paths.
+  for (const file of Object.keys(assets))
+    files[`/${file}?url.d.ts`] =
+      "declare const url: string; export default url;";
+  files["/env.d.ts"] = 'declare module "@simpludify/web/style.css" {}';
   return files;
 }
 
@@ -61,7 +64,7 @@ export function preparePlayground({
     throw Error("Expected a nonempty catalog of unique examples");
   writeFileSync(
     join(dir, "types.json"),
-    JSON.stringify(typeFiles(declarations)),
+    JSON.stringify(typeFiles(declarations, assets)),
   );
   cpSync(join(compilerDir, "typescript.js"), join(dir, "typescript.js"));
   cpSync(new URL("compiler.js", import.meta.url), join(dir, "compiler.js"));
