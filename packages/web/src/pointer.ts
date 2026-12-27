@@ -59,7 +59,7 @@ export class BrowserPointer {
         this.guard(() => {
           if (!this.surface(e.target)) return;
           if (e.pointerType === "mouse") {
-            this.releaseMouse(e.pointerId);
+            this.releaseMouse(e.pointerId, e.timeStamp / 1000);
             this.blockedMouse.delete(e.pointerId);
             if (isMouseButton(e.button)) this.auxiliary.delete(e.button);
           }
@@ -128,7 +128,7 @@ export class BrowserPointer {
           if (!this.routing.owns(e.pointerId) && !this.surface(e.target)) {
             if (e.pointerType === "mouse") {
               this.mouseAnchor = undefined;
-              this.releaseMouse(e.pointerId);
+              this.releaseMouse(e.pointerId, e.timeStamp / 1000);
             }
             if (this.routing.hasHover(e.pointerId)) {
               const data = this.data(e);
@@ -168,7 +168,8 @@ export class BrowserPointer {
       "pointerup",
       (e) =>
         this.guard(() => {
-          if (e.pointerType === "mouse") this.releaseMouse(e.pointerId);
+          if (e.pointerType === "mouse")
+            this.releaseMouse(e.pointerId, e.timeStamp / 1000);
           if (this.routing.owns(e.pointerId)) {
             e.preventDefault();
             this.flush();
@@ -183,7 +184,7 @@ export class BrowserPointer {
       "pointercancel",
       (e) =>
         this.guard(() => {
-          this.releaseMouse(e.pointerId);
+          this.releaseMouse(e.pointerId, e.timeStamp / 1000);
           this.blockedMouse.delete(e.pointerId);
           this.routing.cancel(e.pointerId, false);
         }),
@@ -193,7 +194,7 @@ export class BrowserPointer {
       "lostpointercapture",
       (e) =>
         this.guard(() => {
-          this.releaseMouse(e.pointerId);
+          this.releaseMouse(e.pointerId, e.timeStamp / 1000);
           if (e.pointerType === "mouse" && e.buttons !== 0)
             this.blockedMouse.add(e.pointerId);
           else this.blockedMouse.delete(e.pointerId);
@@ -257,14 +258,14 @@ export class BrowserPointer {
         options,
       );
   }
-  private applyMouse(): void {
+  private applyMouse(time: number): void {
     let buttons = 0;
     for (const state of this.mouseStates.values()) buttons |= state;
     for (const [button, mask] of mouseMasks)
-      this.mouse?.set(button, (buttons & mask) !== 0);
+      this.mouse?.set(button, (buttons & mask) !== 0, time);
   }
-  private releaseMouse(id: number): void {
-    if (this.mouseStates.delete(id)) this.applyMouse();
+  private releaseMouse(id: number, time: number): void {
+    if (this.mouseStates.delete(id)) this.applyMouse(time);
   }
   private updateMouse(event: PointerEvent): void {
     if (event.pointerType !== "mouse" || !this.mouse) return;
@@ -280,7 +281,7 @@ export class BrowserPointer {
         this.auxiliary.add(event.button);
       else this.auxiliary.delete(event.button);
     }
-    this.applyMouse();
+    this.applyMouse(event.timeStamp / 1000);
   }
   private resetMouse(): void {
     this.mouseAnchor = undefined;

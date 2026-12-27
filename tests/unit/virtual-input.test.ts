@@ -536,3 +536,19 @@ describe("virtual gestures through the existing PointerRouting and ActionSource"
     f.engine.dispose();
   });
 });
+
+it("propagates virtual button times and omits stale times on cancellation", () => {
+  const f = fixture();
+  f.virtual.button(f.controls, Actions.Fire, { region: right });
+  f.routing.down({ ...info(1, 700, 100), time: 3 });
+  f.routing.up({ ...info(1, 700, 100), time: 3.125 });
+  f.routing.down({ ...info(2, 700, 100), time: 4 });
+  f.routing.cancel(2);
+  f.step();
+  expect(f.controls.events.map((e) => [e.down, e.time])).toEqual([
+    [true, 3],
+    [false, 3.125],
+    [true, 4],
+    [false, undefined],
+  ]);
+});

@@ -30,19 +30,21 @@ export class BrowserInput {
         return;
       }
       if (uiConsumesKey(event) || event.code === "Tab") {
-        if (isKeyCode(event.code)) source.set(event.code, false);
+        if (isKeyCode(event.code))
+          source.set(event.code, false, event.timeStamp / 1000);
         return;
       }
       if (!isKeyCode(event.code) || !input.acceptsKey(event.code)) return;
       event.preventDefault();
       // Released/cleared holds require a fresh keydown; autorepeat never restores them.
       if (!event.repeat) {
-        source.set(event.code, true);
+        source.set(event.code, true, event.timeStamp / 1000);
         onActivity?.();
       }
     };
     const up = (event: KeyboardEvent) => {
-      if (isKeyCode(event.code)) source.set(event.code, false);
+      if (isKeyCode(event.code))
+        source.set(event.code, false, event.timeStamp / 1000);
     };
     const options = { signal: this.controller.signal };
     host.addEventListener("keydown", down, options);

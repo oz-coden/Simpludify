@@ -66,7 +66,7 @@ export interface VirtualControlHost {
 }
 /** @internal */
 export interface VirtualBinding extends LifetimeOwner {
-  write(direction: Point, pressed: boolean): void;
+  write(direction: Point, pressed: boolean, time?: number): void;
   clear(): void;
   dispose(): void;
   active(): boolean;
@@ -424,7 +424,7 @@ export abstract class VirtualControl implements PointerTarget {
       };
       this.gesture = g;
       this.update(g);
-      this.binding.write(this.vector, true);
+      this.binding.write(this.vector, true, data.time);
       const event = this.snapshot(g);
       cleanupAll(
         [
@@ -449,7 +449,7 @@ export abstract class VirtualControl implements PointerTarget {
     ) {
       g.last = data;
       this.update(g);
-      this.binding.write(this.vector, true);
+      this.binding.write(this.vector, true, data.time);
       this.events.emit(Change, this.snapshot(g));
     }
     if (type === "up" && this.gesture === g) {
@@ -480,7 +480,8 @@ export abstract class VirtualControl implements PointerTarget {
     } finally {
       this.gesture = undefined;
       this.vector = zero;
-      this.binding.clear();
+      if (cancelled || g.last.time === undefined) this.binding.clear();
+      else this.binding.write(zero, false, g.last.time);
     }
     this.events.emit(cancelled ? Cancel : End, event);
   }

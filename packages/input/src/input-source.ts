@@ -48,3 +48,9 @@ export abstract class OwnedInputSource {
     );
   }
 }
+
+/** @internal Validate before mutating even a masked or repeated contribution. */
+export function validateInputTime(time?: number): void {
+  if (time !== undefined && !Number.isFinite(time))
+    throw new EngineError("INVALID_VALUE", "Input time must be finite seconds");
+}

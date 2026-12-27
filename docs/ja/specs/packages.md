@@ -1,6 +1,6 @@
 # SDK のパッケージ構成
 
-**Simpludify 0.6.0** の構成は Core と Web が 0.6.0、UI が 0.2.0、Pointer・Session・Simulation が 0.1.1、Network が 0.1.2、残る20個が 0.1.0 です。[導入手順](../npm.md)と[パッケージ互換性](../compatibility.md)も参照してください。
+**Simpludify 0.7.0** の構成は Core と Web が 0.7.0、Time と Input が 0.2.0、UI が 0.2.1、Pointer と Network が 0.1.2、12個が 0.1.1、残る8個が 0.1.0 です。[導入手順](../npm.md)と[パッケージ互換性](../compatibility.md)も参照してください。
 
 ## 入口の選び方
 

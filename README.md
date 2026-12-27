@@ -1,12 +1,12 @@
 # Simpludify
 
-**Simpludify 0.6.0** · [互換性](docs/ja/compatibility.md) · [Compatibility](docs/en/compatibility.md) · [パッケージ構成](docs/ja/specs/packages.md) · [最初のゲーム](docs/ja/getting-started.md) · [Packages](docs/en/specs/packages.md) · [First game](docs/en/getting-started.md)
+**Simpludify 0.7.0** · [互換性](docs/ja/compatibility.md) · [Compatibility](docs/en/compatibility.md) · [パッケージ構成](docs/ja/specs/packages.md) · [最初のゲーム](docs/ja/getting-started.md) · [Packages](docs/en/specs/packages.md) · [First game](docs/en/getting-started.md)
 
 [ブラウザで試す](https://github.oz-coden.com/Simpludify/playground.html) · [Open the TypeScript Playground](https://github.oz-coden.com/Simpludify/en/playground.html)
 
-**0.6.0**では、[Canvas ボタンの読み上げ名](docs/ja/specs/canvas-ui.md)と[PCM 音源の直接登録](docs/ja/api.md)を利用できます。
+**0.7.0 のソース版**では、[時計の変換、時刻付きボタン入力、区間再生](docs/ja/api.md#時計の変換と時刻付き入力)を利用できます。
 
-Install the published [v0.6.0 SDK](https://github.com/oz-coden/Simpludify/releases/tag/v0.6.0) from npm or run the examples from this checkout.
+Try clock mapping, timed button input and scheduled audio clips in the [source API](docs/en/api.md#clock-mapping-and-timed-input). Install the published [v0.6.0 SDK](https://github.com/oz-coden/Simpludify/releases/tag/v0.6.0) from npm or run the examples from this checkout.
 
 [パッケージ別の仕様とコード例](docs/ja/specs/packages.md)では、経路探索、ステップ制御、履歴、保存、入力検証、通信、セッションの7機能と Web の画面制御を紹介しています。
 

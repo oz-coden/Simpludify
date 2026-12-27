@@ -4,6 +4,7 @@ import {
   type LifetimeOwner,
   type Logger,
 } from "@simpludify/foundation";
+import { TimeMapping } from "@simpludify/time";
 import type { AssetHandle, AssetStore } from "./assets";
 
 export interface AudioGroupOptions {
@@ -17,6 +18,15 @@ export interface AudioPlayOptions {
   readonly owner?: LifetimeOwner;
   readonly volume?: number;
   readonly loop?: boolean;
+  /** Seconds from the start of the buffer. Defaults to zero. */
+  readonly offset?: number;
+  /** Seconds to wait once both the device and the asset are ready. */
+  readonly delay?: number;
+  /** Optional positive playback budget in seconds, excluding delays and pauses. */
+  readonly duration?: number;
+  /** Optional linear fade lengths in playing seconds. Both default to zero. */
+  readonly fadeIn?: number;
+  readonly fadeOut?: number;
   /** Optional cap for simultaneous instances of this asset. */
   readonly maxVoices?: number;
 }
@@ -27,6 +37,38 @@ export type AudioPlaybackState =
   | "playing"
   | "paused"
   | AudioEndReason;
+
+function checkTiming(options: AudioPlayOptions): void {
+  for (const field of [
+    "offset",
+    "delay",
+    "duration",
+    "fadeIn",
+    "fadeOut",
+  ] as const) {
+    const value = options[field];
+    if (
+      value !== undefined &&
+      (!Number.isFinite(value) ||
+        value < 0 ||
+        (field === "duration" && value === 0))
+    )
+      throw new EngineError(
+        "INVALID_VALUE",
+        "Expected a finite audio time in seconds",
+        { field },
+      );
+  }
+}
+
+function sampleOutput(device: AudioContext): AudioTimestamp | undefined {
+  // Missing output telemetry must never prevent a source from playing.
+  try {
+    return device.getOutputTimestamp?.();
+  } catch {
+    return undefined;
+  }
+}
 
 function volume(value: number): number {
   if (!Number.isFinite(value) || value < 0 || value > 1)
@@ -87,7 +129,12 @@ export class AudioGroup {
 }
 
 export class AudioPlayback {
+  /** First scheduled segment, or undefined if the voice terminates before scheduling. */
+  readonly scheduled: Promise<TimeMapping | undefined>;
   readonly finished: Promise<AudioEndReason>;
+  private resolveSchedule:
+    | ((mapping: TimeMapping | undefined) => void)
+    | undefined;
   readonly assetId: string;
   private resolve: (reason: AudioEndReason) => void = () => {};
   private phase: AudioPlaybackState = "pending";
@@ -95,7 +142,14 @@ export class AudioPlayback {
   private source: AudioBufferSourceNode | undefined;
   private gain: GainNode | undefined;
   private buffer: AudioBuffer | null | undefined;
-  private position = 0;
+  private envelope: GainNode | undefined;
+  private readonly fadeIn: number;
+  private readonly fadeOut: number;
+  private position: number;
+  private readonly offset: number;
+  private readonly duration: number | undefined;
+  private delay: number;
+  private played = 0;
   private startedAt = 0;
   private level: number;
   private looping: boolean;
@@ -109,8 +163,16 @@ export class AudioPlayback {
     options: AudioPlayOptions,
   ) {
     this.assetId = use.id;
+    this.position = this.offset = options.offset ?? 0;
+    this.duration = options.duration;
+    this.fadeIn = options.fadeIn ?? 0;
+    this.fadeOut = options.fadeOut ?? 0;
+    this.delay = options.delay ?? 0;
     this.level = volume(options.volume ?? 1);
     this.looping = options.loop ?? false;
+    this.scheduled = new Promise((resolve) => {
+      this.resolveSchedule = resolve;
+    });
     this.finished = new Promise((resolve) => {
       this.resolve = resolve;
     });
@@ -118,6 +180,36 @@ export class AudioPlayback {
     void use.ready
       .then(() => this.startIfReady())
       .catch((cause) => this.fail(cause));
+  }
+
+  /**
+   * Snapshot from monotonic host seconds to unwrapped buffer seconds.
+   * Available only for a scheduled or playing source on a running device.
+   * Resample after pause, resume or device interruption.
+   */
+  get timeline(): TimeMapping | undefined {
+    if (this.phase !== "playing" || !this.source) return undefined;
+    const device = this.audio.device();
+    if (device.state !== "running") return undefined;
+    const now = performance.now() / 1000;
+    const output = sampleOutput(device);
+    const stamp = output?.performanceTime,
+      context = output?.contextTime;
+    const usable =
+      typeof stamp === "number" &&
+      Number.isFinite(stamp) &&
+      stamp > 0 &&
+      typeof context === "number" &&
+      Number.isFinite(context) &&
+      context > 0 &&
+      Math.abs(stamp / 1000 - now) < 0.35;
+    return new TimeMapping({
+      sourceTime: usable ? stamp / 1000 : now,
+      localTime:
+        this.offset +
+        this.played +
+        ((usable ? context : device.currentTime) - this.startedAt),
+    });
   }
 
   get state(): AudioPlaybackState {
@@ -136,18 +228,68 @@ export class AudioPlayback {
   set loop(value: boolean) {
     if (typeof value !== "boolean")
       throw new EngineError("INVALID_VALUE", "Audio loop must be boolean");
+    if (this.looping === value) return;
+    // Capture wraps using the old mode before changing how position advances.
+    if (this.source) {
+      this.captureProgress();
+      this.source.loop = value;
+    }
     this.looping = value;
-    if (this.source) this.source.loop = value;
+    if (this.source) this.scheduleEnvelope();
+  }
+
+  private captureProgress(): void {
+    const now = this.audio.device().currentTime;
+    const delta = now - this.startedAt;
+    this.delay = Math.max(0, -delta);
+    const advanced = Math.max(0, delta);
+    this.played += advanced;
+    this.position += advanced;
+    this.startedAt = Math.max(now, this.startedAt);
+    if (this.looping && this.buffer) this.position %= this.buffer.duration;
+  }
+
+  private scheduleEnvelope(): void {
+    const param = this.envelope?.gain;
+    if (!param) return;
+    const start = this.startedAt;
+    const elapsed = this.played;
+    const span = Math.min(
+      this.duration ?? Infinity,
+      this.looping
+        ? Infinity
+        : elapsed +
+            Math.max(0, (this.source?.buffer?.duration ?? 0) - this.position),
+    );
+    const remaining = span - elapsed;
+    if (remaining <= 0) return;
+    // Shorten overlapping ramps proportionally. A pause keeps the original slope.
+    const scale = Number.isFinite(span)
+      ? Math.min(1, span / (this.fadeIn + this.fadeOut))
+      : 1;
+    const attack = this.fadeIn * scale;
+    const release = Number.isFinite(span) ? this.fadeOut * scale : 0;
+    const level = Math.min(
+      1,
+      attack ? elapsed / attack : 1,
+      release ? remaining / release : 1,
+    );
+    param.cancelScheduledValues(0);
+    param.setValueAtTime(level, start);
+    if (elapsed < attack)
+      param.linearRampToValueAtTime(1, start + (attack - elapsed));
+    if (release > 0) {
+      if (remaining > release && span - release > attack)
+        param.setValueAtTime(1, start + (remaining - release));
+      param.linearRampToValueAtTime(0, start + remaining);
+    }
   }
 
   pause(): void {
     if (this.phase !== "playing" && this.phase !== "pending") return;
     try {
       if (this.phase === "playing") {
-        this.position += Math.max(
-          0,
-          this.audio.device().currentTime - this.startedAt,
-        );
+        this.captureProgress();
         this.clearSource(true);
       }
       this.phase = "paused";
@@ -181,7 +323,9 @@ export class AudioPlayback {
       if (context.state !== "running") return;
       this.buffer = current;
       const buffer = current ?? context.createBuffer(1, 1, context.sampleRate);
-      if (buffer.duration <= 0) {
+      const remaining =
+        this.duration === undefined ? undefined : this.duration - this.played;
+      if (buffer.duration <= 0 || (remaining !== undefined && remaining <= 0)) {
         this.finish("ended");
         return;
       }
@@ -201,13 +345,22 @@ export class AudioPlayback {
       this.source = source;
       source.buffer = buffer;
       source.loop = this.looping;
-      source.connect(this.gain);
+      if ((this.fadeIn || this.fadeOut) && !this.envelope) {
+        this.envelope = context.createGain();
+        this.envelope.connect(this.gain);
+      }
+      source.connect(this.envelope ?? this.gain);
       source.onended = () => {
         if (this.source === source) this.finish("ended");
       };
-      this.startedAt = context.currentTime;
-      source.start(0, this.position);
+      this.startedAt = context.currentTime + this.delay;
+      this.scheduleEnvelope();
+      const when = this.delay === 0 ? 0 : this.startedAt;
+      if (remaining === undefined) source.start(when, this.position);
+      else source.start(when, this.position, remaining);
       this.phase = "playing";
+      this.resolveSchedule?.(this.timeline);
+      this.resolveSchedule = undefined;
     } catch (cause) {
       this.fail(cause);
     }
@@ -234,6 +387,8 @@ export class AudioPlayback {
   private finish(reason: AudioEndReason): void {
     if (this.done) return;
     this.done = true;
+    this.resolveSchedule?.(undefined);
+    this.resolveSchedule = undefined;
     this.phase = reason;
     this.buffer = undefined;
     this.audio.remove(this);
@@ -241,6 +396,7 @@ export class AudioPlayback {
       cleanupAll(
         [
           () => this.clearSource(reason !== "ended"),
+          () => this.envelope?.disconnect(),
           () => this.gain?.disconnect(),
           () => this.offOwner?.(),
           () => this.use.release(),
@@ -251,6 +407,7 @@ export class AudioPlayback {
       this.audio.report(cause, "Audio playback cleanup failed");
     } finally {
       this.offOwner = undefined;
+      this.envelope = undefined;
       this.gain = undefined;
       this.resolve(reason);
     }
@@ -329,6 +486,7 @@ export class GameAudio {
         "Audio playback owner is disposed",
       );
     volume(options.volume ?? 1);
+    checkTiming(options);
     if (options.loop !== undefined && typeof options.loop !== "boolean")
       throw new EngineError("INVALID_VALUE", "Audio loop must be boolean");
     const limit = voiceLimit(options.maxVoices);

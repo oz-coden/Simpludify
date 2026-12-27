@@ -1,6 +1,6 @@
 {
   "name": "@simpludify/ui",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "exports": {
     ".": {
@@ -43,6 +43,6 @@
   },
   "dependencies": {
     "@simpludify/foundation": "0.1.0",
-    "@simpludify/time": "0.1.0"
+    "@simpludify/time": "0.2.0"
   }
 }

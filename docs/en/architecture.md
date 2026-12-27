@@ -1,6 +1,6 @@
 # Architecture
 
-This guide covers **Simpludify 0.6.0**. Check [compatibility](compatibility.md) for published package versions. See [packages](specs/packages.md) and the [independent game guide](npm.md).
+This guide covers **Simpludify 0.7.0**. Check [compatibility](compatibility.md) for published package versions. See [packages](specs/packages.md) and the [independent game guide](npm.md).
 
 Simpludify separates a synchronous, DOM-free simulation from a browser host that owns asynchronous readiness, rendering, input events and DOM UI. In this guide, Core means the portable functionality of the SDK. The `@simpludify/core` package re-exports those APIs. The execution loop lives in `@simpludify/runtime` and browser integration in `@simpludify/web`. No Electron, AI service or generic ECS scheduler is part of the Core.
 
@@ -206,3 +206,7 @@ Activation geometry resolves in host CSS-pixel viewport space; built-in overlap 
 ## Common bindings and capture
 
 ActionController retains the configuration/composition path. Optional mouse/gamepad data extends ActionBinding; Web gamepad sources follow it or retain explicit legacy bindings. Existing PointerRouting owns mouse gestures; bindings observe world masks only. Portable InputCapture owns session state, result and lifetime. The Game-owned observer neutral-arms keys/buttons, shares the pad poll and gates live adapters. Scene/input reset cancels sessions; explicit program Source values remain available. See [contracts](./specs/input-bindings.md).
+
+## Clock boundaries
+
+Source timestamps belong to the live input adapter. Controller composition preserves the time of each logical Button change through capture. The portable Action frame intentionally omits device time. TimeMapping performs a pure, affine conversion between explicitly sampled clocks. The browser host owns the Web Audio sample, source scheduling and cleanup. Audio time advances independently of capped simulation steps, so simulation pause and voice pause remain separate operations.

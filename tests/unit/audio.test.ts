@@ -8,7 +8,12 @@ import {
 import { GameAudio } from "../../packages/web/src/audio";
 
 class Gain {
-  gain = { value: 0 };
+  gain = {
+    value: 0,
+    cancelScheduledValues: vi.fn(),
+    setValueAtTime: vi.fn(),
+    linearRampToValueAtTime: vi.fn(),
+  };
   output: Gain | object | undefined;
   connect(output: Gain | object) {
     this.output = output;
@@ -292,3 +297,210 @@ it("rejects malformed PCM atomically", () => {
     vi.unstubAllGlobals();
   }
 });
+
+async function withClock(
+  test: (
+    audio: GameAudio,
+    asset: import("../../packages/web/src/assets").AssetHandle<"audio">,
+    device: Device,
+  ) => Promise<void>,
+) {
+  vi.stubGlobal("AudioContext", Device);
+  vi.stubGlobal("navigator", { userActivation: { isActive: true } });
+  const logger = new Logger();
+  const store = new AssetStore(
+    {
+      load: async () => ({ value: { duration: 4 }, release() {} }),
+      fallback: async () => undefined,
+    },
+    logger,
+    "https://game.example/",
+  );
+  const assets = new AssetScope(store, undefined, true);
+  const audio = new GameAudio(new EventTarget() as HTMLElement, store, logger);
+  try {
+    const asset = await assets.load({ kind: "audio", url: "/sample" }).ready;
+    const device = audio.device() as unknown as Device;
+    await test(audio, asset, device);
+  } finally {
+    audio.dispose();
+    assets.dispose();
+    store.dispose();
+    vi.unstubAllGlobals();
+  }
+}
+it("anchors delayed clips on unlock, preserving remaining delay and duration over pauses", () =>
+  withClock(async (audio, asset, device) => {
+    const voice = audio.play(asset, { delay: 2, offset: 0.5, duration: 1.5 });
+    expect(voice.timeline).toBeUndefined();
+    device.currentTime = 10;
+    await audio.unlock();
+    expect(device.sources[0]?.start).toHaveBeenCalledWith(12, 0.5, 1.5);
+    const timeline = await voice.scheduled;
+    expect(timeline?.localTime).toBe(-1.5);
+    device.currentTime = 10.5;
+    voice.pause();
+    expect(voice.timeline).toBeUndefined();
+    device.currentTime = 40;
+    voice.resume();
+    expect(device.sources[1]?.start).toHaveBeenCalledWith(41.5, 0.5, 1.5);
+    device.currentTime = 42;
+    voice.pause();
+    device.currentTime = 55;
+    voice.resume();
+    expect(device.sources[2]?.start).toHaveBeenCalledWith(0, 1, 1);
+    expect(voice.timeline?.localTime).toBe(1);
+    expect(await voice.scheduled).toBe(timeline);
+    device.currentTime = 56;
+    voice.pause();
+    voice.resume();
+    expect(await voice.finished).toBe("ended");
+    expect(device.sources).toHaveLength(3);
+    expect(voice.timeline).toBeUndefined();
+  }));
+it("keeps unwrapped time across loop boundaries and prefers output timestamps", () =>
+  withClock(async (audio, asset, device) => {
+    await audio.unlock();
+    const voice = audio.play(asset, { loop: true, offset: 3, duration: 9 });
+    await vi.waitFor(() => expect(voice.state).toBe("playing"));
+    device.currentTime = 5.5;
+    voice.pause();
+    voice.resume();
+    expect(device.sources[1]?.start).toHaveBeenCalledWith(0, 0.5, 3.5);
+    const now = vi.spyOn(performance, "now").mockReturnValue(12000);
+    try {
+      const stamp = { contextTime: 5.375, performanceTime: 11900 };
+      Object.assign(device, { getOutputTimestamp: () => stamp });
+      expect(voice.timeline?.at(11.9)).toBe(8.375);
+      stamp.performanceTime = 11000;
+      expect(voice.timeline?.at(12)).toBe(8.5);
+      device.state = "suspended";
+      expect(voice.timeline).toBeUndefined();
+    } finally {
+      now.mockRestore();
+    }
+    voice.stop();
+    expect(await voice.finished).toBe("stopped");
+  }));
+it("rejects invalid timing before voice replacement and never starts a disposed pending sound", () =>
+  withClock(async (audio, asset, device) => {
+    const owner = new Lifetime();
+    const pending = audio.play(asset, { owner, maxVoices: 1, delay: 1 });
+    for (const options of [
+      { delay: -1 },
+      { duration: 0 },
+      { duration: NaN },
+      { fadeIn: -0.1 },
+      { fadeOut: Infinity },
+      { offset: Infinity },
+      { offset: -0.1 },
+    ]) {
+      expect(() => audio.play(asset, { maxVoices: 1, ...options })).toThrow();
+      expect(pending.state).toBe("pending");
+    }
+    owner.dispose();
+    await audio.unlock();
+    expect(await pending.finished).toBe("stopped");
+    expect(await pending.scheduled).toBeUndefined();
+    expect(device.sources).toHaveLength(0);
+    const past = audio.play(asset, { offset: 4 });
+    expect(await past.finished).toBe("ended");
+    expect(await past.scheduled).toBeUndefined();
+    expect(device.sources).toHaveLength(0);
+  }));
+
+it("falls back to the clock pair when the optional output timestamp throws", () =>
+  withClock(async (audio, asset, device) => {
+    await audio.unlock();
+    Object.assign(device, {
+      getOutputTimestamp() {
+        throw new Error("unavailable");
+      },
+    });
+    const voice = audio.play(asset, { offset: 1.25, delay: 0.5 });
+    expect((await voice.scheduled)?.localTime).toBe(0.75);
+    device.currentTime = 1;
+    expect(voice.timeline?.localTime).toBe(1.75);
+    expect(voice.state).toBe("playing");
+  }));
+
+it("retains the wrapped position if looping is switched off before pausing", () =>
+  withClock(async (audio, asset, device) => {
+    await audio.unlock();
+    const voice = audio.play(asset, { loop: true, offset: 3, duration: 9 });
+    await voice.scheduled;
+    device.currentTime = 5.5;
+    voice.loop = false;
+    device.currentTime = 6;
+    voice.pause();
+    voice.resume();
+    expect(device.sources[1]?.start).toHaveBeenCalledWith(0, 1, 3);
+    expect(voice.timeline?.localTime).toBe(9);
+  }));
+
+it("resumes fades in playing time without overriding live volume", () =>
+  withClock(async (audio, asset, device) => {
+    await audio.unlock();
+    const voice = audio.play(asset, {
+      offset: 2,
+      duration: 3,
+      delay: 1,
+      fadeIn: 0.5,
+      fadeOut: 0.5,
+    });
+    await voice.scheduled;
+    const envelope = device.sources[0]?.output;
+    if (!envelope) throw Error("missing fade gain");
+    const volume = envelope.output as Gain;
+    voice.volume = 0.3;
+    expect(volume.gain.value).toBe(0.3);
+    expect(envelope.gain.setValueAtTime.mock.calls).toEqual([
+      [0, 1],
+      [1, 2.5],
+    ]);
+    expect(envelope.gain.linearRampToValueAtTime.mock.calls).toEqual([
+      [1, 1.5],
+      [0, 3],
+    ]);
+    device.currentTime = 1.25;
+    voice.pause();
+    device.currentTime = 10;
+    voice.resume();
+    expect(envelope.gain.setValueAtTime).toHaveBeenCalledWith(0.5, 10);
+    expect(envelope.gain.linearRampToValueAtTime).toHaveBeenCalledWith(
+      1,
+      10.25,
+    );
+    device.currentTime = 11.5;
+    voice.pause();
+    device.currentTime = 20;
+    voice.resume();
+    expect(envelope.gain.setValueAtTime).toHaveBeenLastCalledWith(0.5, 20);
+    expect(envelope.gain.linearRampToValueAtTime).toHaveBeenLastCalledWith(
+      0,
+      20.25,
+    );
+    voice.stop();
+    expect(envelope.output).toBeUndefined();
+    expect(volume.output).toBeUndefined();
+  }));
+
+it("shortens overlapping fades and waits for a known loop end", () =>
+  withClock(async (audio, asset, device) => {
+    await audio.unlock();
+    const clip = audio.play(asset, { duration: 1, fadeIn: 1, fadeOut: 3 });
+    await clip.scheduled;
+    expect(
+      device.sources[0]?.output?.gain.linearRampToValueAtTime.mock.calls,
+    ).toEqual([
+      [1, 0.25],
+      [0, 1],
+    ]);
+    const loop = audio.play(asset, { loop: true, fadeOut: 1 });
+    await loop.scheduled;
+    const param = device.sources[1]?.output?.gain;
+    expect(param?.linearRampToValueAtTime).not.toHaveBeenCalled();
+    device.currentTime = 4.5;
+    loop.loop = false;
+    expect(param?.linearRampToValueAtTime).toHaveBeenLastCalledWith(0, 8);
+  }));
