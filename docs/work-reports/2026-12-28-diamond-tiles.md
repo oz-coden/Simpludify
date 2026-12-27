@@ -18,3 +18,11 @@ No package version, dependency, physics shape or image masking changes are inclu
 - Node 24.24.0, npm 11.21.3. Offline clean install passed.
 - Biome checked ten changed TypeScript files. The focused Vitest run for diamond projection, tile geometry and geometry tilemap passed 34 tests in three files.
 - Full checks, production build, package consumers, browser verification and hosted CI are pending at this checkpoint.
+
+## Review checkpoint
+
+[PR #23](https://github.com/oz-coden/Simpludify/pull/23) opened with [cb4a3215](https://github.com/oz-coden/Simpludify/commit/cb4a32154dd48c5fbf5136fdec63bdd45ee81c4b). The first local `npm run check` found unformatted tables in the English and Japanese tile geometry guides. The initial [PR check](https://github.com/oz-coden/Simpludify/actions/runs/52127657987) also failed the quality step. Biome formatted both tables and the complete local check passed on rerun.
+
+- `npm test` passed 1,052 tests. `npm run build -- --target web` succeeded.
+- With an existing Chromium binary selected by `CHROMIUM_PATH`, `npm run test:browser -- tile-geometry.spec.ts` passed all eight cases across desktop and narrow viewports with WebGL and Canvas2D.
+- Package, build smoke, site, full browser and integration checks are still in progress or pending.

@@ -29,7 +29,7 @@ await game.run();
 | 幾何factory                               | インデックス／原点                      | 形状／サイズ                                                    |
 | ----------------------------------------- | --------------------------------------- | --------------------------------------------------------------- |
 | `TileGeometry.square({width,height?})`    | 列／行。バウンディング原点(0,0)         | 半開矩形セル。heightの既定値はwidth                             |
-| `TileGeometry.diamond({width,height?})`   | 列／行。セル (0,0) の上の頂点が原点 | ひし形の全幅と全高。高さの既定値は幅の半分（ソース版） |
+| `TileGeometry.diamond({width,height?})`   | 列／行。セル (0,0) の上の頂点が原点     | ひし形の全幅と全高。高さの既定値は幅の半分（ソース版）          |
 | `TileGeometry.triangle({width,height?})`  | 列／行。水平刻みwidth/2、垂直刻みheight | 偶数(col+row)は上向き、奇数は下向き。heightの既定値はwidth×√3/2 |
 | `TileGeometry.hex({radius,orientation?})` | 軸座標q/r（x/yとして表現）。中心(0,0)   | 正六角形。radiusは中心から頂点までの距離。既定はPointy          |
 
