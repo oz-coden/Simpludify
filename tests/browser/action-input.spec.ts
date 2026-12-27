@@ -597,9 +597,7 @@ test("maps live button times into a delayed audio segment without changing repla
     });
     const v = game.audio.play(h, { offset: 1.5, delay: 0.25, duration: 0.15 });
     h.release();
-    await Promise.resolve();
-    await Promise.resolve();
-    const mapping = v.timeline;
+    const mapping = await v.scheduled;
     if (!mapping) throw Error("Missing audio timeline");
     const start = mapping.sourceTime + (1.5 - mapping.localTime);
     const stamps = [start - 0.075, start + 0.025];

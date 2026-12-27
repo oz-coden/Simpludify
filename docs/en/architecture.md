@@ -206,3 +206,7 @@ Activation geometry resolves in host CSS-pixel viewport space; built-in overlap 
 ## Common bindings and capture
 
 ActionController retains the configuration/composition path. Optional mouse/gamepad data extends ActionBinding; Web gamepad sources follow it or retain explicit legacy bindings. Existing PointerRouting owns mouse gestures; bindings observe world masks only. Portable InputCapture owns session state, result and lifetime. The Game-owned observer neutral-arms keys/buttons, shares the pad poll and gates live adapters. Scene/input reset cancels sessions; explicit program Source values remain available. See [contracts](./specs/input-bindings.md).
+
+## Clock boundaries
+
+Source timestamps belong to the live input adapter. Controller composition preserves the time of each logical Button change through capture. The portable Action frame intentionally omits device time. TimeMapping performs a pure, affine conversion between explicitly sampled clocks. The browser host owns the Web Audio sample, source scheduling and cleanup. Audio time advances independently of capped simulation steps, so simulation pause and voice pause remain separate operations.

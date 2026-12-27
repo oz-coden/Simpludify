@@ -12,3 +12,9 @@ Branch `feat/timed-controls-clock` starts at [043fdd0](https://github.com/oz-cod
 A clean offline install with Node 24, TypeScript and targeted Biome checks passed. The first focused Vitest run passed 56 cases across four files. Adding three playback cases and rerunning the audio suite passed all seven cases. Browser, full workspace, packaging, documentation, external game and CI validation are pending at this checkpoint.
 
 The version planner reports 16 affected package archives for a Time and Input version change, including exact-pin dependents. This branch starts as a source experiment. No tag, public release or npm write is part of this checkpoint.
+
+## First validation and scheduling handshake
+
+[2308601](https://github.com/oz-coden/Simpludify/commit/2308601c30771d17b619995f2724289623c58c6d) passed the local SDK check, all 1,038 unit cases, the Web build, production smoke tests at 1440×900 and 390×844, the six focused Chromium cases and package checks in isolated consumers. [Branch CI](https://github.com/oz-coden/Simpludify/actions/runs/52111335614) was still running when this checkpoint was written.
+
+The browser probe initially assumed two microtasks were sufficient to schedule a ready buffer. Callers cannot rely on that ordering. AudioPlayback now exposes a first-schedule promise, resolving with a TimeMapping on scheduling or undefined on prior termination. A resume creates a new live segment without changing the first result. The revised focused Vitest run passed 59 cases. The API and architecture guides describe the two clock domains in Japanese and English. Full checks of the revised source and the external game remain pending.

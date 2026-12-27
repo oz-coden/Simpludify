@@ -111,7 +111,12 @@ export class AudioGroup {
 }
 
 export class AudioPlayback {
+  /** First scheduled segment, or undefined if the voice terminates before scheduling. */
+  readonly scheduled: Promise<TimeMapping | undefined>;
   readonly finished: Promise<AudioEndReason>;
+  private resolveSchedule:
+    | ((mapping: TimeMapping | undefined) => void)
+    | undefined;
   readonly assetId: string;
   private resolve: (reason: AudioEndReason) => void = () => {};
   private phase: AudioPlaybackState = "pending";
@@ -142,6 +147,9 @@ export class AudioPlayback {
     this.delay = options.delay ?? 0;
     this.level = volume(options.volume ?? 1);
     this.looping = options.loop ?? false;
+    this.scheduled = new Promise((resolve) => {
+      this.resolveSchedule = resolve;
+    });
     this.finished = new Promise((resolve) => {
       this.resolve = resolve;
     });
@@ -276,6 +284,8 @@ export class AudioPlayback {
       if (remaining === undefined) source.start(when, this.position);
       else source.start(when, this.position, remaining);
       this.phase = "playing";
+      this.resolveSchedule?.(this.timeline);
+      this.resolveSchedule = undefined;
     } catch (cause) {
       this.fail(cause);
     }
@@ -302,6 +312,8 @@ export class AudioPlayback {
   private finish(reason: AudioEndReason): void {
     if (this.done) return;
     this.done = true;
+    this.resolveSchedule?.(undefined);
+    this.resolveSchedule = undefined;
     this.phase = reason;
     this.buffer = undefined;
     this.audio.remove(this);

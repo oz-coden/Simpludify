@@ -331,7 +331,7 @@ it("anchors delayed clips on unlock, preserving remaining delay and duration ove
     device.currentTime = 10;
     await audio.unlock();
     expect(device.sources[0]?.start).toHaveBeenCalledWith(12, 0.5, 1.5);
-    const timeline = voice.timeline;
+    const timeline = await voice.scheduled;
     expect(timeline?.localTime).toBe(-1.5);
     device.currentTime = 10.5;
     voice.pause();
@@ -345,6 +345,7 @@ it("anchors delayed clips on unlock, preserving remaining delay and duration ove
     voice.resume();
     expect(device.sources[2]?.start).toHaveBeenCalledWith(0, 1, 1);
     expect(voice.timeline?.localTime).toBe(1);
+    expect(await voice.scheduled).toBe(timeline);
     device.currentTime = 56;
     voice.pause();
     voice.resume();
@@ -393,8 +394,10 @@ it("rejects invalid timing before voice replacement and never starts a disposed 
     owner.dispose();
     await audio.unlock();
     expect(await pending.finished).toBe("stopped");
+    expect(await pending.scheduled).toBeUndefined();
     expect(device.sources).toHaveLength(0);
     const past = audio.play(asset, { offset: 4 });
     expect(await past.finished).toBe("ended");
+    expect(await past.scheduled).toBeUndefined();
     expect(device.sources).toHaveLength(0);
   }));

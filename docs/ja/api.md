@@ -535,3 +535,22 @@ const button = CanvasButton(
 game.canvasUI(CanvasColumn([button], { padding: 32 }));
 await game.run();
 ```
+
+## 時計の変換と時刻付き入力（ソース版で試用）
+
+Time・Core・Web から利用できる `TimeMapping` は、ある時計の秒数を別の時計の秒数に変換します。`{ sourceTime, localTime, rate? }` で基準を設定し、`map.at(t)` で `localTime + (t - sourceTime) * rate` を求めます。すべて有限値を指定します。倍率の初期値は1です。`map.withRate(t, rate)` は t で時刻が連続する新しい区間を返します。0で静止し、負の倍率で逆方向に進みます。過去のイベントには変更前の区間を使います。変換は不変で、シミュレーションや音声の再生速度には影響しません。
+
+```ts
+import { TimeMapping } from "@simpludify/core";
+
+const animation = new TimeMapping({ sourceTime: 10, localTime: 0 });
+const slow = animation.withRate(12, 0.5);
+const frozen = slow.withRate(14, 0);
+console.log(slow.at(13), frozen.at(20)); // 2.5, 3
+```
+
+既存の `controls.events` の Button 遷移から任意の `time` を読めます。Web のキーボード、マウス、仮想ボタンでは `event.timeStamp / 1000` に由来する単調時計の秒数です。KeyboardSource、MouseSource、ActionSource は `set` の第3引数に有限な時刻を指定できます。比較する入力の原点は揃えてください。時刻が同じ場合や遅着時も受信順を保ち、合成後の状態が変わるときだけ遷移を生成します。複数の入力元が同じボタンを押すと、最初の押下と最後の解放の時刻が残ります。1ステップごとに確定し、入力のクリアや時刻を持たない入力元、リプレイでは時刻が省略されます。`frame()` の保存形式は従来どおりです。フレームより細かい記録が必要なゲームでは、変換後の時刻を別途保存します。
+
+音源の再生には `game.audio.play(handle, { offset: 1.5, delay: 0.25, duration: 2 })` のように指定します。音源内の開始位置と待ち時間は0以上の有限な秒数で、初期値は0です。長さは省略可能な正の有限値で、ループをまたいだ実再生秒数の上限です。通常再生は音源末尾でも終了します。開始位置が末尾以降なら、通常再生は終了し、ループ再生は折り返します。音源の準備とデバイスの有効化が両方済んでから待ち時間が進み、予約時点で playing になります。一時停止中は残りの待ち時間と再生時間を保ちます。不正な指定は音源の保持や既存の再生の置換より前に例外になります。
+
+`await voice.scheduled` は最初の予約時に変換を返し、予約前の終了時には undefined を返します。ユーザー操作で音声を有効にしてください。有効化より先に予約の完了を待つと、待機が続くことがあります。`voice.timeline` は動作中のデバイスに再生が予約されている間だけ新しい変換を返します。変換と入力時刻が両方ある場合に `mapping.at(edge.time)` で音源上の時刻を求めます。開始位置を含み、待ち時間中は開始位置より前の値を返し、ループをまたいでも増え続けます。停止やデバイスの中断をまたぐときは再取得してください。過去の変換は区間外でも外挿します。Web は新しい出力時刻を優先します。取得できない場合は音声とブラウザの時計を対にして読み取るため、機器によっては出力遅延が残ります。
