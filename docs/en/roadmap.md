@@ -149,7 +149,7 @@ The [registry acceptance workflow](npm-publishing.md) verifies the exact publish
 
 ## Pending and limits
 
-Windows/Electron packaging and Windows executable smoke tests are pending. There is no portable executable guarantee or cross-language SDK. The SDK ships compiled ESM and type declarations. External consumers test the packed archives. The npm release includes Core and Web 0.9.0, Graphics, Spatial, Tilemap and Time 0.2.0, Input and UI 0.2.1, Animation, Character, Collision World and Pointer 0.1.3, four packages at 0.1.2, three at 0.1.1 and eight at 0.1.0. Automated vendored-engine upgrades remain pending. See [npm distribution and publishing](npm-publishing.md).
+Windows/Electron packaging and Windows executable smoke tests are pending. There is no portable executable guarantee or cross-language SDK. The SDK ships compiled ESM and type declarations. External consumers test the packed archives. The npm release includes Core and Web 0.10.0, Graphics, Spatial, Grid and Time 0.2.0, Input, UI and Tilemap 0.2.1, Collision World 0.1.4, Animation, Character and Pointer 0.1.3, four packages at 0.1.2, three at 0.1.1 and seven at 0.1.0. Automated vendored-engine upgrades remain pending. See [npm distribution and publishing](npm-publishing.md).
 
 No impulse/angular rigid-body simulation or continuous collision detection, multiple cameras/viewports, infinite maps, automatic Scene serialization, hosted multiplayer, generic ECS, asset manifests or a visual editor is implemented. Actors/components are destroyed on removal; pooling is application-owned and Scene reactivation requires explicit retention. Dynamic images load asynchronously and can fail independently of logical Actors.
 

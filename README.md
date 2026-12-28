@@ -4,9 +4,9 @@
 
 [ブラウザで試す](https://github.oz-coden.com/Simpludify/playground.html) · [Open the TypeScript Playground](https://github.oz-coden.com/Simpludify/en/playground.html)
 
-0.9.0 では矩形と円を配置し、グリッドのマスを選択できます。静止中の再描画を省くモードも追加しました。[盤面を試す](https://github.oz-coden.com/Simpludify/playground.html?example=api-grid-view)
+Grid 0.2.0 では `tryGet` で盤面の外側を安全に読み、`some`、`every`、`find` で条件に合うマスを検索できます。[Grid の検索を試す](https://github.oz-coden.com/Simpludify/playground.html?example=guides%2Fgrid-queries) · [盤面の描画と入力](https://github.oz-coden.com/Simpludify/playground.html?example=api-grid-view)
 
-Try [shape presets, grid picking and on-demand rendering](https://github.oz-coden.com/Simpludify/en/playground.html?example=en%2Fapi-grid-view) in the browser. Install [Web 0.9.0](https://www.npmjs.com/package/@simpludify/web/v/0.9.0) from npm or run the examples from this checkout.
+Try [Grid queries](https://github.oz-coden.com/Simpludify/en/playground.html?example=en%2Fgrid-queries) or [shape presets and tile picking](https://github.oz-coden.com/Simpludify/en/playground.html?example=en%2Fapi-grid-view) in the browser. Install [Web 0.10.0](https://www.npmjs.com/package/@simpludify/web/v/0.10.0) from npm or run the examples from this checkout.
 
 [パッケージ別の仕様とコード例](docs/ja/specs/packages.md)では、経路探索、ステップ制御、履歴、保存、入力検証、通信、セッションの7機能と Web の画面制御を紹介しています。
 
@@ -27,7 +27,7 @@ A code-first TypeScript 2D game engine. Create a visible character, responsive U
 
 [Core / Hostの責務と移植性](docs/ja/host-boundary.md) · [作業報告・検証結果](docs/work-reports/README.md) · [変更履歴](CHANGELOG.md)
 
-**Status: experimental Web engine with a composition-based Core.** The API can change before a stable release. Electron/Tauri/Android packaging is pending. The npm release includes Core and Web 0.9.0, Graphics, Spatial, Tilemap and Time 0.2.0, Input and UI 0.2.1, Animation, Character, Collision World and Pointer 0.1.3, four packages at 0.1.2, three at 0.1.1 and eight at 0.1.0.
+**Status: experimental Web engine with a composition-based Core.** The API can change before a stable release. Electron/Tauri/Android packaging is pending. The npm release includes Core and Web 0.10.0, Graphics, Spatial, Grid and Time 0.2.0, Input, UI and Tilemap 0.2.1, Collision World 0.1.4, Animation, Character and Pointer 0.1.3, four packages at 0.1.2, three at 0.1.1 and seven at 0.1.0.
 
 v0.4.0 で `GameOptions.onError` を廃止しました。起動前に `game.logger.subscribe()` で診断を受け取ってください。詳しくは[変更履歴](CHANGELOG.md)を参照してください。
 
@@ -42,13 +42,13 @@ Use `@simpludify/web` for a browser game and `@simpludify/core` for the portable
 In a Vite project, install Web to get the browser runtime and the portable API. Follow the [npm guide](docs/en/npm.md) for the HTML and TypeScript entry points.
 
 ```sh
-npm install --save-exact @simpludify/web@0.9.0
+npm install --save-exact @simpludify/web@0.10.0
 ```
 
 For a standalone grid or random stream, run only the line you need.
 
 ```sh
-npm install --save-exact @simpludify/grid@0.1.0
+npm install --save-exact @simpludify/grid@0.2.0
 npm install --save-exact @simpludify/random@0.1.0
 ```
 
