@@ -24,6 +24,7 @@ class Gain {
 }
 
 class Source {
+  readonly playbackRate = { value: 1 };
   buffer: { duration: number } | null = null;
   loop = false;
   onended: (() => void) | null = null;
@@ -390,6 +391,9 @@ it("rejects invalid timing before voice replacement and never starts a disposed 
       { delay: -1 },
       { duration: 0 },
       { duration: NaN },
+      ...[0, -1, Infinity, NaN, Number.MIN_VALUE, Number.MAX_VALUE].map(
+        (playbackRate) => ({ playbackRate }),
+      ),
       { fadeIn: -0.1 },
       { fadeOut: Infinity },
       { offset: Infinity },
@@ -503,4 +507,71 @@ it("shortens overlapping fades and waits for a known loop end", () =>
     device.currentTime = 4.5;
     loop.loop = false;
     expect(param?.linearRampToValueAtTime).toHaveBeenLastCalledWith(0, 8);
+  }));
+
+it("keeps clip budgets in buffer seconds and ramps in playing seconds across pauses", () =>
+  withClock(async (audio, asset, device) => {
+    await audio.unlock();
+    const voice = audio.play(asset, {
+      playbackRate: 0.5,
+      offset: 1,
+      delay: 2,
+      duration: 2,
+      fadeOut: 1,
+    });
+    const map = await voice.scheduled;
+    expect(map?.rate).toBe(0.5);
+    expect(map?.localTime).toBe(0);
+    expect(device.sources[0]?.playbackRate.value).toBe(0.5);
+    expect(device.sources[0]?.start).toHaveBeenCalledWith(2, 1, 2);
+    expect(
+      device.sources[0]?.output?.gain.linearRampToValueAtTime,
+    ).toHaveBeenCalledWith(0, 6);
+    device.currentTime = 1;
+    voice.pause();
+    device.currentTime = 10;
+    voice.resume();
+    expect(device.sources[1]?.start).toHaveBeenCalledWith(11, 1, 2);
+    device.currentTime = 14.5;
+    voice.pause();
+    device.currentTime = 20;
+    voice.resume();
+    const source = device.sources[2];
+    expect(source?.playbackRate.value).toBe(0.5);
+    expect(source?.start).toHaveBeenCalledWith(0, 2.75, 0.25);
+    expect(source?.output?.gain.setValueAtTime).toHaveBeenCalledWith(0.5, 20);
+    expect(source?.output?.gain.linearRampToValueAtTime).toHaveBeenCalledWith(
+      0,
+      20.5,
+    );
+    expect(voice.timeline?.localTime).toBe(2.75);
+    source?.onended?.();
+    expect(await voice.finished).toBe("ended");
+  }));
+
+it("projects unwrapped fast playback and fades at the natural end after leaving a loop", () =>
+  withClock(async (audio, asset, device) => {
+    await audio.unlock();
+    const voice = audio.play(asset, {
+      playbackRate: 1.5,
+      offset: 1,
+      loop: true,
+      fadeOut: 1,
+    });
+    await voice.scheduled;
+    device.currentTime = 3;
+    voice.loop = false;
+    expect(voice.timeline?.localTime).toBe(5.5);
+    voice.pause();
+    device.currentTime = 6;
+    voice.resume();
+    const source = device.sources[1];
+    expect(source?.start).toHaveBeenCalledWith(0, 1.5);
+    expect(source?.output?.gain.linearRampToValueAtTime).toHaveBeenCalledWith(
+      0,
+      6 + 2.5 / 1.5,
+    );
+    expect(voice.timeline?.rate).toBe(1.5);
+    voice.stop();
+    expect(await voice.finished).toBe("stopped");
   }));
