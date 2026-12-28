@@ -38,6 +38,7 @@
 
 ## Triangleと接触の近似
 
+<!-- playground: 1 -->
 ```ts verify
 import {
   Actor,
@@ -47,7 +48,7 @@ import {
   Renderable,
   Shape,
   Transform,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 const ship = new Actor();
 ship.add(new Transform());
 ship.add(

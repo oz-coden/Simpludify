@@ -2,6 +2,7 @@
 
 Actor同士のContactはそのまま機能します。地形には専用の`TileContact`イベントを購読するため、Actorだけのゲームに型判別を追加する必要はありません。内部では同一のCollisionWorld、形状判定、反復補正、接触追跡を共有します。
 
+<!-- playground: 1 -->
 ```ts verify
 import {
   CollisionResponse,
@@ -9,7 +10,7 @@ import {
   Scene,
   SpriteSheet,
   Tilemap,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 const scene = new Scene("field");
 new CollisionWorld(scene);
 const sheet = SpriteSheet.grid("terrain.png", {
@@ -70,8 +71,9 @@ Worldは既存のActor X軸スイープを維持します。各適格Actorのワ
 
 ## 任意の矩形候補探索（tileSearch: "rectangles"）
 
+<!-- playground: 2 -->
 ```ts verify
-import { CollisionWorld, Engine } from "@simpludify/core";
+import { CollisionWorld, Engine } from "@simpludify/runtime";
 const engine = new Engine();
 const world = new CollisionWorld(engine.scene, { tileSearch: "rectangles" });
 engine.step(0);

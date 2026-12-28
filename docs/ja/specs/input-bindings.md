@@ -75,6 +75,7 @@ blur・非表示・編集へのフォーカス・入力clear・pause・Replay・
 
 ## 保存と互換性
 
+<!-- playground: 3 -->
 ```ts verify
 import {
   Action,
@@ -83,7 +84,7 @@ import {
   Engine,
   KeyCode,
   MouseButton,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 
 const engine = new Engine();
 const A = defineActions({ Jump: Action.button() });

@@ -46,8 +46,9 @@ await game.run();
 
 ## 座標とレイヤー
 
+<!-- playground: 2 -->
 ```ts verify
-import { SpriteSheet, Tilemap } from "@simpludify/core";
+import { SpriteSheet, Tilemap } from "@simpludify/runtime";
 const map = new Tilemap({
   sheet: SpriteSheet.grid("tiles.png", { frameWidth: 16, frameHeight: 16 }),
   tiles: [

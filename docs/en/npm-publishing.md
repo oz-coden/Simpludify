@@ -6,7 +6,9 @@ This guide covers **Simpludify 0.11.0**. [Release 0.4.0](../work-reports/2026-12
 
 Use Node.js 22.12 or later for development and Node.js 24 in CI. The release number identifies a tag and documentation snapshot. The 0.10.0 package set includes Core and Web 0.10.0, Spatial, Time, Graphics and Grid 0.2.0, Input, UI and Tilemap 0.2.1, Collision World 0.1.4, Pointer, Animation and Character 0.1.3, four packages at 0.1.2, three at 0.1.1 and seven at 0.1.0. Publication verifies each package at its own manifest version and skips identical published archives.
 
-Preview a change with `npm run version:sdk -- --dry-run grid=0.2.1 release=0.10.1`. Remove `--dry-run` to apply. Each changed exact dependency pin causes a single patch increment in its dependents, recursively. Supply explicit versions for API additions or breaking changes. The example also bumps Tilemap, Collision World, Core and Web. Random stays unchanged. Set `release` separately before tagging.
+Preview with `npm run version:patch -- grid --dry-run`. Remove `--dry-run` to apply. During 0.x use patch for compatible fixes or additions and minor for breaks. A requirement of `^0.2.0` accepts Grid 0.2.1 without changing the minimum. Consumers with existing lockfiles must update them to pick up a patch.
+
+List multiple targets with spaces, use `--all` for every package or `--dependents` to include transitive consumers. Unselected consumers block incompatible changes. Automatically included consumers receive patch bumps, so choose explicit versions for any breaking changes they expose. Raise dependency floors and update the lockfile when adopting a new API. Specify the snapshot separately, for example `npm run version:sdk -- release=0.11.1 grid=0.2.1`.
 
 ```sh
 npm ci
@@ -80,4 +82,4 @@ npm run site:check
 
 Development builds use `scripts/sdk-releases.json` offline. Use `npm run compatibility:update` to query npm during development. Pages builds on main pushes refresh the registry data. A new package may return 404 before publication. Missing historical entries, changed archive integrity and unresolved requirements stop the update. Registry acceptance also compares published requirements with the source. Publishing npm packages by itself does not deploy Pages.
 
-Each entry in `compatibility.json` includes the package, version, channel, direct SDK requirements, external dependencies and Node.js requirement. The resolver supports different exact pins per dependency. Introducing internal ranges or peer dependencies requires changes to the resolver and distribution tools.
+`compatibility.json` records direct requirements for each version. The resolver supports stable exact and caret dependencies. Peer dependencies are unsupported.

@@ -4,7 +4,13 @@ This reference covers the [0.11.0 package set](specs/packages.md). Version 0.4.0
 
 See [package contracts and examples](specs/packages.md) for the seven standalone additions and Web’s `Game.speed`, `observeLayout`, `fullscreenControl` and `simpludify-safe-area`.
 
-`@simpludify/core` is DOM-free. [Typed Action input](./specs/action-input.md) defines logical buttons/axes, key bindings, source composition and input boundaries. `@simpludify/web` re-exports Core and supplies Game, PixiRenderer, browser input, DOM UI and scoped default CSS. All mode objects export corresponding union types. The root workspace is private. All 27 SDK packages are available on npm.
+`@simpludify/core` is DOM-free. [Typed Action input](./specs/action-input.md) defines logical buttons/axes, key bindings, source composition and input boundaries. `@simpludify/web` re-exports Runtime and supplies Game, PixiRenderer, browser input, DOM UI and scoped default CSS. All mode objects export corresponding union types. The root workspace is private. All 27 SDK packages are available on npm.
+
+In the 0.11 source tree, `@simpludify/core` runs scenes, actors, components, timers and fixed steps. Its only SDK dependencies are Foundation, Scene and Time. Use `createHeadlessEngine()` or `new Engine()` for a minimal simulation. The optional `input` port belongs to the engine and is disposed with it.
+
+For the portable APIs previously exported by Core 0.10, change the direct dependency and imports to `@simpludify/runtime`. Its `createDefaultEngine({ seed: 42 })` and `new Engine({ seed: 42 })` add input, seeded random streams and detailed snapshots. Replay uses this standard engine. Browser games keep `new Game()` from `@simpludify/web`.
+
+Call `engine.use(install)` before the first step. Each synchronous installer receives the engine and returns a cleanup callback. Disposal runs callbacks once in reverse installation order.
 
 ## Fixed-size two-dimensional data
 
@@ -66,8 +72,9 @@ Game.whenReady synchronizes the captured current presentation, follows its lates
 
 ## Actors and Components
 
+<!-- playground: 2 -->
 ```ts
-import { Actor, Transform, Renderable, Motion } from "@simpludify/core";
+import { Actor, Transform, Renderable, Motion } from "@simpludify/runtime";
 const actor = new Actor({ id: "projectile" });
 actor.add(new Transform({ x: 100, y: 200 }));
 actor.add(new Renderable({ width: 12, height: 12, color: 0xffc87a }));
@@ -101,6 +108,7 @@ Use Vite imports or `import.meta.env.BASE_URL + 'player.svg'` for subpath-safe i
 
 ### A custom Component
 
+<!-- playground: 3 -->
 ```ts
 import {
   Component,
@@ -108,7 +116,7 @@ import {
   defineComponent,
   Transform,
   type UpdateContext,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 class Drift extends Component {
   static readonly type: ComponentType<Drift> = defineComponent<Drift>("Drift", [
     Transform.type,
@@ -126,8 +134,9 @@ Default phase is ComponentPhase.Update for command calculation. The global order
 
 ## Scenes, events and timers
 
+<!-- playground: 4 -->
 ```ts
-import { Actor, defineEvent, Scene } from "@simpludify/core";
+import { Actor, defineEvent, Scene } from "@simpludify/runtime";
 const Damage = defineEvent<{ amount: number }>("Damage");
 const scene = new Scene("arena");
 const actor = scene.add(new Actor());
@@ -145,6 +154,7 @@ scene.after(delay, callback, owner?) permits finite nonnegative seconds; zero fi
 
 ## Trigger and Solid contacts
 
+<!-- playground: 5 -->
 ```ts
 import {
   Actor,
@@ -156,7 +166,7 @@ import {
   CollisionWorld,
   ContactEnter,
   Transform,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 const world = new CollisionWorld(scene);
 const player = scene.add(new Actor());
 player.add(new Transform({ x: 100, y: 200 }));
@@ -226,6 +236,7 @@ World ownership, duplicate rejection, explicit step/dispose and reentrancy remai
 
 ## Camera and coordinate spaces
 
+<!-- playground: 6 -->
 ```ts
 import {
   Camera,
@@ -233,7 +244,7 @@ import {
   worldPoint,
   worldToScreen,
   screenToWorld,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 const camera = new Camera({ x: 100, y: 50, zoom: 2 });
 const view = createViewTransform({
   viewport: { x: 20, y: 30, width: 800, height: 450 },
@@ -258,6 +269,7 @@ The view's center follows the target, clamped using camera.zoom so visible edges
 
 ## Headless execution
 
+<!-- playground: 7 -->
 ```ts verify
 import {
   Action,
@@ -265,7 +277,7 @@ import {
   Character,
   defineActions,
   Engine,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 const engine = new Engine({ seed: 42 });
 const Actions = defineActions({ Move: Action.axis2D() });
 const controls = new ActionController(Actions, {
@@ -431,6 +443,7 @@ A Scene's `CollisionWorld` provides `raycast(query, options?)` for the nearest h
 
 The first use of each target type scans Scene membership. Repeated casts and collision reconciliation share insertion-ordered candidate lists for Colliders and Tilemap layers. Adding or removing that type invalidates its list. Each cast still tests current eligibility and geometry, with work proportional to the candidate count and intersected terrain.
 
+<!-- playground: 11 -->
 ```ts verify
 import {
   Actor,
@@ -441,7 +454,7 @@ import {
   SpriteSheet,
   Tilemap,
   Transform,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 
 const scene = new Scene("arena");
 const collisions = new CollisionWorld(scene);
@@ -545,7 +558,7 @@ await game.run();
 <!-- playground: clock-mapping -->
 
 ```ts verify
-import { TimeMapping } from "@simpludify/core";
+import { TimeMapping } from "@simpludify/runtime";
 
 const animation = new TimeMapping({ sourceTime: 10, localTime: 0 });
 const slow = animation.withRate(12, 0.5);

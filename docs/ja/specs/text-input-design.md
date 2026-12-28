@@ -74,8 +74,9 @@ Web HostはCanvas上で解決されたボックスにネイティブの`<select>
 
 ArrowUp/Downは1ステップ変更し、PageUp/Downは10ステップ変更します。変換中はこれらすべてのコマンドがネイティブのままになります。
 
+<!-- playground: 2 -->
 ```ts verify
-import { CanvasNumberInput, CanvasSlider } from "@simpludify/core";
+import { CanvasNumberInput, CanvasSlider } from "@simpludify/runtime";
 const slider = CanvasSlider({ value: 50 });
 const number = CanvasNumberInput({ value: 50 });
 slider.onChange(({ value }) => {

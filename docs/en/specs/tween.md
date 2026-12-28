@@ -127,6 +127,7 @@ The sample uses only engine APIs. Automated Chromium tests cover both Pixi WebGL
 
 ## Complete standalone example
 
+<!-- playground: 6 -->
 ```ts verify
 import {
   Actor,
@@ -142,7 +143,7 @@ import {
   CanvasUI,
   canvasTween,
   sliderTween,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 const engine = new Engine();
 const scene = engine.scene;
 const actor = scene.add(new Actor());

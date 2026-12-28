@@ -1,6 +1,6 @@
 # Canvas UI, Flex and Pointer input
 
-Canvas UI state, layout and routing belong to `@simpludify/core`; `@simpludify/web` reexports them and supplies the Pixi/browser adapters. It draws Panels, text, Buttons and HoldButtons in the same Pixi canvas as the game, above the world. The existing DOM `Panel`, `Label`, `Button`, `HoldButton`, `Layout` and `Placement` remain available. Use CanvasScroll for bounded content lists, [Checkbox/Slider](canvas-controls.md) for boolean/numeric settings, and [Select/TextInput/NumberInput](text-input-design.md) for simple forms through standard engine APIs. Web owns the native editing/selection/IME surfaces; applications do not create or manage DOM inputs. Prefer DOM UI for document layout and richer accessibility, and Canvas UI for game HUDs and settings that belong to the rendered surface. Native platform editing and its verification limits still apply.
+Canvas UI state, layout and routing belong to `@simpludify/runtime`; `@simpludify/web` reexports them and supplies the Pixi/browser adapters. It draws Panels, text, Buttons and HoldButtons in the same Pixi canvas as the game, above the world. The existing DOM `Panel`, `Label`, `Button`, `HoldButton`, `Layout` and `Placement` remain available. Use CanvasScroll for bounded content lists, [Checkbox/Slider](canvas-controls.md) for boolean/numeric settings, and [Select/TextInput/NumberInput](text-input-design.md) for simple forms through standard engine APIs. Web owns the native editing/selection/IME surfaces; applications do not create or manage DOM inputs. Prefer DOM UI for document layout and richer accessibility, and Canvas UI for game HUDs and settings that belong to the rendered surface. Native platform editing and its verification limits still apply.
 
 ## A title screen and Action-driven game
 
@@ -227,8 +227,9 @@ After the first Host layout, explicit focus and traversal also resolve pending l
 
 Use `CanvasVirtualList(options, style?)` for a vertical list with fixed-height slots. This Core factory is also exported from Web. Attach the resulting panel as a root or a child. The model owns only the current window. Ordinary `CanvasScroll` retains all rows and suits variable-height forms or content that must remain present in the accessibility tree.
 
+<!-- playground: 4 -->
 ```ts verify
-import { CanvasButton, CanvasVirtualList } from "@simpludify/core";
+import { CanvasButton, CanvasVirtualList } from "@simpludify/runtime";
 
 let selected = -1;
 const list = CanvasVirtualList(

@@ -4,8 +4,9 @@ Core stores display requests; Web owns asynchronous realization. Renderable requ
 
 ## Display state
 
+<!-- playground: 1 -->
 ```ts verify
-import { Actor, Renderable, Shape, Transform } from "@simpludify/core";
+import { Actor, Renderable, Shape, Transform } from "@simpludify/runtime";
 const actor = new Actor();
 actor.add(new Transform({ x: 100, y: 150 }));
 const view = actor.add(
@@ -33,8 +34,9 @@ Validated display changes advance read-only `revision`, independently of Scene's
 
 Sources are copied and frozen. Replace `view.source`, rather than mutating its URL or fit. Omitted and explicit Contain compare equal. Core compares URL strings exactly for revision/no-op behavior. Web resolves them against document.baseURI when acquiring an image and shares equivalent resolved URLs within one Renderer. Separate Renderables retain independent display state and Sprite objects.
 
+<!-- playground: 2 -->
 ```ts verify
-import { Actor, Renderable, SpriteFit, Transform } from "@simpludify/core";
+import { Actor, Renderable, SpriteFit, Transform } from "@simpludify/runtime";
 const actor = new Actor();
 actor.add(new Transform());
 const view = actor.add(

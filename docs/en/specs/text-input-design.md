@@ -76,8 +76,9 @@ Drafts such as empty text, `-`, `.`, `1e` are preserved while editing. On accept
 
 ArrowUp/Down change one step; PageUp/Down change ten, with finite endpoint saturation. A parseable current draft is the stepping base; otherwise the accepted value is used. Stepping cancels its text draft before emitting a keyboard value change/commit. During composition all these commands remain native.
 
+<!-- playground: 2 -->
 ```ts verify
-import { CanvasNumberInput, CanvasSlider } from "@simpludify/core";
+import { CanvasNumberInput, CanvasSlider } from "@simpludify/runtime";
 const slider = CanvasSlider({ value: 50 });
 const number = CanvasNumberInput({ value: 50 });
 slider.onChange(({ value }) => {

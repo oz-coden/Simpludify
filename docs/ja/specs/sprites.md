@@ -29,8 +29,9 @@ await game.run();
 
 ## 切り出しと名前
 
+<!-- playground: 2 -->
 ```ts verify
-import { SpriteSheet } from "@simpludify/core";
+import { SpriteSheet } from "@simpludify/runtime";
 const grid = SpriteSheet.grid("hero.png", {
   frameWidth: 32,
   frameHeight: 32,

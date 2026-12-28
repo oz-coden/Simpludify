@@ -125,6 +125,7 @@ scene.presentationTweens.play(
 
 ## 完全なスタンドアロン検証例
 
+<!-- playground: 6 -->
 ```ts verify
 import {
   Actor,
@@ -140,7 +141,7 @@ import {
   CanvasUI,
   canvasTween,
   sliderTween,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 const engine = new Engine();
 const scene = engine.scene;
 const actor = scene.add(new Actor());

@@ -2,7 +2,13 @@
 
 このガイドは **Simpludify 0.11.0** を対象にしています。npm の公開状況は[互換性一覧](compatibility.md)で確認できます。[パッケージ一覧](specs/packages.md)と[独立したゲームの作成方法](npm.md)も参照してください。
 
-Simpludifyは、同期的なDOM非依存シミュレーションと、非同期の準備・描画・入力イベント・DOM UIを所有するブラウザホストを明確に分離します。以降の「Core」は移植可能な機能全体を指します。`@simpludify/core` は各パッケージの API を再公開し、実行ループは `@simpludify/runtime`、ブラウザとの接続は `@simpludify/web` が担当します。Electron、AIサービス、汎用ECSスケジューラなどはCoreに含まれません。最小の行数や最大の機能数を目標にせず、理解しやすく、一貫していて、柔軟で保守しやすいAPIを優先します。
+0.11 系のソースでは、`@simpludify/core` が Scene、Actor、Component、タイマー、固定時間更新を扱います。SDK 内の依存は Foundation、Scene、Time のみです。最小構成は `createHeadlessEngine()` または `new Engine()` で起動します。任意で渡す `input` はエンジンが所有し、終了時に破棄します。
+
+Core 0.10 の標準機能をまとめて使う場合は、直接依存と import 先を `@simpludify/runtime` に変更します。`createDefaultEngine({ seed: 42 })` と `new Engine({ seed: 42 })` は入力、シード付き乱数、詳細なスナップショットを備え、リプレイにも対応します。ブラウザでは従来どおり `@simpludify/web` の `new Game()` を使えます。
+
+プラグインは最初のステップの前に `engine.use(install)` で登録します。同期関数の install はエンジンを受け取り、後始末用の関数を返します。破棄時には登録の逆順で各関数を一度ずつ実行します。
+
+以下では、描画環境に依存しない機能全体を広義の Core と呼びます。
 
 ## 責務と境界
 

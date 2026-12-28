@@ -96,8 +96,9 @@ Only visible bounding candidates retain Graphics. Unchanged views with no edits 
 
 ## Actor Hexagon
 
+<!-- playground: 3 -->
 ```ts verify
-import { Actor, Renderable, Shape, Transform } from "@simpludify/core";
+import { Actor, Renderable, Shape, Transform } from "@simpludify/runtime";
 const actor = new Actor();
 actor.add(new Transform({ x: 100, y: 100, rotation: Math.PI / 6 }));
 const view = actor.add(

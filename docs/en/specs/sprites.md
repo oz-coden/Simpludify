@@ -1,6 +1,6 @@
 # Sprite sheets and animation
 
-SpriteSheet is immutable DOM-free metadata; SpriteAnimation is an Actor-owned playback Component. Web realizes frames using the existing Renderable image-sharing/readiness boundary. Import either API from `@simpludify/core` or `@simpludify/web`.
+SpriteSheet is immutable DOM-free metadata; SpriteAnimation is an Actor-owned playback Component. Web realizes frames using the existing Renderable image-sharing/readiness boundary. Import either API from `@simpludify/runtime` or `@simpludify/web`.
 
 ## Minimal animation
 
@@ -31,8 +31,9 @@ Use an actual eight-cell image for this snippet. No per-frame Texture lookup or 
 
 `SpriteSheet.grid(url, { frameWidth, frameHeight, names? })` splits the decoded image left to right, then top to bottom, starting at index 0. Dimensions are positive safe integers in natural decoded image pixels. Images must divide exactly into whole cells; partial edge cells are rejected. There is no margin or spacing option.
 
+<!-- playground: 2 -->
 ```ts verify
-import { SpriteSheet } from "@simpludify/core";
+import { SpriteSheet } from "@simpludify/runtime";
 const grid = SpriteSheet.grid("hero.png", {
   frameWidth: 32,
   frameHeight: 32,

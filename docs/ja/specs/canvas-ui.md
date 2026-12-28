@@ -83,8 +83,9 @@ Flexの配置中に入力順を記録して矩形をまとめ、移動した部�
 
 `CanvasVirtualList(options, style?)` は固定行高の縦リストです。CoreとWebから利用でき、ルートにも子要素にも配置できます。可変行高のフォームや、すべての行を補助DOMに残したい画面には、通常の `CanvasScroll` が適しています。
 
+<!-- playground: 2 -->
 ```ts verify
-import { CanvasButton, CanvasVirtualList } from "@simpludify/core";
+import { CanvasButton, CanvasVirtualList } from "@simpludify/runtime";
 
 let selected = -1;
 const list = CanvasVirtualList(

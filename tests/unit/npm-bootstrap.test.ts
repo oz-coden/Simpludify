@@ -37,7 +37,7 @@ const published = JSON.parse(
   ),
 ).releases as { name: string; version: string }[];
 const core = planRegistration("core", {
-  name: "@simpludify/runtime",
+  name: "@simpludify/core",
   versions: { "0.4.0": {} },
 });
 it("protects every released name before and after refreshing the catalog", () => {
@@ -71,7 +71,7 @@ it("reserves only new names and never stages an SDK release", () => {
   ).toMatchObject({ existing: true, stage: false });
   expect(() =>
     planRegistration("core", {
-      name: "@simpludify/runtime",
+      name: "@simpludify/core",
       versions: { "0.3.0": {} },
     }),
   ).toThrow();

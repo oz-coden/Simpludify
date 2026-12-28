@@ -75,6 +75,7 @@ Capture does not change an assignment itself. No automatic Escape cancellation, 
 
 ## Persistence and compatibility
 
+<!-- playground: 3 -->
 ```ts verify
 import {
   Action,
@@ -83,7 +84,7 @@ import {
   Engine,
   KeyCode,
   MouseButton,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 
 const engine = new Engine();
 const A = defineActions({ Jump: Action.button() });

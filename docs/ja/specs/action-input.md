@@ -4,6 +4,7 @@
 
 ## 型安全なActionを定義する
 
+<!-- playground: 1 -->
 ```ts verify
 import {
   Action,
@@ -12,7 +13,7 @@ import {
   Engine,
   KeyboardBindings,
   KeyCode,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 
 const Actions = defineActions({
   Move: Action.axis2D(),
@@ -87,6 +88,7 @@ controls.resetBindings();
 
 ## Component・Characterへの入力注入
 
+<!-- playground: 4 -->
 ```ts verify
 import {
   Action,
@@ -99,7 +101,7 @@ import {
   KeyboardBindings,
   Motion,
   Transform,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 const engine = new Engine();
 const Actions = defineActions({ Steer: Action.axis2D() });
 const controls = new ActionController(Actions, {

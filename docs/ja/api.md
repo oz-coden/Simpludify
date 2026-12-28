@@ -4,7 +4,13 @@
 
 [パッケージ別仕様とコード例](specs/packages.md) では、単体の7機能に加え、Web の `Game.speed`、`observeLayout`、`fullscreenControl`、`simpludify-safe-area` を扱います。
 
-`@simpludify/core`はDOMに依存しません。[型安全なAction入力](./specs/action-input.md)で論理ボタン／軸、キー割り当て、入力元の合成、更新境界を定義します。`@simpludify/web`はCoreを再exportし、Game、PixiRenderer、ブラウザ入力、DOM UI、スコープ付き標準CSSを追加します。すべてのモードオブジェクトに対応するUnion型をexportします。ルートワークスペースはprivateですが、SDK の27パッケージは npm から導入できます。
+`@simpludify/core`はDOMに依存しません。[型安全なAction入力](./specs/action-input.md)で論理ボタン／軸、キー割り当て、入力元の合成、更新境界を定義します。`@simpludify/web`はRuntimeを再exportし、Game、PixiRenderer、ブラウザ入力、DOM UI、スコープ付き標準CSSを追加します。すべてのモードオブジェクトに対応するUnion型をexportします。ルートワークスペースはprivateですが、SDK の27パッケージは npm から導入できます。
+
+0.11 系のソースでは、`@simpludify/core` が Scene、Actor、Component、タイマー、固定時間更新を扱います。SDK 内の依存は Foundation、Scene、Time のみです。最小構成は `createHeadlessEngine()` または `new Engine()` で起動します。任意で渡す `input` はエンジンが所有し、終了時に破棄します。
+
+Core 0.10 の標準機能をまとめて使う場合は、直接依存と import 先を `@simpludify/runtime` に変更します。`createDefaultEngine({ seed: 42 })` と `new Engine({ seed: 42 })` は入力、シード付き乱数、詳細なスナップショットを備え、リプレイにも対応します。ブラウザでは従来どおり `@simpludify/web` の `new Game()` を使えます。
+
+プラグインは最初のステップの前に `engine.use(install)` で登録します。同期関数の install はエンジンを受け取り、後始末用の関数を返します。破棄時には登録の逆順で各関数を一度ずつ実行します。
 
 ## 2次元固定サイズデータ（Grid）
 
@@ -66,8 +72,9 @@ await game.run();
 
 ## ActorとComponent
 
+<!-- playground: 2 -->
 ```ts
-import { Actor, Transform, Renderable, Motion } from "@simpludify/core";
+import { Actor, Transform, Renderable, Motion } from "@simpludify/runtime";
 const actor = new Actor({ id: "projectile" });
 actor.add(new Transform({ x: 100, y: 200 }));
 actor.add(new Renderable({ width: 12, height: 12, color: 0xffc87a }));
@@ -100,6 +107,7 @@ Actorオプションは任意のidとenabled（既定true）です。IDを省略
 
 ### 独自Componentの定義
 
+<!-- playground: 3 -->
 ```ts
 import {
   Component,
@@ -107,7 +115,7 @@ import {
   defineComponent,
   Transform,
   type UpdateContext,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 class Drift extends Component {
   static readonly type: ComponentType<Drift> = defineComponent<Drift>("Drift", [
     Transform.type,
@@ -125,8 +133,9 @@ TypeScriptの再帰的な型推論を避けるため、明示的なトークン�
 
 ## Scene・イベント・タイマー
 
+<!-- playground: 4 -->
 ```ts
-import { Actor, defineEvent, Scene } from "@simpludify/core";
+import { Actor, defineEvent, Scene } from "@simpludify/runtime";
 const Damage = defineEvent<{ amount: number }>("Damage");
 const scene = new Scene("arena");
 const actor = scene.add(new Actor());
@@ -144,6 +153,7 @@ Sceneの状態は**Preparing → Ready → Active → Inactive → Disposed**で
 
 ## TriggerとSolidの接触
 
+<!-- playground: 5 -->
 ```ts
 import {
   Actor,
@@ -155,7 +165,7 @@ import {
   CollisionWorld,
   ContactEnter,
   Transform,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 const world = new CollisionWorld(scene);
 const player = scene.add(new Actor());
 player.add(new Transform({ x: 100, y: 200 }));
@@ -223,6 +233,7 @@ CollisionBodyはTransformを必要とする受動的なComponentです。`motion
 
 ## カメラと座標空間
 
+<!-- playground: 6 -->
 ```ts
 import {
   Camera,
@@ -230,7 +241,7 @@ import {
   worldPoint,
   worldToScreen,
   screenToWorld,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 const camera = new Camera({ x: 100, y: 50, zoom: 2 });
 const view = createViewTransform({
   viewport: { x: 20, y: 30, width: 800, height: 450 },
@@ -255,6 +266,7 @@ const world = screenToWorld(view, screen);
 
 ## ヘッドレス実行
 
+<!-- playground: 7 -->
 ```ts verify
 import {
   Action,
@@ -262,7 +274,7 @@ import {
   Character,
   defineActions,
   Engine,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 const engine = new Engine({ seed: 42 });
 const Actions = defineActions({ Move: Action.axis2D() });
 const controls = new ActionController(Actions, {
@@ -430,6 +442,7 @@ Sceneの `CollisionWorld` から、`raycast(query, options?)` で最近傍のヒ
 
 最初の検索では対象の種類ごとにSceneのActorを調べます。以後のレイ判定と衝突判定は、ColliderとTilemapLayerそれぞれの候補一覧をScene登録順で共有します。該当する種類を追加・削除するとその一覧を破棄します。毎回の判定では現在の形状や有効状態を読み、候補数と通過する地形に応じた処理を行います。
 
+<!-- playground: 11 -->
 ```ts verify
 import {
   Actor,
@@ -440,7 +453,7 @@ import {
   SpriteSheet,
   Tilemap,
   Transform,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 
 const scene = new Scene("arena");
 const collisions = new CollisionWorld(scene);
@@ -547,7 +560,7 @@ Time・Core・Web から利用できる `TimeMapping` は、ある時計の秒�
 <!-- playground: clock-mapping -->
 
 ```ts verify
-import { TimeMapping } from "@simpludify/core";
+import { TimeMapping } from "@simpludify/runtime";
 
 const animation = new TimeMapping({ sourceTime: 10, localTime: 0 });
 const slow = animation.withRate(12, 0.5);

@@ -14,6 +14,7 @@ The default response for a Collider is **Trigger**. To stop movement against a w
 
 ## Minimal wall collision and contacts
 
+<!-- playground: 1 -->
 ```ts
 import {
   Actor,
@@ -26,7 +27,7 @@ import {
   Motion,
   Scene,
   Transform,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 
 const scene = new Scene("arena");
 const world = new CollisionWorld(scene);
@@ -99,6 +100,7 @@ Grid occupancy, line clears, and turn-based checks can be handled with standard 
 
 Actor-to-Actor contacts and Actor-to-terrain contacts share the same CollisionWorld, narrow phase, and solver. Terrain contacts use dedicated `TileContact` events:
 
+<!-- playground: 2 -->
 ```ts verify
 import {
   CollisionResponse,
@@ -106,7 +108,7 @@ import {
   Scene,
   SpriteSheet,
   Tilemap,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 
 const scene = new Scene("field");
 new CollisionWorld(scene);

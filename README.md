@@ -10,7 +10,7 @@ Try [Grid queries](https://github.oz-coden.com/Simpludify/en/playground.html?exa
 
 [パッケージ別の仕様とコード例](docs/ja/specs/packages.md)では、経路探索、ステップ制御、履歴、保存、入力検証、通信、セッションの7機能と Web の画面制御を紹介しています。
 
-Use [pathfinding, simulation, history, persistence, validation, networking and sessions](docs/en/specs/packages.md) independently or through Core. Web adds optional fullscreen, orientation requests, safe areas and responsive layout notifications.
+Use [pathfinding, simulation, history, persistence, validation, networking and sessions](docs/en/specs/packages.md) independently or through Runtime. Web adds optional fullscreen, orientation requests, safe areas and responsive layout notifications.
 
 [![Core](https://img.shields.io/npm/v/@simpludify/core?label=core)](https://www.npmjs.com/package/@simpludify/core)
 [![Web](https://img.shields.io/npm/v/@simpludify/web?label=web)](https://www.npmjs.com/package/@simpludify/web)
@@ -35,7 +35,7 @@ Version 0.4.0 removes `GameOptions.onError`. Subscribe to `game.logger` before s
 
 ## Choose an entry point
 
-Use `@simpludify/web` for a browser game and `@simpludify/core` for the portable SDK. For a smaller dependency set, import a [focused package](docs/en/specs/packages.md) such as `@simpludify/runtime` or `@simpludify/gameplay`. Package versions are independent. Exact dependency pins keep one copy of each component type. For a standalone board or a reproducible simulation stream, use `@simpludify/grid` or `@simpludify/random`. Both have zero dependencies.
+In the development snapshot, use `@simpludify/core` for a minimal engine, `@simpludify/runtime` for the standard portable SDK and `@simpludify/web` for browser games. To migrate aggregate Core 0.10 imports, switch them to Runtime. See [architecture](docs/en/architecture.md) and [移行方法](docs/ja/architecture.md).
 
 ## Quick start
 

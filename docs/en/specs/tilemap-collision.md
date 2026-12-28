@@ -4,6 +4,7 @@ Tilemap collision is optional, synchronous Core simulation. One Scene-owned Coll
 
 ## Minimal use
 
+<!-- playground: 1 -->
 ```ts verify
 import {
   Actor,
@@ -17,7 +18,7 @@ import {
   TileContactEnter,
   Tilemap,
   Transform,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 const scene = new Scene("field");
 const world = new CollisionWorld(scene);
 const sheet = SpriteSheet.grid("terrain.png", {
@@ -142,8 +143,9 @@ Direct search is proportional to local footprint, plus O(Actor×map) map-bound r
 
 ## Optional rectangle candidate search
 
+<!-- playground: 2 -->
 ```ts verify
-import { CollisionWorld, Engine } from "@simpludify/core";
+import { CollisionWorld, Engine } from "@simpludify/runtime";
 const engine = new Engine();
 const world = new CollisionWorld(engine.scene, { tileSearch: "rectangles" });
 engine.step(0);

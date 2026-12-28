@@ -8,10 +8,11 @@
 - ES2022、ResizeObserverに対応したモダンブラウザ。自動動作検証の対象はChromium/WebGLです。他ブラウザの互換性は未確認です。
 - Viteなど、ESMとCSS importを扱うブラウザ用バンドラー。
 
-| パッケージ         | 内容                                                                                                                                                                 |
-| ------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@simpludify/core` | Scene・Actor・Component、Grid・Geometry・Tilemap、Collision、Tween・Animation、Event・Timer、Camera、Canvas UIのモデル。DOM・PixiJSへの依存なし。Node.jsでも利用可能 |
-| `@simpludify/web`  | Game、PixiJS描画、ブラウザ入力、Canvas UI・DOM UIの表示。Core APIを再export。CoreとPixiJSは依存として自動導入                                                        |
+| パッケージ         | 内容                                                                                                          |
+| ------------------ | ------------------------------------------------------------------------------------------------------------- |
+| `@simpludify/core` | 基本エンジン、Scene、Actor、Component、時間管理                                                               |
+| `@simpludify/web`  | Runtime、Game、PixiJS 描画、ブラウザ入力、DOM UI                                                              |
+| `@simpludify/web`  | Game、PixiJS描画、ブラウザ入力、Canvas UI・DOM UIの表示。Core APIを再export。CoreとPixiJSは依存として自動導入 |
 
 ブラウザゲームではWebだけをインストールすれば使えます。CommonJS、Node/SSR上でのWeb起動、Electron/Tauriの配布ツール、エディター、画像素材、リポジトリ専用CLIは含みません。
 

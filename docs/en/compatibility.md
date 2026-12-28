@@ -14,6 +14,6 @@ Choose a package and version to see all required SDK versions, including indirec
 
 Web 0.8.0 requires Core 0.8.0. Adding Core 0.7.0 directly can load two different copies of Core, so classes with the same name can have different identities. Install Web alone if it exposes all the APIs you use.
 
-Each package has its own version and exact internal pins. The checker follows each version's declared dependencies. Gameplay alone has no Core version requirement.
+Each package has its own version and declares exact or caret requirements. The checker follows each version's declared dependencies. Gameplay alone has no Core version requirement.
 
 [Installation](npm.md) · [Package responsibilities](specs/packages.md) · [Publication and registry data](npm-publishing.md)

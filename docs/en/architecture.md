@@ -2,7 +2,13 @@
 
 This guide covers **Simpludify 0.11.0**. Check [compatibility](compatibility.md) for published package versions. See [packages](specs/packages.md) and the [independent game guide](npm.md).
 
-Simpludify separates a synchronous, DOM-free simulation from a browser host that owns asynchronous readiness, rendering, input events and DOM UI. In this guide, Core means the portable functionality of the SDK. The `@simpludify/core` package re-exports those APIs. The execution loop lives in `@simpludify/runtime` and browser integration in `@simpludify/web`. No Electron, AI service or generic ECS scheduler is part of the Core.
+In the 0.11 source tree, `@simpludify/core` runs scenes, actors, components, timers and fixed steps. Its only SDK dependencies are Foundation, Scene and Time. Use `createHeadlessEngine()` or `new Engine()` for a minimal simulation. The optional `input` port belongs to the engine and is disposed with it.
+
+For the portable APIs previously exported by Core 0.10, change the direct dependency and imports to `@simpludify/runtime`. Its `createDefaultEngine({ seed: 42 })` and `new Engine({ seed: 42 })` add input, seeded random streams and detailed snapshots. Replay uses this standard engine. Browser games keep `new Game()` from `@simpludify/web`.
+
+Call `engine.use(install)` before the first step. Each synchronous installer receives the engine and returns a cleanup callback. Disposal runs callbacks once in reverse installation order.
+
+Below, Core refers broadly to the portable simulation layer.
 
 ## Responsibilities and boundaries
 

@@ -8,6 +8,7 @@ Web Scene factories can now use `context.actions(definitions, bindings?)`; `game
 
 ## Define and use actions
 
+<!-- playground: 1 -->
 ```ts verify
 import {
   Action,
@@ -15,7 +16,7 @@ import {
   defineActions,
   Engine,
   KeyCode,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 const Actions = defineActions({
   Move: Action.axis2D(),
   Fire: Action.button(),
@@ -129,6 +130,7 @@ game.scene("play", ({ scene, ui }) => {
 - Changes apply at the next boundary. Held physical keys are adopted using the new mapping, but the changed action's pending keyboard/button edges are discarded without synthesizing a new press/release. Logical source values are preserved.
 - exportBindings() returns JSON-compatible version 1 data keyed by action names. importBindings(unknown) validates all names, fields and KeyCodes before atomically applying it. The file must contain exactly the defined actions; renaming an action requires a configuration migration. Core owns no storage or settings UI.
 
+<!-- playground: 3 -->
 ```ts verify
 import {
   Action,
@@ -136,7 +138,7 @@ import {
   defineActions,
   Engine,
   KeyCode,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 const Actions = defineActions({ Yaw: Action.axis1D() });
 const engine = new Engine();
 const controls = new ActionController(Actions, {
@@ -162,6 +164,7 @@ InputState, InputSource, InputReader, KeyMap/KeyMaps, Movement and KeyboardContr
 
 ## Component dependencies and Character
 
+<!-- playground: 4 -->
 ```ts verify
 import {
   Action,
@@ -174,7 +177,7 @@ import {
   KeyboardBindings,
   Motion,
   Transform,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 const engine = new Engine();
 const Actions = defineActions({ Steer: Action.axis2D() });
 const controls = new ActionController(Actions, {

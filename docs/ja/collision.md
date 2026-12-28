@@ -14,6 +14,7 @@ Colliderの既定は**Trigger**です。壁として止めたいなら両者をS
 
 ## 最小の壁との接触
 
+<!-- playground: 1 -->
 ```ts
 import {
   Actor,
@@ -26,7 +27,7 @@ import {
   Motion,
   Scene,
   Transform,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 
 const scene = new Scene("arena");
 const world = new CollisionWorld(scene);
@@ -99,6 +100,7 @@ X軸SweepのBroad Phaseを使用しますが、密集・不利な分布では二
 
 Actor同士のContactはそのまま使います。地形には専用のTileContactイベントを購読するため、Actorだけのゲームに型判別を追加する必要はありません。内部では同じCollisionWorld・形状判定・反復補正・接触追跡を共有します。
 
+<!-- playground: 2 -->
 ```ts verify
 import {
   CollisionResponse,
@@ -106,7 +108,7 @@ import {
   Scene,
   SpriteSheet,
   Tilemap,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 const scene = new Scene("field");
 new CollisionWorld(scene);
 const sheet = SpriteSheet.grid("terrain.png", {

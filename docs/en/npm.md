@@ -8,10 +8,11 @@ Start with **Simpludify 0.11.0** by generating a [Vite starter](../../templates/
 - Modern browser supporting ES2022 and ResizeObserver. Automated testing covers Chromium/WebGL.
 - A modern browser bundler supporting ESM and CSS imports, such as Vite.
 
-| Package            | Description                                                                                                                                                           |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@simpludify/core` | Scene, Actor, Component, Grid, Geometry, Tilemap, Collision, Tween, Animation, Events, Timers, Camera, and Canvas UI models. No DOM/Pixi dependency; runs in Node.js. |
-| `@simpludify/web`  | Game, PixiJS renderer, browser input, Canvas UI and DOM UI presentation. Re-exports Core APIs. Automatically installs Core and PixiJS as dependencies.                |
+| Package            | Description                                                                                                                                            |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `@simpludify/core` | Minimal engine, Scene, Actor, Component and time management                                                                                            |
+| `@simpludify/web`  | Runtime, Game, PixiJS renderer, browser input and DOM UI                                                                                               |
+| `@simpludify/web`  | Game, PixiJS renderer, browser input, Canvas UI and DOM UI presentation. Re-exports Core APIs. Automatically installs Core and PixiJS as dependencies. |
 
 For browser games, installing `@simpludify/web` is sufficient. It does not bundle CommonJS, Node/SSR Web runners, Electron/Tauri packaging tools, visual editors, or sample assets.
 
