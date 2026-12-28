@@ -45,7 +45,7 @@ console.log(aliases.get(1, 1), independent.get(1, 1), callbacks.get(0, 0)());
 
 Negative coordinates, coordinates at width/height, fractions, NaN and infinities are invalid. Grid size errors use `GRID_SIZE` with width/height/maxCells. Bounds errors carry x/y, grid width/height and the operation; rectangle errors also carry rectWidth/rectHeight. Nonfunction initializers/visitors use `INVALID_VALUE`.
 
-Strict get keeps a bad coordinate distinct from a valid cell storing undefined. A separate tryGet would merge those cases without an additional result wrapper; it is omitted. Check inBounds when a candidate may legitimately be outside:
+Strict get keeps a bad coordinate distinct from a valid cell storing undefined. Check inBounds when a candidate may legitimately be outside:
 
 ```ts verify
 import { Grid } from "@simpludify/grid";
@@ -65,6 +65,25 @@ for (const [dx, dy] of directions) {
     ny = 1 + dy;
   if (cells.inBounds(nx, ny)) cells.set(nx, ny, 1);
 }
+```
+
+## Queries (development build)
+
+These methods are available from source and are not included in Grid 0.1.0 on npm.
+
+`tryGet(x, y)` returns the stored value or `undefined` for invalid coordinates. Use `inBounds` to distinguish an invalid coordinate from a stored `undefined`. Strict `get` and `set` are unchanged.
+
+Queries call a synchronous `(value, x, y) => boolean` in live row-major order. `some` stops at the first match, `every` at the first failure. `find` returns the first matching value or `undefined` if none matches. Use `some` to detect a match on a stored `undefined`. Writes to future cells are visible. Nonfunctions raise `INVALID_VALUE` and predicate exceptions propagate unchanged.
+
+```ts verify
+import { Grid } from "@simpludify/grid";
+const board = new Grid<string | null>(3, 2, null);
+board.set(1, 0, "key");
+const outside = board.tryGet(-1, 0);
+const hasSpace = board.some((value) => value === null);
+const full = board.every((value) => value !== null);
+const first = board.find((value, x, y) => y === 0 && x > 0 && value !== null);
+console.log(outside, hasSpace, full, first);
 ```
 
 ## Traversal and rectangular edits
@@ -93,7 +112,7 @@ console.log(blocked);
 
 Traversal reads live values. Replacing a future cell affects its later visit; earlier cells are not revisited. Callback exceptions stop immediately and propagate unchanged; prior changes remain, without rollback. Nested traversals are allowed because dimensions do not change. Visitor return values are ignored, and async visitors are not awaited; use an explicitly controlled loop for asynchronous work. There is no implicit snapshot, per-cell coordinate object/entry allocation, change tracking or exclusive ownership.
 
-Only forEach/forEachRect/fill are included. map, entries, values, row/column copies, public index conversion, neighbor objects and rectangular copy/fill helpers are omitted until a concrete use needs them. The rectangle visitor already supports row/column scans and selective edits. Stored objects remain mutable references; Grid protects its own backing Array/dimensions, not the interior of T.
+The methods map, entries, values, row/column copies, public index conversion, neighbor objects and rectangular copy/fill helpers are omitted until a concrete use needs them. The rectangle visitor already supports row/column scans and selective edits. Stored objects remain mutable references; Grid protects its own backing Array/dimensions, not the interior of T.
 
 ## Practical example and existing games
 

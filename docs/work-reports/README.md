@@ -11,6 +11,8 @@ This directory contains persistent engineering reports, implementation logs, ver
 
 ## Development checkpoints
 
+- [2026-12-29 Grid queries](2026-12-29-grid-queries.md)
+
 - [2026-12-29 Board rendering and SDK 0.9.0](2026-12-29-board-rendering.md)
 
 - [2026-12-28 Dependency-aware npm publication](2026-12-28-parallel-publishing.md)

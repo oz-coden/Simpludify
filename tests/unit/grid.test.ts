@@ -73,6 +73,7 @@ describe("Grid data and coordinates", () => {
   it("stores undefined and distinguishes valid cells with inBounds", () => {
     const grid = new Grid<number | undefined>(2, 1, undefined);
     expect(grid.inBounds(0, 0)).toBe(true);
+    expect(grid.tryGet(0, 0)).toBeUndefined();
     expect(grid.get(0, 0)).toBeUndefined();
     grid.set(1, 0, 2);
     grid.fill(undefined);
@@ -111,6 +112,7 @@ describe("Grid data and coordinates", () => {
       }
     }
     const grid = new Extended(2, 2, 0);
+    expect(grid.tryGet(2, 0)).toBeUndefined();
     failure(() => grid.set(2, 0, 9), "GRID_BOUNDS");
     expect(grid.get(0, 1)).toBe(0);
   });
@@ -132,6 +134,7 @@ describe("bounds and allocation validation", () => {
       [0, value],
     ]) {
       expect(grid.inBounds(x ?? 0, y ?? 0)).toBe(false);
+      expect(grid.tryGet(x ?? 0, y ?? 0)).toBeUndefined();
       failure(() => grid.get(x ?? 0, y ?? 0), "GRID_BOUNDS");
       failure(() => grid.set(x ?? 0, y ?? 0, 9), "GRID_BOUNDS");
     }
@@ -143,6 +146,7 @@ describe("bounds and allocation validation", () => {
   });
   it("rejects boundary aliases that would land in the next row", () => {
     const grid = new Grid(2, 3, 0);
+    expect(grid.tryGet(2, 0)).toBeUndefined();
     failure(() => grid.set(2, 0, 9), "GRID_BOUNDS");
     failure(() => grid.get(0, 3), "GRID_BOUNDS");
     expect(grid.get(0, 1)).toBe(0);
@@ -251,6 +255,59 @@ describe("references and lifetime independence", () => {
     expect(grid.get(1, 1).value).toBe(3);
     expect(disposed).toBe(0);
     expect(Object.isFrozen(item)).toBe(false);
+  });
+});
+
+describe("Grid queries", () => {
+  it("reads the last cell without aliasing an adjacent row", () => {
+    const grid = new Grid(3, 2, 0);
+    grid.set(2, 1, 7);
+    expect(grid.tryGet(2, 1)).toBe(7);
+    expect(grid.tryGet(3, 0)).toBeUndefined();
+    expect(grid.tryGet(0, 2)).toBeUndefined();
+  });
+  it.each(["some", "every", "find"] as const)(
+    "short-circuits %s in row order",
+    (method) => {
+      const grid = Grid.generate(3, 2, (x, y) => x + y * 3);
+      const seen: number[][] = [];
+      const result = grid[method]((v, x, y) => {
+        seen.push([v, x, y]);
+        return method === "every" ? v < 3 : v >= 3;
+      });
+      expect(seen).toEqual([
+        [0, 0, 0],
+        [1, 1, 0],
+        [2, 2, 0],
+        [3, 0, 1],
+      ]);
+      expect(result).toBe({ some: true, every: false, find: 3 }[method]);
+      failure(() => Reflect.apply(grid[method], grid, [null]), "INVALID_VALUE");
+      const error = new Error("predicate");
+      expect(() =>
+        grid[method](() => {
+          throw error;
+        }),
+      ).toThrow(error);
+    },
+  );
+  it("distinguishes a match on undefined from no match with some", () => {
+    const grid = new Grid<number | undefined>(2, 1, undefined);
+    expect(grid.some((v) => v === undefined)).toBe(true);
+    expect(grid.every((v) => v === undefined)).toBe(true);
+    expect(grid.some((v) => v === 1)).toBe(false);
+    expect(grid.find((v) => v === 1)).toBeUndefined();
+  });
+  it("reads future writes and returns the original matching reference", () => {
+    const grid = new Grid(2, 1, { id: 0 });
+    const target = { id: 1 };
+    expect(
+      grid.find((value, x) => {
+        if (x === 0) grid.set(1, 0, target);
+        else grid.set(1, 0, { id: 2 });
+        return value.id === 1;
+      }),
+    ).toBe(target);
   });
 });
 
@@ -394,6 +451,16 @@ function typeContracts() {
     const sum: number = cell + x + y;
     void sum;
   });
+  const mixed = new Grid<string | number>(1, 1, 1);
+  const narrowed: string | undefined = mixed.find(
+    (v): v is string => typeof v === "string",
+  );
+  void narrowed;
+  // @ts-expect-error lookup may be outside the grid
+  const missing: number = grid.tryGet(3, 0);
+  void missing;
+  // @ts-expect-error predicates must be synchronous
+  grid.some(async () => false);
   // @ts-expect-error number Grid rejects strings
   grid.set(0, 0, "bad");
   // @ts-expect-error coordinates are numeric

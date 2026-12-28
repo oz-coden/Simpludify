@@ -65,6 +65,25 @@ for (const [dx, dy] of directions) {
 
 4近傍・8近傍・端の折り返しといった方針は利用側で決めます。Gridは経路探索や空間インデックスではありません。
 
+## 値の検索（開発版）
+
+以下はソースからビルドした開発版の機能です。npm の Grid 0.1.0 には含まれません。
+
+`tryGet(x, y)` は範囲内ならセルの値、範囲外や整数以外なら `undefined` を返します。格納した `undefined` と区別する場合は `inBounds` を併用します。厳密な `get` と `set` の挙動は変わりません。
+
+同期関数 `(value, x, y) => boolean` を左上から行優先で呼びます。`some` は最初の一致で true、`every` は最初の不一致で false を返します。`find` は最初に一致した値を返し、不一致なら `undefined` を返します。値が `undefined` でも一致の有無を知るには `some` を使います。未訪問セルへの変更は反映されます。関数以外は `INVALID_VALUE` となり、関数内の例外はそのまま伝播します。
+
+```ts verify
+import { Grid } from "@simpludify/grid";
+const board = new Grid<string | null>(3, 2, null);
+board.set(1, 0, "key");
+const outside = board.tryGet(-1, 0);
+const hasSpace = board.some((value) => value === null);
+const full = board.every((value) => value !== null);
+const first = board.find((value, x, y) => y === 0 && x > 0 && value !== null);
+console.log(outside, hasSpace, full, first);
+```
+
 ## 走査と矩形
 
 `forEach((value,x,y)=>...)`は全セルを行優先で走査します。`forEachRect(x,y,width,height,visit)`は完全に範囲内の矩形だけを走査し、元のGrid座標を渡します。幅・高さは非負の安全な整数です。空の矩形も許可し、右端・下端の0サイズ領域も指定できます。不正な矩形はcallback開始前に拒否し、自動クリップしません。
@@ -91,7 +110,7 @@ console.log(count);
 
 走査はスナップショットではなく、その時点の値を読みます。未訪問セルを書き換えると、その後の訪問で新しい値を読みます。過去のセルを再訪問することはありません。callbackの例外は直ちに伝播し、それまでの変更は残ります。戻り値は無視し、async callbackを待機しません。座標オブジェクトをセルごとに生成することもありません。
 
-`map`、entries/values、行列コピー、公開index変換、近傍オブジェクトなどは追加していません。まずは全体・矩形走査とfillに絞っています。内部Arrayを変更するAPIも公開しませんが、取り出したTのオブジェクト内部は通常どおり変更できます。
+`map`、entries/values、行列コピー、公開index変換、近傍オブジェクトなどは追加していません。内部Arrayを変更するAPIも公開しませんが、取り出したTのオブジェクト内部は通常どおり変更できます。
 
 ## 実用例と既存ゲーム
 

@@ -10,6 +10,8 @@ See [package contracts and examples](specs/packages.md) for the seven standalone
 
 `Grid<T>` provides `new Grid(width,height,initial)`, `Grid.generate(width,height,(x,y)=>value)`, read-only width/height, `inBounds`, strict `get`/`set`, `fill`, `forEach` and `forEachRect`. It is independent of Engine/lifecycle/rendering, stores references without ownership, and uses a private row-major Array. See [Grid contracts and examples](./specs/grid.md) for shared initial values, range errors, traversal and the dense size limit.
 
+The development version adds optional reads with `tryGet` and short-circuit queries with `some`, `every` and `find`. These methods are not in Grid 0.1.0 on npm.
+
 ## Minimal game and defaults
 
 ```ts verify

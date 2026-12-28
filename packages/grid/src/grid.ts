@@ -11,6 +11,7 @@ export class GridError extends Error {
 
 // A deliberate dense-allocation limit, independent of the host's Array maximum.
 const maxCells = 16_777_216;
+export type GridPredicate<T> = (value: T, x: number, y: number) => boolean;
 export type GridVisitor<T> = (value: T, x: number, y: number) => void;
 
 /** Fixed-size, row-major data. Cells retain values/references without owning them. */
@@ -98,12 +99,39 @@ export class Grid<T> {
     // Every index exists, including cells whose legitimate value is undefined.
     return this.#cells[this.#index(x, y, "get")] as T;
   }
+  /** Returns undefined for invalid coordinates. Use inBounds to disambiguate stored undefined. */
+  tryGet(x: number, y: number): T | undefined {
+    return this.#contains(x, y) ? this.#cells[y * this.#width + x] : undefined;
+  }
   set(x: number, y: number, value: T): void {
     this.#cells[this.#index(x, y, "set")] = value;
   }
   /** Replaces every cell with the same value/reference; does not dispose old values. */
   fill(value: T): void {
     this.#cells.fill(value);
+  }
+  #byIndex(predicate: GridPredicate<T>) {
+    if (typeof predicate !== "function")
+      throw new GridError("INVALID_VALUE", "Grid predicate must be a function");
+    const width = this.#width;
+    return (value: T, index: number) =>
+      predicate(value, index % width, Math.floor(index / width));
+  }
+  /** Stops at the first match in live row-major order. */
+  some(predicate: GridPredicate<T>): boolean {
+    return this.#cells.some(this.#byIndex(predicate));
+  }
+  /** Stops at the first failure in live row-major order. */
+  every(predicate: GridPredicate<T>): boolean {
+    return this.#cells.every(this.#byIndex(predicate));
+  }
+  /** Returns the first matching value in live row-major order, or undefined. */
+  find<S extends T>(
+    predicate: (value: T, x: number, y: number) => value is S,
+  ): S | undefined;
+  find(predicate: GridPredicate<T>): T | undefined;
+  find(predicate: GridPredicate<T>): T | undefined {
+    return this.#cells.find(this.#byIndex(predicate));
   }
   /** Live row-major traversal; later cells observe writes made by earlier visits. */
   forEach(visit: GridVisitor<T>): void {

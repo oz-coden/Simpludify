@@ -10,6 +10,8 @@
 
 `Grid<T>`は`new Grid(width,height,initial)`、`Grid.generate(width,height,(x,y)=>value)`、読み取り専用のwidth/height、`inBounds`、厳密な`get`/`set`、`fill`、`forEach`、`forEachRect`を提供します。Engine・ライフサイクル・描画から独立し、所有権を持たずに参照を保持し、内部的には行優先の非公開Arrayを使用します。初期値の共有、範囲外エラー、走査順序、サイズ上限については[Gridの契約と例](./specs/grid.md)を参照してください。
 
+開発版の Grid では、範囲外を許容する `tryGet` と、条件が確定した時点で走査を終える `some`、`every`、`find` が使えます。npm の Grid 0.1.0 には含まれません。
+
 ## 最小のゲームと既定値
 
 ```ts verify
