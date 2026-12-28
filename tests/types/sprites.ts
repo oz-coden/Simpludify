@@ -1,4 +1,4 @@
-import { Actor, SpriteAnimation, SpriteSheet } from "@simpludify/core";
+import { Actor, SpriteAnimation, SpriteSheet } from "@simpludify/runtime";
 export function spriteTypes() {
   const sheet = SpriteSheet.grid("hero.png", {
     frameWidth: 32,

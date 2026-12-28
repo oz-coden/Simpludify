@@ -1,6 +1,6 @@
 # ひし形・三角形・六角形タイル幾何（TileGeometry）
 
-CoreとWebは`TileGeometry`、`HexOrientation`、`GeometryTilemap`、`Shape.Hexagon`をexportします。Gridは行優先の固定ストレージのままであり、幾何形状は独立したローカル空間のタイリングを定義します。既存の画像ベースの正方形`Tilemap`、SpriteSheetの準備／リース、円／箱の地形衝突は契約を維持します。
+RuntimeとWebは`TileGeometry`、`HexOrientation`、`GeometryTilemap`、`Shape.Hexagon`をexportします。Gridは行優先の固定ストレージのままであり、幾何形状は独立したローカル空間のタイリングを定義します。既存の画像ベースの正方形`Tilemap`、SpriteSheetの準備／リース、円／箱の地形衝突は契約を維持します。
 
 ## 作成・描画・編集
 
@@ -92,8 +92,9 @@ WebはWebGLまたはCanvas2D上でPixi Graphicsを使用して実際の多角形
 
 ## ActorのShape.Hexagon
 
+<!-- playground: 3 -->
 ```ts verify
-import { Actor, Renderable, Shape, Transform } from "@simpludify/core";
+import { Actor, Renderable, Shape, Transform } from "@simpludify/runtime";
 const actor = new Actor();
 actor.add(new Transform({ x: 100, y: 100, rotation: Math.PI / 6 }));
 const view = actor.add(

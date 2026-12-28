@@ -40,7 +40,7 @@ it("limits native dependencies and keeps host services independent of Pixi and G
     ["navigation", "./scene-session"],
     ["renderer", "pixi.js"],
     ["scene-session", "@simpludify/scene"],
-    ["index", "@simpludify/core"],
+    ["index", "@simpludify/runtime"],
   ] as const)
     expect(() =>
       validateWebDependency(root, join(root, `${from}.ts`), to),

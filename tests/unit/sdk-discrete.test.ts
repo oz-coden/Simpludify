@@ -1,4 +1,4 @@
-import { Engine, Scene } from "@simpludify/core";
+import { Engine, Scene } from "@simpludify/runtime";
 import { expect, it } from "vitest";
 import { createDiscreteDemo } from "../../examples/sdk-integration/model";
 

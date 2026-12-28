@@ -12,7 +12,7 @@ import {
   PointerRouting,
   Scene,
   ScenePointer,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import { createPortableScreen } from "../../examples/canvas-ui/portable-screen";
 

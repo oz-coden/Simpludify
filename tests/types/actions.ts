@@ -6,7 +6,7 @@ import {
   type InputSystem,
   KeyCode,
   type Scene,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 export function actionTypeContracts(scene: Scene, input: InputSystem): void {
   const actions = defineActions({
     Move: Action.axis2D(),

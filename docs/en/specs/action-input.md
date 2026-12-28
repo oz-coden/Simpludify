@@ -2,12 +2,13 @@
 
 ActionController supports optional mouse/gamepad Binding fields and [single-input capture](input-bindings.md). Existing editing, persistence and Action composition remain the shared path.
 
-Action input separates physical keyboard positions from game meaning. Core owns typed tokens, bindings, source composition and explicit input boundaries. Web reuses the focused BrowserInput adapter; no DOM type enters Core. ActionController is the only standard gameplay input path; Character and custom Components consume the same logical Actions.
+Action input separates physical keyboard positions from game meaning. Runtime owns typed tokens, bindings, source composition and explicit input boundaries. Web reuses the focused BrowserInput adapter; no DOM type enters Runtime. ActionController is the only standard gameplay input path; Character and custom Components consume the same logical Actions.
 
 Web Scene factories can now use `context.actions(definitions, bindings?)`; `game.actions` uses the current Scene. These supply the same explicit Scene/input constructor arguments without global state or changing capture/reset/composition semantics. Canvas HoldButtons write ordinary owner-scoped ActionSources. See [Canvas input example](canvas-ui.md). Native DOM editing remains independent.
 
 ## Define and use actions
 
+<!-- playground: 1 -->
 ```ts verify
 import {
   Action,
@@ -15,7 +16,7 @@ import {
   defineActions,
   Engine,
   KeyCode,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 const Actions = defineActions({
   Move: Action.axis2D(),
   Fire: Action.button(),
@@ -70,7 +71,7 @@ Engine.step first performs implicit initial activation if needed, then captures 
 
 Action input capture and onPressed controls also run while the Engine is paused, so the same Pause action can resume it. Simulation components, contacts, timers and Scene.onUpdate remain suspended. A resume in an input callback permits that step's supplied delta to simulate; a pause skips it. Pause from a running simulation component still takes effect on the next step. Web Game.pause/resume resets the RAF timestamp as before.
 
-`button(token)` returns held, pressed, released, pressCount and releaseCount. A down/up between steps yields held=false, pressed=true, released=true. Multiple presses are counted; `events` preserves cross-button transition order and tokens. onPressed runs for each recorded logical press, synchronously, at the boundary (not inside a DOM handler). Errors aggregate after other eligible callbacks; async handlers are rejected like other Core events. Use the ordered events for commands where rotate/drop order matters. Axis values are continuous state; an axis excursion completed between steps is not a queued command.
+`button(token)` returns held, pressed, released, pressCount and releaseCount. A down/up between steps yields held=false, pressed=true, released=true. Multiple presses are counted; `events` preserves cross-button transition order and tokens. onPressed runs for each recorded logical press, synchronously, at the boundary (not inside a DOM handler). Errors aggregate after other eligible callbacks; async handlers are rejected like other Runtime events. Use the ordered events for commands where rotate/drop order matters. Axis values are continuous state; an axis excursion completed between steps is not a queued command.
 
 One button is the OR of its keyboard keys and all logical sources. Releasing one key/source while another holds it creates no release. Source clear/dispose produces a normal logical release if the last contribution disappears. Global InputSystem.clear, Engine.pause/resume state changes and Scene replacement instead flush all held contributions and pending transitions silently, without artificial release/press events. The previous captured frame remains unchanged until the next boundary. Web ignores keyboard autorepeat down events, preventing a still-held pause key from immediately toggling again after a clear; a fresh press is required.
 
@@ -127,8 +128,9 @@ game.scene("play", ({ scene, ui }) => {
 - resetBindings(token?) restores initial constructor defaults for one/all actions.
 - conflicts() reports keys appearing in multiple actions or directions. Shared keys are allowed; detection does not prohibit a binding.
 - Changes apply at the next boundary. Held physical keys are adopted using the new mapping, but the changed action's pending keyboard/button edges are discarded without synthesizing a new press/release. Logical source values are preserved.
-- exportBindings() returns JSON-compatible version 1 data keyed by action names. importBindings(unknown) validates all names, fields and KeyCodes before atomically applying it. The file must contain exactly the defined actions; renaming an action requires a configuration migration. Core owns no storage or settings UI.
+- exportBindings() returns JSON-compatible version 1 data keyed by action names. importBindings(unknown) validates all names, fields and KeyCodes before atomically applying it. The file must contain exactly the defined actions; renaming an action requires a configuration migration. Runtime owns no storage or settings UI.
 
+<!-- playground: 3 -->
 ```ts verify
 import {
   Action,
@@ -136,7 +138,7 @@ import {
   defineActions,
   Engine,
   KeyCode,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 const Actions = defineActions({ Yaw: Action.axis1D() });
 const engine = new Engine();
 const controls = new ActionController(Actions, {
@@ -162,6 +164,7 @@ InputState, InputSource, InputReader, KeyMap/KeyMaps, Movement and KeyboardContr
 
 ## Component dependencies and Character
 
+<!-- playground: 4 -->
 ```ts verify
 import {
   Action,
@@ -174,7 +177,7 @@ import {
   KeyboardBindings,
   Motion,
   Transform,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 const engine = new Engine();
 const Actions = defineActions({ Steer: Action.axis2D() });
 const controls = new ActionController(Actions, {
@@ -199,7 +202,7 @@ reader(token) returns a read-only ActionReader<K> containing kind, owning Scene,
 
 Action values describe controls; text is an independent Web editing stream. English spelling and romanized Japanese answers should normally compare the native field's text, not physical key positions. Romaji-to-kana matching, alternate spellings and scoring stay game rules. Japanese IME games should compare committed text after composition; intermediate candidates are not submissions. KeyboardEvent.key may help display a shortcut but does not replace input events for IME, paste, handwriting or software keyboards.
 
-`CanvasTextInput` provides a standard single-line field without application DOM code. BrowserInput ignores native editors, contenteditable, composing events and legacy IME process-key events, and releases keyboard movement when focus enters the editor. Core values/drafts and Host-native selection/composition remain independent of gameplay Actions.
+`CanvasTextInput` provides a standard single-line field without application DOM code. BrowserInput ignores native editors, contenteditable, composing events and legacy IME process-key events, and releases keyboard movement when focus enters the editor. Runtime values/drafts and Host-native selection/composition remain independent of gameplay Actions.
 
 ```ts verify
 import { CanvasColumn, CanvasTextInput, Game } from "@simpludify/web";
@@ -226,7 +229,7 @@ The figures in this section describe the earlier Action foundation, not the unif
 
 The integrated source checkpoint is [`1017c25`](https://github.com/oz-coden/Simpludify/commit/1017c259598b47dde823970264473196a08b2428). Lifecycle/timer fixes are independently saved in `335d93d`, and the initial Action foundation in `94f0df8`.
 
-- Strict TypeScript and DOM-free Core checks pass, including `@ts-expect-error` contracts for unknown keys/actions, value types, vector dimensions and button-only operations.
+- Strict TypeScript and DOM-free Runtime checks pass, including `@ts-expect-error` contracts for unknown keys/actions, value types, vector dimensions and button-only operations.
 - 204 unit cases pass. Input cases cover multiple short presses and ordering, source/key unions, normalized/independent axes, immutable capture, rebinding/config validation, pause/resume, initial/staged input, cross-Engine ownership, failed preparation cleanup and mutation from input callbacks. Lifecycle cases cover activation disposal, dependency teardown and six hundred simulation seconds of 144Hz repeating timers.
 - All 80 Chromium browser cases pass at 1440×900 and 390×844. New fixtures use real keyboard events, real CDP touch, source overlap/cancellation, native-control focus, pause/autorepeat, Scene preparation and actual Blockfall/Prism Raid rebinding. A touch-end synthetic mouse focus change is a focus-release case; touch cancellation with the game focused separately verifies source composition.
 - Production site checks pass with both `/` and `/Simpludify/`: 23 documentation pages, all six games, 14 independently typechecked snippets, themes, keyboard/touch, game outcomes, restart/stop and iframe cleanup. Standalone UI/scenes and Signal Run build smoke checks pass, and standalone Blockfall/Prism Raid builds succeed.

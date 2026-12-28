@@ -15,6 +15,7 @@ import {
   type WorldPoint,
   worldPoint,
 } from "@simpludify/spatial";
+import { type GridSource, isGridSource } from "./grid-source";
 import {
   type ResolvedTileCollision,
   type TileCollisionChange,
@@ -34,7 +35,7 @@ export type { TilePoint } from "@simpludify/spatial";
 export interface TilemapOptions<Name extends string> extends ActorOptions {
   sheet: SpriteSheet<Name>;
   tiles:
-    | Grid<TileId<NoInfer<Name>>>
+    | GridSource<TileId<NoInfer<Name>>>
     | readonly (readonly TileId<NoInfer<Name>>[])[];
   tileWidth: number;
   tileHeight: number;
@@ -78,7 +79,7 @@ export class Tilemap<Name extends string = never> {
     this.tileWidth = positive(options.tileWidth, "tileWidth");
     this.tileHeight = positive(options.tileHeight, "tileHeight");
     const input = options.tiles;
-    if (input instanceof Grid) {
+    if (isGridSource(input)) {
       this.cells = Grid.generate(input.width, input.height, (x, y) =>
         this.validateTile(input.get(x, y)),
       );

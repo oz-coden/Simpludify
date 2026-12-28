@@ -1,4 +1,4 @@
-import { HexOrientation, TileGeometry } from "@simpludify/core";
+import { HexOrientation, TileGeometry } from "@simpludify/runtime";
 import { describe, expect, it } from "vitest";
 
 const geometries = [

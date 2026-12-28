@@ -1,6 +1,6 @@
 {
   "name": "@simpludify/character",
-  "version": "0.1.3",
+  "version": "0.1.4",
   "type": "module",
   "exports": {
     ".": {
@@ -42,9 +42,9 @@
     "registry": "https://registry.npmjs.org/"
   },
   "dependencies": {
-    "@simpludify/graphics": "0.2.0",
-    "@simpludify/motion": "0.1.2",
-    "@simpludify/scene": "0.1.1",
-    "@simpludify/spatial": "0.2.0"
+    "@simpludify/graphics": "^0.2.1",
+    "@simpludify/motion": "^0.1.3",
+    "@simpludify/scene": "^0.1.2",
+    "@simpludify/spatial": "^0.2.1"
   }
 }

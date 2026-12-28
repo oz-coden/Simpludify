@@ -21,8 +21,9 @@ Scenes, Actors, and Components are not reused after disposal. `remove` is not a 
 
 ## Composing an Actor
 
+<!-- playground: 1 -->
 ```ts
-import { Actor, Motion, Renderable, Transform } from "@simpludify/core";
+import { Actor, Motion, Renderable, Transform } from "@simpludify/runtime";
 
 const actor = new Actor({ id: "courier" });
 actor.add(new Transform({ x: 120, y: 200 }));
@@ -35,6 +36,7 @@ Add dependencies first. Both Renderable and Motion require Transform. Duplicate 
 
 ## Custom Components
 
+<!-- playground: 2 -->
 ```ts
 import {
   Component,
@@ -42,7 +44,7 @@ import {
   defineComponent,
   Transform,
   type UpdateContext,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 
 class Drift extends Component {
   static readonly type: ComponentType<Drift> = defineComponent<Drift>("Drift", [
@@ -61,8 +63,9 @@ The static `type` is an identity token rather than an arbitrary string name. `ac
 
 State can be stored in ordinary variables or queried directly from Components. When notifications need to be broadcast to multiple listeners, typed events provide clean decoupling:
 
+<!-- playground: 3 -->
 ```ts
-import { defineEvent } from "@simpludify/core";
+import { defineEvent } from "@simpludify/runtime";
 const ScoreChanged = defineEvent<{ score: number }>("ScoreChanged");
 scene.events.on(
   ScoreChanged,

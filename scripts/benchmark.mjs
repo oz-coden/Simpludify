@@ -9,7 +9,7 @@ const server = await createServer({
 });
 try {
   const { Engine, Character, Action, ActionController, defineActions } =
-    await server.ssrLoadModule("/packages/core/src/index.ts");
+    await server.ssrLoadModule("/packages/runtime/src/index.ts");
   const results = [];
   for (const count of [0, 1000]) {
     const engine = new Engine({ seed: 42 });

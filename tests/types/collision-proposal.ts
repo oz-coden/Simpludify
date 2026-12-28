@@ -5,7 +5,7 @@ import {
   CollisionResponse,
   SpriteSheet,
   Transform,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import {
   ProposedContactEnter,
   ProposedTilemap,

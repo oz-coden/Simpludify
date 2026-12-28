@@ -1,12 +1,14 @@
 # npm SDKの公開と運用
 
-このガイドは **Simpludify 0.10.0** の公開手順を扱います。[0.4.0](../work-reports/2026-12-26-v0.4.0-publication.md) からパッケージごとにバージョンを管理しています。公開対象は [SDK の全パッケージ](specs/packages.md) です。依存順と対象名の正本は [sdk-packages.mjs](../../scripts/sdk-packages.mjs) です。最新の公開版は[互換性一覧](compatibility.md)で確認できます。[0.3.0 の記録](../work-reports/2026-11-13-v0.3.0-world-queries.md#publication)も参照できます。
+このガイドは **Simpludify 0.11.0** の公開手順を扱います。[0.4.0](../work-reports/2026-12-26-v0.4.0-publication.md) からパッケージごとにバージョンを管理しています。公開対象は [SDK の全パッケージ](specs/packages.md) です。依存順と対象名の正本は [sdk-packages.mjs](../../scripts/sdk-packages.mjs) です。最新の公開版は[互換性一覧](compatibility.md)で確認できます。[0.3.0 の記録](../work-reports/2026-11-13-v0.3.0-world-queries.md#publication)も参照できます。
 
 ## リリース準備と検証手順
 
 開発には Node.js 22.12 以上、CI には Node.js 24 を使います。リリース番号はタグとサイトを識別します。0.10.0 の構成は Core と Web が 0.10.0、Spatial、Time、Graphics、Grid が 0.2.0、Input、UI、Tilemap が 0.2.1、Collision World が 0.1.4、Pointer、Animation、Character が 0.1.3、4個が 0.1.2、3個が 0.1.1、7個が 0.1.0 です。公開処理はリリース単位で各 manifest の版を検証し、既に同じ内容で公開済みの版をスキップします。
 
-`npm run version:sdk -- --dry-run grid=0.2.1 release=0.10.1` で変更案を確認します。適用するときは `--dry-run` を外します。各パッケージの直接依存を固定しているため、依存先の更新を取り込む側も再帰的にパッチ版を一度ずつ上げます。破壊的変更や API 追加では必要な版を個別に指定してください。例の Grid 修正では Tilemap、Collision World、Core、Web の版も変わり、Random は変わりません。`release` は別に明示し、タグ作成前に更新します。
+変更案は `npm run version:patch -- grid --dry-run` で確認し、適用時に `--dry-run` を外します。0.x では互換修正や後方互換の機能追加に patch、破壊的変更に minor を使います。`^0.2.0` は 0.2 系の修正を許容するため、Grid 0.2.1 を公開しても既存の下限を保てます。既存のロックファイルは利用側で更新してください。
+
+複数の対象は空白で区切ります。全対象は `--all`、依存する側も再帰的に更新する場合は `--dependents` を指定します。互換範囲を外れると未選択の依存元がある限り停止します。自動追加分は patch になるため、公開 API が変わる依存元は明示的に版を決めてください。新 API を使う側は依存下限とロックファイルも更新します。タグ用の版は `npm run version:sdk -- release=0.11.1 grid=0.2.1` のように別に指定します。
 
 ```sh
 npm ci
@@ -80,4 +82,4 @@ npm run site:check
 
 通常の開発では `scripts/sdk-releases.json` からオフラインでサイトを生成できます。開発中に npm の情報だけを取り直すときは `npm run compatibility:update` を実行します。main への push で Pages を生成する際も公開情報を取得します。公開前の新しい名前は 404 を許容し、以前の版が消えた場合や整合性、依存指定が検証できない場合は更新に失敗します。レジストリ検査は公開後の依存指定も照合します。npm の公開処理自体は Pages をデプロイしません。
 
-`compatibility.json` の各レコードにはパッケージ名、版、入手元、SDK 内の直接依存、外部依存、Node.js 条件が含まれます。依存先の版を個別に指定できます。SDK 内の範囲指定と peer 依存は未対応であり、導入時には判定器と配布処理の両方の変更が必要です。
+`compatibility.json` には各版の直接依存を記録します。固定版とキャレット範囲に対応し、peer 依存は対象外です。

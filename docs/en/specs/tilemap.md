@@ -1,6 +1,6 @@
 # Tilemap
 
-Tilemap is an optional finite placed image grid, exported by Core and Web. It does not replace the game's world; collision is optional and absent by default. Ground, walls and decorations can be independent overlapping maps of different sizes/origins.
+Tilemap is an optional finite placed image grid, exported by Runtime and Web. It does not replace the game's world; collision is optional and absent by default. Ground, walls and decorations can be independent overlapping maps of different sizes/origins.
 
 ## Small public API
 
@@ -40,8 +40,9 @@ The facade owns one internal Actor with one passive TilemapLayer Component. This
 
 ## Data and errors
 
+<!-- playground: 2 -->
 ```ts verify
-import { Grid, Scene, SpriteSheet, Tilemap } from "@simpludify/core";
+import { Grid, Scene, SpriteSheet, Tilemap } from "@simpludify/runtime";
 const sheet = SpriteSheet.rects("atlas.png", {
   floor: { x: 0, y: 0, width: 16, height: 16 },
   wall: { x: 16, y: 0, width: 16, height: 24 },

@@ -58,7 +58,7 @@ if (mode === "browser") {
   });
   try {
     const { Engine, ReplayRecorder } = await server.ssrLoadModule(
-      "/packages/core/src/index.ts",
+      "/packages/runtime/src/index.ts",
     );
     const { Raid } = await server.ssrLoadModule(
       "/examples/prism-raid/logic.ts",

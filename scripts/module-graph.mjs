@@ -62,8 +62,7 @@ export function validateWebDependency(root, file, specifier) {
     throw new Error(`WEB_BOUNDARY: ${file}: ${specifier}`);
   };
   const sdk = sdkSource(specifier);
-  if (sdk && layers.web.includes(sdk) && (sdk !== "core" || from === "index"))
-    return;
+  if (sdk && layers.web.includes(sdk)) return;
   if (specifier === "pixi.js" && pixiModules.has(from)) return;
   if (!specifier.startsWith("./") && !specifier.startsWith("../")) fail();
   const target = relative(root, resolve(dirname(file), specifier));

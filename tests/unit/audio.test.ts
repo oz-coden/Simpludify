@@ -1,4 +1,4 @@
-import { Lifetime, Logger } from "@simpludify/core";
+import { Lifetime, Logger } from "@simpludify/runtime";
 import { expect, it, vi } from "vitest";
 import {
   type AssetAdapter,

@@ -1,9 +1,9 @@
 # @simpludify/input
 
-Input sources, timed button transitions, device bindings, virtual controls and pointer events. Experimental v0.2.1.
+Input sources, timed button transitions, device bindings, virtual controls and pointer events. Experimental v0.2.2.
 
 ```sh
-npm install @simpludify/input@0.2.1
+npm install @simpludify/input@0.2.2
 ```
 
 The command targets the matching release. For development builds use the [source workspace and SDK archive instructions](https://github.com/oz-coden/Simpludify/blob/main/docs/en/npm.md).

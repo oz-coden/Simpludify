@@ -9,7 +9,7 @@ import {
   CanvasUI,
   canvasHoverHighlight,
   Scene,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { expect, it } from "vitest";
 
 it("default hover paint distinguishes controls from pointer-blocking containers", () => {

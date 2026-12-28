@@ -13,7 +13,7 @@ import {
   sliderTween,
   Tween,
   TweenScheduler,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { expect, it } from "vitest";
 
 function fixture() {

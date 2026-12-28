@@ -6,7 +6,7 @@ import {
   Shape,
   SpriteFit,
   Transform,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { expect, it } from "vitest";
 
 it("preserves image aspect inside requested bounds and offers explicit stretching", () => {
@@ -71,7 +71,7 @@ it("accepts Triangle through the same Renderable contract and ownership", () => 
 
 it("updates validated display state without replacing dependencies or touching Scene structure", async () => {
   const { Component, defineComponent, Engine } = await import(
-    "@simpludify/core"
+    "@simpludify/runtime"
   );
   const engine = new Engine({ seed: 3 });
   const actor = engine.scene.add(new Actor());

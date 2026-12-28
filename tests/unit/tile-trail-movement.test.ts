@@ -14,7 +14,7 @@ import {
   KeyCode,
   SpriteSheet,
   Tilemap,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { expect, it } from "vitest";
 
 it.each([1 / 60, 0.05, 1 / 120])(

@@ -4,7 +4,7 @@ import {
   Scene,
   SpriteSheet,
   Tilemap,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { describe, expect, it } from "vitest";
 
 const sheet = SpriteSheet.grid("not-loaded.png", {

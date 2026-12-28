@@ -6,7 +6,7 @@ import {
   Engine,
   Scene,
   Transform,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { expect, it } from "vitest";
 import { autopilot } from "../../examples/prism-raid/autoplay";
 import {

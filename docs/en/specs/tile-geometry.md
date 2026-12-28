@@ -1,6 +1,6 @@
 # Tile geometry and color layers
 
-Core and Web export `TileGeometry`, `HexOrientation`, `GeometryTilemap` and `Shape.Hexagon`. Grid remains fixed row-major storage; geometry defines an independent local-space tiling. Existing image-based square `Tilemap`, SpriteSheet readiness/leases and optional circle/box terrain collision retain their contracts.
+Runtime and Web export `TileGeometry`, `HexOrientation`, `GeometryTilemap` and `Shape.Hexagon`. Grid remains fixed row-major storage; geometry defines an independent local-space tiling. Existing image-based square `Tilemap`, SpriteSheet readiness/leases and optional circle/box terrain collision retain their contracts.
 
 ## Create, draw and edit
 
@@ -96,8 +96,9 @@ Only visible bounding candidates retain Graphics. Unchanged views with no edits 
 
 ## Actor Hexagon
 
+<!-- playground: 3 -->
 ```ts verify
-import { Actor, Renderable, Shape, Transform } from "@simpludify/core";
+import { Actor, Renderable, Shape, Transform } from "@simpludify/runtime";
 const actor = new Actor();
 actor.add(new Transform({ x: 100, y: 100, rotation: Math.PI / 6 }));
 const view = actor.add(

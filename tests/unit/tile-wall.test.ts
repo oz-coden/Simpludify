@@ -11,7 +11,7 @@ import {
   SpriteSheet,
   Tilemap,
   Transform,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { describe, expect, it } from "vitest";
 import { runWallScenario } from "../helpers/tile-wall-scenario";
 

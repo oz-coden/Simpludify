@@ -8,7 +8,7 @@ import {
   Scene,
   Transform,
   Tween,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { expect, it } from "vitest";
 
 it("freezes retained actors, clocks and input until the same scene resumes", () => {

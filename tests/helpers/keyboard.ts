@@ -1,4 +1,4 @@
-import type { Engine, KeyboardSource } from "@simpludify/core";
+import type { Engine, KeyboardSource } from "@simpludify/runtime";
 
 const sources = new WeakMap<Engine, KeyboardSource>();
 /** Device integration fixture. Gameplay automation should use ActionSource instead. */

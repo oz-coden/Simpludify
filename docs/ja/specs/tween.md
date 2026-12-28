@@ -1,6 +1,6 @@
 # Tweenとアニメーション
 
-Tweenは明示的な秒数を使用して**数値**を補間します。Coreにはレシピ、イージング、再生ハンドル、スケジューラが含まれており、レンダラー、ブラウザクロック、DOM依存関係を持ちません。Actor、Canvas UI、アプリケーションの独自レコードがすべて同一の仕組みを使用します。[Tween lab](../../../examples/tween/README.md)で動作を確認できます。
+Tweenは明示的な秒数を使用して**数値**を補間します。Foundationにはレシピ、イージング、再生ハンドル、スケジューラが含まれており、レンダラー、ブラウザクロック、DOM依存関係を持ちません。Actor、Canvas UI、アプリケーションの独自レコードがすべて同一の仕組みを使用します。[Tween lab](../../../examples/tween/README.md)で動作を確認できます。
 
 ## Sceneクロックから始める
 
@@ -125,6 +125,7 @@ scene.presentationTweens.play(
 
 ## 完全なスタンドアロン検証例
 
+<!-- playground: 6 -->
 ```ts verify
 import {
   Actor,
@@ -140,7 +141,7 @@ import {
   CanvasUI,
   canvasTween,
   sliderTween,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 const engine = new Engine();
 const scene = engine.scene;
 const actor = scene.add(new Actor());

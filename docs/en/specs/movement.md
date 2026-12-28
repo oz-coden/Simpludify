@@ -4,6 +4,7 @@ Actions describe logical intent. They do not know Motion, Character, positions o
 
 ## Standard movement and live scale
 
+<!-- playground: 1 -->
 ```ts verify
 import {
   Action,
@@ -14,7 +15,7 @@ import {
   Engine,
   KeyboardBindings,
   Motion,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 const engine = new Engine({ seed: 42 });
 const Actions = defineActions({ Move: Action.axis2D() });
 const controls = new ActionController(Actions, {
@@ -41,6 +42,7 @@ Motion.speed defaults to 180, is mutable, finite and nonnegative; zero stops int
 
 ## Dash as a game policy
 
+<!-- playground: 2 -->
 ```ts verify
 import {
   Action,
@@ -55,7 +57,7 @@ import {
   defineComponent,
   Engine,
   KeyCode,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 class SprintScale extends Component {
   static readonly type: ComponentType<SprintScale> =
     defineComponent<SprintScale>("SprintScale", [ActionMovement.type]);
@@ -75,7 +77,7 @@ class SprintScale extends Component {
     this.onDisable();
     this.movement = undefined;
   }
-  update({ scene }: import("@simpludify/core").UpdateContext): void {
+  update({ scene }: import("@simpludify/runtime").UpdateContext): void {
     if (this.sprint.scene !== scene)
       throw Error("Sprint reader belongs to another Scene");
     if (this.movement)
@@ -108,6 +110,7 @@ The policy runs in Input, before ActionMovement's Update, so a newly captured Sp
 
 ## Replace the adapter with a custom Component
 
+<!-- playground: 3 -->
 ```ts verify
 import {
   Action,
@@ -121,7 +124,7 @@ import {
   Engine,
   Motion,
   type UpdateContext,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 class CustomMovement extends Component {
   static readonly type: ComponentType<CustomMovement> =
     defineComponent<CustomMovement>("CustomMovement", [Motion.type]);

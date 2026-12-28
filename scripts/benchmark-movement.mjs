@@ -28,7 +28,7 @@ try {
     Engine,
     Motion,
     Transform,
-  } = await server.ssrLoadModule("/packages/core/src/index.ts");
+  } = await server.ssrLoadModule("/packages/runtime/src/index.ts");
   const { recordMission } = await server.ssrLoadModule(
     "/examples/prism-raid/replay.ts",
   );

@@ -230,7 +230,7 @@ test("registers a real FontFace, switches the Game default and removes the final
       );
       const prepared = (
         game as unknown as {
-          presentation: { world: import("@simpludify/core").PreparedScene };
+          presentation: { world: import("@simpludify/runtime").PreparedScene };
         }
       ).presentation.world;
       const render = prepared.render.bind(prepared);

@@ -6,8 +6,9 @@ Simpludifyは決定論的な乱数ストリーム、論理Action記録、決定�
 
 乱数だけを使う場合は `@simpludify/random` から `RandomManager` を読み込みます。シードやストリーム名の誤り、破棄後の操作は `RandomError` の `code` で判別できます。
 
+<!-- playground: 1 -->
 ```ts verify
-import { Engine, RandomManager } from "@simpludify/core";
+import { Engine, RandomManager } from "@simpludify/runtime";
 const engine = new Engine({ seed: 42 });
 const roll = engine.random.stream("loot").next();
 const independent = new RandomManager(42);
@@ -29,6 +30,7 @@ Engineは自身のマネージャを所有します。Sceneの差し替えはす
 
 ## 論理Actionの記録と再生
 
+<!-- playground: 2 -->
 ```ts verify
 import {
   Action,
@@ -39,7 +41,7 @@ import {
   parseReplayData,
   ReplayPlayer,
   ReplayRecorder,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 const Actions = defineActions({ Move: Action.axis2D(), Fire: Action.button() });
 function create(seed: number) {
   const engine = new Engine({ seed });

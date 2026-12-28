@@ -1,6 +1,6 @@
 # Start an independent npm SDK project
 
-Start with **Simpludify 0.10.0** by generating a [Vite starter](../../templates/npm-vite/README.md) from source in section 1. Section 2 installs the published 0.10.0 SDK. Check [package compatibility](compatibility.md) before combining versions.
+Start with **Simpludify 0.11.0** by generating a [Vite starter](../../templates/npm-vite/README.md) from source in section 1. Section 2 installs the published 0.10.0 SDK. Check [package compatibility](compatibility.md) before combining versions.
 
 ## 1. Requirements and packages
 
@@ -8,10 +8,11 @@ Start with **Simpludify 0.10.0** by generating a [Vite starter](../../templates/
 - Modern browser supporting ES2022 and ResizeObserver. Automated testing covers Chromium/WebGL.
 - A modern browser bundler supporting ESM and CSS imports, such as Vite.
 
-| Package            | Description                                                                                                                                                           |
-| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `@simpludify/core` | Scene, Actor, Component, Grid, Geometry, Tilemap, Collision, Tween, Animation, Events, Timers, Camera, and Canvas UI models. No DOM/Pixi dependency; runs in Node.js. |
-| `@simpludify/web`  | Game, PixiJS renderer, browser input, Canvas UI and DOM UI presentation. Re-exports Core APIs. Automatically installs Core and PixiJS as dependencies.                |
+| Package               | Description                                                                             |
+| --------------------- | --------------------------------------------------------------------------------------- |
+| `@simpludify/core`    | Minimal engine, Scene, Actor, Component and time management                             |
+| `@simpludify/runtime` | Standard portable SDK including input, random streams, replay, Grid and graphics models |
+| `@simpludify/web`     | Runtime, Game, PixiJS renderer, browser input and DOM UI                                |
 
 For browser games, installing `@simpludify/web` is sufficient. It does not bundle CommonJS, Node/SSR Web runners, Electron/Tauri packaging tools, visual editors, or sample assets.
 
@@ -167,7 +168,7 @@ Browser checks need Chromium. See [release checks](npm-publishing.md).
 ## 6. Compatibility and limits
 
 - Distributed as standard ESM and TypeScript declarations. Direct imports into `dist/` or CommonJS `require()` are not supported.
-- Source maps for executable modules embed the original sources. The Core facade consists of re-exports.
-- If importing Core directly, use the version pinned by Web. Web re-exports Core, allowing all imports to originate from `@simpludify/web`.
+- Source maps for executable modules embed the original sources.
+- Web re-exports the standard Runtime API. When adding direct dependencies, check [compatibility](compatibility.md) and ensure each SDK package resolves to one version.
 - Core compiles and verifies without DOM or Node ambient types. Web requires browser DOM types and runtime APIs.
 - See [Platform limits](limitations.md), [API reference](api.md), and [Core/Host boundary](host-boundary.md) for full contracts.

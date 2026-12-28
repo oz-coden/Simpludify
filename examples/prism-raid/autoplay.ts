@@ -1,4 +1,4 @@
-import type { ActionSource } from "@simpludify/core";
+import type { ActionSource } from "@simpludify/runtime";
 import { type Raid, RaidActions } from "./logic";
 
 // Inspection is read-only. Every action uses the same public input path as a player.

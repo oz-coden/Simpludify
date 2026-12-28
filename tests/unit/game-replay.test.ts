@@ -3,7 +3,7 @@ import {
   type ReplayData,
   ReplayPlayer,
   ReplayRecorder,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { expect, it } from "vitest";
 import { createPuzzle, PuzzleActions } from "../../examples/blockfall/logic";
 import { autopilot } from "../../examples/prism-raid/autoplay";

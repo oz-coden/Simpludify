@@ -3,7 +3,7 @@ import {
   Scene,
   SpriteSheet,
   Tilemap,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { Texture, TextureSource } from "pixi.js";
 import { expect, it, vi } from "vitest";
 import { SharedImages } from "../../packages/web/src/shared-images";

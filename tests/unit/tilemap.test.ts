@@ -1,4 +1,4 @@
-import { Engine, Grid, Scene, SpriteSheet, Tilemap } from "@simpludify/core";
+import { Engine, Grid, Scene, SpriteSheet, Tilemap } from "@simpludify/runtime";
 import { expect, it } from "vitest";
 
 const sheet = SpriteSheet.grid("tiles.svg", {

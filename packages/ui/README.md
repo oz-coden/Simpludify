@@ -1,11 +1,11 @@
 # @simpludify/ui
 
-Host-independent Canvas UI state, layout, focus and controls. Experimental v0.2.1.
+Host-independent Canvas UI state, layout, focus and controls. Experimental v0.2.2.
 
 Use `CanvasButton({ text: "→", accessibleName: "Move right" }, onMove)` to give a symbol a spoken name. Call `setAccessibleName()` to use the current caption again. The same options work with `CanvasHoldButton`.
 
 ```sh
-npm install @simpludify/ui@0.2.1
+npm install @simpludify/ui@0.2.2
 ```
 
 The command targets the matching release. For development builds use the [source workspace and SDK archive instructions](https://github.com/oz-coden/Simpludify/blob/main/docs/en/npm.md).

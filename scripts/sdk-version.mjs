@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { dependencyOrder, layers, sdkNames } from "./sdk-packages.mjs";
+import { matchesRequirement } from "./site-assets/resolve-sdk.js";
 import { stableVersion } from "./version-plan.mjs";
 
 const root = new URL("../", import.meta.url);
@@ -37,7 +38,15 @@ for (const name of sdkNames) {
     `${name}: invalid package version`,
   );
   const expected = Object.fromEntries(
-    layers[name].map((dep) => [`@simpludify/${dep}`, packageVersions[dep]]),
+    layers[name].map((dep) => {
+      const key = `@simpludify/${dep}`;
+      const spec = manifest.dependencies[key];
+      assert(
+        matchesRequirement(packageVersions[dep], spec),
+        `${name} requires ${key} ${spec}`,
+      );
+      return [key, spec];
+    }),
   );
   if (name === "web")
     expected["pixi.js"] = lock.packages["node_modules/pixi.js"].version;

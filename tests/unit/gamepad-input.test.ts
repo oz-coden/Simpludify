@@ -12,7 +12,7 @@ import {
   ReplayRecorder,
   Scene,
   Transform,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { expect, it, vi } from "vitest";
 import { gamepadButtonLabel } from "../../packages/web/src/gamepad-layout";
 import { GamepadInput } from "../../packages/web/src/gamepads";

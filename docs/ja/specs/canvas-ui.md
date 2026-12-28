@@ -63,7 +63,7 @@ game.scene("play", ({ actions, canvasUI, pointer, add }) => {
 await game.run("title");
 ```
 
-`actions`は当該SceneとGameのInputSystemを使う生成ヘルパーです。既存ActionControllerの合成・フレーム確定・型・リバインド・Pause時のリセットは変えません。独立して長押しできるボタンごとに`createSource(node)`を作ると、別のタッチやキーボードの入力まで解除せずに済みます。Core単体では従来どおり明示的なActionControllerを使えます。
+`actions`は当該SceneとGameのInputSystemを使う生成ヘルパーです。既存ActionControllerの合成・フレーム確定・型・リバインド・Pause時のリセットは変えません。独立して長押しできるボタンごとに`createSource(node)`を作ると、別のタッチやキーボードの入力まで解除せずに済みます。Runtime単体では従来どおり明示的なActionControllerを使えます。
 
 ## 座標とレイアウト
 
@@ -81,10 +81,11 @@ Flexの配置中に入力順を記録して矩形をまとめ、移動した部�
 
 ## 仮想リスト
 
-`CanvasVirtualList(options, style?)` は固定行高の縦リストです。CoreとWebから利用でき、ルートにも子要素にも配置できます。可変行高のフォームや、すべての行を補助DOMに残したい画面には、通常の `CanvasScroll` が適しています。
+`CanvasVirtualList(options, style?)` は固定行高の縦リストです。RuntimeとWebから利用でき、ルートにも子要素にも配置できます。可変行高のフォームや、すべての行を補助DOMに残したい画面には、通常の `CanvasScroll` が適しています。
 
+<!-- playground: 2 -->
 ```ts verify
-import { CanvasButton, CanvasVirtualList } from "@simpludify/core";
+import { CanvasButton, CanvasVirtualList } from "@simpludify/runtime";
 
 let selected = -1;
 const list = CanvasVirtualList(
@@ -167,7 +168,7 @@ Web は補助 DOM の該当ボタンだけを更新します。名前だけを�
 
 SceneごとにCanvas UIルートは一つです。ノードは一つの親に属し、removeはその部分木の破棄です。Scene切り替えでUI・イベント・長押し・ActionSource・Pixi表示・DOM補助ボタンを解放します。非同期ボタンにはAbortSignalを渡し、待機中はbusyになります。準備失敗なら候補だけを破棄し、旧Sceneを維持します。
 
-Tab／Shift-TabはRow・Column・入れ子Panelを含むツリーの宣言順／逆順で操作部品へ移動し、Canvasに金色の枠を描きます。非操作コンテナ、無効・非表示の祖先を持つ要素は除外し、読み取り専用の部品は対象に残します。追加・削除・move後も順序を更新し、Scroll内の対象は表示範囲へ移動します。ゲーム領域でTabを押すと最初の対象へ入り、先頭・末尾では通常のブラウザ移動へ戻ります。循環や正のtabindexによる順序指定は行いません。Enter／Spaceで部品を押下・解放します。Pointer操作の所有権とUI論理フォーカス、DOMフォーカス、ゲーム入力は独立しています。Button・Checkboxのクリック、Slider・Scrollのドラッグ／ホイールはWASDを不必要に解除しません。標準DOM Buttonも同じ規則です。ゲームの空き領域を明示的にクリックしたときはゲーム領域へフォーカスし、Enter／Spaceを含むゲームの割り当てを利用できます。この移動では無関係な押下を解除しません。`game.pause/resume`は操作を解除し、Coreの入力リセットも維持します。Pause中もUIとPointerは動きます。
+Tab／Shift-TabはRow・Column・入れ子Panelを含むツリーの宣言順／逆順で操作部品へ移動し、Canvasに金色の枠を描きます。非操作コンテナ、無効・非表示の祖先を持つ要素は除外し、読み取り専用の部品は対象に残します。追加・削除・move後も順序を更新し、Scroll内の対象は表示範囲へ移動します。ゲーム領域でTabを押すと最初の対象へ入り、先頭・末尾では通常のブラウザ移動へ戻ります。循環や正のtabindexによる順序指定は行いません。Enter／Spaceで部品を押下・解放します。Pointer操作の所有権とUI論理フォーカス、DOMフォーカス、ゲーム入力は独立しています。Button・Checkboxのクリック、Slider・Scrollのドラッグ／ホイールはWASDを不必要に解除しません。標準DOM Buttonも同じ規則です。ゲームの空き領域を明示的にクリックしたときはゲーム領域へフォーカスし、Enter／Spaceを含むゲームの割り当てを利用できます。この移動では無関係な押下を解除しません。`game.pause/resume`は操作を解除し、Runtimeの入力リセットも維持します。Pause中もUIとPointerは動きます。
 
 ブラウザのフォーカスイベントは表示を取り付けてから購読します。ネイティブ編集欄は後から重なる操作部品とスクロールバーの範囲を除いて表示します。完全に隠した部品が移動した場合も、編集欄自体を作り直さずに再び入力できます。
 
@@ -177,11 +178,11 @@ Tab／Shift-TabはRow・Column・入れ子Panelを含むツリーの宣言順／
 
 ## Core共通UIと動的リスト
 
-Canvas UIのツリー・Flex計算・ヒットテスト・スクロール・フォーカス・入力配送はCoreにあり、WebはPixi描画・文字計測・ブラウザ入力・ネイティブのフォーカス補助を担当します。`CanvasScroll`で範囲を区切り、`add`・`remove`・`move(child, index)`・`clear`でリストを更新できます。`move`はノードを破棄しません。スクロール量は`scrollTo` / `scrollBy`で変更し、レイアウト後の`maxScrollX/Y`へ収まります。
+Canvas UIのツリー・Flex計算・ヒットテスト・スクロール・フォーカス・入力配送はRuntimeにあり、WebはPixi描画・文字計測・ブラウザ入力・ネイティブのフォーカス補助を担当します。`CanvasScroll`で範囲を区切り、`add`・`remove`・`move(child, index)`・`clear`でリストを更新できます。`move`はノードを破棄しません。スクロール量は`scrollTo` / `scrollBy`で変更し、レイアウト後の`maxScrollX/Y`へ収まります。
 
-Canvas trailの **UI list lab** は、Core APIだけで構築した同じ画面定義をWebとヘッドレステストで使います。項目の選択・追加・削除・並べ替え、ホイール／ボタンでのスクロール、Tab移動による表示範囲外の項目へのフォーカスを試せます。タッチ／マウスドラッグ、慣性、ドラッグできるスクロールバーに対応しています。専用の文字・数値・選択フォームはSettings labで試せます。
+Canvas trailの **UI list lab** は、Runtime APIだけで構築した同じ画面定義をWebとヘッドレステストで使います。項目の選択・追加・削除・並べ替え、ホイール／ボタンでのスクロール、Tab移動による表示範囲外の項目へのフォーカスを試せます。タッチ／マウスドラッグ、慣性、ドラッグできるスクロールバーに対応しています。専用の文字・数値・選択フォームはSettings labで試せます。
 
-`canvasUI`の戻り値で`focus(node)`・`focusNext(reverse?)`を使えます。Coreのボタンコールバックと`node.signal`は環境非依存の`CancellationSignal`です。Webの`CanvasButton`コールバックは従来の`AbortSignal`を維持します。DOM/fetchへ`node.signal`を接続する場合はWebの`browserAbortSignal`を使ってください。[Core / Host境界と移行](../host-boundary.md)に詳細をまとめています。Electron・Tauri・Androidのビルドや実機動作は今回追加していません。
+`canvasUI`の戻り値で`focus(node)`・`focusNext(reverse?)`を使えます。Runtimeのボタンコールバックと`node.signal`は環境非依存の`CancellationSignal`です。Webの`CanvasButton`コールバックは従来の`AbortSignal`を維持します。DOM/fetchへ`node.signal`を接続する場合はWebの`browserAbortSignal`を使ってください。[Core / Host境界と移行](../host-boundary.md)に詳細をまとめています。Electron・Tauri・Androidのビルドや実機動作は今回追加していません。
 
 ## ドラッグ・慣性・スクロールバー
 
@@ -189,11 +190,11 @@ Canvas trailの **UI list lab** は、Core APIだけで構築した同じ画面�
 
 ボタン上から8画面単位以上の有効軸ドラッグになると、元の入力をキャンセルしてスクロール領域が引き継ぎます。HoldButtonは従来どおり押下時に開始し、ドラッグ移行時にその指の寄与を解除します。親子では操作開始時に最も内側の移動可能な領域を選び、指を離すまで固定します。端から親へ移るときは、一度離して次の操作を始めます。複数の領域は別々の指で操作できます。
 
-位置だけの変更ではFlexと文字計測を繰り返しません。Webは既存のフレームから経過秒をCoreへ渡し、慣性を更新します。一時停止・フォーカス喪失・非表示・破棄では解除します。[詳細な仕様・キャンセル規則](scrolling.md)と[性能計測の範囲](../../benchmarks/scroll-performance.md)を参照してください。CDPタッチ模擬と実機確認は別で、Android/iOS実機は未検証です。
+位置だけの変更ではFlexと文字計測を繰り返しません。Webは既存のフレームから経過秒をRuntimeへ渡し、慣性を更新します。一時停止・フォーカス喪失・非表示・破棄では解除します。[詳細な仕様・キャンセル規則](scrolling.md)と[性能計測の範囲](../../benchmarks/scroll-performance.md)を参照してください。CDPタッチ模擬と実機確認は別で、Android/iOS実機は未検証です。
 
 ## 標準入力コンポーネント
 
-`CanvasCheckbox`は真偽値、`CanvasSlider`は数値範囲を扱います。どちらもCoreの値・イベント・フォーカスと既存PointerRoutingを使い、ゲーム側でDOM/Pixiを操作せず構築できます。Canvas trailの **Settings lab** で音声、音量、速度、読み取り専用、適用・リセットを試せます。[引数・値・イベント・入力・破棄の契約](canvas-controls.md) を参照してください。
+`CanvasCheckbox`は真偽値、`CanvasSlider`は数値範囲を扱います。どちらもRuntimeの値・イベント・フォーカスと既存PointerRoutingを使い、ゲーム側でDOM/Pixiを操作せず構築できます。Canvas trailの **Settings lab** で音声、音量、速度、読み取り専用、適用・リセットを試せます。[引数・値・イベント・入力・破棄の契約](canvas-controls.md) を参照してください。
 
 Sliderは操作中の値を即時反映し、中断時も最後の値を保持します。設定全体を取り消したい場合は、アプリケーション側で保存した値をプログラムから戻します。`CanvasSelect`・`CanvasTextInput`・`CanvasNumberInput`も同じ値・フォーカス基盤を使います。文字・数値は編集中の`draft`と確定値`value`を分け、Enterまたは通常のフォーカス移動で確定、Escapeで取り消します。日本語IME変換中のEnter/Escapeはネイティブ入力に任せます。Settings labで難易度・プレイヤー名・数値音量を試せます。[生成・イベント・ネイティブ入力・Host移行・未検証事項](text-input-design.md) を参照してください。実OSの日本語IMEと物理端末のソフトウェアキーボードは未検証です。
 
@@ -210,7 +211,7 @@ Panel・Row・Column・Scrollの背景は、既定ではホバーで明るくな
 | TextInput・NumberInput・Select   | ネイティブ編集／選択を優先し、ゲームのキーボード入力を解放               |
 | IME変換中・229の処理キー         | ネイティブ入力のみ                                                       |
 
-UIが消費したkeydownをActionへ重複配送しません。keyupはUIが伝播を止めてもゲーム状態を解除します。編集開始、外部へのフォーカス移動、ウィンドウのblur、非表示、Scene／Gameの変更で押下を解放し、押しっぱなしのrepeatでは復元しません。新たなkeydownが必要です。Enter／Escapeで文字を確定／取り消しても編集欄のフォーカスは保ちます。Tabで標準Button等へ移動すると、ゲーム画面を再クリックせずWASDを再開できます。busyになったCanvas ButtonはCoreのフォーカス／Tab対象から外れるため、補助ボタンを無効化する前にゲーム領域へフォーカスを引き継ぎ、無関係な押下を保ちます。処理完了時にフォーカスを奪い返しません。DOM Buttonはaria-disabledと重複実行ガードで現在のフォーカスを保ちます。独立したタッチ／プログラムのActionSourceはそれぞれの所有規則を保ちます。
+UIが消費したkeydownをActionへ重複配送しません。keyupはUIが伝播を止めてもゲーム状態を解除します。編集開始、外部へのフォーカス移動、ウィンドウのblur、非表示、Scene／Gameの変更で押下を解放し、押しっぱなしのrepeatでは復元しません。新たなkeydownが必要です。Enter／Escapeで文字を確定／取り消しても編集欄のフォーカスは保ちます。Tabで標準Button等へ移動すると、ゲーム画面を再クリックせずWASDを再開できます。busyになったCanvas ButtonはRuntimeのフォーカス／Tab対象から外れるため、補助ボタンを無効化する前にゲーム領域へフォーカスを引き継ぎ、無関係な押下を保ちます。処理完了時にフォーカスを奪い返しません。DOM Buttonはaria-disabledと重複実行ガードで現在のフォーカスを保ちます。独立したタッチ／プログラムのActionSourceはそれぞれの所有規則を保ちます。
 
 明示的な`ui.focus(node)`の変更をネイティブへ反映し、無関係なホバー再描画でフォーカスを奪い返しません。並べ替えでは編集中のネイティブ要素を取り外さず、選択範囲と変換セッションの同一性を保ちます。実OS日本語IME・物理モバイルキーボード・他ブラウザは未検証です。[英語リファレンスのキーボード・アクセシビリティ詳細](../../en/specs/canvas-ui.md#keyboard-and-accessibility-scope)を参照してください。
 

@@ -1,4 +1,4 @@
-import { Lifetime, Tween, TweenScheduler } from "@simpludify/core";
+import { Lifetime, Tween, TweenScheduler } from "@simpludify/runtime";
 import { expect, it } from "vitest";
 
 it("disposing one future child owner cancels the entire composite and releases all claims", () => {

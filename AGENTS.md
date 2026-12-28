@@ -4,7 +4,7 @@ Simpludify is an experimental code-first TypeScript 2D engine. Read `README.md`,
 
 ## Boundaries
 
-- Every SDK package except Web compiles without DOM/Node ambient types. Keep browser/Pixi/Electron APIs out of these packages. Use only declared public exports and follow the dependency graph in `scripts/sdk-packages.mjs`. Core is a re-export entry.
+- Every SDK package except Web compiles without DOM/Node ambient types. Keep browser/Pixi/Electron APIs out of these packages. Use only declared public exports and follow the dependency graph in `scripts/sdk-packages.mjs`. Core owns minimal simulation. Runtime provides the standard portable SDK.
 - `packages/web` owns renderer, browser input, DOM overlay and asynchronous scene transitions. It must not acquire Electron/Node runtime dependencies.
 - Prefer readable typed mode objects with corresponding union types. Document units, defaults, ownership, readiness and errors when behavior changes.
 - Keep Core lifecycle synchronous; Web owns asynchronous preparation, cancellation and presentation commit.

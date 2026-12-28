@@ -3,7 +3,7 @@ import {
   parseReplayData,
   ReplayPlayer,
   ReplayRecorder,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { autopilot } from "./autoplay";
 import { Raid, RaidFinished } from "./logic";
 export const replayGameVersion = "prism-raid-replay-2";

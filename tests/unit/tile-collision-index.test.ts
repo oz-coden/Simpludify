@@ -15,7 +15,7 @@ import {
   TileContactStay,
   Tilemap,
   Transform,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { describe, expect, it } from "vitest";
 import { TileCollisionIndex } from "../../packages/collision-world/src/tile-collision-index";
 import { runWallScenario } from "../helpers/tile-wall-scenario";

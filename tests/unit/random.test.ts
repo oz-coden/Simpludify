@@ -4,7 +4,7 @@ import {
   Engine,
   RandomManager,
   Scene,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { expect, it, vi } from "vitest";
 
 it("preserves the specified LCG sequence and distinguishes seed from state", () => {

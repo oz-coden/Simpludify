@@ -1,4 +1,8 @@
-import { CollisionResponse as R, SpriteSheet, Tilemap } from "@simpludify/core";
+import {
+  CollisionResponse as R,
+  SpriteSheet,
+  Tilemap,
+} from "@simpludify/runtime";
 import { describe, expect, it } from "vitest";
 import { CellContactProbe, PolicyProbe } from "../prototypes/cell-policy";
 

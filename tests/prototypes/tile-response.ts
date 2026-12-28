@@ -1,5 +1,5 @@
 /** Naive cell response probe: intentionally exposes seams/deep-embedding limits. Not a solver API. */
-import { CollisionShape, Grid } from "@simpludify/core";
+import { CollisionShape, Grid } from "@simpludify/runtime";
 import {
   contactManifold,
   createGeometry,

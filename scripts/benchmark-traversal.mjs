@@ -55,7 +55,7 @@ try {
     CollisionWorld,
     CollisionResponse,
     Transform,
-  } = await server.ssrLoadModule("/packages/core/src/index.ts");
+  } = await server.ssrLoadModule("/packages/runtime/src/index.ts");
   let visits = 0,
     captures = 0;
   class CountedActor extends Actor {

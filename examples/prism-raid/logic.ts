@@ -1,3 +1,5 @@
+import { BoundedValue, Cooldown } from "@simpludify/gameplay";
+import { tryConsumeWithCooldown } from "@simpludify/gameplay/presets";
 import {
   Action,
   ActionController,
@@ -23,9 +25,7 @@ import {
   type Scene,
   Transform,
   type UpdateContext,
-} from "@simpludify/core";
-import { BoundedValue, Cooldown } from "@simpludify/gameplay";
-import { tryConsumeWithCooldown } from "@simpludify/gameplay/presets";
+} from "@simpludify/runtime";
 
 export const arena = { width: 360, height: 540 } as const;
 export const RaidActions = defineActions({

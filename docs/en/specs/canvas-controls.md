@@ -1,6 +1,6 @@
 # Canvas input controls
 
-`CanvasCheckbox` and `CanvasSlider` are portable Core UI nodes, reexported by Web. Their state, events, geometry and interaction meaning do not depend on DOM/Pixi. Web draws them in the game canvas and supplies scoped native focus/ARIA mirrors. `CanvasSelect`, `CanvasTextInput` and `CanvasNumberInput` extend the same value foundation with Host-native selection/text editing. [Native editing contracts](text-input-design.md) describe their draft/commit semantics and IME verification limits.
+`CanvasCheckbox` and `CanvasSlider` are portable Runtime UI nodes, reexported by Web. Their state, events, geometry and interaction meaning do not depend on DOM/Pixi. Web draws them in the game canvas and supplies scoped native focus/ARIA mirrors. `CanvasSelect`, `CanvasTextInput` and `CanvasNumberInput` extend the same value foundation with Host-native selection/text editing. [Native editing contracts](text-input-design.md) describe their draft/commit semantics and IME verification limits.
 
 ## Build a settings screen
 
@@ -40,7 +40,7 @@ game.canvasUI(root);
 await game.run();
 ```
 
-Canvas trail → **Settings lab** uses a [Core-only definition](../../../examples/canvas-ui/settings-screen.ts). It includes sound/grid settings, volume/speed sliders, difficulty selection, player-name editing, a synchronized numeric volume field, read-only mode, preview, Apply snapshot, Reset and Back. User code does not create DOM elements or manipulate Pixi. Apply copies the current values; further editing does not mutate that applied snapshot. Reset restores draft defaults, not the previously applied snapshot. These are application decisions, not engine-wide storage/persistence policies.
+Canvas trail → **Settings lab** uses a [Runtime definition](../../../examples/canvas-ui/settings-screen.ts). It includes sound/grid settings, volume/speed sliders, difficulty selection, player-name editing, a synchronized numeric volume field, read-only mode, preview, Apply snapshot, Reset and Back. User code does not create DOM elements or manipulate Pixi. Apply copies the current values; further editing does not mutate that applied snapshot. Reset restores draft defaults, not the previously applied snapshot. These are application decisions, not engine-wide storage/persistence policies.
 
 ## Value and event contract
 
@@ -63,7 +63,7 @@ Subscriptions return an unsubscribe function and can name a LifetimeOwner. All u
 
 `CanvasCheckbox(label, {checked?: boolean, readOnly?: boolean}, style?)` returns `CanvasCheckboxNode`. Defaults: checked false, readOnly false; `checked` is an alias of boolean `value`. `setText(label)` changes the visible/accessibility label. Invalid nonboolean values reject before mutation.
 
-Primary pointer release inside toggles once; pointer cancellation, drag-to-scroll, outside release and secondary buttons do not toggle. Enter/Space toggle on the matched release; autorepeat does not add activations. Blur or a program/read-only change cancels pending keys. Accessibility activation toggles through the same Core operation. Read-only remains focusable with `aria-readonly`, while disabled/hidden ancestors use existing Canvas availability.
+Primary pointer release inside toggles once; pointer cancellation, drag-to-scroll, outside release and secondary buttons do not toggle. Enter/Space toggle on the matched release; autorepeat does not add activations. Blur or a program/read-only change cancels pending keys. Accessibility activation toggles through the same Runtime operation. Read-only remains focusable with `aria-readonly`, while disabled/hidden ancestors use existing Canvas availability.
 
 The renderer reserves 30 UI units (20-unit box plus gap) beside the label; text wraps within the remaining width. Defaults use padding 12 and minHeight 44. Standard styles, text updates and focus/hover/press drawing remain available.
 
@@ -75,15 +75,15 @@ The renderer reserves 30 UI units (20-unit box plus gap) beside the label; text 
 
 ArrowRight/Up increase by step; ArrowLeft/Down decrease by step; PageUp/Down use ten steps; Home/End select endpoints. These commands take priority over ancestor scrolling, while Tab retains existing focus traversal/reveal. Keyboard commands are consumed but do not change read-only controls. Gameplay Actions remain excluded while native controls own keyboard focus.
 
-A primary pointer press updates the immediate value and begins editing. The shared Core track geometry maps subsequent x positions to the range, clamping outside it. One pointer owns a slider; separate sliders remain independent. Before directional intent is resolved, a movable ancestor can claim scrolling and cancel the slider. A horizontal movement reaching the control's `dragThreshold` locks slider ownership (default 8 Host screen units); later diagonal movement does not switch into scrolling. Vertical movement can transfer to a vertical ancestor. No slider inertia is launched. Touch uses the same routing/capture path.
+A primary pointer press updates the immediate value and begins editing. The shared Runtime track geometry maps subsequent x positions to the range, clamping outside it. One pointer owns a slider; separate sliders remain independent. Before directional intent is resolved, a movable ancestor can claim scrolling and cancel the slider. A horizontal movement reaching the control's `dragThreshold` locks slider ownership (default 8 Host screen units); later diagonal movement does not switch into scrolling. Vertical movement can transfer to a vertical ancestor. No slider inertia is launched. Touch uses the same routing/capture path.
 
 Program/range/read-only changes, disabled/hidden ancestry, UI scale, removal, blur, Scene replacement or disposal release editing/ownership. Cancelled physical pointer IDs remain suppressed through release. Pointer state is not transferred into world clicks or a replacement Scene. Pointer cancellation keeps the last value, as described above.
 
-`canvasSliderGeometry(node)` returns Core track/thumb bounds in UI units for Host painting/hit mapping; degenerate small bounds produce finite geometry and zero travel does not change values. Value/read-only changes invalidate paint/semantic state; value changes alone do not rerun Flex. Application callbacks that change labels/layout can independently require Flex work.
+`canvasSliderGeometry(node)` returns Runtime track/thumb bounds in UI units for Host painting/hit mapping; degenerate small bounds produce finite geometry and zero travel does not change values. Value/read-only changes invalidate paint/semantic state; value changes alone do not rerun Flex. Application callbacks that change labels/layout can independently require Flex work.
 
 ## Host and lifecycle
 
-Core `CanvasControlPort` describes a discriminated immutable drawing snapshot, input revision, supported keys and synchronous key/pointer commands. Standard PointerRouting invokes it and owns gesture cancellation; content code normally uses only factories/value/events. Custom Hosts should reuse this routing, call `controlKey` before ancestor `scrollKey`, and supply pointer snapshots in Host coordinates. [Host contracts](../host-boundary.md) cover capture, focus and scale.
+Runtime `CanvasControlPort` describes a discriminated immutable drawing snapshot, input revision, supported keys and synchronous key/pointer commands. Standard PointerRouting invokes it and owns gesture cancellation; content code normally uses only factories/value/events. Custom Hosts should reuse this routing, call `controlKey` before ancestor `scrollKey`, and supply pointer snapshots in Host coordinates. [Host contracts](../host-boundary.md) cover capture, focus and scale.
 
 Web reuses the existing pointer-transparent native button mirrors with `role=checkbox` / `role=slider`, ARIA checked/range/read-only values, disabled state and native Tab focus. They do not duplicate Canvas pointer hit testing. Exact text metrics use `canvasControlText(node)` and the checkbox's reserved label space; a custom Host must measure/paint the same content and decoration. UI units, Camera and DPR stay separate. There is no per-control RAF or value polling loop; unchanged presentations still skip synchronization.
 

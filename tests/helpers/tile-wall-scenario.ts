@@ -11,7 +11,7 @@ import {
   SpriteSheet,
   Tilemap,
   Transform,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 export interface WallScenarioOptions {
   corner?: boolean;
   tileSearch?: "cells" | "rectangles";

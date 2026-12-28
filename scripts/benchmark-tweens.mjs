@@ -15,7 +15,7 @@ const server = await createServer({
 });
 try {
   const { Tween, TweenScheduler } = await server.ssrLoadModule(
-    "/packages/core/src/index.ts",
+    "/packages/runtime/src/index.ts",
   );
   const rows = [];
   for (const count of [0, 1000, 10000]) {

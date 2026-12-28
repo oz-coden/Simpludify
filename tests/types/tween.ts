@@ -1,4 +1,4 @@
-import { CanvasPanel, Tween, TweenScheduler } from "@simpludify/core";
+import { CanvasPanel, Tween, TweenScheduler } from "@simpludify/runtime";
 
 const state = { strength: 0, label: "glow" };
 const clock = new TweenScheduler();

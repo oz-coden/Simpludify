@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## Unreleased
+
+- Core runs a minimal simulation with fixed stepping and plugin lifetimes. Switch aggregate imports from Core 0.10 to Runtime for input, randomness, replay and the full portable SDK. Browser games retain the Web entry.
+- Compatible package updates can ship independently. SDK dependencies support stable caret ranges and historical exact pins.
+- Tilemap constructors accept structurally compatible grid sources.
+
 ## [Unreleased]
 
 ## [0.10.0] - 2026-12-29

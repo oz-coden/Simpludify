@@ -3,7 +3,7 @@ import {
   CanvasTextInput,
   CanvasUI,
   Lifetime,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { afterEach, expect, it, vi } from "vitest";
 import { nativeGeometry } from "../../packages/web/src/canvas-native";
 import { Game } from "../../packages/web/src/game";

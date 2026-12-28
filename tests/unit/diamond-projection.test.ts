@@ -3,7 +3,7 @@ import {
   GeometryTilemap,
   Grid,
   TileGeometry,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { expect, it } from "vitest";
 
 it("projects fractional positions independently of the drawing origin and rounds only for picking", () => {

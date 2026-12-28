@@ -6,8 +6,9 @@ Random is standard Engine functionality. Replay is an opt-in execution driver: o
 
 Import `RandomManager` from `@simpludify/random` to use it independently. Check `RandomError.code` for invalid seeds, invalid stream names or use after disposal.
 
+<!-- playground: 1 -->
 ```ts verify
-import { Engine, RandomManager } from "@simpludify/core";
+import { Engine, RandomManager } from "@simpludify/runtime";
 const engine = new Engine(); // automatic seed
 console.log(engine.random.seed); // the actual initial uint32 seed
 const enemy = engine.random.stream("enemy");
@@ -34,6 +35,7 @@ Migration: `engine.random()` becomes `engine.random.next()`, `new Engine(42)` be
 
 ## Record and replay logical Actions
 
+<!-- playground: 2 -->
 ```ts verify
 import {
   Action,
@@ -44,7 +46,7 @@ import {
   parseReplayData,
   ReplayPlayer,
   ReplayRecorder,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 const Actions = defineActions({ Move: Action.axis2D(), Fire: Action.button() });
 function create(seed: number) {
   const engine = new Engine({ seed });

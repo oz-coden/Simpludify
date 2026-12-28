@@ -25,8 +25,9 @@
 
 RenderableはTransformを必要とします。同じComponentを維持したまま、色・幅・高さ・source・opacity・visible・zIndexを変更できます。
 
+<!-- playground: 1 -->
 ```ts verify
-import { Actor, Renderable, SpriteFit, Transform } from "@simpludify/core";
+import { Actor, Renderable, SpriteFit, Transform } from "@simpludify/runtime";
 const actor = new Actor();
 actor.add(new Transform());
 const view = actor.add(
@@ -175,8 +176,9 @@ JSヒープ増加はActor生成前と準備・初回描画後のforced-GC perfor
 
 ## 三角形
 
+<!-- playground: 4 -->
 ```ts verify
-import { Actor, Renderable, Shape, Transform } from "@simpludify/core";
+import { Actor, Renderable, Shape, Transform } from "@simpludify/runtime";
 const ship = new Actor();
 ship.add(new Transform({ x: 160, y: 300 }));
 ship.add(
@@ -195,8 +197,9 @@ Triangleは上向きの二等辺三角形です。ローカル頂点は`(0,-heig
 
 ## カメラ追従
 
+<!-- playground: 5 -->
 ```ts
-import { CameraFollow } from "@simpludify/core";
+import { CameraFollow } from "@simpludify/runtime";
 const follow = new CameraFollow(game.camera, {
   bounds: { x: 0, y: 0, width: 800, height: 450 },
 });

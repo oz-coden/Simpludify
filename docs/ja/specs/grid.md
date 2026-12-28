@@ -1,6 +1,6 @@
 # 固定サイズの2次元Grid
 
-`Grid<T>`は盤面、地形ID、通行可否、座標付き状態などを保持するデータ構造です。依存のない `@simpludify/grid` で提供し、Core と Web からも再公開します。入力エラーは `GridError` の `code` と `details` で確認できます。Scene・Actor・Component・描画・ブラウザから独立しており、Node.jsでも利用できます。
+`Grid<T>`は盤面、地形ID、通行可否、座標付き状態などを保持するデータ構造です。依存のない `@simpludify/grid` で提供し、Runtime と Web からも再公開します。入力エラーは `GridError` の `code` と `details` で確認できます。Scene・Actor・Component・描画・ブラウザから独立しており、Node.jsでも利用できます。
 
 ## 生成と座標
 

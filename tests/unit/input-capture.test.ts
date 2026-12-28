@@ -5,7 +5,7 @@ import {
   KeyCode,
   Lifetime,
   MouseButton,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { expect, it, vi } from "vitest";
 
 it.each([KeyCode.Escape, KeyCode.ShiftLeft, KeyCode.ControlRight, KeyCode.E])(

@@ -3,7 +3,7 @@ import {
   type Scene,
   Tween,
   type TweenPlayback,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 
 export interface World {
   readonly step: number;

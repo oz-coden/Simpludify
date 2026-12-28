@@ -1,6 +1,6 @@
 # First game and getting started
 
-This guide covers **Simpludify 0.10.0**. Check [compatibility](compatibility.md) for published package versions. See [packages](specs/packages.md) and the [independent game guide](npm.md). Check [package compatibility](compatibility.md) before combining versions.
+This guide covers **Simpludify 0.11.0**. Check [compatibility](compatibility.md) for published package versions. See [packages](specs/packages.md) and the [independent game guide](npm.md). Check [package compatibility](compatibility.md) before combining versions.
 
 On the official site, open a TypeScript block in Playground to edit and run it without installing Node.js. Try adding `speed: 360` inside the first example’s `Character` options. Run it, click the game and use WASD. The character now travels twice as far per second as at the default speed of 180. Open Inspector to check position and speed.
 

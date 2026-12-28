@@ -1,6 +1,6 @@
 # Data-only building placement
 
-`logic.ts` uses the public Core Grid to store independent terrain/building cells, mark blocked rectangles, validate building footprints and remove buildings. It is a headless game-data example, not another browser game or a Tilemap.
+`logic.ts` uses the standalone Grid package to store independent terrain/building cells, mark blocked rectangles, validate building footprints and remove buildings. It is a headless game-data example, not another browser game or a Tilemap.
 
 ```ts
 import { PlacementBoard } from "./logic";

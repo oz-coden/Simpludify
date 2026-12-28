@@ -26,7 +26,7 @@ When switching examples, `Game.dispose()` runs before removing the iframe. Reope
 
 ## Tested scope
 
-Examples exercise the published `@simpludify/web` and `@simpludify/core` APIs. Automated fixtures run on Chromium at desktop and 390px widths. See [Platform limits](limitations.md).
+Examples exercise the source `@simpludify/web` and `@simpludify/runtime` APIs. Automated fixtures run on Chromium at desktop and 390px widths. See [Platform limits](limitations.md).
 
 ## Tile geometry lab
 

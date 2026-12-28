@@ -1,9 +1,9 @@
 # @simpludify/spatial
 
-Transforms, world and screen coordinates, cameras and tile geometry. Experimental v0.2.0.
+Transforms, world and screen coordinates, cameras and tile geometry. Experimental v0.2.1.
 
 ```sh
-npm install @simpludify/spatial@0.2.0
+npm install @simpludify/spatial@0.2.1
 ```
 
 The command targets the matching release. For development builds use the [source workspace and SDK archive instructions](https://github.com/oz-coden/Simpludify/blob/main/docs/en/npm.md).

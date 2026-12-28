@@ -1,10 +1,16 @@
 # APIリファレンス
 
-このリファレンスは[0.10.0 のパッケージ構成](specs/packages.md)を対象とします。v0.4.0 で `GameOptions.onError` を廃止しました。診断は起動前に `game.logger.subscribe()` で購読します。Assetのスコープ、Scene保持、構造化診断は[v0.2.0への移行ガイド](migrate-0.2.0.md)も参照してください。
+このリファレンスは[0.11.0 のパッケージ構成](specs/packages.md)を対象とします。v0.4.0 で `GameOptions.onError` を廃止しました。診断は起動前に `game.logger.subscribe()` で購読します。Assetのスコープ、Scene保持、構造化診断は[v0.2.0への移行ガイド](migrate-0.2.0.md)も参照してください。
 
 [パッケージ別仕様とコード例](specs/packages.md) では、単体の7機能に加え、Web の `Game.speed`、`observeLayout`、`fullscreenControl`、`simpludify-safe-area` を扱います。
 
-`@simpludify/core`はDOMに依存しません。[型安全なAction入力](./specs/action-input.md)で論理ボタン／軸、キー割り当て、入力元の合成、更新境界を定義します。`@simpludify/web`はCoreを再exportし、Game、PixiRenderer、ブラウザ入力、DOM UI、スコープ付き標準CSSを追加します。すべてのモードオブジェクトに対応するUnion型をexportします。ルートワークスペースはprivateですが、SDK の27パッケージは npm から導入できます。
+`@simpludify/core`はDOMに依存しません。[型安全なAction入力](./specs/action-input.md)で論理ボタン／軸、キー割り当て、入力元の合成、更新境界を定義します。`@simpludify/web`はRuntimeを再exportし、Game、PixiRenderer、ブラウザ入力、DOM UI、スコープ付き標準CSSを追加します。すべてのモードオブジェクトに対応するUnion型をexportします。ルートワークスペースはprivateですが、SDK の27パッケージは npm から導入できます。
+
+0.11 系のソースでは、`@simpludify/core` が Scene、Actor、Component、タイマー、固定時間更新を扱います。SDK 内の依存は Foundation、Scene、Time のみです。最小構成は `createHeadlessEngine()` または `new Engine()` で起動します。任意で渡す `input` はエンジンが所有し、終了時に破棄します。
+
+Core 0.10 の標準機能をまとめて使う場合は、直接依存と import 先を `@simpludify/runtime` に変更します。`createDefaultEngine({ seed: 42 })` と `new Engine({ seed: 42 })` は入力、シード付き乱数、詳細なスナップショットを備え、リプレイにも対応します。ブラウザでは従来どおり `@simpludify/web` の `new Game()` を使えます。
+
+プラグインは最初のステップの前に `engine.use(install)` で登録します。同期関数の install はエンジンを受け取り、後始末用の関数を返します。破棄時には登録の逆順で各関数を一度ずつ実行します。
 
 ## 2次元固定サイズデータ（Grid）
 
@@ -66,8 +72,9 @@ await game.run();
 
 ## ActorとComponent
 
+<!-- playground: 2 -->
 ```ts
-import { Actor, Transform, Renderable, Motion } from "@simpludify/core";
+import { Actor, Transform, Renderable, Motion } from "@simpludify/runtime";
 const actor = new Actor({ id: "projectile" });
 actor.add(new Transform({ x: 100, y: 200 }));
 actor.add(new Renderable({ width: 12, height: 12, color: 0xffc87a }));
@@ -100,6 +107,7 @@ Actorオプションは任意のidとenabled（既定true）です。IDを省略
 
 ### 独自Componentの定義
 
+<!-- playground: 3 -->
 ```ts
 import {
   Component,
@@ -107,7 +115,7 @@ import {
   defineComponent,
   Transform,
   type UpdateContext,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 class Drift extends Component {
   static readonly type: ComponentType<Drift> = defineComponent<Drift>("Drift", [
     Transform.type,
@@ -125,8 +133,9 @@ TypeScriptの再帰的な型推論を避けるため、明示的なトークン�
 
 ## Scene・イベント・タイマー
 
+<!-- playground: 4 -->
 ```ts
-import { Actor, defineEvent, Scene } from "@simpludify/core";
+import { Actor, defineEvent, Scene } from "@simpludify/runtime";
 const Damage = defineEvent<{ amount: number }>("Damage");
 const scene = new Scene("arena");
 const actor = scene.add(new Actor());
@@ -144,6 +153,7 @@ Sceneの状態は**Preparing → Ready → Active → Inactive → Disposed**で
 
 ## TriggerとSolidの接触
 
+<!-- playground: 5 -->
 ```ts
 import {
   Actor,
@@ -155,7 +165,7 @@ import {
   CollisionWorld,
   ContactEnter,
   Transform,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 const world = new CollisionWorld(scene);
 const player = scene.add(new Actor());
 player.add(new Transform({ x: 100, y: 200 }));
@@ -223,6 +233,7 @@ CollisionBodyはTransformを必要とする受動的なComponentです。`motion
 
 ## カメラと座標空間
 
+<!-- playground: 6 -->
 ```ts
 import {
   Camera,
@@ -230,7 +241,7 @@ import {
   worldPoint,
   worldToScreen,
   screenToWorld,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 const camera = new Camera({ x: 100, y: 50, zoom: 2 });
 const view = createViewTransform({
   viewport: { x: 20, y: 30, width: 800, height: 450 },
@@ -255,6 +266,7 @@ const world = screenToWorld(view, screen);
 
 ## ヘッドレス実行
 
+<!-- playground: 7 -->
 ```ts verify
 import {
   Action,
@@ -262,7 +274,7 @@ import {
   Character,
   defineActions,
   Engine,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 const engine = new Engine({ seed: 42 });
 const Actions = defineActions({ Move: Action.axis2D() });
 const controls = new ActionController(Actions, {
@@ -287,7 +299,7 @@ Gameは単一のBrowserInputを自動的に所有し、フォーカスされた�
 
 `InputSystem.createKeyboardSource(owner?)`は、キーボードアダプターの実装や物理割り当てのテスト用です。検証済みのKeyCode値のみを受け入れ、個別にdispose可能で、ゲーム状態を読み取ることはできません。`InputSystem.snapshot()`は物理キー診断を報告し、sourceCountはデバイスと論理ハンドルの数をカウントします。暗黙のスクリプトソースは存在しません。`InputSystem.clear()`は生きたハンドルを保持したまま、すべてのソースと保留エッジを静かにフラッシュします。Gameに2つ目のBrowserInputをアタッチしてはいけません。
 
-テキストおよびIMEの確定には、KeyCodeではなくネイティブのinput/textareaのvalue、input、およびcompositionイベントを使用します。[タイピングレシピと現在の制約](./specs/action-input.md#文字入力タイピングゲーム)を参照してください。Canvasテキスト編集はCoreで論理ドラフト／選択／変換契約を保持し、ネイティブ編集／IMEをHostに委任します。[ネイティブ文字編集契約](./specs/text-input-design.md)を参照してください。
+テキストおよびIMEの確定には、KeyCodeではなくネイティブのinput/textareaのvalue、input、およびcompositionイベントを使用します。[タイピングレシピと現在の制約](./specs/action-input.md#文字入力タイピングゲーム)を参照してください。Canvasテキスト編集はRuntimeで論理ドラフト／選択／変換契約を保持し、ネイティブ編集／IMEをHostに委任します。[ネイティブ文字編集契約](./specs/text-input-design.md)を参照してください。
 
 ## Canvas UIとPointer
 
@@ -295,7 +307,7 @@ Gameは単一のBrowserInputを自動的に所有し、フォーカスされた�
 
 `CanvasVirtualList({ count, rowHeight, createRow, overscan?, nextFocusableRow? }, style?)` は固定行高の縦リストを作ります。行の寿命、Tab移動、`getRow`、`scrollToRow`、`refresh` は[仮想リスト](./specs/canvas-ui.md#仮想リスト)を参照してください。
 
-Webの`context.actions(definitions, bindings?)`は、factoryのSceneとGame入力を使用してActionControllerを作成します。`game.actions`は現在のSceneを使用します。Coreの明示的な構築も変更ありません。`context.canvasUI(root, { scale? })`はステージされた単一のCanvasツリーを所有し、`game.canvasUI`はrunの前に既定のSceneを設定します。CoreのCanvasPanel / Row / Column / Scroll / Label / Button / HoldButton（Webによって再export）は、検証済みのスタイル変更、テキスト変更、可視性、有効化、ノードイベント、およびScene連動のクリーンアップを公開します。有界なFlexサブセットがダーティな幾何形状／コンテンツでのみ実行されます。UI単位はホストCSSピクセル / UI scaleであり、CameraやDPRから独立しています。
+Webの`context.actions(definitions, bindings?)`は、factoryのSceneとGame入力を使用してActionControllerを作成します。`game.actions`は現在のSceneを使用します。Runtimeの明示的な構築も変更ありません。`context.canvasUI(root, { scale? })`はステージされた単一のCanvasツリーを所有し、`game.canvasUI`はrunの前に既定のSceneを設定します。RuntimeのCanvasPanel / Row / Column / Scroll / Label / Button / HoldButton（Webによって再export）は、検証済みのスタイル変更、テキスト変更、可視性、有効化、ノードイベント、およびScene連動のクリーンアップを公開します。有界なFlexサブセットがダーティな幾何形状／コンテンツでのみ実行されます。UI単位はホストCSSピクセル / UI scaleであり、CameraやDPRから独立しています。
 
 `context.pointer.events`（または現在の`game.pointer.events`）は、ワールド専用のPointerDown / Move / Up / Cancel / Clickを受信します。ノードは自身のイベントバスを通じて型付けされたPointerイベントを受信します。Downによって解放までのルーティングが固定されます。元の祖先スクローラーは、以前のターゲットをキャンセルした後にUIドラッグを要求できます。ワールドジェスチャーは固定されたままです。キャプチャは自動です。ネイティブの透明なボタンミラーが描画フォーカス付きでTab/Enter/Spaceを提供します。これらはポインターのヒットテストを実行しません。DOM UIも維持されます。[完全な契約・例・制約](./specs/canvas-ui.md)を参照してください。
 
@@ -309,7 +321,7 @@ Webの`context.actions(definitions, bindings?)`は、factoryのSceneとGame入�
 
 `RendererPort`はinit()、prepare(scene)、resize(cssWidth, cssHeight, dpr)、dispose()を公開します。`PreparedScene`はrender(view)、任意のready()、dispose()を公開します。描画は生きた状態を読み取ります。カスタムアダプターはキャンセル、構造変更、および冪等なクリーンアップを処理しなければなりません。PixiRendererはRenderer内で解決されたURLによって画像を共有します。Visualは独立した外観と保留中／コミット済みのリースを保持します。最後の解放によってロードの中断または共有Texture/TextureSourceの破棄が行われます。診断機能は要求に応じてpresentations、visuals、textures、imageReferences、imageEntries、pendingImagesを返します。pendingImagesは待機中のVisualではなく、一意の基底ロード数をカウントします。[画像共有・URL同一性・準備完了](./specs/rendering.md)を参照してください。
 
-`WebRendererPort` はCoreの描画契約に任意の表示機能と、終了処理の完了を待つ `whenReleased()` を追加します。Canvas UIには `prepareCanvasUI(ui, routing)`、仮想入力の表示には `prepareVirtualInput(input)` を実装します。戻り値の表示オブジェクトは取り外し時に破棄します。Canvasのレイアウト単位はホスト内のCSSピクセルです。`setWorldMask(scene, regions?)` は検証済みの領域のコピーを受け取り、保持中のSceneの設定を再表示時にも使います。要求した機能を描画側が実装していない場合は `RENDERER_CAPABILITY` が発生します。
+`WebRendererPort` はRuntimeの描画契約に任意の表示機能と、終了処理の完了を待つ `whenReleased()` を追加します。Canvas UIには `prepareCanvasUI(ui, routing)`、仮想入力の表示には `prepareVirtualInput(input)` を実装します。戻り値の表示オブジェクトは取り外し時に破棄します。Canvasのレイアウト単位はホスト内のCSSピクセルです。`setWorldMask(scene, regions?)` は検証済みの領域のコピーを受け取り、保持中のSceneの設定を再表示時にも使います。要求した機能を描画側が実装していない場合は `RENDERER_CAPABILITY` が発生します。
 
 `EngineError`はcode/message/detailsおよびtoJSONを保持します。所有権／状態の診断には、ACTOR_OWNERSHIP、DUPLICATE_ACTOR、COMPONENT_OWNERSHIP、COMPONENT_MISSING、COMPONENT_DUPLICATE、COMPONENT_CYCLE、COMPONENT_REQUIRED、COMPONENT_PHASE、SCENE_STATE、SCENE_OWNERSHIP、TRANSITION_REENTRANT、STEP_REENTRANT、EVENT_REENTRANTが含まれます。破棄されたスコープは新しいリソースの取得を拒否します。ユーザーエラーは通常のError/AggregateErrorのままです。
 
@@ -392,7 +404,7 @@ game.audio.group("music").volume = 0.6;
 
 ## SpriteSheetとSpriteAnimation
 
-[Spriteの契約と例](./specs/sprites.md)で、グリッド／名前付き／矩形の画像ソース、シミュレーション時間での再生、Renderable sourceの所有権、遅延境界検査、共有切り抜き／ソースのクリーンアップを定義しています。どちらのAPIもCoreおよびWebからexportされています。SpriteAnimationはRenderableを必要とし、LateUpdateで実行され、ホストタイマーや非同期Coreライフサイクルを追加することはありません。
+[Spriteの契約と例](./specs/sprites.md)で、グリッド／名前付き／矩形の画像ソース、シミュレーション時間での再生、Renderable sourceの所有権、遅延境界検査、共有切り抜き／ソースのクリーンアップを定義しています。どちらのAPIもRuntimeおよびWebからexportされています。SpriteAnimationはRenderableを必要とし、LateUpdateで実行され、ホストタイマーや非同期Coreライフサイクルを追加することはありません。
 
 ## Tilemap配置
 
@@ -400,15 +412,15 @@ game.audio.group("music").volume = 0.6;
 
 Canvasパネルは、破棄を伴わない`move(child, finalIndex)`および集約クリーンアップを伴う`clear()`もサポートします。`clear()` は呼び出し時の子を一括で切り離してからクリーンアップを実行します。破棄待ちの子は再利用できません。コールバック内で新たに追加した子は残ります。CanvasUIは論理フォーカスとスクロール境界を所有します。[Canvas契約](./specs/canvas-ui.md)および[Host境界](host-boundary.md)でスクロール範囲、厳密なテキストメトリクス、ネイティブAbortSignal互換性、移植可能なCancellationSignalを扱っています。
 
-CanvasScrollはノードごとのdragScroll/inertia/scrollbar/dragThreshold、直接のつまみ操作、キーボードスクロールをサポートします。[スクロール契約](./specs/scrolling.md)で既定値、タイムスタンプ、Coreのadvance(seconds)、実行時変更、キャンセルを扱っています。オフセットのみの更新はFlexを繰り返さずにキャッシュされたレイアウトを投影します。
+CanvasScrollはノードごとのdragScroll/inertia/scrollbar/dragThreshold、直接のつまみ操作、キーボードスクロールをサポートします。[スクロール契約](./specs/scrolling.md)で既定値、タイムスタンプ、Runtimeのadvance(seconds)、実行時変更、キャンセルを扱っています。オフセットのみの更新はFlexを繰り返さずにキャッシュされたレイアウトを投影します。
 
 ## 標準Canvas値コントロール
 
-Core/Webの`CanvasCheckbox(label, { checked?, readOnly? }, style?)`および`CanvasSlider({ label?, min?, max?, step?, value?, readOnly? }, style?)`は型付けされたCanvasInputNodeサブクラスを返します。値、onChange/onCommit/onCancel、実行時範囲更新、読み取り専用の挙動、ライフサイクルは[Canvasコントロール](./specs/canvas-controls.md)で定義されています。どちらもCanvasUIのフォーカスとPointerRoutingを再利用し、CoreはHostから独立しています。`CanvasSelect(options, config?, style?)`、`CanvasTextInput(options?, style?)`、`CanvasNumberInput(options?, style?)`は受け入れ値、ネイティブドラフトセッション、フォーカス、ライフサイクルのクリーンアップを追加します。[ネイティブ文字編集契約](./specs/text-input-design.md)でオプション、数値解析、キーボード操作、Host移行を定義しています。
+Runtime/Webの`CanvasCheckbox(label, { checked?, readOnly? }, style?)`および`CanvasSlider({ label?, min?, max?, step?, value?, readOnly? }, style?)`は型付けされたCanvasInputNodeサブクラスを返します。値、onChange/onCommit/onCancel、実行時範囲更新、読み取り専用の挙動、ライフサイクルは[Canvasコントロール](./specs/canvas-controls.md)で定義されています。どちらもCanvasUIのフォーカスとPointerRoutingを再利用し、RuntimeはHostから独立しています。`CanvasSelect(options, config?, style?)`、`CanvasTextInput(options?, style?)`、`CanvasNumberInput(options?, style?)`は受け入れ値、ネイティブドラフトセッション、フォーカス、ライフサイクルのクリーンアップを追加します。[ネイティブ文字編集契約](./specs/text-input-design.md)でオプション、数値解析、キーボード操作、Host移行を定義しています。
 
 ## Tweenと表示アニメーション
 
-[数値Tweenリファレンス](./specs/tween.md)でTween、Easing、TweenScheduler、Playback、Scene/Gameクロック、actorTween、canvasTween、sliderTweenを定義しています。すべてCoreおよびWebからexportされています。Renderableの描画オフセット、相対回転／拡縮、Canvas表示は、ワールド物理やFlexレイアウトから独立しています。既存のSpriteAnimationはソース／フレーム再生を担当し続けます。カスタムHostは`Scene.advancePresentation`を通じて明示的な表示秒数を供給し、Webは自動的にこれを供給します。
+[数値Tweenリファレンス](./specs/tween.md)でTween、Easing、TweenScheduler、Playback、Scene/Gameクロック、actorTween、canvasTween、sliderTweenを定義しています。すべてRuntimeおよびWebからexportされています。Renderableの描画オフセット、相対回転／拡縮、Canvas表示は、ワールド物理やFlexレイアウトから独立しています。既存のSpriteAnimationはソース／フレーム再生を担当し続けます。カスタムHostは`Scene.advancePresentation`を通じて明示的な表示秒数を供給し、Webは自動的にこれを供給します。
 
 Tilemapは新しいワールド空間セル矩形を取得する`tileBounds(x,y)`も提供します。`CollisionWorld({ tileSearch: "rectangles" })`は、オプションで遅延16×16チャンク内の同ポリシー候補領域をマージします。既定の`"cells"`は直接検索を維持します。[地形契約](./specs/tilemap-collision.md#任意の矩形候補探索tilesearch-rectangles)を参照してください。
 
@@ -430,6 +442,7 @@ Sceneの `CollisionWorld` から、`raycast(query, options?)` で最近傍のヒ
 
 最初の検索では対象の種類ごとにSceneのActorを調べます。以後のレイ判定と衝突判定は、ColliderとTilemapLayerそれぞれの候補一覧をScene登録順で共有します。該当する種類を追加・削除するとその一覧を破棄します。毎回の判定では現在の形状や有効状態を読み、候補数と通過する地形に応じた処理を行います。
 
+<!-- playground: 11 -->
 ```ts verify
 import {
   Actor,
@@ -440,7 +453,7 @@ import {
   SpriteSheet,
   Tilemap,
   Transform,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 
 const scene = new Scene("arena");
 const collisions = new CollisionWorld(scene);
@@ -547,7 +560,7 @@ Time・Core・Web から利用できる `TimeMapping` は、ある時計の秒�
 <!-- playground: clock-mapping -->
 
 ```ts verify
-import { TimeMapping } from "@simpludify/core";
+import { TimeMapping } from "@simpludify/runtime";
 
 const animation = new TimeMapping({ sourceTime: 10, localTime: 0 });
 const slow = animation.withRate(12, 0.5);

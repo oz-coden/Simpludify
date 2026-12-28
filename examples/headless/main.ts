@@ -4,7 +4,7 @@ import {
   Character,
   defineActions,
   Engine,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 
 const engine = new Engine({ seed: 42 });
 const Actions = defineActions({ Move: Action.axis2D() });

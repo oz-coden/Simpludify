@@ -11,7 +11,7 @@ import {
   KeyCode,
   type Scene,
   type UpdateContext,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 
 export const kinds = ["I", "O", "T", "S", "Z", "J", "L"] as const;
 export type Kind = (typeof kinds)[number];

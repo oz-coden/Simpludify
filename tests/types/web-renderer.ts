@@ -1,4 +1,4 @@
-import type { RendererPort } from "@simpludify/core";
+import type { RendererPort } from "@simpludify/runtime";
 import type { GameOptions, WebRendererPort } from "@simpludify/web";
 
 declare const plain: RendererPort;

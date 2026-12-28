@@ -10,13 +10,17 @@ const current = {
   core: "0.4.0",
   web: "0.4.0",
 };
-it("only changes published pins along reverse dependencies", () => {
-  expect(planVersions(current, ["grid=0.1.1"])).toEqual({
+it("updates independent packages and optionally follows consumers", () => {
+  expect(planVersions(current, ["patch", "grid"])).toEqual({
+    ...current,
+    grid: "0.1.1",
+  });
+  expect(planVersions(current, ["grid=0.1.1", "--dependents"])).toEqual({
     ...current,
     grid: "0.1.1",
     tilemap: "0.1.1",
     "collision-world": "0.1.1",
-    core: "0.4.1",
+    runtime: "0.1.1",
     web: "0.4.1",
   });
   expect(
@@ -24,9 +28,7 @@ it("only changes published pins along reverse dependencies", () => {
   ).toEqual({
     ...current,
     random: "0.2.0",
-    runtime: "0.1.1",
     core: "0.5.0",
-    web: "0.4.1",
     release: "0.6.0",
   });
   expect(planVersions(current, ["release=0.4.1"])).toEqual({

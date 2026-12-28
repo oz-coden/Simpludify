@@ -1,6 +1,6 @@
 # ネイティブ文字編集と選択コントロール
 
-Core/Webは`CanvasSelect`、`CanvasTextInput`、`CanvasNumberInput`をexportします。ゲームコードは通常のCanvasノードを構築し、Web Hostがネイティブの選択ポップアップとフォーカスされたテキストエディタを所有します。CoreはDOM、ブラウザIME、Pixi APIをインポートしません。これは単一行編集の基盤であり、リッチテキストエディタではありません。ブラウザ自動化や合成イベントテストは、Windows/macOSの日本語IMEや物理モバイルキーボードの完全な互換性を保証するものではありません。
+Runtime/Webは`CanvasSelect`、`CanvasTextInput`、`CanvasNumberInput`をexportします。ゲームコードは通常のCanvasノードを構築し、Web Hostがネイティブの選択ポップアップとフォーカスされたテキストエディタを所有します。RuntimeはDOM、ブラウザIME、Pixi APIをインポートしません。これは単一行編集の基盤であり、リッチテキストエディタではありません。ブラウザ自動化や合成イベントテストは、Windows/macOSの日本語IMEや物理モバイルキーボードの完全な互換性を保証するものではありません。
 
 ## コントロールの作成
 
@@ -64,7 +64,7 @@ Web HostはCanvas上で解決されたボックスにネイティブの`<select>
 - `commit()`は現在の有効なドラフトを明示的に受け入れ、成功を返します。無効または変換中のドラフトはキャンセルしてfalseを返します。アクティブなセッションがない場合はtrueを返します。`cancel()`は受け入れ済みテキストを復元します。
 - `maxLength`はUTF-16単位をカウントし、ネイティブのmaxlengthと一致します。Hostは一時的に制限を超えた変換ドラフトも保持しますが、制限を超えた最終ドラフトはキャンセルされます。サロゲートペアの半分だけが残ることはありません。`placeholder`は動的に代入可能であり、値自体は変更しません。
 
-ネイティブ入力はフォーカス中にテキスト／キャレット／選択を所有し、Coreの完全な境界、クリッピング、フォント、パディング、UI scaleに追従します。アイドル時のテキストはCanvas描画され、ネイティブ入力は透明なアクティブ化ターゲットとして保持されるため、ポインター／タッチフォーカスが同期的に発生できます。
+ネイティブ入力はフォーカス中にテキスト／キャレット／選択を所有し、Runtimeの完全な境界、クリッピング、フォント、パディング、UI scaleに追従します。アイドル時のテキストはCanvas描画され、ネイティブ入力は透明なアクティブ化ターゲットとして保持されるため、ポインター／タッチフォーカスが同期的に発生できます。
 
 ## 数値ドラフトとSlider値の共有
 
@@ -74,8 +74,9 @@ Web HostはCanvas上で解決されたボックスにネイティブの`<select>
 
 ArrowUp/Downは1ステップ変更し、PageUp/Downは10ステップ変更します。変換中はこれらすべてのコマンドがネイティブのままになります。
 
+<!-- playground: 2 -->
 ```ts verify
-import { CanvasNumberInput, CanvasSlider } from "@simpludify/core";
+import { CanvasNumberInput, CanvasSlider } from "@simpludify/runtime";
 const slider = CanvasSlider({ value: 50 });
 const number = CanvasNumberInput({ value: 50 });
 slider.onChange(({ value }) => {
@@ -90,7 +91,7 @@ number.onChange(({ value }) => {
 
 ## Core/Host契約と移行
 
-`CanvasControlPort.native`はSelectとテキスト編集を識別します。Hostは`begin(source)`を呼び出して`CanvasNativeSession<D>`を保持します。セッションは単調増加IDと`active`、`update`、`commit`、`cancel`を持ちます。通常フォーカス境界には`end("blur")`を、解体処理には`end("interrupt")`を使用します。Coreはすべてのコールバックでセッションの同一性、コントロールのリビジョン、利用可能性を検証します。
+`CanvasControlPort.native`はSelectとテキスト編集を識別します。Hostは`begin(source)`を呼び出して`CanvasNativeSession<D>`を保持します。セッションは単調増加IDと`active`、`update`、`commit`、`cancel`を持ちます。通常フォーカス境界には`end("blur")`を、解体処理には`end("interrupt")`を使用します。Runtimeはすべてのコールバックでセッションの同一性、コントロールのリビジョン、利用可能性を検証します。
 
 Webはプレゼンテーションのライフサイクル、同期的なネイティブアクティブ化、エディタリビジョンガードと置き換え、ネイティブイベント、スコープ付きリスナー破棄を所有します。BrowserInputは、ゲームプレイActionからネイティブ入力要素やIME変換を除外します。エディタへのフォーカス進入は保持されたブラウザキーをクリアします。終了時のEnterやEscapeはエディタフォーカスを維持するため、編集を抜けるにはTabを使用してください。
 
@@ -98,7 +99,7 @@ Webはプレゼンテーションのライフサイクル、同期的なネイ�
 
 変換の開始／更新／終了はネイティブドラフト状態を運びます。`isComposing`中のEnterやEscape、keyCode 229はIMEに任され、フォームをコミットしたりゲームActionを起動したりすることはありません。compositionendはドラフトの更新であり、フォームの確定ではありません。
 
-自動テストはCoreスナップショット、ブラウザ編集、Unicode／選択／クリップボード、変換イベント順序、フォーカス、クリッピング、数値検証、読み取り専用、クリーンアップをカバーしています。**実際のWindows/macOS日本語IME、物理Android/iOSキーボード、他ブラウザエンジン、ネイティブピッカーの外観、支援技術は未検証のままです。**
+自動テストはRuntimeスナップショット、ブラウザ編集、Unicode／選択／クリップボード、変換イベント順序、フォーカス、クリッピング、数値検証、読み取り専用、クリーンアップをカバーしています。**実際のWindows/macOS日本語IME、物理Android/iOSキーボード、他ブラウザエンジン、ネイティブピッカーの外観、支援技術は未検証のままです。**
 
 ## 数値キーボードヒント（v0.1.3以降）
 

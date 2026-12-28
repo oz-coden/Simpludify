@@ -1,6 +1,6 @@
 {
   "name": "simpludify",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "private": true,
   "type": "module",
   "workspaces": [
@@ -49,7 +49,10 @@
     "test:starter": "node scripts/test-starter.mjs",
     "test:starter:registry": "node scripts/test-starter.mjs --registry",
     "test:consumer:prepare": "node scripts/prepare-sdk-consumer.mjs",
-    "version:sdk": "node scripts/set-sdk-version.mjs"
+    "version:sdk": "node scripts/set-sdk-version.mjs",
+    "version:patch": "node scripts/set-sdk-version.mjs patch",
+    "version:minor": "node scripts/set-sdk-version.mjs minor",
+    "version:major": "node scripts/set-sdk-version.mjs major"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.3",

@@ -1,4 +1,4 @@
-import { Engine, Transform } from "@simpludify/core";
+import { Engine, Transform } from "@simpludify/runtime";
 import { expect, it } from "vitest";
 import {
   BeaconCollected,

@@ -17,7 +17,7 @@ import {
   Renderable,
   Scene,
   Transform,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { describe, expect, it, vi } from "vitest";
 import { keyboard } from "../helpers/keyboard";
 

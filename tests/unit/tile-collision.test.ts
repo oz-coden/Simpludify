@@ -19,7 +19,7 @@ import {
   Tilemap,
   TilemapLayer,
   Transform,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { describe, expect, it } from "vitest";
 
 const sheet = SpriteSheet.grid("never-loaded.png", {

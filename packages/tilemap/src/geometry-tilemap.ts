@@ -17,12 +17,13 @@ import {
   type WorldPoint,
   worldPoint,
 } from "@simpludify/spatial";
+import { type GridSource, isGridSource } from "./grid-source";
 import type { TilePoint } from "./tilemap";
 
 export type TileColor = number | null;
 export interface GeometryTilemapOptions extends ActorOptions {
   geometry: TileGeometry;
-  tiles: Grid<TileColor> | readonly (readonly TileColor[])[];
+  tiles: GridSource<TileColor> | readonly (readonly TileColor[])[];
   x?: number;
   y?: number;
   zIndex?: number;
@@ -63,7 +64,7 @@ export class GeometryTilemap {
     this.owner = new Actor(options);
     this.geometry = options.geometry;
     const input = options.tiles;
-    if (input instanceof Grid) {
+    if (isGridSource(input)) {
       this.cells = Grid.generate(input.width, input.height, (x, y) =>
         color(input.get(x, y)),
       );

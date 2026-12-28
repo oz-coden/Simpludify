@@ -1,4 +1,4 @@
-import { SpriteSheet, spriteFrameBounds } from "@simpludify/core";
+import { SpriteSheet, spriteFrameBounds } from "@simpludify/runtime";
 import { describe, expect, it } from "vitest";
 
 describe("SpriteSheet", () => {

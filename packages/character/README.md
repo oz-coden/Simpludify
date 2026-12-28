@@ -1,9 +1,9 @@
 # @simpludify/character
 
-Character composition from public scene, spatial, graphics and motion APIs. Experimental v0.1.3.
+Character composition from public scene, spatial, graphics and motion APIs. Experimental v0.1.4.
 
 ```sh
-npm install @simpludify/character@0.1.3
+npm install @simpludify/character@0.1.4
 ```
 
 The command targets the matching release. For development builds use the [source workspace and SDK archive instructions](https://github.com/oz-coden/Simpludify/blob/main/docs/en/npm.md).

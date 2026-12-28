@@ -1,4 +1,4 @@
-import { Camera, CameraFollow } from "@simpludify/core";
+import { Camera, CameraFollow } from "@simpludify/runtime";
 import { expect, it } from "vitest";
 
 it("tracks world positions independently of pixel density", () => {

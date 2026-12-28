@@ -21,7 +21,7 @@ const percentile = (xs, p) =>
   [...xs].sort((a, b) => a - b)[Math.ceil(xs.length * p) - 1];
 try {
   const { CanvasLabel, CanvasScroll, CanvasUI, Lifetime } =
-    await server.ssrLoadModule("/packages/core/src/index.ts");
+    await server.ssrLoadModule("/packages/runtime/src/index.ts");
   const workloads = [];
   for (const count of [100, 1000, 5000]) {
     const owner = new Lifetime();

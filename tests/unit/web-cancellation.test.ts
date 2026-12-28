@@ -1,4 +1,4 @@
-import { Cancellation } from "@simpludify/core";
+import { Cancellation } from "@simpludify/runtime";
 import { expect, it } from "vitest";
 import {
   browserAbortSignal,

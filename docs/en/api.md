@@ -1,10 +1,16 @@
 # API
 
-This reference covers the [0.10.0 package set](specs/packages.md). Version 0.4.0 removes `GameOptions.onError`. Subscribe to `game.logger` before startup. For scoped Assets, retained Scenes and structured diagnostics, see the [v0.2.0 migration guide](migrate-0.2.0.md).
+This reference covers the [0.11.0 package set](specs/packages.md). Version 0.4.0 removes `GameOptions.onError`. Subscribe to `game.logger` before startup. For scoped Assets, retained Scenes and structured diagnostics, see the [v0.2.0 migration guide](migrate-0.2.0.md).
 
 See [package contracts and examples](specs/packages.md) for the seven standalone additions and Web’s `Game.speed`, `observeLayout`, `fullscreenControl` and `simpludify-safe-area`.
 
-`@simpludify/core` is DOM-free. [Typed Action input](./specs/action-input.md) defines logical buttons/axes, key bindings, source composition and input boundaries. `@simpludify/web` re-exports Core and supplies Game, PixiRenderer, browser input, DOM UI and scoped default CSS. All mode objects export corresponding union types. The root workspace is private. All 27 SDK packages are available on npm.
+`@simpludify/core` is DOM-free. [Typed Action input](./specs/action-input.md) defines logical buttons/axes, key bindings, source composition and input boundaries. `@simpludify/web` re-exports Runtime and supplies Game, PixiRenderer, browser input, DOM UI and scoped default CSS. All mode objects export corresponding union types. The root workspace is private. All 27 SDK packages are available on npm.
+
+In the 0.11 source tree, `@simpludify/core` runs scenes, actors, components, timers and fixed steps. Its only SDK dependencies are Foundation, Scene and Time. Use `createHeadlessEngine()` or `new Engine()` for a minimal simulation. The optional `input` port belongs to the engine and is disposed with it.
+
+For the portable APIs previously exported by Core 0.10, change the direct dependency and imports to `@simpludify/runtime`. Its `createDefaultEngine({ seed: 42 })` and `new Engine({ seed: 42 })` add input, seeded random streams and detailed snapshots. Replay uses this standard engine. Browser games keep `new Game()` from `@simpludify/web`.
+
+Call `engine.use(install)` before the first step. Each synchronous installer receives the engine and returns a cleanup callback. Disposal runs callbacks once in reverse installation order.
 
 ## Fixed-size two-dimensional data
 
@@ -66,8 +72,9 @@ Game.whenReady synchronizes the captured current presentation, follows its lates
 
 ## Actors and Components
 
+<!-- playground: 2 -->
 ```ts
-import { Actor, Transform, Renderable, Motion } from "@simpludify/core";
+import { Actor, Transform, Renderable, Motion } from "@simpludify/runtime";
 const actor = new Actor({ id: "projectile" });
 actor.add(new Transform({ x: 100, y: 200 }));
 actor.add(new Renderable({ width: 12, height: 12, color: 0xffc87a }));
@@ -101,6 +108,7 @@ Use Vite imports or `import.meta.env.BASE_URL + 'player.svg'` for subpath-safe i
 
 ### A custom Component
 
+<!-- playground: 3 -->
 ```ts
 import {
   Component,
@@ -108,7 +116,7 @@ import {
   defineComponent,
   Transform,
   type UpdateContext,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 class Drift extends Component {
   static readonly type: ComponentType<Drift> = defineComponent<Drift>("Drift", [
     Transform.type,
@@ -126,8 +134,9 @@ Default phase is ComponentPhase.Update for command calculation. The global order
 
 ## Scenes, events and timers
 
+<!-- playground: 4 -->
 ```ts
-import { Actor, defineEvent, Scene } from "@simpludify/core";
+import { Actor, defineEvent, Scene } from "@simpludify/runtime";
 const Damage = defineEvent<{ amount: number }>("Damage");
 const scene = new Scene("arena");
 const actor = scene.add(new Actor());
@@ -145,6 +154,7 @@ scene.after(delay, callback, owner?) permits finite nonnegative seconds; zero fi
 
 ## Trigger and Solid contacts
 
+<!-- playground: 5 -->
 ```ts
 import {
   Actor,
@@ -156,7 +166,7 @@ import {
   CollisionWorld,
   ContactEnter,
   Transform,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 const world = new CollisionWorld(scene);
 const player = scene.add(new Actor());
 player.add(new Transform({ x: 100, y: 200 }));
@@ -226,6 +236,7 @@ World ownership, duplicate rejection, explicit step/dispose and reentrancy remai
 
 ## Camera and coordinate spaces
 
+<!-- playground: 6 -->
 ```ts
 import {
   Camera,
@@ -233,7 +244,7 @@ import {
   worldPoint,
   worldToScreen,
   screenToWorld,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 const camera = new Camera({ x: 100, y: 50, zoom: 2 });
 const view = createViewTransform({
   viewport: { x: 20, y: 30, width: 800, height: 450 },
@@ -258,6 +269,7 @@ The view's center follows the target, clamped using camera.zoom so visible edges
 
 ## Headless execution
 
+<!-- playground: 7 -->
 ```ts verify
 import {
   Action,
@@ -265,7 +277,7 @@ import {
   Character,
   defineActions,
   Engine,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 const engine = new Engine({ seed: 42 });
 const Actions = defineActions({ Move: Action.axis2D() });
 const controls = new ActionController(Actions, {
@@ -290,7 +302,7 @@ Game automatically owns one BrowserInput, routing focused physical KeyboardEvent
 
 InputSystem.createKeyboardSource(owner?) is for implementing a keyboard adapter or testing physical bindings. It accepts only validated KeyCode values, is independently disposable and cannot read game state. InputSystem.snapshot() reports physical-key diagnostics; sourceCount counts device and logical handles. There is no implicit scripted source. InputSystem.clear() silently flushes all sources and pending edges while preserving live handles. InputSystem.keyDown and registration/capture methods are internal routing, not another gameplay input API. Do not attach a second BrowserInput to a Game; it already owns the adapter. Custom keys are ordinary Button Actions with bindings.
 
-Text and IME commits use native input/textarea value, input and composition events, rather than KeyCode. See the working [typing recipe and current limitations](./specs/action-input.md#text-and-typing-games). Canvas text editing keeps logical draft/selection/composition contracts in Core and delegates native editing/IME to the Host. See [native editing contracts and verification limits](./specs/text-input-design.md).
+Text and IME commits use native input/textarea value, input and composition events, rather than KeyCode. See the working [typing recipe and current limitations](./specs/action-input.md#text-and-typing-games). Canvas text editing keeps logical draft/selection/composition contracts in Runtime and delegates native editing/IME to the Host. See [native editing contracts and verification limits](./specs/text-input-design.md).
 
 ## Canvas UI and Pointer
 
@@ -298,7 +310,7 @@ Text and IME commits use native input/textarea value, input and composition even
 
 `CanvasVirtualList({ count, rowHeight, createRow, overscan?, nextFocusableRow? }, style?)` creates a vertical window of fixed-height rows. See [virtual lists](./specs/canvas-ui.md#virtual-lists) for ownership, Tab traversal, `getRow`, `scrollToRow` and `refresh`.
 
-Web `context.actions(definitions, bindings?)` creates the existing ActionController with the factory's Scene and Game input. `game.actions` uses the current Scene; Core explicit construction is unchanged. `context.canvasUI(root, {scale?})` owns one staged Canvas tree; `game.canvasUI` configures the default Scene before run. Core CanvasPanel/Row/Column/Scroll/Label/Button/HoldButton (reexported by Web) expose validated style patches, text changes, visibility, enablement, node events and Scene-linked cleanup. A bounded Flex subset runs on dirty geometry/content only. UI units are host CSS pixels / UI scale, independent of Camera and DPR.
+Web `context.actions(definitions, bindings?)` creates the existing ActionController with the factory's Scene and Game input. `game.actions` uses the current Scene; Runtime explicit construction is unchanged. `context.canvasUI(root, {scale?})` owns one staged Canvas tree; `game.canvasUI` configures the default Scene before run. Runtime CanvasPanel/Row/Column/Scroll/Label/Button/HoldButton (reexported by Web) expose validated style patches, text changes, visibility, enablement, node events and Scene-linked cleanup. A bounded Flex subset runs on dirty geometry/content only. UI units are host CSS pixels / UI scale, independent of Camera and DPR.
 
 `context.pointer.events` (or current `game.pointer.events`) receives world-only PointerDown/Move/Up/Cancel/Click. Nodes receive typed Pointer events through their own events bus. Down fixes routing until release; an original ancestor scroller may claim a UI drag after cancelling the old target. World gestures remain fixed. Capture is automatic. Native transparent button mirrors supply Tab/Enter/Space with drawn focus; they do not perform pointer hit testing. DOM UI is retained. [Full contracts, examples and limits](./specs/canvas-ui.md) define clips, ordering, async button cancellation and supported accessibility scope.
 
@@ -312,7 +324,7 @@ Theme.Dark/Light and partial tokens override typography/colors. Color tokens mus
 
 RendererPort exposes init(), prepare(scene), resize(cssWidth, cssHeight, dpr) and dispose(). PreparedScene exposes render(view), optional ready() and dispose(). Rendering reads live state; custom adapters must handle cancellation, structural changes and idempotent cleanup. PixiRenderer shares images by resolved URL within the Renderer; Visuals retain independent appearance and pending/committed leases. Final release aborts loading or destroys the shared Texture/TextureSource. Diagnostics returns presentations, visuals, textures, imageReferences, imageEntries and pendingImages on demand; pendingImages counts unique underlying loads, not waiting Visuals. See [sharing, URL identity and readiness](./specs/rendering.md).
 
-`WebRendererPort` extends the Core contract with optional presentation methods and `whenReleased()` for asynchronous release completion. Implement `prepareCanvasUI(ui, routing)` for Canvas UI and `prepareVirtualInput(input)` for visible virtual controls. Each returns a presentation disposed on unmount. Canvas layout uses host-local CSS pixels. Implement `setWorldMask(scene, regions?)` to accept validated copies of regions and preserve the setting across Scene retention. A missing capability raises `RENDERER_CAPABILITY` when requested.
+`WebRendererPort` extends the Runtime contract with optional presentation methods and `whenReleased()` for asynchronous release completion. Implement `prepareCanvasUI(ui, routing)` for Canvas UI and `prepareVirtualInput(input)` for visible virtual controls. Each returns a presentation disposed on unmount. Canvas layout uses host-local CSS pixels. Implement `setWorldMask(scene, regions?)` to accept validated copies of regions and preserve the setting across Scene retention. A missing capability raises `RENDERER_CAPABILITY` when requested.
 
 EngineError carries code/message/details and toJSON. Ownership/state diagnostics include ACTOR_OWNERSHIP, DUPLICATE_ACTOR, COMPONENT_OWNERSHIP, COMPONENT_MISSING, COMPONENT_DUPLICATE, COMPONENT_CYCLE, COMPONENT_REQUIRED, COMPONENT_PHASE, SCENE_STATE, SCENE_OWNERSHIP, TRANSITION_REENTRANT, STEP_REENTRANT and EVENT_REENTRANT. Disposed scopes reject new resource acquisition. User errors remain ordinary Errors/AggregateErrors. See architecture for commit-time error semantics.
 
@@ -401,15 +413,15 @@ A `kind: "font"` Asset loads and registers a browser FontFace. Await the handle 
 
 Canvas panels also support `move(child, finalIndex)` without disposal and `clear()` with aggregate cleanup. `clear()` detaches the current children together before running cleanup callbacks. New children added by a callback survive the operation. A sibling awaiting cleanup is already disposed for ownership checks. CanvasUI owns logical focus and scrolled bounds; [Canvas contracts](./specs/canvas-ui.md) and [Host migration](host-boundary.md) cover scroll range, exact text metrics, native AbortSignal compatibility and the portable CancellationSignal.
 
-CanvasScroll supports per-node dragScroll/inertia/scrollbar/dragThreshold, direct thumbs and keyboard scrolling. [Scroll contracts](./specs/scrolling.md) cover default values, timestamps, Core advance(seconds), runtime mutation and cancellation. Offset-only updates now project cached layout instead of repeating Flex.
+CanvasScroll supports per-node dragScroll/inertia/scrollbar/dragThreshold, direct thumbs and keyboard scrolling. [Scroll contracts](./specs/scrolling.md) cover default values, timestamps, Runtime advance(seconds), runtime mutation and cancellation. Offset-only updates now project cached layout instead of repeating Flex.
 
 ## Standard Canvas value controls
 
-Core/Web `CanvasCheckbox(label, {checked?, readOnly?}, style?)` and `CanvasSlider({label?, min?, max?, step?, value?, readOnly?}, style?)` return typed CanvasInputNode subclasses. Values, onChange/onCommit/onCancel, runtime range updates, read-only behavior and lifecycle are defined in [Canvas controls](./specs/canvas-controls.md). Both reuse CanvasUI focus and PointerRouting; Core remains Host-independent. The [settings screen](../../examples/canvas-ui/settings-screen.ts) uses standard Core APIs only. `CanvasSelect(options, config?, style?)`, `CanvasTextInput(options?, style?)` and `CanvasNumberInput(options?, style?)` add accepted values, native draft sessions, focus and lifecycle cleanup. [Native editing contracts](./specs/text-input-design.md) define options, numeric parsing, keyboard operations, Host migration and unverified OS IME/mobile targets.
+Runtime/Web `CanvasCheckbox(label, {checked?, readOnly?}, style?)` and `CanvasSlider({label?, min?, max?, step?, value?, readOnly?}, style?)` return typed CanvasInputNode subclasses. Values, onChange/onCommit/onCancel, runtime range updates, read-only behavior and lifecycle are defined in [Canvas controls](./specs/canvas-controls.md). Both reuse CanvasUI focus and PointerRouting; Runtime remains Host-independent. The [settings screen](../../examples/canvas-ui/settings-screen.ts) uses standard Runtime APIs only. `CanvasSelect(options, config?, style?)`, `CanvasTextInput(options?, style?)` and `CanvasNumberInput(options?, style?)` add accepted values, native draft sessions, focus and lifecycle cleanup. [Native editing contracts](./specs/text-input-design.md) define options, numeric parsing, keyboard operations, Host migration and unverified OS IME/mobile targets.
 
 ## Tween and display animation
 
-[Numeric Tween reference](./specs/tween.md) defines Tween, Easing, TweenScheduler, Playback, Scene/Game clocks, actorTween, canvasTween and sliderTween. All are exported by Core and Web. Renderable draw offsets, relative rotation/scale and Canvas presentation are independent of world physics and Flex layout. Existing SpriteAnimation remains the source/frame player. Custom Hosts supply explicit display seconds through Scene.advancePresentation; Web supplies them automatically.
+[Numeric Tween reference](./specs/tween.md) defines Tween, Easing, TweenScheduler, Playback, Scene/Game clocks, actorTween, canvasTween and sliderTween. All are exported by Runtime and Web. Renderable draw offsets, relative rotation/scale and Canvas presentation are independent of world physics and Flex layout. Existing SpriteAnimation remains the source/frame player. Custom Hosts supply explicit display seconds through Scene.advancePresentation; Web supplies them automatically.
 
 Tilemap also provides `tileBounds(x,y)` for a fresh world-space cell rectangle. `CollisionWorld({tileSearch:"rectangles"})` optionally merges equal-policy candidate regions in lazy 16×16 chunks; default `"cells"` retains direct search. Cell contact identity and the shared solver remain unchanged. [Terrain contracts](./specs/tilemap-collision.md#optional-rectangle-candidate-search) explain diagnostics, local invalidation and workload-dependent overhead.
 
@@ -431,6 +443,7 @@ A Scene's `CollisionWorld` provides `raycast(query, options?)` for the nearest h
 
 The first use of each target type scans Scene membership. Repeated casts and collision reconciliation share insertion-ordered candidate lists for Colliders and Tilemap layers. Adding or removing that type invalidates its list. Each cast still tests current eligibility and geometry, with work proportional to the candidate count and intersected terrain.
 
+<!-- playground: 11 -->
 ```ts verify
 import {
   Actor,
@@ -441,7 +454,7 @@ import {
   SpriteSheet,
   Tilemap,
   Transform,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 
 const scene = new Scene("arena");
 const collisions = new CollisionWorld(scene);
@@ -545,7 +558,7 @@ await game.run();
 <!-- playground: clock-mapping -->
 
 ```ts verify
-import { TimeMapping } from "@simpludify/core";
+import { TimeMapping } from "@simpludify/runtime";
 
 const animation = new TimeMapping({ sourceTime: 10, localTime: 0 });
 const slow = animation.withRate(12, 0.5);
