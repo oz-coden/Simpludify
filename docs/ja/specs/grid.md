@@ -73,6 +73,7 @@ for (const [dx, dy] of directions) {
 
 同期関数 `(value, x, y) => boolean` を左上から行優先で呼びます。`some` は最初の一致で true、`every` は最初の不一致で false を返します。`find` は最初に一致した値を返し、不一致なら `undefined` を返します。値が `undefined` でも一致の有無を知るには `some` を使います。未訪問セルへの変更は反映されます。関数以外は `INVALID_VALUE` となり、関数内の例外はそのまま伝播します。
 
+<!-- playground: queries -->
 ```ts verify
 import { Grid } from "@simpludify/grid";
 const board = new Grid<string | null>(3, 2, null);

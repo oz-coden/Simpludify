@@ -451,6 +451,8 @@ function typeContracts() {
     const sum: number = cell + x + y;
     void sum;
   });
+  const wider: Grid<number | string> = grid;
+  void wider;
   const mixed = new Grid<string | number>(1, 1, 1);
   const narrowed: string | undefined = mixed.find(
     (v): v is string => typeof v === "string",

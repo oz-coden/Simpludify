@@ -75,6 +75,7 @@ These methods are available from source and are not included in Grid 0.1.0 on np
 
 Queries call a synchronous `(value, x, y) => boolean` in live row-major order. `some` stops at the first match, `every` at the first failure. `find` returns the first matching value or `undefined` if none matches. Use `some` to detect a match on a stored `undefined`. Writes to future cells are visible. Nonfunctions raise `INVALID_VALUE` and predicate exceptions propagate unchanged.
 
+<!-- playground: queries -->
 ```ts verify
 import { Grid } from "@simpludify/grid";
 const board = new Grid<string | null>(3, 2, null);

@@ -14,6 +14,13 @@ const maxCells = 16_777_216;
 export type GridPredicate<T> = (value: T, x: number, y: number) => boolean;
 export type GridVisitor<T> = (value: T, x: number, y: number) => void;
 
+function byIndex<T>(width: number, predicate: GridPredicate<T>) {
+  if (typeof predicate !== "function")
+    throw new GridError("INVALID_VALUE", "Grid predicate must be a function");
+  return (value: T, index: number) =>
+    predicate(value, index % width, Math.floor(index / width));
+}
+
 /** Fixed-size, row-major data. Cells retain values/references without owning them. */
 export class Grid<T> {
   readonly #width: number;
@@ -110,20 +117,13 @@ export class Grid<T> {
   fill(value: T): void {
     this.#cells.fill(value);
   }
-  #byIndex(predicate: GridPredicate<T>) {
-    if (typeof predicate !== "function")
-      throw new GridError("INVALID_VALUE", "Grid predicate must be a function");
-    const width = this.#width;
-    return (value: T, index: number) =>
-      predicate(value, index % width, Math.floor(index / width));
-  }
   /** Stops at the first match in live row-major order. */
   some(predicate: GridPredicate<T>): boolean {
-    return this.#cells.some(this.#byIndex(predicate));
+    return this.#cells.some(byIndex(this.#width, predicate));
   }
   /** Stops at the first failure in live row-major order. */
   every(predicate: GridPredicate<T>): boolean {
-    return this.#cells.every(this.#byIndex(predicate));
+    return this.#cells.every(byIndex(this.#width, predicate));
   }
   /** Returns the first matching value in live row-major order, or undefined. */
   find<S extends T>(
@@ -131,7 +131,7 @@ export class Grid<T> {
   ): S | undefined;
   find(predicate: GridPredicate<T>): T | undefined;
   find(predicate: GridPredicate<T>): T | undefined {
-    return this.#cells.find(this.#byIndex(predicate));
+    return this.#cells.find(byIndex(this.#width, predicate));
   }
   /** Live row-major traversal; later cells observe writes made by earlier visits. */
   forEach(visit: GridVisitor<T>): void {
