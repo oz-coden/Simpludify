@@ -29,7 +29,7 @@ A cell is a 24-bit RGB integer (including zero/black), or `null` for no drawing.
 | Geometry factory                          | Indices / origin                                              | Shape / size                                                              |
 | ----------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | `TileGeometry.square({width,height?})`    | column/row; (0,0) bounding origin (0,0)                       | half-open rectangular cells; height defaults to width                     |
-| `TileGeometry.diamond({width,height?})`   | column/row; top vertex of (0,0) at the origin                 | full diagonals; height defaults to half the width (Spatial 0.2.0)       |
+| `TileGeometry.diamond({width,height?})`   | column/row; top vertex of (0,0) at the origin                 | full diagonals; height defaults to half the width (Spatial 0.2.0)         |
 | `TileGeometry.triangle({width,height?})`  | column/row; horizontal stride width/2, vertical stride height | even column+row points up; odd points down; height defaults to width×√3/2 |
 | `TileGeometry.hex({radius,orientation?})` | axial q/r as x/y; (0,0) center (0,0)                          | regular hexagon; radius is center-to-vertex; default Pointy               |
 
