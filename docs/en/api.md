@@ -1,6 +1,6 @@
 # API
 
-This reference covers the [0.8.0 package set](specs/packages.md). Version 0.4.0 removes `GameOptions.onError`. Subscribe to `game.logger` before startup. For scoped Assets, retained Scenes and structured diagnostics, see the [v0.2.0 migration guide](migrate-0.2.0.md).
+This reference covers the [0.9.0 package set](specs/packages.md). Version 0.4.0 removes `GameOptions.onError`. Subscribe to `game.logger` before startup. For scoped Assets, retained Scenes and structured diagnostics, see the [v0.2.0 migration guide](migrate-0.2.0.md).
 
 See [package contracts and examples](specs/packages.md) for the seven standalone additions and Web’s `Game.speed`, `observeLayout`, `fullscreenControl` and `simpludify-safe-area`.
 
@@ -560,3 +560,27 @@ In Web 0.8.0, pass a fixed `playbackRate` to `game.audio.play` (default 1). The 
 Use `fadeIn` and `fadeOut` for optional linear ramps in nonnegative, finite seconds. Both default to zero. Each ramp is independent of the voice volume. Overlapping ramps shorten proportionally. Pausing preserves progress, including a pending delay. The fade ends at the earlier of the natural end and playback budget. A loop without a duration has no scheduled fade-out until looping is disabled. Explicit stops are immediate.
 
 `await voice.scheduled` resolves with the first mapping on scheduling, or undefined if the voice terminates first. Unlock audio from a user gesture. Waiting for this promise before unlocking can leave a pending voice waiting indefinitely. `voice.timeline` gives a fresh snapshot only while a source is scheduled on a running device. Project a timed edge with `mapping.at(edge.time)` after checking both values. The result includes the offset, can precede it during the delay and advances across loops without wrapping. Refresh after a pause or device interruption. A saved mapping extrapolates outside its segment. Web prefers recent output timestamps and otherwise samples the audio and performance clocks together. This fallback cannot compensate for every device's output latency.
+
+## Shapes, grids and on-demand rendering
+
+Graphics exports Box and Circle. Both return a centered Actor with transform and visual accessors and no collider. Width, height and radius are positive world units. Tilemap's GridView creates one caller-owned view per cell in row order. An optional fourth argument offsets the grid origin. Pass world coordinates to pick for a bounded tile or undefined. After edits, refresh visits the live grid. The view does not observe edits or dispose your actors.
+
+Web defaults to continuous rendering. On-demand mode compares world state each visible frame, including Renderable revisions, transforms, camera, tile layers and actor membership. Input, simulation, timers and animation continue. Canvas UI and virtual controls keep continuous rendering. Call game.requestRender() for external renderer data. Multiple requests coalesce at the next visible frame. Resize, scene activation and readiness can also force presentation. This mode saves unchanged draws but still polls visual state and can cost more for a busy scene.
+
+```ts verify
+import { Box, Circle, Game, Grid, GridView, PointerDown, TileGeometry } from "@simpludify/web";
+
+const game = new Game({ renderMode: "on-demand" });
+const cells = new Grid(8, 8, false);
+const board = new GridView(cells, TileGeometry.square({ width: 48 }), ({ x, y }) => {
+  game.add(Box({ x, y, width: 46, height: 46, color: 0x288269 }));
+  return game.add(Circle({ x, y, radius: 18, visible: false }));
+});
+game.pointer.events.on(PointerDown, ({ world, inside, button }) => {
+  const tile = board.pick(world);
+  if (!inside || button !== 0 || !tile) return;
+  cells.set(tile.x, tile.y, true);
+  board.refresh((disc, value) => { disc.visual.visible = value; });
+});
+await game.run();
+```

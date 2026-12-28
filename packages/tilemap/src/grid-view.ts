@@ -1,0 +1,49 @@
+import { EngineError } from "@simpludify/foundation";
+import { Grid } from "@simpludify/grid";
+import type { Point, TileGeometry, TilePoint } from "@simpludify/spatial";
+
+/** One caller-owned view per cell. Geometry and origin apply to both placement and picking. */
+export class GridView<T, V> {
+  readonly grid: Grid<T>;
+  readonly geometry: TileGeometry;
+  private readonly views: Grid<V>;
+  private readonly origin: Point;
+
+  constructor(
+    grid: Grid<T>,
+    geometry: TileGeometry,
+    create: (center: Point, x: number, y: number) => V,
+    origin: Point = { x: 0, y: 0 },
+  ) {
+    this.grid = grid;
+    this.geometry = geometry;
+    if (!Number.isFinite(origin.x) || !Number.isFinite(origin.y))
+      throw new EngineError("INVALID_VALUE", "Grid origin must be finite");
+    this.origin = { x: origin.x, y: origin.y };
+    this.views = Grid.generate(grid.width, grid.height, (x, y) => {
+      const center = geometry.center(x, y);
+      return create(
+        { x: center.x + this.origin.x, y: center.y + this.origin.y },
+        x,
+        y,
+      );
+    });
+  }
+
+  pick(world: Point): TilePoint | undefined {
+    const cell = this.geometry.worldToTile(
+      world.x - this.origin.x,
+      world.y - this.origin.y,
+    );
+    return this.grid.inBounds(cell.x, cell.y) ? cell : undefined;
+  }
+  at(x: number, y: number): V {
+    return this.views.get(x, y);
+  }
+  /** Read the live model in row-major order, including in-place changes. */
+  refresh(update: (view: V, value: T, x: number, y: number) => void): void {
+    this.views.forEach((view, x, y) => {
+      update(view, this.grid.get(x, y), x, y);
+    });
+  }
+}

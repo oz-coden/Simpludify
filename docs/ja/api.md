@@ -1,6 +1,6 @@
 # APIリファレンス
 
-このリファレンスは[0.8.0 のパッケージ構成](specs/packages.md)を対象とします。v0.4.0 で `GameOptions.onError` を廃止しました。診断は起動前に `game.logger.subscribe()` で購読します。Assetのスコープ、Scene保持、構造化診断は[v0.2.0への移行ガイド](migrate-0.2.0.md)も参照してください。
+このリファレンスは[0.9.0 のパッケージ構成](specs/packages.md)を対象とします。v0.4.0 で `GameOptions.onError` を廃止しました。診断は起動前に `game.logger.subscribe()` で購読します。Assetのスコープ、Scene保持、構造化診断は[v0.2.0への移行ガイド](migrate-0.2.0.md)も参照してください。
 
 [パッケージ別仕様とコード例](specs/packages.md) では、単体の7機能に加え、Web の `Game.speed`、`observeLayout`、`fullscreenControl`、`simpludify-safe-area` を扱います。
 
@@ -562,3 +562,27 @@ Web 0.8.0 では `game.audio.play` の `playbackRate` に再生中一定の倍�
 `fadeIn` と `fadeOut` は音量とは独立した線形フェードです。0以上の有限な秒数を指定します。初期値は両方とも0です。両端が重なる場合は長さを比例配分し、一時停止中は待ち時間やフェードの進行を保ちます。音源末尾と再生時間の上限のうち、先に来る方でフェードアウトが終わります。長さの指定がないループは解除後にフェードアウトします。明示的な停止は即座に反映します。
 
 `await voice.scheduled` は最初の予約時に変換を返し、予約前の終了時には undefined を返します。ユーザー操作で音声を有効にしてください。有効化より先に予約の完了を待つと、待機が続くことがあります。`voice.timeline` は動作中のデバイスに再生が予約されている間だけ新しい変換を返します。変換と入力時刻が両方ある場合に `mapping.at(edge.time)` で音源上の時刻を求めます。開始位置を含み、待ち時間中は開始位置より前の値を返し、ループをまたいでも増え続けます。停止やデバイスの中断をまたぐときは再取得してください。過去の変換は区間外でも外挿します。Web は新しい出力時刻を優先します。取得できない場合は音声とブラウザの時計を対にして読み取るため、機器によっては出力遅延が残ります。
+
+## 図形、グリッド、必要時の描画
+
+Graphics の Box と Circle は中心座標を指定する図形です。幅、高さ、半径は正のワールド単位です。戻り値の Actor は transform と visual を持ち、当たり判定は必要に応じて追加します。Tilemap の GridView は行順に各マスの表示を一度作ります。第4引数は原点の移動量です。pick はワールド座標からマスを返し、範囲外は undefined です。データ変更後は refresh で現在値を反映します。自動監視や Actor の破棄は行いません。
+
+Web は既定で連続描画します。必要時描画では各フレームで図形の変更、座標、カメラ、タイル、Actor の増減を確認します。入力、シミュレーション、タイマー、アニメーションは継続します。Canvas UI と仮想入力の使用中は連続描画します。独自の描画データが変わったら game.requestRender() を呼びます。複数の要求は次の可視フレームでまとめて処理します。リサイズ、シーンの有効化や読み込み完了でも描画します。変化が多い場面では状態比較の負担が増える場合があります。
+
+```ts verify
+import { Box, Circle, Game, Grid, GridView, PointerDown, TileGeometry } from "@simpludify/web";
+
+const game = new Game({ renderMode: "on-demand" });
+const cells = new Grid(8, 8, false);
+const board = new GridView(cells, TileGeometry.square({ width: 48 }), ({ x, y }) => {
+  game.add(Box({ x, y, width: 46, height: 46, color: 0x288269 }));
+  return game.add(Circle({ x, y, radius: 18, visible: false }));
+});
+game.pointer.events.on(PointerDown, ({ world, inside, button }) => {
+  const tile = board.pick(world);
+  if (!inside || button !== 0 || !tile) return;
+  cells.set(tile.x, tile.y, true);
+  board.refresh((disc, value) => { disc.visual.visible = value; });
+});
+await game.run();
+```

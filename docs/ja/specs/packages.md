@@ -1,6 +1,6 @@
 # SDK のパッケージ構成
 
-**Simpludify 0.8.0** の構成は Core と Web が 0.8.0、Spatial と Time が 0.2.0、Input と UI が 0.2.1、Pointer が 0.1.3、9個が 0.1.2、3個が 0.1.1、8個が 0.1.0 です。[導入手順](../npm.md)と[パッケージ互換性](../compatibility.md)も参照してください。
+**Simpludify 0.9.0** の構成は Core と Web が 0.9.0、Spatial、Time、Graphics、Tilemap が 0.2.0、Input と UI が 0.2.1、Pointer、Animation、Character、Collision World が 0.1.3、4個が 0.1.2、3個が 0.1.1、8個が 0.1.0 です。[導入手順](../npm.md)と[パッケージ互換性](../compatibility.md)も参照してください。
 
 ## 入口の選び方
 

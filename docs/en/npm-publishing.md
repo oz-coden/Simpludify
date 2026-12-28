@@ -1,10 +1,10 @@
 # Experimental npm SDK publishing
 
-This guide covers **Simpludify 0.8.0**. [Release 0.4.0](../work-reports/2026-12-26-v0.4.0-publication.md) introduced independent package versions. The [SDK packages](specs/packages.md) are listed in dependency order in [sdk-packages.mjs](../../scripts/sdk-packages.mjs). A version bump does not publish a package. See the [0.3.0 release record](../work-reports/2026-11-13-v0.3.0-world-queries.md#publication).
+This guide covers **Simpludify 0.9.0**. [Release 0.4.0](../work-reports/2026-12-26-v0.4.0-publication.md) introduced independent package versions. The [SDK packages](specs/packages.md) are listed in dependency order in [sdk-packages.mjs](../../scripts/sdk-packages.mjs). A version bump does not publish a package. See the [0.3.0 release record](../work-reports/2026-11-13-v0.3.0-world-queries.md#publication).
 
 ## Prepare and verify
 
-Use Node.js 22.12 or later for development and Node.js 24 in CI. The release number identifies a tag and documentation snapshot. The 0.8.0 package set includes Core and Web 0.8.0, Spatial and Time 0.2.0, Input and UI 0.2.1, Pointer 0.1.3, nine packages at 0.1.2, three at 0.1.1 and eight at 0.1.0. Publication verifies each package at its own manifest version and skips identical published archives.
+Use Node.js 22.12 or later for development and Node.js 24 in CI. The release number identifies a tag and documentation snapshot. The 0.9.0 package set includes Core and Web 0.9.0, Spatial, Time, Graphics and Tilemap 0.2.0, Input and UI 0.2.1, Pointer, Animation, Character and Collision World 0.1.3, four packages at 0.1.2, three at 0.1.1 and eight at 0.1.0. Publication verifies each package at its own manifest version and skips identical published archives.
 
 Preview a change with `npm run version:sdk -- --dry-run grid=0.1.1 release=0.8.1`. Remove `--dry-run` to apply. Each changed exact dependency pin causes a single patch increment in its dependents, recursively. Supply explicit versions for API additions or breaking changes. The example also bumps Tilemap, Collision World, Core and Web. Random stays unchanged. Set `release` separately before tagging.
 
