@@ -6,7 +6,7 @@ Simpludifyは、TypeScriptを中心に2Dゲームをつくる実験的なゲー�
 
 <div class="actions"><a class="primary" href="getting-started.html">最初のゲームをつくる →</a><a href="playground.html">Playground で編集</a><a href="examples.html">サンプルで遊ぶ</a></div>
 
-このガイドは **Simpludify 0.8.0** を対象にしています。npm の公開状況は[互換性一覧](compatibility.md)で確認できます。[パッケージ一覧](specs/packages.md)と[独立したゲームの作成方法](npm.md)も参照してください。
+このガイドは **Simpludify 0.9.0** を対象にしています。npm の公開状況は[互換性一覧](compatibility.md)で確認できます。[パッケージ一覧](specs/packages.md)と[独立したゲームの作成方法](npm.md)も参照してください。
 
 <div class="feature-grid">
 <section class="feature"><h2>組み合わせてつくる</h2><p>Characterの既定値から始め、Transform・Renderable・Motionや独自Componentへ段階的に進めます。イベント駆動は必須ではありません。</p></section>

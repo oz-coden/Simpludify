@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-29
+
+- Graphics adds Box and Circle visual presets. Tilemap adds GridView for finite grid placement, picking and refresh.
+- Web adds optional on-demand presentation with automatic world change detection and game.requestRender(). Simulation and input continue. The default is continuous.
+
 ## [0.8.0] - 2026-12-28
 
 - Web adds fixed `AudioPlayOptions.playbackRate` with pitch, timeline and pause support. Clip offsets and durations count buffer seconds. Delays and fades retain their original units.

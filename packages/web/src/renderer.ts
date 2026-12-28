@@ -232,6 +232,7 @@ export class PixiRenderer implements WebRendererPort {
     private readonly assetServices?: {
       store: AssetStore;
       images: SharedImages;
+      invalidate?: () => void;
     },
   ) {
     this.images =
@@ -265,6 +266,11 @@ export class PixiRenderer implements WebRendererPort {
       );
     }
     this.app.stage.sortableChildren = true;
+    if (this.assetServices?.invalidate)
+      this.app.canvas.addEventListener(
+        "webglcontextrestored",
+        this.assetServices.invalidate,
+      );
     this.app.canvas.setAttribute("aria-label", "Game world");
     this.host.prepend(this.app.canvas);
   }
@@ -373,6 +379,7 @@ export class PixiRenderer implements WebRendererPort {
     let wake: Promise<void> | undefined;
     let wakeResolve: (() => void) | undefined;
     const changed = () => {
+      this.assetServices?.invalidate?.();
       const resolve = wakeResolve;
       wake = undefined;
       wakeResolve = undefined;
@@ -696,6 +703,11 @@ export class PixiRenderer implements WebRendererPort {
   dispose(): void {
     if (this.dead) return;
     this.dead = true;
+    if (this.ready && this.assetServices?.invalidate)
+      this.app.canvas.removeEventListener(
+        "webglcontextrestored",
+        this.assetServices.invalidate,
+      );
     const scenes = [...this.scenes];
     this.scenes.clear();
     cleanupAll(

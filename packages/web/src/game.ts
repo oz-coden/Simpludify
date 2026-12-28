@@ -50,6 +50,7 @@ import type { GamepadInput } from "./gamepads";
 import { HostLifetime, waitFor } from "./host-lifetime";
 import { Navigation, type SceneOptions } from "./navigation";
 import { ScenePresentation } from "./presentation";
+import { RenderDemand } from "./render-demand";
 import { PixiRenderer } from "./renderer";
 import type { WebRendererPort } from "./renderer-port";
 import { SceneSession, type SceneSetup } from "./scene-session";
@@ -65,7 +66,14 @@ export interface GameLoggingOptions extends Omit<LoggerOptions, "sink"> {
   /** Controls Console output only. Diagnostic subscribers remain active. */
   readonly console?: boolean;
 }
+export const RenderMode = {
+  Continuous: "continuous",
+  OnDemand: "on-demand",
+} as const;
+export type RenderMode = (typeof RenderMode)[keyof typeof RenderMode];
+
 export interface GameOptions extends ViewOptions, ClockOptions {
+  renderMode?: RenderMode;
   parent?: HTMLElement;
   theme?: Theme;
   tokens?: Partial<ThemeTokens>;
@@ -93,6 +101,7 @@ export class Game<SceneId extends string = string> {
   private readonly imagePool = createImagePool();
   private readonly assetStore: AssetStore;
 
+  private readonly demand: RenderDemand | undefined;
   private readonly renderer: WebRendererPort;
   private readonly clock: GameClock;
   private readonly surface: GameView;
@@ -115,6 +124,10 @@ export class Game<SceneId extends string = string> {
     return candidate?.scene === this.engine.scene ? candidate : this.active;
   }
   constructor(options: GameOptions = {}) {
+    const mode = options.renderMode ?? RenderMode.Continuous;
+    if (mode !== RenderMode.Continuous && mode !== RenderMode.OnDemand)
+      throw new EngineError("INVALID_VALUE", "Unknown render mode");
+    this.demand = mode === RenderMode.OnDemand ? new RenderDemand() : undefined;
     const tokens = resolveTheme(options);
     this.defaultFont = tokens.font;
     this.surface = new GameView(options);
@@ -191,7 +204,13 @@ export class Game<SceneId extends string = string> {
           this.element,
           tokens.background,
           (error) => this.report(error, "engine.renderer"),
-          { store: this.assetStore, images: this.imagePool },
+          {
+            store: this.assetStore,
+            images: this.imagePool,
+            invalidate: () => {
+              if (!this.rendering) this.demand?.invalidate();
+            },
+          },
         );
 
       resources.add(() => this.renderer.dispose());
@@ -576,16 +595,33 @@ export class Game<SceneId extends string = string> {
     if (this.surface.resize(this.element, this.renderer) && this.ready)
       this.render();
   }
-  private render(): void {
+  /** Coalesce custom visual changes into the next visible frame without advancing simulation. */
+  requestRender(): void {
+    this.assertAlive();
+    this.demand?.invalidate();
+  }
+  private render(force = true): void {
     if (this.dead || this.rendering || this.committing) return;
     this.rendering = true;
     try {
-      this.presentation?.render(this.updateProjection());
+      const view = this.updateProjection();
+      if (this.demand) {
+        const changed = this.demand.changed(this.engine.scene, view);
+        if (
+          !force &&
+          !changed &&
+          !this.active.canvas &&
+          !this.active.currentVirtual
+        )
+          return;
+      }
+      this.presentation?.render(view);
     } finally {
       this.rendering = false;
     }
   }
   private interrupt(): void {
+    this.demand?.invalidate();
     this.active.canvas?.stopMotion();
     this.clock.reset();
     this.engine.input.clear();
@@ -601,9 +637,10 @@ export class Game<SceneId extends string = string> {
         if (this.engine.paused) this.active.canvas?.stopMotion();
         else this.active.canvas?.advance(elapsed);
         this.active.currentVirtual?.advance(delta);
-        if (this.surface.densityChanged)
+        const resized =
+          this.surface.densityChanged &&
           this.surface.resize(this.element, this.renderer);
-        this.render();
+        this.render(resized);
       }
       if (!this.dead) this.clock.request(this.tick);
     } catch (error) {

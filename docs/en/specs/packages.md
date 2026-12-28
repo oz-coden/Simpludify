@@ -1,6 +1,6 @@
 # SDK packages and dependencies
 
-**Simpludify 0.8.0** targets Core and Web 0.8.0, Spatial and Time 0.2.0, Input and UI 0.2.1, Pointer 0.1.3, nine packages at 0.1.2, three at 0.1.1 and eight at 0.1.0. See [installation](../npm.md) and [package compatibility](../compatibility.md).
+**Simpludify 0.9.0** targets Core and Web 0.9.0, Spatial, Time, Graphics and Tilemap 0.2.0, Input and UI 0.2.1, Pointer, Animation, Character and Collision World 0.1.3, four packages at 0.1.2, three at 0.1.1 and eight at 0.1.0. See [installation](../npm.md) and [package compatibility](../compatibility.md).
 
 ## Choose an entry
 
