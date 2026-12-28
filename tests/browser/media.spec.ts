@@ -60,6 +60,7 @@ test("plays PCM and shares decoded audio, resumes through a browser gesture and 
       group: "music",
       loop: true,
       volume: 0.4,
+      playbackRate: 0.5,
     });
     const samples = new Float32Array(8000);
     samples[0] = 0.25;
@@ -86,6 +87,7 @@ test("plays PCM and shares decoded audio, resumes through a browser gesture and 
         const paused = music.state;
         music.resume();
         const resumed = music.state;
+        const resumedRate = music.timeline?.rate;
         await game.changeScene("away");
         const ownerEnd = await next.finished;
         const musicContinued = music.state;
@@ -94,6 +96,7 @@ test("plays PCM and shares decoded audio, resumes through a browser gesture and 
         return {
           pcm,
           effectEnd: await effect.finished,
+          resumedRate,
           beforePause,
           paused,
           resumed,
@@ -138,6 +141,7 @@ test("plays PCM and shares decoded audio, resumes through a browser gesture and 
   expect(result).toEqual({
     pcm: "playing",
     effectEnd: "stopped",
+    resumedRate: 0.5,
     beforePause: "playing",
     paused: "paused",
     resumed: "playing",

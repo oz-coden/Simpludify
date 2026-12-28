@@ -22,7 +22,9 @@ export interface AudioPlayOptions {
   readonly offset?: number;
   /** Seconds to wait once both the device and the asset are ready. */
   readonly delay?: number;
-  /** Optional positive playback budget in seconds, excluding delays and pauses. */
+  /** Fixed buffer seconds per playing second. Positive, defaults to 1. Changes pitch. */
+  readonly playbackRate?: number;
+  /** Optional positive budget in buffer seconds, including loop wraps. */
   readonly duration?: number;
   /** Optional linear fade lengths in playing seconds. Both default to zero. */
   readonly fadeIn?: number;
@@ -39,6 +41,18 @@ export type AudioPlaybackState =
   | AudioEndReason;
 
 function checkTiming(options: AudioPlayOptions): void {
+  const rate = options.playbackRate;
+  if (
+    rate !== undefined &&
+    (!Number.isFinite(rate) ||
+      Math.fround(rate) <= 0 ||
+      !Number.isFinite(Math.fround(rate)))
+  )
+    throw new EngineError(
+      "INVALID_VALUE",
+      "Expected a positive finite audio playback rate",
+      { field: "playbackRate" },
+    );
   for (const field of [
     "offset",
     "delay",
@@ -146,6 +160,7 @@ export class AudioPlayback {
   private readonly fadeIn: number;
   private readonly fadeOut: number;
   private position: number;
+  private readonly rate: number;
   private readonly offset: number;
   private readonly duration: number | undefined;
   private delay: number;
@@ -164,6 +179,8 @@ export class AudioPlayback {
   ) {
     this.assetId = use.id;
     this.position = this.offset = options.offset ?? 0;
+    // AudioParam stores float32. Keep the projected clock on that same rate.
+    this.rate = Math.fround(options.playbackRate ?? 1);
     this.duration = options.duration;
     this.fadeIn = options.fadeIn ?? 0;
     this.fadeOut = options.fadeOut ?? 0;
@@ -204,11 +221,12 @@ export class AudioPlayback {
       context > 0 &&
       Math.abs(stamp / 1000 - now) < 0.35;
     return new TimeMapping({
+      rate: this.rate,
       sourceTime: usable ? stamp / 1000 : now,
       localTime:
         this.offset +
         this.played +
-        ((usable ? context : device.currentTime) - this.startedAt),
+        ((usable ? context : device.currentTime) - this.startedAt) * this.rate,
     });
   }
 
@@ -242,7 +260,7 @@ export class AudioPlayback {
     const now = this.audio.device().currentTime;
     const delta = now - this.startedAt;
     this.delay = Math.max(0, -delta);
-    const advanced = Math.max(0, delta);
+    const advanced = Math.max(0, delta) * this.rate;
     this.played += advanced;
     this.position += advanced;
     this.startedAt = Math.max(now, this.startedAt);
@@ -253,13 +271,15 @@ export class AudioPlayback {
     const param = this.envelope?.gain;
     if (!param) return;
     const start = this.startedAt;
-    const elapsed = this.played;
+    // Fade lengths use device seconds. Position and budget use buffer seconds.
+    const elapsed = this.played / this.rate;
     const span = Math.min(
-      this.duration ?? Infinity,
+      (this.duration ?? Infinity) / this.rate,
       this.looping
         ? Infinity
         : elapsed +
-            Math.max(0, (this.source?.buffer?.duration ?? 0) - this.position),
+            Math.max(0, (this.source?.buffer?.duration ?? 0) - this.position) /
+              this.rate,
     );
     const remaining = span - elapsed;
     if (remaining <= 0) return;
@@ -344,6 +364,7 @@ export class AudioPlayback {
       const source = context.createBufferSource();
       this.source = source;
       source.buffer = buffer;
+      if (this.rate !== 1) source.playbackRate.value = this.rate;
       source.loop = this.looping;
       if ((this.fadeIn || this.fadeOut) && !this.envelope) {
         this.envelope = context.createGain();
