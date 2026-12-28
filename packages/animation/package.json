@@ -1,6 +1,6 @@
 {
   "name": "@simpludify/animation",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "exports": {
     ".": {
@@ -43,7 +43,7 @@
   },
   "dependencies": {
     "@simpludify/foundation": "0.1.0",
-    "@simpludify/graphics": "0.1.1",
+    "@simpludify/graphics": "0.1.2",
     "@simpludify/scene": "0.1.1",
     "@simpludify/time": "0.2.0"
   }

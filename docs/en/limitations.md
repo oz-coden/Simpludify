@@ -1,6 +1,6 @@
 # Platform limits and implemented scope
 
-This guide covers **Simpludify 0.7.0**. Check [compatibility](compatibility.md) for published package versions. See [packages](specs/packages.md) and the [independent game guide](npm.md).
+This guide covers **Simpludify 0.8.0**. Check [compatibility](compatibility.md) for published package versions. See [packages](specs/packages.md) and the [independent game guide](npm.md).
 
 During the 0.x phase, APIs can evolve before reaching 1.0 stability. Use public package roots and exact versions with a committed lockfile.
 

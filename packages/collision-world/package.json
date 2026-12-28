@@ -1,6 +1,6 @@
 {
   "name": "@simpludify/collision-world",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "exports": {
     ".": {
@@ -42,10 +42,10 @@
     "registry": "https://registry.npmjs.org/"
   },
   "dependencies": {
-    "@simpludify/colliders": "0.1.1",
+    "@simpludify/colliders": "0.1.2",
     "@simpludify/foundation": "0.1.0",
     "@simpludify/scene": "0.1.1",
-    "@simpludify/spatial": "0.1.1",
-    "@simpludify/tilemap": "0.1.1"
+    "@simpludify/spatial": "0.2.0",
+    "@simpludify/tilemap": "0.1.2"
   }
 }

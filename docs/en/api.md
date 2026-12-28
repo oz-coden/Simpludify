@@ -1,10 +1,10 @@
 # API
 
-This reference covers the [0.7.0 package set](specs/packages.md). Version 0.4.0 removes `GameOptions.onError`. Subscribe to `game.logger` before startup. For scoped Assets, retained Scenes and structured diagnostics, see the [v0.2.0 migration guide](migrate-0.2.0.md).
+This reference covers the [0.8.0 package set](specs/packages.md). Version 0.4.0 removes `GameOptions.onError`. Subscribe to `game.logger` before startup. For scoped Assets, retained Scenes and structured diagnostics, see the [v0.2.0 migration guide](migrate-0.2.0.md).
 
 See [package contracts and examples](specs/packages.md) for the seven standalone additions and Web’s `Game.speed`, `observeLayout`, `fullscreenControl` and `simpludify-safe-area`.
 
-`@simpludify/core` is DOM-free. [Typed Action input](./specs/action-input.md) defines logical buttons/axes, key bindings, source composition and input boundaries. `@simpludify/web` re-exports Core and supplies Game, PixiRenderer, browser input, DOM UI and scoped default CSS. All mode objects export corresponding union types. The root workspace is private. All 20 SDK packages are available on npm.
+`@simpludify/core` is DOM-free. [Typed Action input](./specs/action-input.md) defines logical buttons/axes, key bindings, source composition and input boundaries. `@simpludify/web` re-exports Core and supplies Game, PixiRenderer, browser input, DOM UI and scoped default CSS. All mode objects export corresponding union types. The root workspace is private. All 27 SDK packages are available on npm.
 
 ## Fixed-size two-dimensional data
 
@@ -413,7 +413,7 @@ Tilemap also provides `tileBounds(x,y)` for a fresh world-space cell rectangle. 
 
 ## Polygon tile geometry
 
-The source checkout also provides `TileGeometry.diamond({ width: 64 })` and `DiamondProjection` for continuous positions. These additions are unavailable in the published 0.7.0 SDK.
+Spatial 0.2.0 provides `TileGeometry.diamond({ width: 64 })` and `DiamondProjection` for continuous positions. These additions are re-exported by Core and Web 0.8.0.
 
 [Tile geometry](./specs/tile-geometry.md) documents TileGeometry.square/triangle/hex, finite GeometryTilemap RGB/null layers, deterministic polygon selection, neighbors/ranges and Actor Shape.Hexagon. Existing square image Tilemap and circle/box Collision remain unchanged; polygon images and physics are not included.
 
@@ -555,7 +555,7 @@ The existing `controls.events` list exposes optional `time` on each Button trans
 
 With a ready audio handle, call `game.audio.play(handle, { offset: 1.5, delay: 0.25, duration: 2 })`. The offset and delay default to zero and must be finite and nonnegative. Duration is an optional positive finite budget of buffer seconds, including wraps of a looping buffer. A non-looping buffer ends at its natural end if that comes first. An offset at or past the end finishes a non-looping voice and wraps a looping voice. The delay starts when both the asset and the unlocked device are ready. The voice is playing once scheduled. A pause preserves the remaining delay and playing budget. Invalid parameters throw before a voice is retained or replaced.
 
-In the development build, pass a fixed `playbackRate` to `game.audio.play` (default 1). The rate must stay positive and finite when converted to float32. Invalid values throw before retaining or replacing a voice. Both pitch and the rate of the unwrapped timeline change. Offset and duration count buffer seconds, while delay and fades count playing-clock seconds. For example, `{ playbackRate: 0.5, duration: 2, fadeOut: 1 }` plays two seconds of a sufficiently long buffer over four seconds and fades during the last second. Pauses preserve the remaining source position and budget.
+In Web 0.8.0, pass a fixed `playbackRate` to `game.audio.play` (default 1). The rate must stay positive and finite when converted to float32. Invalid values throw before retaining or replacing a voice. Both pitch and the rate of the unwrapped timeline change. Offset and duration count buffer seconds, while delay and fades count playing-clock seconds. For example, `{ playbackRate: 0.5, duration: 2, fadeOut: 1 }` plays two seconds of a sufficiently long buffer over four seconds and fades during the last second. Pauses preserve the remaining source position and budget.
 
 Use `fadeIn` and `fadeOut` for optional linear ramps in nonnegative, finite seconds. Both default to zero. Each ramp is independent of the voice volume. Overlapping ramps shorten proportionally. Pausing preserves progress, including a pending delay. The fade ends at the earlier of the natural end and playback budget. A loop without a duration has no scheduled fade-out until looping is disabled. Explicit stops are immediate.
 

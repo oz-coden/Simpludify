@@ -1,10 +1,10 @@
 # APIリファレンス
 
-このリファレンスは[0.7.0 のパッケージ構成](specs/packages.md)を対象とします。v0.4.0 で `GameOptions.onError` を廃止しました。診断は起動前に `game.logger.subscribe()` で購読します。Assetのスコープ、Scene保持、構造化診断は[v0.2.0への移行ガイド](migrate-0.2.0.md)も参照してください。
+このリファレンスは[0.8.0 のパッケージ構成](specs/packages.md)を対象とします。v0.4.0 で `GameOptions.onError` を廃止しました。診断は起動前に `game.logger.subscribe()` で購読します。Assetのスコープ、Scene保持、構造化診断は[v0.2.0への移行ガイド](migrate-0.2.0.md)も参照してください。
 
 [パッケージ別仕様とコード例](specs/packages.md) では、単体の7機能に加え、Web の `Game.speed`、`observeLayout`、`fullscreenControl`、`simpludify-safe-area` を扱います。
 
-`@simpludify/core`はDOMに依存しません。[型安全なAction入力](./specs/action-input.md)で論理ボタン／軸、キー割り当て、入力元の合成、更新境界を定義します。`@simpludify/web`はCoreを再exportし、Game、PixiRenderer、ブラウザ入力、DOM UI、スコープ付き標準CSSを追加します。すべてのモードオブジェクトに対応するUnion型をexportします。ルートワークスペースはprivateですが、SDK の20パッケージは npm から導入できます。
+`@simpludify/core`はDOMに依存しません。[型安全なAction入力](./specs/action-input.md)で論理ボタン／軸、キー割り当て、入力元の合成、更新境界を定義します。`@simpludify/web`はCoreを再exportし、Game、PixiRenderer、ブラウザ入力、DOM UI、スコープ付き標準CSSを追加します。すべてのモードオブジェクトに対応するUnion型をexportします。ルートワークスペースはprivateですが、SDK の27パッケージは npm から導入できます。
 
 ## 2次元固定サイズデータ（Grid）
 
@@ -412,7 +412,7 @@ Tilemapは新しいワールド空間セル矩形を取得する`tileBounds(x,y)
 
 ## 多角形タイル幾何（TileGeometry）
 
-ソース版では `TileGeometry.diamond({ width: 64 })` でひし形のセルを作れます。小数座標の投影と逆変換には `DiamondProjection` を使います。どちらも npm の 0.7.0 には含まれていません。
+Spatial 0.2.0 では `TileGeometry.diamond({ width: 64 })` でひし形のセルを作れます。小数座標の投影と逆変換には `DiamondProjection` を使います。Core と Web の 0.8.0 からも利用できます。
 
 [幾何タイル](./specs/tile-geometry.md)は、TileGeometry.square/triangle/hex、有限のGeometryTilemap RGB/nullレイヤー、決定論的な多角形選択、隣接／範囲、Actor Shape.Hexagonを規定します。既存の正方形画像Tilemapおよび円／箱Collisionはそのまま機能します。多角形の画像や物理演算は含まれません。
 
@@ -557,7 +557,7 @@ console.log(slow.at(13), frozen.at(20)); // 2.5, 3
 
 音源の再生には `game.audio.play(handle, { offset: 1.5, delay: 0.25, duration: 2 })` のように指定します。音源内の開始位置と待ち時間は0以上の有限な秒数で、初期値は0です。長さは省略可能な正の有限値で、ループをまたいだ音源上の秒数の上限です。通常再生は音源末尾でも終了します。開始位置が末尾以降なら、通常再生は終了し、ループ再生は折り返します。音源の準備とデバイスの有効化が両方済んでから待ち時間が進み、予約時点で playing になります。一時停止中は残りの待ち時間と再生時間を保ちます。不正な指定は音源の保持や既存の再生の置換より前に例外になります。
 
-開発版では `game.audio.play` の `playbackRate` に再生中一定の倍率を指定できます。初期値は1で、float32 に変換しても正の有限値になる数値を使います。不正な値は音源の保持や既存の再生の置換より前に例外になります。音程と時刻変換の傾きも変わります。`offset` と `duration` は音源上の秒数、待ち時間とフェードは一時停止を除く実時間の秒数です。十分な長さの音源に `{ playbackRate: 0.5, duration: 2, fadeOut: 1 }` を指定すると、音源の2秒分を4秒かけて流し、最後の1秒でフェードアウトします。
+Web 0.8.0 では `game.audio.play` の `playbackRate` に再生中一定の倍率を指定できます。初期値は1で、float32 に変換しても正の有限値になる数値を使います。不正な値は音源の保持や既存の再生の置換より前に例外になります。音程と時刻変換の傾きも変わります。`offset` と `duration` は音源上の秒数、待ち時間とフェードは一時停止を除く実時間の秒数です。十分な長さの音源に `{ playbackRate: 0.5, duration: 2, fadeOut: 1 }` を指定すると、音源の2秒分を4秒かけて流し、最後の1秒でフェードアウトします。
 
 `fadeIn` と `fadeOut` は音量とは独立した線形フェードです。0以上の有限な秒数を指定します。初期値は両方とも0です。両端が重なる場合は長さを比例配分し、一時停止中は待ち時間やフェードの進行を保ちます。音源末尾と再生時間の上限のうち、先に来る方でフェードアウトが終わります。長さの指定がないループは解除後にフェードアウトします。明示的な停止は即座に反映します。
 

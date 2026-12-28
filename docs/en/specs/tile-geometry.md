@@ -29,7 +29,7 @@ A cell is a 24-bit RGB integer (including zero/black), or `null` for no drawing.
 | Geometry factory                          | Indices / origin                                              | Shape / size                                                              |
 | ----------------------------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | `TileGeometry.square({width,height?})`    | column/row; (0,0) bounding origin (0,0)                       | half-open rectangular cells; height defaults to width                     |
-| `TileGeometry.diamond({width,height?})`   | column/row; top vertex of (0,0) at the origin                 | full diagonals; height defaults to half the width (source checkout)       |
+| `TileGeometry.diamond({width,height?})`   | column/row; top vertex of (0,0) at the origin                 | full diagonals; height defaults to half the width (Spatial 0.2.0)         |
 | `TileGeometry.triangle({width,height?})`  | column/row; horizontal stride width/2, vertical stride height | even column+row points up; odd points down; height defaults to width×√3/2 |
 | `TileGeometry.hex({radius,orientation?})` | axial q/r as x/y; (0,0) center (0,0)                          | regular hexagon; radius is center-to-vertex; default Pointy               |
 
@@ -37,9 +37,9 @@ A cell is a 24-bit RGB integer (including zero/black), or `null` for no drawing.
 
 `geometry.center(x,y)`, `.vertices(x,y)` and `.bounds(x,y)` return fresh local-space data. Vertices run clockwise in the y-down world. Triangle center means centroid (at 2/3 height for up, 1/3 for down), not bounding-box center. Map `tileToWorld(x,y)` returns its bounding-box origin; `{center:true}` returns the centroid, and `tileVertices/tileBounds` include map translation. The origin of a polygon bounding box need not lie inside that polygon.
 
-### Diamond tiles and fractional positions (source checkout)
+### Diamond tiles and fractional positions (Spatial 0.2.0)
 
-Spatial, Core and Web export `TileGeometry.diamond` and `DiamondProjection` in the development tree. These APIs are absent from SDK 0.7.0 on npm. Include `"diamond"` in exhaustive switches over `TileGeometryKind`.
+Spatial 0.2.0, Core 0.8.0 and Web 0.8.0 export `TileGeometry.diamond` and `DiamondProjection`. Include `"diamond"` in exhaustive switches over `TileGeometryKind`.
 
 `new DiamondProjection({ width: 64, height: 32 })` is immutable. Dimensions and their halves must be positive and finite. Columns run down-right and rows run down-left. `project(column,row)` maps integers to vertices. Add 0.5 to both indices for a center. For example, `project(2.5, 1.5)` gives (32, 64). `unproject(32, 64)` returns the fractional position (2.5, 1.5). Apply placement and camera transforms separately.
 

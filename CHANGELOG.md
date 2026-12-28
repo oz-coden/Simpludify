@@ -8,9 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-28
+
 - Web adds fixed `AudioPlayOptions.playbackRate` with pitch, timeline and pause support. Clip offsets and durations count buffer seconds. Delays and fades retain their original units.
 
 - Spatial adds `TileGeometry.diamond` and `DiamondProjection` for diamond grids, fractional positioning, cell picking and clipped visibility queries. The tile geometry lab includes a Diamond mode. Exhaustive checks over `TileGeometryKind` should include the new `"diamond"` case.
+
+- Core and Web target 0.8.0, Spatial 0.2.0, Input 0.2.1 and Pointer 0.1.3. Eight other dependent packages target 0.1.2. The other 14 packages retain their published versions.
 
 ## [0.7.0] - 2026-12-27
 

@@ -1,6 +1,6 @@
 # Start an independent npm SDK project
 
-Start with **Simpludify 0.7.0** by generating a [Vite starter](../../templates/npm-vite/README.md) from source in section 1. Section 2 installs the published 0.7.0 SDK. Check [package compatibility](compatibility.md) before combining versions.
+Start with **Simpludify 0.8.0** by generating a [Vite starter](../../templates/npm-vite/README.md) from source in section 1. Section 2 installs the published 0.7.0 SDK. Check [package compatibility](compatibility.md) before combining versions.
 
 ## 1. Requirements and packages
 

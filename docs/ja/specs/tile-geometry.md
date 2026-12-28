@@ -29,7 +29,7 @@ await game.run();
 | 幾何factory                               | インデックス／原点                      | 形状／サイズ                                                    |
 | ----------------------------------------- | --------------------------------------- | --------------------------------------------------------------- |
 | `TileGeometry.square({width,height?})`    | 列／行。バウンディング原点(0,0)         | 半開矩形セル。heightの既定値はwidth                             |
-| `TileGeometry.diamond({width,height?})`   | 列／行。セル (0,0) の上の頂点が原点     | ひし形の全幅と全高。高さの既定値は幅の半分（ソース版）          |
+| `TileGeometry.diamond({width,height?})`   | 列／行。セル (0,0) の上の頂点が原点     | ひし形の全幅と全高。高さの既定値は幅の半分（Spatial 0.2.0）     |
 | `TileGeometry.triangle({width,height?})`  | 列／行。水平刻みwidth/2、垂直刻みheight | 偶数(col+row)は上向き、奇数は下向き。heightの既定値はwidth×√3/2 |
 | `TileGeometry.hex({radius,orientation?})` | 軸座標q/r（x/yとして表現）。中心(0,0)   | 正六角形。radiusは中心から頂点までの距離。既定はPointy          |
 
@@ -37,9 +37,9 @@ await game.run();
 
 `geometry.center(x,y)`、`.vertices(x,y)`、`.bounds(x,y)`はローカル空間データを返します。頂点はy軸下向きのワールドで時計回りです。三角形の中心はバウンディングボックスの中心ではなく重心（上向きは高さの2/3、下向きは1/3）です。
 
-### ひし形のタイルと連続座標（ソース版）
+### ひし形のタイルと連続座標（Spatial 0.2.0）
 
-`TileGeometry.diamond` と `DiamondProjection` は開発中の Spatial、Core、Web から利用できます。公開済みの SDK 0.7.0 にこの機能はありません。`TileGeometryKind` を網羅的に分岐する場合は `"diamond"` を追加してください。
+`TileGeometry.diamond` と `DiamondProjection` はSpatial 0.2.0、Core 0.8.0、Web 0.8.0 から利用できます。`TileGeometryKind` を網羅的に分岐する場合は `"diamond"` を追加してください。
 
 `new DiamondProjection({ width: 64, height: 32 })` は不変です。寸法とその半分は正の有限値とします。列が増えると右下、行が増えると左下へ進みます。`project(列, 行)` は整数位置を頂点、各軸に 0.5 を加えた位置を中心に投影します。例えば `project(2.5, 1.5)` は (32, 64) です。`unproject(32, 64)` は小数を保ったまま (2.5, 1.5) に戻します。原点の移動とカメラの変換は別に適用します。
 
