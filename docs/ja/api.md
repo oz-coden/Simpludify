@@ -569,20 +569,36 @@ Graphics の Box と Circle は中心座標を指定する図形です。幅、�
 
 Web は既定で連続描画します。必要時描画では各フレームで図形の変更、座標、カメラ、タイル、Actor の増減を確認します。入力、シミュレーション、タイマー、アニメーションは継続します。Canvas UI と仮想入力の使用中は連続描画します。独自の描画データが変わったら game.requestRender() を呼びます。複数の要求は次の可視フレームでまとめて処理します。リサイズ、シーンの有効化や読み込み完了でも描画します。変化が多い場面では状態比較の負担が増える場合があります。
 
+<!-- playground: grid-view -->
+
 ```ts verify
-import { Box, Circle, Game, Grid, GridView, PointerDown, TileGeometry } from "@simpludify/web";
+import {
+  Box,
+  Circle,
+  Game,
+  Grid,
+  GridView,
+  PointerDown,
+  TileGeometry,
+} from "@simpludify/web";
 
 const game = new Game({ renderMode: "on-demand" });
 const cells = new Grid(8, 8, false);
-const board = new GridView(cells, TileGeometry.square({ width: 48 }), ({ x, y }) => {
-  game.add(Box({ x, y, width: 46, height: 46, color: 0x288269 }));
-  return game.add(Circle({ x, y, radius: 18, visible: false }));
-});
+const board = new GridView(
+  cells,
+  TileGeometry.square({ width: 48 }),
+  ({ x, y }) => {
+    game.add(Box({ x, y, width: 46, height: 46, color: 0x288269 }));
+    return game.add(Circle({ x, y, radius: 18, visible: false }));
+  },
+);
 game.pointer.events.on(PointerDown, ({ world, inside, button }) => {
   const tile = board.pick(world);
   if (!inside || button !== 0 || !tile) return;
   cells.set(tile.x, tile.y, true);
-  board.refresh((disc, value) => { disc.visual.visible = value; });
+  board.refresh((disc, value) => {
+    disc.visual.visible = value;
+  });
 });
 await game.run();
 ```

@@ -37,6 +37,10 @@ test("on-demand frames keep stepping and redraw after changes", async ({
       }),
     });
     const box = game.add(Box({ width: 10, height: 10 }));
+    let updates = 0;
+    game.engine.scene.onUpdate(() => {
+      updates++;
+    });
     await game.run();
     let t = 0;
     function step() {
@@ -62,7 +66,8 @@ test("on-demand frames keep stepping and redraw after changes", async ({
     game.add(Box({ width: 3, height: 5 }));
     counts.push(step(), step());
     game.dispose();
-    return counts;
+    return { counts, updates };
   }, sdk);
-  expect(results).toEqual([0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0]);
+  expect(results.updates).toBeGreaterThan(5);
+  expect(results.counts).toEqual([0, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0]);
 });

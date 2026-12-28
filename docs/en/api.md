@@ -567,20 +567,36 @@ Graphics exports Box and Circle. Both return a centered Actor with transform and
 
 Web defaults to continuous rendering. On-demand mode compares world state each visible frame, including Renderable revisions, transforms, camera, tile layers and actor membership. Input, simulation, timers and animation continue. Canvas UI and virtual controls keep continuous rendering. Call game.requestRender() for external renderer data. Multiple requests coalesce at the next visible frame. Resize, scene activation and readiness can also force presentation. This mode saves unchanged draws but still polls visual state and can cost more for a busy scene.
 
+<!-- playground: grid-view -->
+
 ```ts verify
-import { Box, Circle, Game, Grid, GridView, PointerDown, TileGeometry } from "@simpludify/web";
+import {
+  Box,
+  Circle,
+  Game,
+  Grid,
+  GridView,
+  PointerDown,
+  TileGeometry,
+} from "@simpludify/web";
 
 const game = new Game({ renderMode: "on-demand" });
 const cells = new Grid(8, 8, false);
-const board = new GridView(cells, TileGeometry.square({ width: 48 }), ({ x, y }) => {
-  game.add(Box({ x, y, width: 46, height: 46, color: 0x288269 }));
-  return game.add(Circle({ x, y, radius: 18, visible: false }));
-});
+const board = new GridView(
+  cells,
+  TileGeometry.square({ width: 48 }),
+  ({ x, y }) => {
+    game.add(Box({ x, y, width: 46, height: 46, color: 0x288269 }));
+    return game.add(Circle({ x, y, radius: 18, visible: false }));
+  },
+);
 game.pointer.events.on(PointerDown, ({ world, inside, button }) => {
   const tile = board.pick(world);
   if (!inside || button !== 0 || !tile) return;
   cells.set(tile.x, tile.y, true);
-  board.refresh((disc, value) => { disc.visual.visible = value; });
+  board.refresh((disc, value) => {
+    disc.visual.visible = value;
+  });
 });
 await game.run();
 ```
