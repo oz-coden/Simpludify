@@ -11,6 +11,8 @@ This directory contains persistent engineering reports, implementation logs, ver
 
 ## Development checkpoints
 
+- [2026-12-28 SDK 0.8.0 release preparation](2026-12-28-sdk-0.8.0.md)
+
 - [2026-12-28 Fixed audio playback rate](2026-12-28-playback-rate.md)
 
 - [2026-12-28 Diamond tile geometry](2026-12-28-diamond-tiles.md)

@@ -1,6 +1,6 @@
 {
   "name": "@simpludify/runtime",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "type": "module",
   "exports": {
     ".": {
@@ -43,9 +43,9 @@
   },
   "dependencies": {
     "@simpludify/foundation": "0.1.0",
-    "@simpludify/input": "0.2.0",
+    "@simpludify/input": "0.2.1",
     "@simpludify/random": "0.1.0",
     "@simpludify/scene": "0.1.1",
-    "@simpludify/spatial": "0.1.1"
+    "@simpludify/spatial": "0.2.0"
   }
 }

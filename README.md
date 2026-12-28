@@ -1,12 +1,12 @@
 # Simpludify
 
-**Simpludify 0.7.0** · [互換性](docs/ja/compatibility.md) · [Compatibility](docs/en/compatibility.md) · [パッケージ構成](docs/ja/specs/packages.md) · [最初のゲーム](docs/ja/getting-started.md) · [Packages](docs/en/specs/packages.md) · [First game](docs/en/getting-started.md)
+**Simpludify 0.8.0** · [互換性](docs/ja/compatibility.md) · [Compatibility](docs/en/compatibility.md) · [パッケージ構成](docs/ja/specs/packages.md) · [最初のゲーム](docs/ja/getting-started.md) · [Packages](docs/en/specs/packages.md) · [First game](docs/en/getting-started.md)
 
 [ブラウザで試す](https://github.oz-coden.com/Simpludify/playground.html) · [Open the TypeScript Playground](https://github.oz-coden.com/Simpludify/en/playground.html)
 
-**0.7.0**では、[時計の変換、時刻付きボタン入力、区間再生](docs/ja/api.md#時計の変換と時刻付き入力)を利用できます。
+0.8.0 のソースでは[音声の再生速度](docs/ja/api.md#時計の変換と時刻付き入力)を指定できます。[ひし形タイル](docs/ja/specs/tile-geometry.md)の座標変換やセル選択にも対応しています。
 
-Explore [clock mapping, timed button input and scheduled audio clips](docs/en/api.md#clock-mapping-and-timed-input). Install the published [v0.7.0 SDK](https://github.com/oz-coden/Simpludify/releases/tag/v0.7.0) from npm or run the examples from this checkout.
+Explore [fixed-rate audio playback](docs/en/api.md#clock-mapping-and-timed-input) and [diamond tile geometry](docs/en/specs/tile-geometry.md) in the 0.8.0 source. Install the published [v0.7.0 SDK](https://github.com/oz-coden/Simpludify/releases/tag/v0.7.0) from npm or run the examples from this checkout.
 
 [パッケージ別の仕様とコード例](docs/ja/specs/packages.md)では、経路探索、ステップ制御、履歴、保存、入力検証、通信、セッションの7機能と Web の画面制御を紹介しています。
 
