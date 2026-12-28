@@ -10,7 +10,7 @@
 - TileGeometry／GeometryTilemap：四角形・三角形・六角形2方向の単色描画、座標変換、選択、隣接、動的更新。画像の多角形切り抜きや多角形Collisionは対象外。
 - 任意の地形衝突：ID既定・セル上書き、TileContact専用イベント、既存CollisionWorldによる局所判定と位置補正。
 
-- DOM非依存Core、固定入力による明示ステップ、seed付き乱数。
+- DOM 非依存の Core による明示ステップ、Runtime による入力と seed 付き乱数。
 - Sceneの所有権・同期ライフサイクル、Webの非同期準備・キャンセル。
 - Actor/Component、依存関係診断、無効化、型付きイベントと所有者付きタイマー。
 - Character、Motion、キーボード、独立入力元、タッチ用HoldButton、ポーズ。

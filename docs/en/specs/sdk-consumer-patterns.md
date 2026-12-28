@@ -4,7 +4,7 @@ These [modular SDK](packages.md) examples draw on the migration of [Run To Exit]
 
 ## Installation and distribution
 
-Follow the [starter guide](../npm.md). Commit the generated `.sdk/` and lockfile and use `npm ci` in CI. Web re-exports the matching Core version. Use public package exports for direct imports.
+Follow the [starter guide](../npm.md). Commit the generated `.sdk/` and lockfile and use `npm ci` in CI. Web re-exports the standard Runtime API. Use public package exports for direct imports.
 
 Include the dependency license texts and notices when redistributing a bundled game. Inspect the **actual locked production dependencies**: transitive packages may omit their license file from the published archive. An automated notice generator should report missing license text explicitly rather than silently claiming complete coverage.
 

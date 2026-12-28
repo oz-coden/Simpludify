@@ -124,7 +124,7 @@ The [registry acceptance workflow](npm-publishing.md) verifies the exact publish
 
 - [Portable scroll input](./specs/scrolling.md): touch/mouse content arbitration, per-node momentum, overlay scrollbar controls, nested/multipointer ownership, keyboard commands and cached projection; [measurements](../benchmarks/scroll-performance.md).
 
-- Host-independent Core Canvas UI tree/Flex/text policy/pointer routing, dynamic ordering, clipped scrolling and logical focus; Web supplies Pixi/metrics/native focus adapters. [Module and Host boundaries](host-boundary.md), [Canvas API](./specs/canvas-ui.md) and [portable screen](../../examples/canvas-ui/portable-screen.ts).
+- Host-independent Runtime Canvas UI tree/Flex/text policy/pointer routing, dynamic ordering, clipped scrolling and logical focus; Web supplies Pixi/metrics/native focus adapters. [Module and Host boundaries](host-boundary.md), [Canvas API](./specs/canvas-ui.md) and [portable screen](../../examples/canvas-ui/portable-screen.ts).
 
 - Finite Tilemap placements from copied Grid/rows, typed SpriteSheet IDs, camera culling and incremental edits; [API](./specs/tilemap.md), [measurements](../benchmarks/tilemap-performance.md), and [optional terrain collision](./specs/tilemap-collision.md).
 
@@ -188,7 +188,7 @@ Implemented: Scene-owned Web Canvas nodes, Pixi screen presentation, dirty Flex 
 
 The retained-Scene and overlay requirements above supersede the earlier generic deferral of suspend/resume. A clearer `changeScene` name and directly constructed dynamic Scenes remain possible API refinements, subject to compatibility and lifecycle review. Fixed-height [virtual lists](./specs/canvas-ui.md#virtual-lists) bound row creation and leave ownership of persistent values to the application.
 
-- Standard Canvas Checkbox and horizontal Slider provide typed values/events, read-only state and shared pointer/keyboard/focus/lifetime behavior; Canvas trail Settings lab uses Core-only definitions. [Control contracts](./specs/canvas-controls.md).
+- Standard Canvas Checkbox and horizontal Slider provide typed values/events, read-only state and shared pointer/keyboard/focus/lifetime behavior; Canvas trail Settings lab uses Runtime-only definitions. [Control contracts](./specs/canvas-controls.md).
 - Canvas Select/TextInput/NumberInput provide typed selection, accepted values versus text drafts, generation-checked native Host editing, finite numeric validation and shared focus/lifetime. [Native editing contracts](./specs/text-input-design.md) distinguish automated browser/synthetic composition tests from unverified real OS Japanese IME and physical mobile keyboards.
 
 ## Tile geometry

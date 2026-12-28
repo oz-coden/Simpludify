@@ -2,9 +2,9 @@
 
 GamepadSource follows controller bindings when its bindings option is omitted. Explicit bindings retain the independent legacy path. See [common settings and capture](input-bindings.md).
 
-These APIs are available in the published Core/Web v0.1.4 SDK. Install matching registry versions as described in the [npm guide](../npm.md).
+Use Runtime for logical input and Web for browser devices. See the [npm guide](../npm.md).
 
-An Actor reads an ActionReader; it does not know whether a keyboard, pad, Canvas gesture or external program supplied the value. ActionController remains the single composition boundary. Game.gamepads supplies a Web adapter, not another gameplay Controller or player registry. Core has no navigator, DOM or Gamepad API dependency.
+An Actor reads an ActionReader; it does not know whether a keyboard, pad, Canvas gesture or external program supplied the value. ActionController remains the single composition boundary. Game.gamepads supplies a Web adapter, not another gameplay Controller or player registry. Runtime has no navigator, DOM or Gamepad API dependency.
 
 ## One reader, several sources
 

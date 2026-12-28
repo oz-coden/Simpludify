@@ -8,6 +8,27 @@
 - 標準構成は `@simpludify/runtime` から読み込みます。
 - 最小構成は `@simpludify/core` に必要なパッケージだけを追加します。
 
+## Core だけで時間を進める
+
+描画やデバイス入力を使わず、1 秒を 60 回に分けて進めます。結果は Playground のコンソールで確認できます。
+
+<!-- playground: minimal-engine -->
+```ts verify
+import { createHeadlessEngine } from "@simpludify/core";
+
+const engine = createHeadlessEngine();
+let elapsed = 0;
+engine.use(({ scene }) =>
+  scene.onUpdate((dt) => {
+    elapsed += dt;
+  }),
+);
+for (let i = 0; i < 60; i++) engine.step(1 / 60);
+console.log(engine.stepCount, elapsed.toFixed(2));
+engine.dispose();
+```
+
+
 ## npm から個別に導入する
 
 既存のプロジェクトで必要な行だけを実行します。Grid と Random はどちらも依存パッケージがありません。

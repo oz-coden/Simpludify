@@ -17,3 +17,11 @@ Checkpoint: the Grid patch dry run selected only Grid. The first check found imp
 - Core aggregate imports must migrate to Runtime. The smaller Core install does not shrink the full browser renderer. Historical packages retain their original dependency contracts. A compatible range permits a newer patch but an existing lockfile may retain an older one.
 
 See the branch checks for cross-platform, browser, consumer and root-base coverage. Integration pending.
+
+## Documentation and packaging review
+
+[PR 30](https://github.com/oz-coden/Simpludify/pull/30) · [migration checkpoint](https://github.com/oz-coden/Simpludify/commit/fb3b69ac582ae13ea9fb02fe126cee0d26a88886).
+
+In an isolated source copy, `npm run version:patch -- grid` followed by offline npm ci, packing and packed testing produced a different integrity value only for Grid 0.2.1. All 26 other archives were identical. This simulated a version change without a code edit. Changes to public declarations can still require dependent releases.
+
+The first migrated site passed the project-base browser smoke test. Building both baseline and migrated sites confirmed all 176 existing Playground IDs, pages and anchors matched. The follow-up adds one Core-only example per language, checks Core and Runtime ZIP dependencies, fixes the duplicated Web row in both installation guides and distinguishes optional SDK functionality from minimal Core in contracts and examples. Existing user drafts and shared source are preserved as written. Old aggregate imports require migration. Exported ZIPs reference the source versions and require those versions to be published for registry installation.

@@ -8,6 +8,27 @@
 - Use `@simpludify/runtime` for the standard portable SDK.
 - Start with `@simpludify/core` and add individual packages for a smaller installation.
 
+## Step a simulation with Core alone
+
+Advance one second in 60 steps without graphics or input devices. The Playground console shows the result.
+
+<!-- playground: minimal-engine -->
+```ts verify
+import { createHeadlessEngine } from "@simpludify/core";
+
+const engine = createHeadlessEngine();
+let elapsed = 0;
+engine.use(({ scene }) =>
+  scene.onUpdate((dt) => {
+    elapsed += dt;
+  }),
+);
+for (let i = 0; i < 60; i++) engine.step(1 / 60);
+console.log(engine.stepCount, elapsed.toFixed(2));
+engine.dispose();
+```
+
+
 ## Install individual packages from npm
 
 Run the lines you need in an existing project. Grid and Random each have zero dependencies.

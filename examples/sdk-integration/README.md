@@ -31,6 +31,6 @@ A hidden, disabled or zero-sized region produces a zero clip for both world pain
 
 ## State and animation ownership
 
-`model.ts` imports only Core. Its world consists of frozen integer data. `Tween.bind` writes a separate progress value and paints display-only Actors. No animation callback changes rules, occupancy or replay state. Finishing/replacing a display animation deliberately snaps to the previous committed endpoint. A different game can choose another visual policy without changing the engine's Tween API.
+`model.ts` imports only Runtime. Its world consists of frozen integer data. `Tween.bind` writes a separate progress value and paints display-only Actors. No animation callback changes rules, occupancy or replay state. Finishing/replacing a display animation deliberately snaps to the previous committed endpoint. A different game can choose another visual policy without changing the engine's Tween API.
 
 Browser tests exercise resize, UI scale, DPR 2, camera inversion, pointer exclusion, empty regions, Tab boundaries, native forms, touch activation and Scene cleanup. Native IME sessions are covered by the existing Canvas native-control fixture; synthetic composition tests do not certify an operating system IME.

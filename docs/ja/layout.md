@@ -1,6 +1,6 @@
 # レイアウト・Viewport・座標
 
-DOMのPanelはブラウザのFlexbox/Grid、CanvasColumn/CanvasRow/CanvasPanelはCoreの限定的なFlexを使います。どちらもワールド座標そのものを変更しません。Camera・論理解像度・HostのCSSピクセル・描画用の物理ピクセルを分離します。
+DOMのPanelはブラウザのFlexbox/Grid、CanvasColumn/CanvasRow/CanvasPanelはRuntimeの限定的なFlexを使います。どちらもワールド座標そのものを変更しません。Camera・論理解像度・HostのCSSピクセル・描画用の物理ピクセルを分離します。
 
 CanvasStyleは数値／百分率のwidth/height、min/max寸法、padding/gap、grow/shrink、direction、wrap、align/alignSelf、justifyを扱います。文字は利用可能幅とフォント計測に従って折り返します。min/maxで固定した項目を除いて残りを再配分し、折り返す領域には明示的な幅・高さの境界が必要な場合があります。完全なCSS、任意配置、カスケード、全項目の百分率、外部レイアウト依存は追加しません。
 

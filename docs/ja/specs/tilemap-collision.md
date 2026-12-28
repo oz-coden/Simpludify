@@ -36,7 +36,7 @@ map.resetCollision(0, 0); // wallの既定へ戻す
 
 動くActorは既存の例と同じくSolid Collider＋動的CollisionBodyを使います。TileContactにはself／selfActor、map、tileX／tileY、観測時のtileId／凍結policy、normal／depth／response／resolvedがあります。`world.tileContactsFor(collider)`でも取得でき、既存の`contactsFor`はActor専用のままです。
 
-ルールのresponseは必須、layer=1、mask=0xffffffffです。両側のmaskで許可された組だけ判定します。画像がnullでもセルの明示的なSolid／Trigger上書きは使えます。visibleは描画だけ、collisionEnabledは衝突だけ、enabledは配置全体を制御します。Camera外や画像準備中でもCoreの衝突判定は画像を読みません。
+ルールのresponseは必須、layer=1、mask=0xffffffffです。両側のmaskで許可された組だけ判定します。画像がnullでもセルの明示的なSolid／Trigger上書きは使えます。visibleは描画だけ、collisionEnabledは衝突だけ、enabledは配置全体を制御します。Camera外や画像準備中でもRuntimeの衝突判定は画像を読みません。
 
 ## イベントと変更規則
 

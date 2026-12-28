@@ -1,6 +1,6 @@
 # Fixed-size Grid data
 
-`Grid<T>` is a dense, fixed-size two-dimensional data structure exported by `@simpludify/grid` and re-exported by Core and Web. It needs no Engine, Scene, Actor, Component, renderer, browser or lifecycle. Use it for board cells, terrain IDs, passability or coordinate-indexed state. It does not render tiles or manage the lifetime/control of stored objects.
+`Grid<T>` is a dense, fixed-size two-dimensional data structure exported by `@simpludify/grid` and re-exported by Runtime and Web. It needs no Engine, Scene, Actor, Component, renderer, browser or lifecycle. Use it for board cells, terrain IDs, passability or coordinate-indexed state. It does not render tiles or manage the lifetime/control of stored objects.
 
 ## Construction and coordinates
 

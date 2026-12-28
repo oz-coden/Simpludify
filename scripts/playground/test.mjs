@@ -289,14 +289,15 @@ async function workflow() {
 }
 
 async function catalog() {
-  const { examples } = JSON.parse(
+  const { examples, versions } = JSON.parse(
     readFileSync(`site-dist/${playground}/examples.json`, "utf8"),
   );
   await page.goto(`${url}playground.html`);
   await finished();
   assert.equal(await page.locator("#samples option").count(), examples.length);
   const results = [];
-  for (const { id } of examples) {
+  const unchecked = new Set(["@simpludify/core", "@simpludify/runtime"]);
+  for (const { id, code } of examples) {
     try {
       await page.selectOption("#samples", id);
       // The capture example resolves only after a real input.
@@ -312,6 +313,25 @@ async function catalog() {
         await page.locator("#logs").textContent(),
       );
       assert.equal(await phases.getAttribute("data-phase"), "done");
+      // Export one standalone project per portable entry. Ensure the ZIP
+      // doesn't pull the aggregate into a minimal simulation or vice versa.
+      for (const name of unchecked) {
+        const imports = [
+          ...code.matchAll(/from ["'](@simpludify\/[^"']+)["']/g),
+        ];
+        if (!imports.length || !imports.every((match) => match[1] === name))
+          continue;
+        const download = page.waitForEvent("download");
+        await page.click("#zip");
+        const path = `${output}/playground-${name.split("/")[1]}.zip`;
+        await (await download).saveAs(path);
+        const archive = unzipSync(readFileSync(path));
+        const pkg = JSON.parse(strFromU8(archive["package.json"]));
+        assert(versions[name]);
+        assert.deepEqual(pkg.dependencies, { [name]: versions[name] });
+        assert.equal(strFromU8(archive["main.ts"]).trim(), code.trim());
+        unchecked.delete(name);
+      }
       results.push({ id, pass: true });
       if (results.length % 25 === 0)
         console.log(`Playground: ${results.length}/${examples.length}`);
@@ -328,6 +348,7 @@ async function catalog() {
     results.filter((row) => !row.pass),
     [],
   );
+  assert.deepEqual([...unchecked], []);
   console.log(`Playground: ${results.length} examples passed at ${base}`);
 }
 try {

@@ -1,6 +1,6 @@
 # Tilemap
 
-Tilemap is an optional finite placed image grid, exported by Core and Web. It does not replace the game's world; collision is optional and absent by default. Ground, walls and decorations can be independent overlapping maps of different sizes/origins.
+Tilemap is an optional finite placed image grid, exported by Runtime and Web. It does not replace the game's world; collision is optional and absent by default. Ground, walls and decorations can be independent overlapping maps of different sizes/origins.
 
 ## Small public API
 

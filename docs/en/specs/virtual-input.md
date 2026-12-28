@@ -1,6 +1,6 @@
 # Virtual sticks and pointer controls
 
-These APIs are available from **published Core/Web 0.1.5 registry packages**. The same controls accept mouse, touch and pen Pointer Events; no mobile-device detection enables or hides them automatically.
+These APIs are available through Runtime and Web. The same controls accept mouse, touch and pen Pointer Events; no mobile-device detection enables or hides them automatically.
 
 ## One controller, ordinary sources
 
@@ -93,7 +93,7 @@ Captured Action values still change at the next Engine input boundary. Control s
 
 Set `direction:true` to obtain an optional drag direction anchored at the down point. Radius/deadZone have the same radial rules as sticks. The Action remains a Button; the release event carries the final direction. Confirmation occurs on normal release anywhere, including outside the activation region. `cancel()` or a pointer/lifetime cancellation does not confirm. Game-specific skill rules, cooldowns, targeting and damage remain application code.
 
-`onStart`, `onChange`, `onEnd`, `onCancel` and `onHold` accept optional Lifetime owners. Button `onCommit` observes normal `onEnd`. Event snapshots retain pointer identity/type, origin, position, center, direction, inside-region status and elapsed seconds. End/cancel payloads retain the final direction after the live source has become neutral. `onHold` fires once after `holdDelay` (default 0.5 presentation seconds), even without pointer moves; it is a notification, not repeat-fire or a gameplay timer. Core hosts explicitly call `virtualInput.advance(seconds)`; the Web Game supplies capped visible-frame presentation time. Replay input is locked against new live virtual gestures and resets old ones.
+`onStart`, `onChange`, `onEnd`, `onCancel` and `onHold` accept optional Lifetime owners. Button `onCommit` observes normal `onEnd`. Event snapshots retain pointer identity/type, origin, position, center, direction, inside-region status and elapsed seconds. End/cancel payloads retain the final direction after the live source has become neutral. `onHold` fires once after `holdDelay` (default 0.5 presentation seconds), even without pointer moves; it is a notification, not repeat-fire or a gameplay timer. Runtime hosts explicitly call `virtualInput.advance(seconds)`; the Web Game supplies capped visible-frame presentation time. Replay input is locked against new live virtual gestures and resets old ones.
 
 ## Arbitration and support
 
@@ -101,4 +101,4 @@ At down, the existing PointerRouting chooses **Canvas UI first, then virtual but
 
 One router and the existing browser capture adapter own all IDs. Finger crossing and leaving an activation region do not reassign ownership. There is no automatic device-mode switching. Supply keyboard/gamepad/Canvas controls as alternatives; the painted virtual buttons are pointer controls, not separate native keyboard-focus mirrors.
 
-The [virtual input lab](../../../examples/virtual-input/README.md) covers both sticks, a center gap, optional-direction buttons, ordinary Canvas priority, mode/visibility/enablement, program handoff and resizing. Automated checks exercise Core state, actual CDP multitouch and browser mouse/Capture under WebGL/Canvas2D. Emulated touch and software rendering do not certify physical devices, pen pressure/tilt, drivers, mobile browser gesture policies, Safari/Firefox, OS IME or assistive technologies.
+The [virtual input lab](../../../examples/virtual-input/README.md) covers both sticks, a center gap, optional-direction buttons, ordinary Canvas priority, mode/visibility/enablement, program handoff and resizing. Automated checks exercise Runtime state, actual CDP multitouch and browser mouse/Capture under WebGL/Canvas2D. Emulated touch and software rendering do not certify physical devices, pen pressure/tilt, drivers, mobile browser gesture policies, Safari/Firefox, OS IME or assistive technologies.

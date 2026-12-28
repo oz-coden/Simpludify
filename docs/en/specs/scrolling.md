@@ -1,6 +1,6 @@
 # Canvas scrolling and gesture ownership
 
-`CanvasScroll` is a Core UI panel with independent position, input policy, momentum and overlay scrollbars. Web supplies native pointer capture/coordinate conversion and Pixi drawing; content definitions need no DOM/Pixi operations.
+`CanvasScroll` is a Runtime UI panel with independent position, input policy, momentum and overlay scrollbars. Web supplies native pointer capture/coordinate conversion and Pixi drawing; content definitions need no DOM/Pixi operations.
 
 ```ts verify
 import {
@@ -69,7 +69,7 @@ Only primary-button content/thumb input scrolls. PointerInfo now optionally carr
 
 Recent input velocity uses a 45ms exponential filter. Samples over 150ms apart, missing/nonfinite/nonmonotonic timestamps and releases more than 80ms after the last move cannot launch stale motion. Velocity is capped at 3000 UI units/s per axis. Release uses exponential decay at 8/s and stops at 10 units/s; exact cutoff integration makes ordinary 30/60/120Hz updates agree. Each axis stops at its own scroll boundary; there is no overscroll/bounce.
 
-Core exposes `ui.advance(seconds)` and keeps a Set containing only moving nodes. It has no RAF, host timer or hidden subscription. Invalid/negative time throws without changing positions. A discontinuity over 250ms stops momentum rather than applying a large jump. Empty sets do no per-node work. `ui.stopMotion()` ends all coasting in that tree.
+Runtime exposes `ui.advance(seconds)` and keeps a Set containing only moving nodes. It has no RAF, host timer or hidden subscription. Invalid/negative time throws without changing positions. A discontinuity over 250ms stops momentum rather than applying a large jump. Empty sets do no per-node work. `ui.stopMotion()` ends all coasting in that tree.
 
 Web Game passes presentation elapsed seconds through the existing frame chain. Game pause, direct Engine pause observed at the next frame, blur/hidden state and scene disposal stop momentum; resume never revives it. UI buttons remain usable while simulation is paused, but momentum does not continue through pause. Custom Hosts must call advance and stopMotion/release at the corresponding lifecycle boundaries. Do not drive this with simulation Timer subscriptions or allocate one frame chain per node.
 
@@ -79,7 +79,7 @@ Bars overlay their viewport, reserve no layout space and use the existing text c
 
 Disabled containers retain dim bar geometry but do not accept bar input; hidden/disposed trees do not paint bars. `always` without overflow shows a dim full-track thumb that consumes pointer hits but cannot move; it does not activate the content underneath. Primary thumb drags map directly to the current range/track and preserve the fractional grab point through resize. Track presses page by 90% of viewport extent. These gestures never launch inertia. Hiding bars or removing their range cancels an active bar gesture safely.
 
-Core's paint walk can visit each node after its descendants. Bars use that same post-subtree order for rendering and hits: they cover their own content, while later sibling overlays remain above them. Web retains/releases private Graphics contexts with the existing presentation. The transparent native button mirrors still do not perform pointer hit testing.
+Runtime's paint walk can visit each node after its descendants. Bars use that same post-subtree order for rendering and hits: they cover their own content, while later sibling overlays remain above them. Web retains/releases private Graphics contexts with the existing presentation. The transparent native button mirrors still do not perform pointer hit testing.
 
 Tab/Shift-Tab reveals focused content. Arrow keys, PageUp/PageDown, Home and End on focused Canvas controls scroll the nearest movable ancestor, including hidden-bar containers. Gameplay keys on the Game surface and DOM/native editors keep their own routing. Bars are Canvas controls, not a full native scrollbar/OS accessibility implementation; physical screen-reader/IME validation is not claimed.
 
@@ -93,6 +93,6 @@ See [scroll measurements](../../benchmarks/scroll-performance.md) for exact work
 
 ## Sample and support
 
-Canvas trail → **UI list lab** includes live inertia/drag/bar switches, an independently configured second viewport, nested both-axis cards and a HoldButton. The screen definition imports only Core and is shared with headless tests. Scroll the main entries, drag either thumb, compare hidden/always/auto, hold then drag in the second panel, and change settings while moving.
+Canvas trail → **UI list lab** includes live inertia/drag/bar switches, an independently configured second viewport, nested both-axis cards and a HoldButton. The screen definition imports only Runtime and is shared with headless tests. Scroll the main entries, drag either thumb, compare hidden/always/auto, hold then drag in the second panel, and change settings while moving.
 
 Chromium CDP touch emulation and WebGL/Canvas2D fixtures are separate from physical Android/iOS validation. Browser touch-action:none on the existing Game canvas reserves that surface's pointer stream and disables native canvas-area page panning/pinch; DOM overlays and surrounding page retain their own behavior. No new browser-wide capture or replacement gameplay Action source was introduced. Physical device/other-engine/pinch ergonomics remain unverified. IME, editable/select/number controls, virtual lists, bounce and native packaging remain outside this implementation.

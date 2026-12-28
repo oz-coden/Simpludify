@@ -9,7 +9,7 @@ During the 0.x phase, APIs can evolve before reaching 1.0 stability. Use public 
 - **Finite Tilemap:** Grid/row copy, SpriteSheet frame integration, layer placement, visible-cell culling, cell edits.
 - **TileGeometry / GeometryTilemap:** Square, triangle, and hex (two orientations) solid color layers, coordinate projection, polygon picking, edge neighbors, dynamic updates.
 - **Terrain collision:** Tile ID defaults, per-cell overrides, dedicated `TileContact` events, local candidate query, position correction via `CollisionWorld`.
-- **Core game foundation:** DOM-free Engine, explicit deterministic stepping, seeded PRNG, snapshot inspection.
+- **Standard Runtime:** DOM-free Engine, explicit deterministic stepping, seeded PRNG, snapshot inspection.
 - **Resources (v0.2.0):** Explicit Web image, JSON, AudioBuffer and FontFace loading, media fallback, and an idle cache bounded by entry count. Audio uses Web Audio and browser autoplay policy.
 - **Scene lifecycle:** Synchronous Core states, ownership, Web asynchronous preparation, cancellation, transaction rollback on pre-commit error.
 - **Actor and Components:** Structural dependency validation, immediate disable, reverse-order destruction, lazy typed EventBus, owned simulation timers.

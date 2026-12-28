@@ -1,6 +1,6 @@
 # Layout, viewports and coordinates
 
-DOM Panel uses browser Flexbox/Grid; CanvasColumn/CanvasRow/CanvasPanel use the Core's bounded Flex subset. Neither changes world coordinates. Camera, logical resolution, host CSS pixels and physical renderer pixels are separate spaces.
+DOM Panel uses browser Flexbox/Grid; CanvasColumn/CanvasRow/CanvasPanel use the Runtime's bounded Flex subset. Neither changes world coordinates. Camera, logical resolution, host CSS pixels and physical renderer pixels are separate spaces.
 
 Canvas styles include numeric/percentage width/height, min/max dimensions, padding/gap, grow/shrink, direction, wrap, align/alignSelf and justify. Text wrapping follows available width and font metrics. Min/max constraints freeze and redistribute remaining space; a wrapping container may need an explicit bounded width/height. This is not full CSS: no arbitrary positioning, CSS cascade, general percentages for every field or application layout dependency is added.
 

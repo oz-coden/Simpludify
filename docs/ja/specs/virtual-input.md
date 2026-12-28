@@ -1,6 +1,6 @@
 # 仮想スティックとポインター入力
 
-このAPIは**npm公開済みCore/Web v0.1.5**で利用できます。マウス・タッチ・ペンのPointer Eventsを同じ仕組みで処理し、端末判定で表示や入力を強制しません。
+この API は Runtime と Web から利用できます。マウス・タッチ・ペンのPointer Eventsを同じ仕組みで処理し、端末判定で表示や入力を強制しません。
 
 ## Actionへ接続する
 
@@ -93,7 +93,7 @@ mode・radius・deadZone・regionの変更、無効化、`cancel()`、入力の�
 
 `onStart`・`onChange`・`onEnd`・`onCancel`・`onHold`は任意のLifetime ownerで購読できます。ボタンの`onCommit`は通常終了の`onEnd`を購読します。イベントにはID・入力種別・開始位置・現在位置・中心・方向・領域内か・経過秒が入り、終了時はSourceを解放した後も引数に最終方向が残ります。
 
-`onHold`は`holdDelay`（既定0.5秒）を越えたとき1回通知します。移動イベントがなくても進みます。CoreのHostは`virtualInput.advance(seconds)`を呼び、Web Gameは表示中の上限付きフレーム時間を渡します。連打やゲーム内タイマーを自動実装する機能ではありません。Replay再生中は新しい実入力を受け付けません。
+`onHold`は`holdDelay`（既定0.5秒）を越えたとき1回通知します。移動イベントがなくても進みます。RuntimeのHostは`virtualInput.advance(seconds)`を呼び、Web Gameは表示中の上限付きフレーム時間を渡します。連打やゲーム内タイマーを自動実装する機能ではありません。Replay再生中は新しい実入力を受け付けません。
 
 ## 入力競合と対応範囲
 
@@ -101,4 +101,4 @@ mode・radius・deadZone・regionの変更、無効化、`cancel()`、入力の�
 
 `pointerId`の所有権は既存ルーターとBrowserPointerだけが管理します。指の交差や領域越えで変更しません。表示方式はゲームと利用者が選べます。描画された仮想ボタンはポインター操作用で、別のネイティブなキーボードフォーカス要素は生成しません。必要な代替操作はキーボード・ゲームパッド・既存Canvas UIで用意してください。
 
-[Virtual input lab](../examples.md)で左右スティック、中央の空白、2種のボタン、Canvas優先、表示／入力の切り替え、プログラム入力、リサイズを試せます。自動検証はCore状態、CDPマルチタッチ、ブラウザのマウス／Capture、WebGL／Canvas2Dが対象です。実機・ペンの筆圧／傾き・ドライバー・モバイルブラウザ固有ジェスチャー・Safari/Firefox・OS IME・支援技術は別途検証が必要です。
+[Virtual input lab](../examples.md)で左右スティック、中央の空白、2種のボタン、Canvas優先、表示／入力の切り替え、プログラム入力、リサイズを試せます。自動検証はRuntime状態、CDPマルチタッチ、ブラウザのマウス／Capture、WebGL／Canvas2Dが対象です。実機・ペンの筆圧／傾き・ドライバー・モバイルブラウザ固有ジェスチャー・Safari/Firefox・OS IME・支援技術は別途検証が必要です。

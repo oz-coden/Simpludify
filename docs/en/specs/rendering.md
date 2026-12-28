@@ -1,6 +1,6 @@
 # Live rendering and image readiness
 
-Core stores display requests; Web owns asynchronous realization. Renderable requires Transform and remains the same Component when appearance changes. No Pixi object, image element, image-ready flag or implicit Collider size enters the simulation.
+Runtime stores display requests; Web owns asynchronous realization. Renderable requires Transform and remains the same Component when appearance changes. No Pixi object, image element, image-ready flag or implicit Collider size enters the simulation.
 
 ## Display state
 
@@ -32,7 +32,7 @@ Validated display changes advance read-only `revision`, independently of Scene's
 - `{ kind: "shape", shape: Shape }`: Box, Circle, Character, Triangle or Hexagon. Default: Box.
 - `{ kind: "image", url: string, fit?: SpriteFit }`: nonempty image URL, default Contain; Stretch fills the requested dimensions.
 
-Sources are copied and frozen. Replace `view.source`, rather than mutating its URL or fit. Omitted and explicit Contain compare equal. Core compares URL strings exactly for revision/no-op behavior. Web resolves them against document.baseURI when acquiring an image and shares equivalent resolved URLs within one Renderer. Separate Renderables retain independent display state and Sprite objects.
+Sources are copied and frozen. Replace `view.source`, rather than mutating its URL or fit. Omitted and explicit Contain compare equal. Runtime compares URL strings exactly for revision/no-op behavior. Web resolves them against document.baseURI when acquiring an image and shares equivalent resolved URLs within one Renderer. Separate Renderables retain independent display state and Sprite objects.
 
 <!-- playground: 2 -->
 ```ts verify
@@ -91,7 +91,7 @@ Assignment is synchronous. The next render/readiness synchronization observes it
 
 `Game.whenReady()` captures the current presentation after startup, synchronizes it, and follows its latest observed requests until none remain pending. Superseded/removed requests stop blocking. A current error rejects promptly even when another image never finishes. Calls keep rejecting until the failed request is replaced/removed. Successful waits render the prepared current state before returning. This is CPU rendering submission, not a GPU fence or browser compositor-paint barrier. They do not wait for future assignments or independently pending navigation; use `await game.changeScene(id)` for navigation. Continuous source replacement can keep readiness pending.
 
-Normal frames observe changes automatically. Manual hosts must call render or ready to observe new Core values; setters do not schedule browser work, and readiness adds no polling timer or animation-frame chain. Disposal of the captured presentation or Game rejects GAME_DISPOSED, including navigation that disposes the old presentation.
+Normal frames observe changes automatically. Manual hosts must call render or ready to observe new Runtime values; setters do not schedule browser work, and readiness adds no polling timer or animation-frame chain. Disposal of the captured presentation or Game rejects GAME_DISPOSED, including navigation that disposes the old presentation.
 
 ## Preparation, cleanup and independence
 
@@ -101,7 +101,7 @@ Actor/Renderable disposal cancels its pending use and releases its display/commi
 
 Each Renderer owns a live-reference image cache; Visuals own independent leases. A pending replacement lease and the currently displayed lease are separate: old images stay alive until successful replacement, shape selection or owner disposal. Sprite.destroy() does not destroy the shared Texture. Only final lease release destroys the Texture and its TextureSource. Images bypass Pixi's global cache; one Game cannot destroy another Game's image resources.
 
-Renderer consumes validated data without importing backend objects into Core. Custom renderers with asynchronous visual work must implement PreparedScene.ready and cancellation/disposal with the same presentation-scoped contract. Replay format, random consumption and fixed-step logic are unchanged. Do not make game outcomes depend on uncontrolled image completion times.
+Renderer consumes validated data without importing backend objects into Runtime. Custom renderers with asynchronous visual work must implement PreparedScene.ready and cancellation/disposal with the same presentation-scoped contract. Replay format, random consumption and fixed-step logic are unchanged. Do not make game outcomes depend on uncontrolled image completion times.
 
 ## Shared images without an asset API
 

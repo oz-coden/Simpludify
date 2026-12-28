@@ -1,6 +1,6 @@
 # Tile geometry and color layers
 
-Core and Web export `TileGeometry`, `HexOrientation`, `GeometryTilemap` and `Shape.Hexagon`. Grid remains fixed row-major storage; geometry defines an independent local-space tiling. Existing image-based square `Tilemap`, SpriteSheet readiness/leases and optional circle/box terrain collision retain their contracts.
+Runtime and Web export `TileGeometry`, `HexOrientation`, `GeometryTilemap` and `Shape.Hexagon`. Grid remains fixed row-major storage; geometry defines an independent local-space tiling. Existing image-based square `Tilemap`, SpriteSheet readiness/leases and optional circle/box terrain collision retain their contracts.
 
 ## Create, draw and edit
 

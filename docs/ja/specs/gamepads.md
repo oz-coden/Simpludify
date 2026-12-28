@@ -2,9 +2,9 @@
 
 bindings を省略すると Controllerのgamepad設定へ追従します。明示的なbindingsは従来どおり独立します。[共通設定とキャプチャ](input-bindings.md)も参照してください。
 
-このページのAPIは、npmで公開済みのCore/Web v0.1.4から利用できます。[npm導入ガイド](../npm.md)に従い、同じバージョンを導入してください。
+論理入力は Runtime、ブラウザのデバイス入力は Web から利用できます。[npm 導入ガイド](../npm.md)を参照してください。
 
-ActorはActionReaderを読み、入力元を知りません。キーボード・ゲームパッド・Canvasのタッチ・プログラムは同じActionControllerへ値を供給します。Game.gamepadsはWeb用Adapterで、別のゲーム用Controllerやプレイヤー管理機構ではありません。CoreへDOM・navigator・Gamepad APIは持ち込みません。
+ActorはActionReaderを読み、入力元を知りません。キーボード・ゲームパッド・Canvasのタッチ・プログラムは同じActionControllerへ値を供給します。Game.gamepadsはWeb用Adapterで、別のゲーム用Controllerやプレイヤー管理機構ではありません。RuntimeへDOM・navigator・Gamepad APIは持ち込みません。
 
 ## 同じ操作対象へ複数の入力元を接続する
 
