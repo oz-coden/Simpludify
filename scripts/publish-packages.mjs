@@ -1,10 +1,10 @@
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
-import { publishedArchive } from "./published-archive.mjs";
-import { sdkNames } from "./sdk-packages.mjs";
+import { runPublication } from "./publish-queue.mjs";
+import { layers, sdkNames } from "./sdk-packages.mjs";
 import { packageVersions, sdkVersion } from "./sdk-version.mjs";
 
 const root = resolve(import.meta.dirname, "..");
@@ -57,9 +57,39 @@ const record = {
   publish,
   packages: [],
 };
-const pause = (ms) => new Promise((done) => setTimeout(done, ms));
+
+function publishArchive(item) {
+  console.log(`Starting npm publish for ${item.name}@${item.version}`);
+  return new Promise((resolve, reject) => {
+    const child = spawn(
+      npmCLI ? process.execPath : "npm",
+      [
+        ...(npmCLI ? [npmCLI] : []),
+        "publish",
+        item.path,
+        "--access",
+        "public",
+        "--tag",
+        "latest",
+        "--ignore-scripts",
+        "--registry",
+        "https://registry.npmjs.org/",
+      ],
+      { stdio: "inherit" },
+    );
+    child.once("error", reject);
+    child.once("close", (code, signal) => {
+      if (code === 0) resolve();
+      else
+        reject(
+          new Error(`npm publish failed for ${item.name} (${signal ?? code})`),
+        );
+    });
+  });
+}
+
 try {
-  const entries = sdkNames.map((name) => {
+  record.packages = sdkNames.map((name) => {
     const packed = JSON.parse(
       readFileSync(`${output}/${name}-pack.json`, "utf8"),
     )[0];
@@ -96,57 +126,21 @@ try {
       version: manifest.version,
       integrity: packed.integrity,
       path,
+      dependencies: layers[name].map((dep) => `@simpludify/${dep}`),
+      status: "pending",
     };
   });
-  // Check every package version before the first irreversible operation.
-  for (const entry of entries) await publishedArchive(entry);
-  for (const entry of entries) {
-    const existing = await publishedArchive(entry);
-    const item = {
-      ...entry,
-      status: existing ? "already-published-identical" : "not-published",
-    };
-    record.packages.push(item);
-    if (publish && !existing) {
-      execFileSync(
-        npmCLI ? process.execPath : "npm",
-        [
-          ...(npmCLI ? [npmCLI] : []),
-          "publish",
-          entry.path,
-          "--access",
-          "public",
-          "--tag",
-          "latest",
-          "--ignore-scripts",
-          "--registry",
-          "https://registry.npmjs.org/",
-        ],
-        { stdio: "inherit" },
-      );
-      item.status = "publish-command-succeeded";
-      let result;
-      // npm may scan a new version for several minutes after accepting the publish.
-      const visibleBy = Date.now() + 6 * 60_000;
-      do {
-        result = await publishedArchive(entry);
-        if (result || Date.now() >= visibleBy) break;
-        await pause(5000);
-      } while (Date.now() < visibleBy);
-      assert(
-        result,
-        `Publication not visible for ${entry.name}; inspect registry before retry`,
-      );
-      item.status = "published-verified";
-    }
-    console.log(`${entry.name}@${entry.version}: ${item.status}`);
-  }
+  await runPublication(record.packages, {
+    publish: publish ? publishArchive : undefined,
+  });
   record.ok = true;
 } catch (error) {
   record.ok = false;
   record.error = String(error);
   throw error;
 } finally {
+  for (const item of record.packages)
+    console.log(`${item.name}@${item.version}: ${item.status}`);
   const text = `${JSON.stringify(record, null, 2)}\n`;
   writeFileSync(`${output}/publication.json`, text);
   if (process.env.GITHUB_STEP_SUMMARY) {

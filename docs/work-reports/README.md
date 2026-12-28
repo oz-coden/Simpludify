@@ -11,6 +11,8 @@ This directory contains persistent engineering reports, implementation logs, ver
 
 ## Development checkpoints
 
+- [2026-12-28 Dependency-aware npm publication](2026-12-28-parallel-publishing.md)
+
 - [2026-12-28 SDK 0.8.0 release and registry verification](2026-12-28-sdk-0.8.0.md)
 
 - [2026-12-28 Fixed audio playback rate](2026-12-28-playback-rate.md)
