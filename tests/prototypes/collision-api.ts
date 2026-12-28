@@ -7,7 +7,7 @@ import type {
   Tilemap,
   TilemapOptions,
   WorldPoint,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 
 export interface TileCollisionPolicy {
   readonly response: CollisionResponse;

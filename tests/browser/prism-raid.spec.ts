@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import type { Scene } from "@simpludify/core";
+import type { Scene } from "@simpludify/runtime";
 import type { Raid } from "../../examples/prism-raid/logic";
 import { cancelTouches } from "../helpers/touch";
 

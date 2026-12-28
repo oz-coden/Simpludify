@@ -16,7 +16,7 @@ const option = (name, fallback) => {
   return value;
 };
 const out = option("--out", "benchmarks/tile-index/results.json");
-const core = resolve(option("--core", "packages/core/src/index.ts"));
+const core = resolve(option("--core", "packages/runtime/src/index.ts"));
 const baseline = args.includes("--baseline");
 assert.ok(args.length === (baseline ? 1 : 0));
 const git = (...values) =>

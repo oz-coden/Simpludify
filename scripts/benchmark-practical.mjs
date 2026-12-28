@@ -55,7 +55,7 @@ if (mode === "core") {
       CollisionWorld,
       Engine,
       Transform,
-    } = await server.ssrLoadModule("/packages/core/src/index.ts");
+    } = await server.ssrLoadModule("/packages/runtime/src/index.ts");
     const { Round } = await server.ssrLoadModule(
       "/examples/signal-run/logic.ts",
     );

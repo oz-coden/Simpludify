@@ -53,7 +53,7 @@ it("rejects unmodelled range and peer contracts instead of guessing", () => {
   const pkg = { name: "@simpludify/web", version: "0.5.0" };
   expect(() =>
     sdkRecord(
-      { ...pkg, dependencies: { "@simpludify/core": "^0.3.0" } },
+      { ...pkg, dependencies: { "@simpludify/core": "~0.3.0" } },
       "npm",
     ),
   ).toThrow("exact");
@@ -187,4 +187,12 @@ it("pins Network 0.1.2 through Web 0.5.2 and keeps the other services compatible
   for (const old of [record("core", "0.5.1"), record("network", "0.1.1")]) {
     expect(resolveSdk(records, [web, old]).error.kind).toBe("conflict");
   }
+});
+it("selects compatible patches and respects explicit pins", () => {
+  const a = record("a", "1.0.0", { b: "^0.2.1" });
+  const b = record("b", "0.2.1");
+  const records = [a, b, record("b", "0.2.2"), record("b", "0.3.0")];
+  expect(resolveSdk(records, [a]).items[1].record.version).toBe("0.2.2");
+  expect(resolveSdk(records, [a, b]).items[1].record.version).toBe("0.2.1");
+  expect(resolveSdk(records, [a, records[3]]).error.kind).toBe("conflict");
 });

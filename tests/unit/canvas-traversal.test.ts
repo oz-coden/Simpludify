@@ -14,7 +14,7 @@ import {
   containsUI,
   Scene,
   scrollbarContains,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { expect, it } from "vitest";
 
 const measure = () => ({ width: 30, height: 16 });

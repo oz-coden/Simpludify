@@ -1,5 +1,5 @@
 /** Executable semantic probe only: no Scene hooks, registration or physics. */
-import { CollisionResponse, type Tilemap } from "@simpludify/core";
+import { CollisionResponse, type Tilemap } from "@simpludify/runtime";
 import type {
   NormalizedTilePolicy,
   TileCollisionPolicy,

@@ -11,7 +11,7 @@ import {
   ScenePointer,
   screenPoint,
   worldPoint,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { expect, it, vi } from "vitest";
 
 const measure = (n: CanvasNode) => ({ width: n.text.length * 8, height: 20 });

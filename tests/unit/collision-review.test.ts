@@ -12,7 +12,7 @@ import {
   Engine,
   Renderable,
   Transform,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { describe, expect, it } from "vitest";
 
 function setup() {

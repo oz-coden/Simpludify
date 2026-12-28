@@ -25,8 +25,8 @@ export const layers = {
   colliders: ["foundation", "scene", "spatial"],
   tilemap: ["colliders", "foundation", "graphics", "grid", "scene", "spatial"],
   "collision-world": ["colliders", "foundation", "scene", "spatial", "tilemap"],
-  runtime: ["foundation", "input", "random", "scene", "spatial"],
-  core: [
+  core: ["foundation", "scene", "time"],
+  runtime: [
     "animation",
     "character",
     "collision-world",
@@ -42,7 +42,7 @@ export const layers = {
     "persistence",
     "pointer",
     "random",
-    "runtime",
+    "core",
     "scene",
     "session",
     "simulation",
@@ -53,7 +53,6 @@ export const layers = {
     "validation",
   ],
   web: [
-    "core",
     "foundation",
     "graphics",
     "input",

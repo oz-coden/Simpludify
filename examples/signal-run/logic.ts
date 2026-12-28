@@ -1,3 +1,5 @@
+import { BoundedValue, Cooldown } from "@simpludify/gameplay";
+import { tryConsumeWithCooldown } from "@simpludify/gameplay/presets";
 import {
   Action,
   ActionController,
@@ -27,9 +29,7 @@ import {
   type UpdateContext,
   type WorldPoint,
   worldPoint,
-} from "@simpludify/core";
-import { BoundedValue, Cooldown } from "@simpludify/gameplay";
-import { tryConsumeWithCooldown } from "@simpludify/gameplay/presets";
+} from "@simpludify/runtime";
 
 export const RoundStatus = {
   Playing: "playing",

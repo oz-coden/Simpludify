@@ -11,7 +11,7 @@ import {
   TileContactEnter,
   Tilemap,
   Transform,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 
 const sheet = SpriteSheet.grid("terrain.png", {
   frameWidth: 32,

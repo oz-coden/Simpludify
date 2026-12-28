@@ -28,7 +28,7 @@ import {
   type UpdateContext,
   worldPoint,
   worldToScreen,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { describe, expect, it } from "vitest";
 
 class Probe extends Component {

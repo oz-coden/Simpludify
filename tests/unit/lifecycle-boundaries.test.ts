@@ -6,7 +6,7 @@ import {
   Engine,
   Scene,
   Transform,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { expect, it } from "vitest";
 
 it("stops implicit first-step activation after Engine or Scene disposal, without advancing time", () => {

@@ -45,7 +45,7 @@ try {
     CanvasUI,
     CanvasScroll,
     CanvasVirtualList,
-  } = await server.ssrLoadModule("/packages/core/src/index.ts");
+  } = await server.ssrLoadModule("/packages/runtime/src/index.ts");
   const button = (i) =>
     CanvasButton(String(i), () => {}, { height: 20, padding: 0, shrink: 0 });
   const mount = (count, virtual) => {

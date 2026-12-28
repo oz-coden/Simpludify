@@ -6,7 +6,7 @@ import { API } from "typescript/unstable/sync";
 // Use the workspace's pinned TypeScript completion implementation; no editor required.
 const root = resolve(".");
 const file = join(root, "tests/types/collision-completions.ts");
-const source = `import { SpriteSheet, Tilemap, CollisionResponse, TileContactEnter, ContactEnter, type Collider } from '@simpludify/core';
+const source = `import { SpriteSheet, Tilemap, CollisionResponse, TileContactEnter, ContactEnter, type Collider } from '@simpludify/runtime';
 const sheet = SpriteSheet.grid('terrain.png', { frameWidth:32, frameHeight:32, names:{grass:0, wall:1, water:2} });
 const map=new Tilemap({sheet,tiles:[[0]],tileWidth:32,tileHeight:32, collision:{tiles:[{tile: '',response:CollisionResponse.Solid}]}});
 map.setTileCollision('', {response:CollisionResponse.Solid});

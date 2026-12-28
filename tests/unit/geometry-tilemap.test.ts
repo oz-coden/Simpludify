@@ -10,7 +10,7 @@ import {
   screenPoint,
   TileGeometry,
   worldToScreen,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { expect, it, vi } from "vitest";
 import { GeometryTilemapVisual } from "../../packages/web/src/geometry-tilemap-visual";
 

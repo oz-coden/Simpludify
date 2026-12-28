@@ -4,7 +4,7 @@ import {
   type ReplayData,
   ReplayPlayer,
   ReplayRecorder,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 export function replayTypes(data: ReplayData): void {
   const engine = new Engine({ seed: 42 }),
     random = new RandomManager(42);

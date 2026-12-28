@@ -11,7 +11,7 @@ import {
   Lifetime,
   parseKeyCode,
   Scene,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { expect, it } from "vitest";
 import { keyboard } from "../helpers/keyboard";
 

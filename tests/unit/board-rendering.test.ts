@@ -6,7 +6,7 @@ import {
   Renderable,
   TileGeometry,
   Transform,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { expect, it } from "vitest";
 
 it("composes centered shapes with ordinary components", () => {

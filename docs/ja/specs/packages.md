@@ -1,6 +1,6 @@
 # SDK のパッケージ構成
 
-**Simpludify 0.10.0** の構成は Core と Web が 0.10.0、Spatial、Time、Graphics、Grid が 0.2.0、Input、UI、Tilemap が 0.2.1、Collision World が 0.1.4、Pointer、Animation、Character が 0.1.3、4個が 0.1.2、3個が 0.1.1、7個が 0.1.0 です。[導入手順](../npm.md)と[パッケージ互換性](../compatibility.md)も参照してください。
+**Simpludify 0.11.0** の構成は Core と Web が 0.10.0、Spatial、Time、Graphics、Grid が 0.2.0、Input、UI、Tilemap が 0.2.1、Collision World が 0.1.4、Pointer、Animation、Character が 0.1.3、4個が 0.1.2、3個が 0.1.1、7個が 0.1.0 です。[導入手順](../npm.md)と[パッケージ互換性](../compatibility.md)も参照してください。
 
 ## 入口の選び方
 
@@ -53,7 +53,7 @@ node --input-type=module -e "import { BoundedValue } from '@simpludify/gameplay'
 | `colliders`       | 形状、接触ルール、位置補正の重み                                 | foundation, scene, spatial                                                                                                                                                                                                           |
 | `tilemap`         | 画像・幾何タイルの配置、地形セルのルール                         | colliders, foundation, graphics, grid, scene, spatial                                                                                                                                                                                |
 | `collision-world` | 接触、位置補正、地形検索、レイ判定                               | colliders, foundation, scene, spatial, tilemap                                                                                                                                                                                       |
-| `runtime`         | Engine、固定ステップ、リプレイ、描画ポート                       | foundation, input, random, scene, spatial                                                                                                                                                                                            |
+| `runtime` | 標準エンジン、移植可能な SDK、リプレイ、描画ポート | animation, character, collision-world, foundation, gameplay, graphics, grid, history, input, motion, network, pathfinding, persistence, pointer, random, core, scene, session, simulation, spatial, tilemap, time, ui, validation |
 | `history`         | 上限付きスナップショット履歴と巻き戻し・やり直し                 | —                                                                                                                                                                                                                                    |
 | `network`         | 接続の寿命、ローカル通信と文字列ソケット                         | —                                                                                                                                                                                                                                    |
 | `pathfinding`     | グラフの幅優先探索、Dijkstra、A*                                 | —                                                                                                                                                                                                                                    |
@@ -61,8 +61,8 @@ node --input-type=module -e "import { BoundedValue } from '@simpludify/gameplay'
 | `session`         | 参加者、権限とリビジョン付き状態同期                             | —                                                                                                                                                                                                                                    |
 | `simulation`      | 離散ステップ、速度、一時停止と手動進行                           | —                                                                                                                                                                                                                                    |
 | `validation`      | 入力データの検証とエラー箇所の特定                               | —                                                                                                                                                                                                                                    |
-| `core`            | 全ポータブル機能を再公開する入口                                 | animation, character, collision-world, foundation, gameplay, graphics, grid, history, input, motion, network, pathfinding, persistence, pointer, random, runtime, scene, session, simulation, spatial, tilemap, time, ui, validation |
-| `web`             | ブラウザ起動、PixiJS、DOM、入力、素材、非同期遷移、Core の再公開 | core, foundation, graphics, input, pointer, runtime, scene, spatial, tilemap, time, ui                                                                                                                                               |
+| `core` | 基本エンジン、固定時間更新、プラグインの管理 | foundation, scene, time |
+| `web` | ブラウザー向け実行環境と Runtime の再公開 | foundation, graphics, input, pointer, runtime, scene, spatial, tilemap, time, ui |
 
 Scene は入力の所有者を参照の同一性で確認します。入力デバイスを生成するのは Runtime や Host です。UI と入力を組み合わせる処理は Pointer に集めています。Tilemap と Collision は同じ Colliders のルールを使い、Tilemap 自体が衝突の解決処理を起動することはありません。
 

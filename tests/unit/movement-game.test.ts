@@ -7,7 +7,7 @@ import {
   ReplayPlayer,
   ReplayRecorder,
   worldPoint,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { expect, it } from "vitest";
 import { Raid, RaidActions } from "../../examples/prism-raid/logic";
 import { recordMission } from "../../examples/prism-raid/replay";

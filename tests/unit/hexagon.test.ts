@@ -8,7 +8,7 @@ import {
   Shape,
   Transform,
   Tween,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { expect, it } from "vitest";
 
 it("hexagon appearance retains circle/box physics and uses existing live Tween channels", () => {

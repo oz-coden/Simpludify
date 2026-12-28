@@ -7,7 +7,7 @@ import {
   Engine,
   Transform,
   type UpdateContext,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { expect, it, vi } from "vitest";
 
 class Task extends Component {

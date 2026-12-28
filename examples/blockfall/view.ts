@@ -1,4 +1,4 @@
-import { Actor, Renderable, type Scene, Transform } from "@simpludify/core";
+import { Actor, Renderable, type Scene, Transform } from "@simpludify/runtime";
 import { cells, type Kind, type Puzzle } from "./logic";
 
 export const colors: Record<Kind, number> = {

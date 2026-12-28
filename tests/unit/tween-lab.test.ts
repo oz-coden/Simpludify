@@ -1,4 +1,4 @@
-import { CanvasUI, Engine } from "@simpludify/core";
+import { CanvasUI, Engine } from "@simpludify/runtime";
 import { expect, it } from "vitest";
 import { buildTweenLab } from "../../examples/tween/lab";
 

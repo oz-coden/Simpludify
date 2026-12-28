@@ -13,7 +13,7 @@ import {
   Motion,
   Scene,
   Transform,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { describe, expect, it } from "vitest";
 
 function setup(options: ConstructorParameters<typeof CollisionWorld>[1] = {}) {

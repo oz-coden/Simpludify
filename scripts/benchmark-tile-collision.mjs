@@ -30,7 +30,7 @@ const percentile = (values) => {
   };
 };
 try {
-  const sdk = await server.ssrLoadModule("/packages/core/src/index.ts");
+  const sdk = await server.ssrLoadModule("/packages/runtime/src/index.ts");
   const {
     Actor,
     Collider,

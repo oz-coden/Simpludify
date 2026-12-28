@@ -5,7 +5,7 @@ const route = `/@fs/${process.cwd()}/examples/input-bindings/index.html`;
 declare global {
   interface Window {
     bindingLab: typeof import("../../examples/input-bindings/main");
-    bindingCapture: import("@simpludify/core").InputCapture;
+    bindingCapture: import("@simpludify/runtime").InputCapture;
     bindingPad: {
       index: number;
       id: string;
@@ -406,7 +406,7 @@ for (const fallback of [false, true])
               live: game.engine.input.liveInput,
             };
           },
-          { kind, core: `/@fs/${process.cwd()}/packages/core/src/index.ts` },
+          { kind, core: `/@fs/${process.cwd()}/packages/runtime/src/index.ts` },
         );
         expect(result).toEqual({
           state: "cancelled",

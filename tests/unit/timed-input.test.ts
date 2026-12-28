@@ -7,7 +7,7 @@ import {
   MouseButton,
   parseActionFrame,
   TimeMapping,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { expect, it } from "vitest";
 
 const controls = defineActions({ Trigger: Action.button() });

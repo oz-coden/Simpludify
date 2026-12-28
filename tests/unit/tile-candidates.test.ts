@@ -1,4 +1,4 @@
-import { Grid } from "@simpludify/core";
+import { Grid } from "@simpludify/runtime";
 import { describe, expect, it } from "vitest";
 import {
   CandidateProbe,

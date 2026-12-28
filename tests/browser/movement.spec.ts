@@ -81,7 +81,7 @@ test("Signal Run custom movement reaches pointer targets and switches to real ke
   const result = await page.evaluate(async (url) => {
     const { ActionMovement, Motion, worldPoint } = (await import(
       url
-    )) as typeof import("@simpludify/core");
+    )) as typeof import("@simpludify/runtime");
     const { game, round } = window.signalRun;
     if (!round) throw Error("Missing round");
     round.setTarget(worldPoint(120, 225));
@@ -91,7 +91,7 @@ test("Signal Run custom movement reaches pointer targets and switches to real ke
       standard: !!round.player.get(ActionMovement.type),
       speed: round.player.require(Motion.type).speed,
     };
-  }, `${root}/packages/core/src/index.ts`);
+  }, `${root}/packages/runtime/src/index.ts`);
   expect(result).toEqual({ x: 120, standard: false, speed: 190 });
   await page.locator(".simpludify").focus();
   await page.keyboard.down("KeyA");

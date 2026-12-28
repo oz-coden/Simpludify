@@ -1,5 +1,5 @@
 /** Isolated candidate-search comparison. Not exported by Core/Web. */
-import type { Grid } from "@simpludify/core";
+import type { Grid } from "@simpludify/runtime";
 
 export interface Range {
   x0: number;

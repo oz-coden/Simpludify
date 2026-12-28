@@ -25,7 +25,7 @@ try {
     defineActions,
     ReplayRecorder,
     RandomManager,
-  } = await server.ssrLoadModule("/packages/core/src/index.ts");
+  } = await server.ssrLoadModule("/packages/runtime/src/index.ts");
   const actions = defineActions({
     Move: Action.axis2D(),
     Fire: Action.button(),

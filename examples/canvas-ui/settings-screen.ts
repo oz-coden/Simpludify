@@ -9,7 +9,7 @@ import {
   CanvasSelect,
   CanvasSlider,
   CanvasTextInput,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 /** Portable settings composition; values remain application state and Apply stores a separate snapshot. */
 export function createSettingsScreen(
   back: () => void | Promise<void> = () => {},

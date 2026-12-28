@@ -14,7 +14,7 @@ import {
   type Scene,
   Transform,
   type UpdateContext,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 export const BeaconCollected = defineEvent<{ actorId: string; total: number }>(
   "BeaconCollected",
 );

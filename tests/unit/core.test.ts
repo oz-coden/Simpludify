@@ -9,7 +9,7 @@ import {
   KeyboardBindings,
   KeyCode,
   Scene,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { describe, expect, it } from "vitest";
 import { keyboard } from "../helpers/keyboard";
 

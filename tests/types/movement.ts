@@ -7,7 +7,7 @@ import {
   defineActions,
   Engine,
   Motion,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 export function movementTypes(): void {
   const engine = new Engine({ seed: 42 }),
     actions = defineActions({ Move: Action.axis2D(), Turn: Action.axis1D() });

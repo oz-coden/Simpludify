@@ -4,7 +4,7 @@ import {
   Shape,
   SpriteFit,
   type VisualSource,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 export function visualTypes(): void {
   const view = new Renderable({ source: { kind: "image", url: "a.png" } });
   view.width = 48;

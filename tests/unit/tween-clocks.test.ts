@@ -1,4 +1,4 @@
-import { Engine, Scene, Tween } from "@simpludify/core";
+import { Engine, Scene, Tween } from "@simpludify/runtime";
 import { expect, it } from "vitest";
 
 it("simulation and display clocks are independent during pause and use explicit seconds/speed", () => {

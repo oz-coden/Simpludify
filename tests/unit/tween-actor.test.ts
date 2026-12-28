@@ -10,7 +10,7 @@ import {
   SpriteSheet,
   Transform,
   Tween,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { expect, it } from "vitest";
 
 function actor(scene: Scene) {

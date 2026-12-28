@@ -117,8 +117,9 @@ try {
       if (name === "web") {
         assert(paths.includes("dist/style.css"));
         assert.equal(
-          pkg.dependencies["@simpludify/core"],
-          packageVersions.core,
+          pkg.dependencies["@simpludify/runtime"],
+          JSON.parse(readFileSync("packages/web/package.json", "utf8"))
+            .dependencies["@simpludify/runtime"],
         );
       }
       report.packages.push(packed);
@@ -331,15 +332,45 @@ try {
   );
   assert(!existsSync(join(core, "node_modules/@simpludify/web")));
   assert(!existsSync(join(core, "node_modules/pixi.js")));
+  assert.deepEqual(readdirSync(join(core, "node_modules/@simpludify")).sort(), [
+    "core",
+    "foundation",
+    "scene",
+    "time",
+  ]);
+  await run(
+    process.execPath,
+    [
+      "--input-type=module",
+      "-e",
+      `import {createHeadlessEngine} from '@simpludify/core';
+const e=createHeadlessEngine();
+let n=0;
+e.use(engine=>engine.scene.onUpdate(()=>n++));
+e.step(1/60);
+e.dispose();
+if(n!==1)throw Error('Core step failed');`,
+    ],
+    core,
+  );
+  const runtimeSpec = registryMode
+    ? `@simpludify/runtime@${packageVersions.runtime}`
+    : tarballs.runtime.path;
+  await run(
+    npm,
+    ["install", "--ignore-scripts", ...installFlags, ...cache, runtimeSpec],
+    core,
+  );
+  assert(!existsSync(join(core, "node_modules/pixi.js")));
   const coreProgram = `import { BoundedValue, Cooldown } from '@simpludify/gameplay';
 import { tryConsumeWithCooldown } from '@simpludify/gameplay/presets';
 import { Actor as SceneActor } from '@simpludify/scene';
 import { SpriteAnimation as Animation } from '@simpludify/animation';
-import { SpriteAnimation } from '@simpludify/core';
+import { SpriteAnimation } from '@simpludify/runtime';
 if (Actor !== SceneActor || Animation!==SpriteAnimation) throw new Error("Duplicate SDK identity");
 const balance=new BoundedValue(2,{max:2});
 if (!tryConsumeWithCooldown(balance,1,new Cooldown(1,()=>0)) || balance.value!==1) throw new Error('Gameplay package');
-import {Engine, Actor, Transform, Grid, TileGeometry, Tween, ENGINE_VERSION, Action, ActionController, defineActions, ScenePointer, VirtualInput, VirtualRegions, PointerRouting, screenPoint, worldPoint, InputCapture, InputCaptureState, InputDevice, MouseButton} from '@simpludify/core';
+import {Engine, Actor, Transform, Grid, TileGeometry, Tween, ENGINE_VERSION, Action, ActionController, defineActions, ScenePointer, VirtualInput, VirtualRegions, PointerRouting, screenPoint, worldPoint, InputCapture, InputCaptureState, InputDevice, MouseButton} from '@simpludify/runtime';
 if (ENGINE_VERSION !== '${packageVersions.core}') throw new Error('Wrong packed engine version');
 const engine = new Engine(); const actor = new Actor(); actor.add(new Transform()); engine.scene.add(actor);
 const A = defineActions({Move:Action.axis2D()}); const controls = new ActionController(A,{scene:engine.scene,input:engine.input});
@@ -388,7 +419,7 @@ if (typeof Grid !== 'function' || !TileGeometry || !Tween) throw new Error('Miss
     assert.equal(coreEntry.integrity, tarballs.core.packed.integrity);
   else assert.equal(coreEntry.resolved, publicSdkUrl("core"));
   checks(
-    "Core-only install, browser-free Node import/lifecycle and NodeNext public types",
+    "Minimal Core install, standard Runtime browser-free Node import/lifecycle and NodeNext public types",
   );
   if (tarballs) {
     await run(
@@ -447,21 +478,8 @@ if (typeof Grid !== 'function' || !TileGeometry || !Tween) throw new Error('Miss
       ),
     );
     if (name === "core") {
-      // The only local code in the aggregate entry is its version constant.
-      assert.deepEqual(map.sources, ["../src/version.ts"]);
-      const entry = readFileSync(
-        join(web, "node_modules/@simpludify/core/dist/index.js"),
-        "utf8",
-      );
-      assert.match(entry, /export \* from/);
-      const local = entry
-        .replace(/^export \* from "@simpludify\/[a-z/-]+";\s*/gm, "")
-        .replace(/^(?:\/\/.*|\/\*\*.*\*\/)$/gm, "")
-        .trim();
-      assert.match(
-        local,
-        /^(?:var|const) ENGINE_VERSION = "\d+\.\d+\.\d+";\s*export \{ ENGINE_VERSION \};$/,
-      );
+      assert(map.sources.some((path) => path.endsWith("/engine.ts")));
+      assert(map.sources.some((path) => path.endsWith("/fixed-step.ts")));
     }
     assert.equal(map.sources.length, map.sourcesContent.length);
     assert(map.sourcesContent.every((source) => typeof source === "string"));

@@ -9,7 +9,7 @@ import {
   CanvasSelect,
   CanvasUI,
   Scene,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { describe, expect, it } from "vitest";
 
 const options = [
@@ -120,7 +120,7 @@ describe("CanvasSelect", () => {
   });
 });
 
-import { CanvasTextInput, type CanvasTextSnapshot } from "@simpludify/core";
+import { CanvasTextInput, type CanvasTextSnapshot } from "@simpludify/runtime";
 
 const draft = (text: string, composing = false): CanvasTextSnapshot => ({
   text,
@@ -280,7 +280,7 @@ describe("CanvasTextInput native sessions", () => {
   });
 });
 
-import { CanvasNumberInput, CanvasSlider } from "@simpludify/core";
+import { CanvasNumberInput, CanvasSlider } from "@simpludify/runtime";
 
 describe("CanvasNumberInput", () => {
   it.each(["", "-", ".", "1e", "NaN", "Infinity", "0x12", "1,2"])(

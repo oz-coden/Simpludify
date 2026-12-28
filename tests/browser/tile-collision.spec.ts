@@ -126,7 +126,7 @@ for (const fallback of [false, true])
             const { game } = window.tilemapDemo;
             const actor = game.engine.scene.find(
               "explorer",
-            ) as import("@simpludify/core").CharacterActor;
+            ) as import("@simpludify/runtime").CharacterActor;
             const point = game.worldToScreen({
               space: "world",
               x: actor.x,
@@ -189,11 +189,11 @@ for (const fallback of [false, true])
         await page.evaluate(async (url) => {
           const { Transform } = (await import(
             url
-          )) as typeof import("@simpludify/core");
+          )) as typeof import("@simpludify/runtime");
           const { game } = window.tilemapDemo;
           const t = game.engine.scene.find("explorer")?.require(Transform.type);
           if (t) t.y = 240;
-        }, `/@fs/${process.cwd()}/packages/core/src/index.ts`);
+        }, `/@fs/${process.cwd()}/packages/runtime/src/index.ts`);
         const button = page.getByRole("button", { name: "Toggle wall ahead" });
         await button.click();
         expect(
@@ -222,7 +222,7 @@ for (const fallback of [false, true])
         await page.evaluate(async (url) => {
           const { Transform } = (await import(
             url
-          )) as typeof import("@simpludify/core");
+          )) as typeof import("@simpludify/runtime");
           const t = window.tilemapDemo.game.engine.scene
             .find("explorer")
             ?.require(Transform.type);
@@ -230,7 +230,7 @@ for (const fallback of [false, true])
             t.x = 320;
             t.y = 310;
           }
-        }, `/@fs/${process.cwd()}/packages/core/src/index.ts`);
+        }, `/@fs/${process.cwd()}/packages/runtime/src/index.ts`);
         await page.locator(".simpludify").focus();
         await page.keyboard.down("KeyS");
         await expect

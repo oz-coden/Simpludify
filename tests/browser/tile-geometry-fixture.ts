@@ -177,7 +177,7 @@ export async function polygons() {
   hex.changed = f.pixel(200, 150);
   hexActor.dispose();
   let clicks = 0;
-  const state: { ui?: import("@simpludify/core").CanvasUI } = {};
+  const state: { ui?: import("@simpludify/runtime").CanvasUI } = {};
   f.game.scene("shared", ({ scene, canvasUI }) => {
     state.ui = canvasUI(
       CanvasPanel(

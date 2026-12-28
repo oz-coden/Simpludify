@@ -1,4 +1,4 @@
-import { Engine, Renderable, Transform } from "@simpludify/core";
+import { Engine, Renderable, Transform } from "@simpludify/runtime";
 import { expect, it } from "vitest";
 import { createPuzzle } from "../../examples/blockfall/logic";
 import { BoardView, colors } from "../../examples/blockfall/view";

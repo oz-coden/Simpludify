@@ -13,7 +13,7 @@ import {
   KeyCode,
   Motion,
   Scene,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { expect, it } from "vitest";
 
 const Actions = defineActions({
@@ -139,7 +139,7 @@ it("does not allocate new continuous Action vectors when there is no input chang
   engine.dispose();
 });
 it("does not expose legacy raw-state or keyboard movement APIs", async () => {
-  const api = await import("@simpludify/core");
+  const api = await import("@simpludify/runtime");
   for (const name of [
     "InputState",
     "InputSource",

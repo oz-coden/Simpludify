@@ -1,4 +1,4 @@
-import { Grid, SpriteSheet, Tilemap } from "@simpludify/core";
+import { Grid, SpriteSheet, Tilemap } from "@simpludify/runtime";
 export function tileTypes() {
   const sheet = SpriteSheet.grid("tiles", {
     frameWidth: 16,

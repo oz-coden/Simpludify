@@ -20,7 +20,7 @@ import {
   VirtualRegions,
   VirtualStickMode,
   worldPoint,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { describe, expect, it, vi } from "vitest";
 
 const Actions = defineActions({

@@ -3,7 +3,7 @@ import {
   EngineError,
   Lifetime,
   Logger,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { expect, it, vi } from "vitest";
 import {
   type AssetAdapter,

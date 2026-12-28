@@ -12,7 +12,7 @@ import {
   MouseButton,
   parseMouseButton,
   Scene,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { expect, it } from "vitest";
 import { GamepadInput } from "../../packages/web/src/gamepads";
 

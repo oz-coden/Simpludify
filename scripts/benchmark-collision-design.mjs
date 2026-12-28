@@ -39,7 +39,7 @@ try {
     "/tests/prototypes/tile-response.ts",
   );
   const { Grid, Engine, Actor, Collider, CollisionWorld, Transform } =
-    await server.ssrLoadModule("/packages/core/src/index.ts");
+    await server.ssrLoadModule("/packages/runtime/src/index.ts");
   const workloads = [];
   for (const size of [32, 100, 256])
     for (const pattern of ["uniform", "scattered"])

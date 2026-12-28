@@ -1,4 +1,4 @@
-import { Engine, Scene } from "@simpludify/core";
+import { Engine, Scene } from "@simpludify/runtime";
 import { describe, expect, it } from "vitest";
 import {
   cells,

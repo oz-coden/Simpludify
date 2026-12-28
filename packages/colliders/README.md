@@ -1,9 +1,9 @@
 # @simpludify/colliders
 
-Collider components, response policies and collision bodies. Experimental v0.1.2.
+Collider components, response policies and collision bodies. Experimental v0.1.3.
 
 ```sh
-npm install @simpludify/colliders@0.1.2
+npm install @simpludify/colliders@0.1.3
 ```
 
 The command targets the matching release. For development builds use the [source workspace and SDK archive instructions](https://github.com/oz-coden/Simpludify/blob/main/docs/en/npm.md).

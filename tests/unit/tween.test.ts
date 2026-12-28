@@ -1,4 +1,4 @@
-import { Easing, Lifetime, Tween, TweenScheduler } from "@simpludify/core";
+import { Easing, Lifetime, Tween, TweenScheduler } from "@simpludify/runtime";
 import { expect, it } from "vitest";
 
 function fixture() {

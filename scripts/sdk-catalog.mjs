@@ -28,8 +28,8 @@ export function sdkRecord(pkg, channel) {
       continue;
     }
     assert(
-      exact.test(pin),
-      `Expected exact dependency ${key} in ${pkg.name}@${pkg.version}, got ${pin}`,
+      typeof pin === "string" && exact.test(pin.replace(/^\^/, "")),
+      `Expected exact or caret dependency ${key} in ${pkg.name}@${pkg.version}, got ${pin}`,
     );
     requires[key.slice(scope.length)] = pin;
   }

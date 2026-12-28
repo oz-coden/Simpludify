@@ -6,7 +6,7 @@ import {
   SpriteSheet,
   TileContactEnter,
   Tilemap,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 
 const sheet = SpriteSheet.grid("terrain.png", {
   frameWidth: 16,

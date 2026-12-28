@@ -2,6 +2,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { checkSdkDocs, versionedGuides } from "./sdk-docs.mjs";
 import { layers, sdkNames } from "./sdk-packages.mjs";
 import { packageVersions, sdkVersion } from "./sdk-version.mjs";
+import { matchesRequirement } from "./site-assets/resolve-sdk.js";
 import { planVersions } from "./version-plan.mjs";
 import "./check-package-readmes.mjs";
 
@@ -27,15 +28,21 @@ if (next.release !== sdkVersion) {
     pending.set(path, read(path).replace(sdkVersion, next.release));
 }
 for (const name of sdkNames) {
-  if (current[name] === next[name]) continue;
   const dir = `packages/${name}`;
   const file = `${dir}/package.json`;
   const pkg = json(file);
   pkg.version = lock.packages[dir].version = next[name];
   for (const dep of layers[name]) {
     const key = `@simpludify/${dep}`;
-    pkg.dependencies[key] = lock.packages[dir].dependencies[key] = next[dep];
+    if (matchesRequirement(next[dep], pkg.dependencies[key])) continue;
+    if (current[name] === next[name])
+      throw Error(
+        `${name} requires ${key} ${pkg.dependencies[key]}. Review the migration and select ${name} or use --dependents.`,
+      );
+    pkg.dependencies[key] = lock.packages[dir].dependencies[key] =
+      `^${next[dep]}`;
   }
+  if (current[name] === next[name]) continue;
   writeJSON(file, pkg);
   const guide = `${dir}/README.md`;
   pending.set(

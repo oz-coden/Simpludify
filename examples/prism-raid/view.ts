@@ -4,7 +4,7 @@ import {
   type Scene,
   Shape,
   Transform,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { arena, type Kind, type Raid, Unit } from "./logic";
 
 const appearance: Record<

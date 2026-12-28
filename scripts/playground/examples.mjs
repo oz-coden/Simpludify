@@ -49,7 +49,7 @@ ${run}`,
 ];
 const collision = [
   "",
-  `import { Engine } from "@simpludify/core";
+  `import { Engine } from "@simpludify/runtime";
 const engine = new Engine();
 engine.activate(scene);
 for (let i = 0; i < 30; i++) engine.step(1 / 60);
@@ -78,14 +78,14 @@ game.uiOverlay(label);`,
   "api:3": drift,
   "api:4": [
     "",
-    `import { Engine } from "@simpludify/core";
+    `import { Engine } from "@simpludify/runtime";
 const engine = new Engine();
 engine.activate(scene);
 engine.step(1);
 engine.dispose();`,
   ],
   "api:5": [
-    `import { Engine } from "@simpludify/core";
+    `import { Engine } from "@simpludify/runtime";
 const engine = new Engine();
 const scene = engine.scene;`,
     `player.require(Transform.type).x = 135;
@@ -188,7 +188,7 @@ ${run}`,
   "ja/replay:3": ['import { Game } from "@simpludify/web";', run],
   "en/replay:4": [
     "",
-    `import { Engine, ReplayRecorder } from "@simpludify/core";
+    `import { Engine, ReplayRecorder } from "@simpludify/runtime";
 const engine = new Engine({ seed: 42 });
 const A = defineActions({ Move: Action.axis2D(), Fire: Action.button() });
 const controls = new ActionController(A, { scene: engine.scene, input: engine.input });

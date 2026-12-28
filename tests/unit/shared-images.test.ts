@@ -212,7 +212,7 @@ it("shares cropped textures by rectangle and destroys them before their shared s
   const pool = new SharedImages(async () => ({ texture, release }));
   const a = await pool.acquire("sheet", new AbortController().signal);
   const b = await pool.acquire("sheet", new AbortController().signal);
-  const { SpriteSheet } = await import("@simpludify/core");
+  const { SpriteSheet } = await import("@simpludify/runtime");
   const sheet = SpriteSheet.grid("sheet", { frameWidth: 16, frameHeight: 16 });
   const first = a.textureFor(sheet.get(1).frame);
   expect(b.textureFor(sheet.get(1).frame)).toBe(first);

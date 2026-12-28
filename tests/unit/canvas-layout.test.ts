@@ -1,4 +1,4 @@
-import { Scene } from "@simpludify/core";
+import { Scene } from "@simpludify/runtime";
 import { expect, it } from "vitest";
 import {
   CanvasButton,
@@ -141,7 +141,7 @@ it("copies styles and children, validates numbers and single ownership atomicall
   expect(() => parent.setStyle({ fontSize: 0 })).toThrow();
 });
 it("Scene disposes nodes, subscriptions, pending button task signals and owned sources", () => {
-  let signal: import("@simpludify/core").CancellationSignal | undefined;
+  let signal: import("@simpludify/runtime").CancellationSignal | undefined;
   let release = () => {};
   const b = CanvasButton("async", (s) => {
     signal = s;

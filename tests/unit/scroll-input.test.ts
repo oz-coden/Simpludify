@@ -13,7 +13,7 @@ import {
   ScenePointer,
   screenPoint,
   worldPoint,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { expect, it } from "vitest";
 import { createPortableScreen } from "../../examples/canvas-ui/portable-screen";
 

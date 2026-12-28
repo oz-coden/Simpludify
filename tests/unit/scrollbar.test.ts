@@ -10,7 +10,7 @@ import {
   ScenePointer,
   screenPoint,
   worldPoint,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { expect, it } from "vitest";
 
 const measure = () => ({ width: 50, height: 20 });

@@ -11,7 +11,7 @@ import {
   SnapshotHistory,
   StepClock,
   textConnection,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { expect, it, vi } from "vitest";
 import {
   fullscreenControl,

@@ -8,7 +8,7 @@ import {
   Scene,
   Transform,
   worldPoint,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { expect, it } from "vitest";
 import {
   Round,

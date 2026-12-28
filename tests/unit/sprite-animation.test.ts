@@ -10,7 +10,7 @@ import {
   type SpriteClip,
   SpriteSheet,
   Transform,
-} from "@simpludify/core";
+} from "@simpludify/runtime";
 import { describe, expect, it, vi } from "vitest";
 
 const sheet = SpriteSheet.grid("hero.png", {

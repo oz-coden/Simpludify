@@ -1,4 +1,4 @@
-import { Engine } from "@simpludify/core";
+import { Engine } from "@simpludify/runtime";
 import {
   Action,
   ActionController,

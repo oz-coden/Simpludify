@@ -34,7 +34,7 @@ try {
     PointerRouting,
     ScenePointer,
     PointerDown,
-  } = await server.ssrLoadModule("/packages/core/src/index.ts");
+  } = await server.ssrLoadModule("/packages/runtime/src/index.ts");
   const { CanvasButton, CanvasPanel, CanvasRow } = await server.ssrLoadModule(
     "/packages/ui/src/canvas-node.ts",
   );

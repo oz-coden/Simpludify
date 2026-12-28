@@ -1,26 +1,13 @@
-export * from "@simpludify/animation";
-export * from "@simpludify/character";
-export * from "@simpludify/collision-world";
 export * from "@simpludify/foundation";
-export * from "@simpludify/gameplay";
-export * from "@simpludify/gameplay/presets";
-export * from "@simpludify/graphics";
-export * from "@simpludify/grid";
-export * from "@simpludify/history";
-export * from "@simpludify/input";
-export * from "@simpludify/motion";
-export * from "@simpludify/network";
-export * from "@simpludify/pathfinding";
-export * from "@simpludify/persistence";
-export * from "@simpludify/pointer";
-export * from "@simpludify/random";
-export * from "@simpludify/runtime";
 export * from "@simpludify/scene";
-export * from "@simpludify/session";
-export * from "@simpludify/simulation";
-export * from "@simpludify/spatial";
-export * from "@simpludify/tilemap";
 export * from "@simpludify/time";
-export * from "@simpludify/ui";
-export * from "@simpludify/validation";
+export * from "./engine";
+export * from "./fixed-step";
 export * from "./version";
+
+import { Engine } from "./engine";
+export function createHeadlessEngine(
+  options?: ConstructorParameters<typeof Engine>[0],
+): Engine {
+  return new Engine(options);
+}

@@ -1,6 +1,6 @@
 import "./style.css";
 
-export * from "@simpludify/core";
+export * from "@simpludify/runtime";
 export type { AssetLoadOptions, AssetRetry } from "./asset-policy";
 export type {
   AssetData,
