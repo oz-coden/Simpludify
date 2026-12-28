@@ -16,4 +16,11 @@ A virtual clock replay through the new queue took 923.588 seconds versus 1,664.0
 
 ## Verification checkpoint
 
-The initial fake-clock tests had two failures because the imported Node promise timer used real time. Using the original global timer wrapper made the visibility and timeout cases deterministic. All 12 focused tests passed across `tests/unit/publish-queue.test.ts`, `sdk-distribution.test.ts` and `path-boundary.test.ts`. These cover fan-in, slot reuse, failure draining, partial retries, integrity conflicts, timeout and read-only behavior. Full verification is pending. No new package version was published.
+The initial fake-clock tests had two failures because the imported Node promise timer used real time. Using the original global timer wrapper made the visibility and timeout cases deterministic. All 12 focused tests passed across `tests/unit/publish-queue.test.ts`, `sdk-distribution.test.ts` and `path-boundary.test.ts`. These cover fan-in, slot reuse, failure draining, partial retries, integrity conflicts, timeout and read-only behavior. No new package version was published.
+
+[Implementation 2705e4f](https://github.com/oz-coden/Simpludify/commit/2705e4ff95f4c59c499843f30fc1ba30e2313622) started [branch validation](https://github.com/oz-coden/Simpludify/actions/runs/52238698519).
+
+- Local `npm ci`, `npm run check`, `npm test` (1,060 tests in 86 files), `npm run build -- --target web` and `npm run test:packages` passed. The standalone consumers included Core, Web and independent SDK subsets.
+- A read-only run of `node scripts/publish-packages.mjs` found all 27 archives identical to their existing registry versions. No npm command was submitted.
+- A separate in-memory check exercised 1,000 schedules on the SDK graph using varied pre-existing versions, completion orders and injected failures. The queue respected the four-slot limit and dependency gates and drained started work.
+- `npm run site:build -- --base /Simpludify/` and `npm run site:check` verified 110 documents, 7,549 links and assets, 127 examples and 172 playground entries.
