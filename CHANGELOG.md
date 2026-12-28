@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.10.0] - 2026-12-29
+
 - Grid adds `tryGet` for optional reads and `some`, `every` and `find` for short-circuit searches in row-major order.
 
 ## [0.9.0] - 2026-12-29

@@ -1,6 +1,6 @@
 # SDK packages and dependencies
 
-**Simpludify 0.9.0** targets Core and Web 0.9.0, Spatial, Time, Graphics and Tilemap 0.2.0, Input and UI 0.2.1, Pointer, Animation, Character and Collision World 0.1.3, four packages at 0.1.2, three at 0.1.1 and eight at 0.1.0. See [installation](../npm.md) and [package compatibility](../compatibility.md).
+**Simpludify 0.10.0** targets Core and Web 0.10.0, Spatial, Time, Graphics and Grid 0.2.0, Input, UI and Tilemap 0.2.1, Collision World 0.1.4, Pointer, Animation and Character 0.1.3, four packages at 0.1.2, three at 0.1.1 and seven at 0.1.0. See [installation](../npm.md) and [package compatibility](../compatibility.md).
 
 ## Choose an entry
 
@@ -13,7 +13,7 @@
 Run the lines you need in an existing project. Grid and Random each have zero dependencies.
 
 ```sh
-npm install --save-exact @simpludify/grid@0.1.0
+npm install --save-exact @simpludify/grid@0.2.0
 npm install --save-exact @simpludify/random@0.1.0
 ```
 

@@ -1,9 +1,9 @@
 # @simpludify/grid
 
-Dependency-free fixed-size rectangular grids with bounded traversal. Experimental v0.1.0.
+Dependency-free fixed-size rectangular grids with bounded traversal. Experimental v0.2.0.
 
 ```sh
-npm install @simpludify/grid@0.1.0
+npm install @simpludify/grid@0.2.0
 ```
 
 The command targets the matching release. For development builds use the [source workspace and SDK archive instructions](https://github.com/oz-coden/Simpludify/blob/main/docs/en/npm.md).

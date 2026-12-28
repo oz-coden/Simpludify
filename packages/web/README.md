@@ -1,6 +1,6 @@
 # @simpludify/web
 
-Experimental v0.9.0 browser SDK for Simpludify, a code-first TypeScript 2D engine. APIs may change between 0.x releases. Includes Game, PixiJS rendering, browser input and Canvas/DOM UI adapters; re-exports the host-independent Core API. Core and PixiJS are installed as runtime dependencies, not bundled into this package.
+Experimental v0.10.0 browser SDK for Simpludify, a code-first TypeScript 2D engine. APIs may change between 0.x releases. Includes Game, PixiJS rendering, browser input and Canvas/DOM UI adapters; re-exports the host-independent Core API. Core and PixiJS are installed as runtime dependencies, not bundled into this package.
 
 For timed playback, `game.audio.play(handle, { offset: 1, delay: 0.25, duration: 2, fadeOut: 0.08 })` schedules a clip after the audio device and buffer are ready. Times are in seconds. Use the returned voice’s `timeline` to project live input timestamps into the buffer.
 
@@ -9,7 +9,7 @@ For generated sound effects, pass normalized samples to `game.assets.createPcm({
 Install after publication. For a development build, use the [source instructions](https://github.com/oz-coden/Simpludify/blob/main/docs/en/npm.md).
 
 ```sh
-npm install @simpludify/web@0.9.0
+npm install @simpludify/web@0.10.0
 npm install --save-dev vite typescript
 ```
 

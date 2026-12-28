@@ -1,6 +1,6 @@
 # Architecture
 
-This guide covers **Simpludify 0.9.0**. Check [compatibility](compatibility.md) for published package versions. See [packages](specs/packages.md) and the [independent game guide](npm.md).
+This guide covers **Simpludify 0.10.0**. Check [compatibility](compatibility.md) for published package versions. See [packages](specs/packages.md) and the [independent game guide](npm.md).
 
 Simpludify separates a synchronous, DOM-free simulation from a browser host that owns asynchronous readiness, rendering, input events and DOM UI. In this guide, Core means the portable functionality of the SDK. The `@simpludify/core` package re-exports those APIs. The execution loop lives in `@simpludify/runtime` and browser integration in `@simpludify/web`. No Electron, AI service or generic ECS scheduler is part of the Core.
 

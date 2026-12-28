@@ -1,6 +1,6 @@
 {
   "name": "@simpludify/tilemap",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "type": "module",
   "exports": {
     ".": {
@@ -45,7 +45,7 @@
     "@simpludify/colliders": "0.1.2",
     "@simpludify/foundation": "0.1.0",
     "@simpludify/graphics": "0.2.0",
-    "@simpludify/grid": "0.1.0",
+    "@simpludify/grid": "0.2.0",
     "@simpludify/scene": "0.1.1",
     "@simpludify/spatial": "0.2.0"
   }

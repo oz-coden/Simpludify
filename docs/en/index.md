@@ -1,6 +1,6 @@
 # English documentation
 
-This guide covers **Simpludify 0.9.0**. Check [compatibility](compatibility.md) for published package versions. See [packages](specs/packages.md) and the [independent game guide](npm.md).
+This guide covers **Simpludify 0.10.0**. Check [compatibility](compatibility.md) for published package versions. See [packages](specs/packages.md) and the [independent game guide](npm.md).
 
 <div class="actions"><a class="primary" href="playground.html">Edit in Playground →</a><a href="examples.html">Play the examples</a></div>
 

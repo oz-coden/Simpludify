@@ -67,9 +67,7 @@ for (const [dx, dy] of directions) {
 }
 ```
 
-## Queries (development build)
-
-These methods are available from source and are not included in Grid 0.1.0 on npm.
+## Queries (Grid 0.2.0 and later)
 
 `tryGet(x, y)` returns the stored value or `undefined` for invalid coordinates. Use `inBounds` to distinguish an invalid coordinate from a stored `undefined`. Strict `get` and `set` are unchanged.
 
