@@ -60,7 +60,7 @@ The [registry acceptance workflow](npm-publishing.md) verifies the exact publish
 
 #### Audio and asset infrastructure
 
-- Use buffered playback, category volume and explicit preloading. Version 0.7.0 adds scheduled clips and optional linear fades. Evaluate streaming and manifests when a game needs them.
+- Use buffered playback, category volume and explicit preloading. Version 0.7.0 adds scheduled clips and optional linear fades. Version 0.8.0 adds a fixed playback rate per voice. Evaluate streaming and manifests when a game needs them.
 - Decide which resources are application-wide versus Scene-owned. Verify cancellation, overlapping Scene lifetimes, repeated loads, failures and disposal. Avoid unbounded implicit caching.
 
 #### Persistent game state
@@ -149,7 +149,7 @@ The [registry acceptance workflow](npm-publishing.md) verifies the exact publish
 
 ## Pending and limits
 
-Windows/Electron packaging and Windows executable smoke tests are pending. There is no portable executable guarantee or cross-language SDK. The SDK ships compiled ESM and type declarations. External consumers test the packed archives. The npm release includes Core and Web 0.7.0, Time and Input 0.2.0, UI 0.2.1, Pointer and Network 0.1.2, 12 packages at 0.1.1 and eight at 0.1.0. Automated vendored-engine upgrades remain pending. See [npm distribution and publishing](npm-publishing.md).
+Windows/Electron packaging and Windows executable smoke tests are pending. There is no portable executable guarantee or cross-language SDK. The SDK ships compiled ESM and type declarations. External consumers test the packed archives. The npm release includes Core and Web 0.8.0, Spatial and Time 0.2.0, Input and UI 0.2.1, Pointer 0.1.3, nine packages at 0.1.2, three at 0.1.1 and eight at 0.1.0. Automated vendored-engine upgrades remain pending. See [npm distribution and publishing](npm-publishing.md).
 
 No impulse/angular rigid-body simulation or continuous collision detection, multiple cameras/viewports, infinite maps, automatic Scene serialization, hosted multiplayer, generic ECS, asset manifests or a visual editor is implemented. Actors/components are destroyed on removal; pooling is application-owned and Scene reactivation requires explicit retention. Dynamic images load asynchronously and can fail independently of logical Actors.
 

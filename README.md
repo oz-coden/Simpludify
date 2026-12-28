@@ -4,9 +4,9 @@
 
 [ブラウザで試す](https://github.oz-coden.com/Simpludify/playground.html) · [Open the TypeScript Playground](https://github.oz-coden.com/Simpludify/en/playground.html)
 
-0.8.0 のソースでは[音声の再生速度](docs/ja/api.md#時計の変換と時刻付き入力)を指定できます。[ひし形タイル](docs/ja/specs/tile-geometry.md)の座標変換やセル選択にも対応しています。
+0.8.0 では[音声の再生速度](docs/ja/api.md#時計の変換と時刻付き入力)を指定できます。[ひし形タイル](docs/ja/specs/tile-geometry.md)の座標変換やセル選択にも対応しています。
 
-Explore [fixed-rate audio playback](docs/en/api.md#clock-mapping-and-timed-input) and [diamond tile geometry](docs/en/specs/tile-geometry.md) in the 0.8.0 source. Install the published [v0.7.0 SDK](https://github.com/oz-coden/Simpludify/releases/tag/v0.7.0) from npm or run the examples from this checkout.
+Explore [fixed-rate audio playback](docs/en/api.md#clock-mapping-and-timed-input) and [diamond tile geometry](docs/en/specs/tile-geometry.md) in 0.8.0. Install the published [v0.8.0 SDK](https://github.com/oz-coden/Simpludify/releases/tag/v0.8.0) from npm or run the examples from this checkout.
 
 [パッケージ別の仕様とコード例](docs/ja/specs/packages.md)では、経路探索、ステップ制御、履歴、保存、入力検証、通信、セッションの7機能と Web の画面制御を紹介しています。
 
@@ -27,7 +27,7 @@ A code-first TypeScript 2D game engine. Create a visible character, responsive U
 
 [Core / Hostの責務と移植性](docs/ja/host-boundary.md) · [作業報告・検証結果](docs/work-reports/README.md) · [変更履歴](CHANGELOG.md)
 
-**Status: experimental Web engine with a composition-based Core.** The API can change before a stable release. Electron/Tauri/Android packaging is pending. The npm release includes Core and Web 0.7.0, Time and Input 0.2.0, UI 0.2.1, Pointer and Network 0.1.2, 12 packages at 0.1.1 and eight at 0.1.0.
+**Status: experimental Web engine with a composition-based Core.** The API can change before a stable release. Electron/Tauri/Android packaging is pending. The npm release includes Core and Web 0.8.0, Spatial and Time 0.2.0, Input and UI 0.2.1, Pointer 0.1.3, nine packages at 0.1.2, three at 0.1.1 and eight at 0.1.0.
 
 v0.4.0 で `GameOptions.onError` を廃止しました。起動前に `game.logger.subscribe()` で診断を受け取ってください。詳しくは[変更履歴](CHANGELOG.md)を参照してください。
 
@@ -42,7 +42,7 @@ Use `@simpludify/web` for a browser game and `@simpludify/core` for the portable
 In a Vite project, install Web to get the browser runtime and the portable API. Follow the [npm guide](docs/en/npm.md) for the HTML and TypeScript entry points.
 
 ```sh
-npm install --save-exact @simpludify/web@0.7.0
+npm install --save-exact @simpludify/web@0.8.0
 ```
 
 For a standalone grid or random stream, run only the line you need.
