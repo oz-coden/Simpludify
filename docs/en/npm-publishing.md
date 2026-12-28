@@ -64,6 +64,10 @@ If interrupted, rerun the same command. If a reservation disappears after reject
 4. Registry acceptance tests the matching packages and unmodified starter with fresh public installations. On partial publication, inspect the registry and stored digests before retrying. Never overwrite or unpublish a version. Use **Verify published npm SDK** on matching source for independent verification.
 5. After full acceptance, update release status and verify the GitHub Release for the immutable tag. Update downstream projects separately.
 
+The publisher checks all versions before writing. It runs up to four independent uploads at once within the same job. Each slot stays occupied until the package is visible on npm and its SHA-512 integrity matches. A dependent waits for all its SDK dependencies to pass this check. Other ready packages can use free slots immediately.
+
+On failure, new uploads stop. Commands already started may still publish successfully. The job waits for their results and records package statuses and errors in `publication.json`. Inspect the registry and the report before rerunning the approved release. Matching versions are skipped. A different archive at the same version stops the run.
+
 ## Refreshing compatibility data
 
 The [compatibility page](compatibility.md) separates npm release metadata from source manifests. After publication, refresh the snapshot and commit it with the publication record.
