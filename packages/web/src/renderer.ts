@@ -553,7 +553,14 @@ export class PixiRenderer implements WebRendererPort {
           worldMask.scale.set(view.scale);
           worldMask.position.set(view.x, view.y);
         }
-        for (const visual of visuals.values()) visual.render();
+        // Invert the viewport clip once per submission. Allow one logical
+        // screen pixel around the boundary for antialiasing and roundoff.
+        const left = (c.x - view.x - 1) / view.scale;
+        const top = (c.y - view.y - 1) / view.scale;
+        const right = (c.x + c.width - view.x + 1) / view.scale;
+        const bottom = (c.y + c.height - view.y + 1) / view.scale;
+        for (const visual of visuals.values())
+          visual.render(left, top, right, bottom);
         for (const [actor, entry] of tilemaps) {
           entry.render(
             view,

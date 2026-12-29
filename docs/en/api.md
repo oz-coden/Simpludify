@@ -218,7 +218,7 @@ Fixed bodies may still be moved explicitly by application code; Static is a resp
 
 `new CollisionWorld(scene, { iterations: 6, tolerance: 1e-7 })` opts a Scene into detection/response. iterations must be an integer from 1 to 32; tolerance finite/nonnegative. One world per Scene is enforced (COLLISION_WORLD_DUPLICATE). The default iteration budget is bounded; it is not a rigid-body stability guarantee.
 
-Each Engine step runs Component updates, then the world in its registered post-update hook, then simulation Tweens, timers and Scene.onUpdate. The world first validates/captures eligible geometry, then repeatedly sweeps X bounds, applies Y/filter rejection and computes minimum translation normals for Solid pairs. Pairs are corrected in deterministic collider-discovery order, recomputing current geometry before each correction. New overlaps introduced by correction are considered on subsequent iterations. Correction stops when no translation is needed or the budget is exhausted. A final pass detects Trigger contacts at corrected positions and records current Solid contacts. All event callbacks run **after** correction; the solver does not call game logic halfway through a response iteration. Registered post-update hooks before/after the world retain their normal registration order.
+Each Engine step runs Component updates, then the world in its registered post-update hook, then simulation Tweens, timers and Scene.onUpdate. The world first validates/captures eligible geometry, then sweeps the selected axis on each pass, applies other-axis and filter rejection and computes minimum translation normals for Solid pairs. Pairs are corrected in deterministic collider-discovery order, recomputing current geometry before each correction. New overlaps introduced by correction are considered on subsequent iterations. Correction stops when no translation is needed or the budget is exhausted. A final pass detects Trigger contacts at corrected positions and records current Solid contacts. All event callbacks run **after** correction; the solver does not call game logic halfway through a response iteration. Registered post-update hooks before/after the world retain their normal registration order.
 
 Normal wall movement stops along the collision normal and preserves tangent displacement, allowing sliding. Repeated inward Motion intent is corrected each step. Narrow impossible gaps, deep interlocking bodies, arbitrary crowds/stacks and too-small iteration budgets can retain penetration or jitter; inspect responseDiagnostics.unresolved. There are no impulses, restitution, gravity, friction, torque, angular response or rigid-body constraints.
 
@@ -232,7 +232,7 @@ Pairs deliver in deterministic discovery-ID order, first participant then second
 
 Contact payloads contain self/other Collider, selfActor/otherActor, normalX/Y (unit vector from self toward other), depth (largest observed pre-correction penetration in that pass), response (effective pair policy), and resolved (whether that pair translated a body in this pass). Exit retains the last observed payload. Participants can be disposed; check before acquiring resources. Event payloads are reused between passes; copy scalar values to retain history. `world.contactsFor(collider)` allocates independent readonly scalar snapshots of currently tracked eligible contacts; referenced Actors/Colliders remain live objects. It returns an empty array after disposal, and reflects the last pass rather than unstepped position changes.
 
-`world.diagnostics` reports reconciled colliders (including disabled), tracked contacts, X candidates and narrow tests. `responseDiagnostics` reports solver passes, pair corrections and unresolved movable Solid overlaps in the final scan. Candidate/narrow-test counts include repeated solver scans. No response passes run without an eligible dynamic Solid. Removal during delivery can leave a tracked pair until the next pass; contactsFor excludes invalid pairs immediately.
+`world.diagnostics` reports reconciled colliders (including disabled), tracked contacts, sweep candidates and narrow tests. `responseDiagnostics` reports solver passes, pair corrections and unresolved movable Solid overlaps in the final scan. Candidate/narrow-test counts include repeated solver scans. No response passes run without an eligible dynamic Solid. Removal during delivery can leave a tracked pair until the next pass; contactsFor excludes invalid pairs immediately.
 
 World ownership, duplicate rejection, explicit step/dispose and reentrancy remain unchanged: automatic stepping normally suffices; manual world.step requires an active Scene and performs an additional pass. dispose is idempotent, unregisters hooks and permits a replacement world. Recursive step throws COLLISION_REENTRANT, and disposed step throws COLLISION_WORLD_DISPOSED. Dense contact storage/work remains quadratic; the sweep is not a universal scalability guarantee.
 
@@ -582,6 +582,8 @@ Use `fadeIn` and `fadeOut` for optional linear ramps in nonnegative, finite seco
 
 Graphics exports Box and Circle. Both return a centered Actor with transform and visual accessors and no collider. Width, height and radius are positive world units. A `GridSource<T>` exposes fixed `width`, `height` and `get(x, y)`. Tilemap and GeometryTilemap copy the initial cells. Tilemap's GridView creates one caller-owned view per cell in row order. An optional fourth argument offsets the grid origin. Pass world coordinates to pick for a bounded tile or undefined. After edits, refresh visits the live grid. The view does not observe edits or dispose your actors.
 
+Use `refreshAt(x, y, update)` for one changed cell or `refreshCells(cells, update)` for an iterable of grid coordinates `{ x, y }`. Both use the same `update(view, value, x, y)` callback as `refresh(update)`. Each requested cell is read once per occurrence, in the supplied order, including duplicates. An invalid coordinate throws before reading that cell. Earlier updates remain applied. Use full refresh when the changed coordinates are unknown.
+
 Web defaults to continuous rendering. On-demand mode compares world state each visible frame, including Renderable revisions, transforms, camera, tile layers and actor membership. Input, simulation, timers and animation continue. Canvas UI and virtual controls keep continuous rendering. Call game.requestRender() for external renderer data. Multiple requests coalesce at the next visible frame. Resize, scene activation and readiness can also force presentation. This mode saves unchanged draws but still polls visual state and can cost more for a busy scene.
 
 <!-- playground: grid-view -->
@@ -611,7 +613,7 @@ game.pointer.events.on(PointerDown, ({ world, inside, button }) => {
   const tile = board.pick(world);
   if (!inside || button !== 0 || !tile) return;
   cells.set(tile.x, tile.y, true);
-  board.refresh((disc, value) => {
+  board.refreshAt(tile.x, tile.y, (disc, value) => {
     disc.visual.visible = value;
   });
 });

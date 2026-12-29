@@ -284,13 +284,12 @@ export class RenderableVisual {
     // Layout/color changes also apply to the retained display while a new image loads.
     this.appearance();
   }
-  render(): void {
+  render(left: number, top: number, right: number, bottom: number): void {
     this.sync();
     if (this.display) {
       const t = this.transform;
-      this.display.visible =
-        this.actor.enabled && this.component.enabled && this.component.visible;
-      this.display.alpha = this.component.opacity;
+      const display = this.display,
+        component = this.component;
       if (this.depth !== this.component.zIndex) {
         this.depth = this.component.zIndex;
         this.host.depthChanged();
@@ -311,9 +310,33 @@ export class RenderableVisual {
           "INVALID_VALUE",
           "Composed visual transform must be finite",
         );
-      this.display.position.set(x, y);
-      this.display.rotation = rotation;
-      this.display.scale.set(scaleX, scaleY);
+      // A contained image (including a retained frame) fits inside the
+      // component box. Only evaluate extents if its center is outside.
+      let visible =
+        this.actor.enabled && component.enabled && component.visible;
+      if (visible && (x < left || x > right || y < top || y > bottom)) {
+        const w = (Math.abs(t.scaleX * component.scaleX) * component.width) / 2;
+        const h =
+          (Math.abs(t.scaleY * component.scaleY) * component.height) / 2;
+        // The sum encloses every rotation without per-sprite trigonometry.
+        const dx = rotation === 0 ? w : w + h;
+        const dy = rotation === 0 ? h : w + h;
+        visible = !(
+          x + dx < left ||
+          x - dx > right ||
+          y + dy < top ||
+          y - dy > bottom
+        );
+      }
+      if (display.visible !== visible) display.visible = visible;
+      if (!visible) return;
+      if (display.alpha !== component.opacity)
+        display.alpha = component.opacity;
+      if (display.position.x !== x || display.position.y !== y)
+        display.position.set(x, y);
+      if (display.rotation !== rotation) display.rotation = rotation;
+      if (display.scale.x !== scaleX || display.scale.y !== scaleY)
+        display.scale.set(scaleX, scaleY);
     }
   }
   readonly dispose = (): void => {

@@ -42,6 +42,22 @@ export class GridView<T, V, G extends GridSource<T> = Grid<T>> {
   at(x: number, y: number): V {
     return this.views.get(x, y);
   }
+  /** Read exactly one live cell. Bounds are checked before consulting the model. */
+  refreshAt(
+    x: number,
+    y: number,
+    update: (view: V, value: T, x: number, y: number) => void,
+  ): void {
+    const view = this.views.get(x, y);
+    update(view, this.grid.get(x, y), x, y);
+  }
+  /** Visit only the requested cells, in caller order, including duplicates. */
+  refreshCells(
+    cells: Iterable<Point>,
+    update: (view: V, value: T, x: number, y: number) => void,
+  ): void {
+    for (const { x, y } of cells) this.refreshAt(x, y, update);
+  }
   /** Read the live model in row-major order, including in-place changes. */
   refresh(update: (view: V, value: T, x: number, y: number) => void): void {
     this.views.forEach((view, x, y) => {

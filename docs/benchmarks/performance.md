@@ -137,3 +137,19 @@ The final-placement report uses source revision 1aee1114407e976974e4f606faa5ae0e
 ## Movement composition
 
 [Movement validation](../en/specs/movement.md#measured-validation) compares isolated command/integration costs, complete Prism Raid rounds, Actor churn and Solid workloads against 49d98f5. It retains intermediate regressions and both sequential/interleaved series, explaining variance and limits rather than claiming universal speedups.
+
+## Runtime regression checks
+
+For a new baseline, leave the historical artifacts above intact. Use the same Node version, CPU, OS family and architecture for both runs. Keep the host idle and use separate files.
+
+```sh
+npm run bench -- --out before.json
+npm run bench -- --out after.json --compare before.json
+```
+
+The optional comparison fails when any Runtime or GridView median exceeds 1.5 times its previous value plus 0.05 ms. It also rejects missing measurements and environment mismatches. A timing failure calls for a repeat on the same idle host. Shared CI machines enforce work counts and retain `runtime.json` in the core-validation artifact. They do not gate merges on a clock threshold.
+
+- For 1,000 separated 16×16 boxes spaced 20 units apart, a horizontal or vertical line must yield zero sweep candidates. A 40×25 board allows at most 12,000. All three must report zero narrow tests and contacts. Timings include the full Engine step.
+- A 128×128 GridView must read 16,384 cells for full refresh and 16 for the specified sparse edit. This measures model reads and callbacks, excluding drawing.
+- The separate `broadPhase` array compares fixed X, adaptive sweep and a rebuilt 32-unit uniform grid. All must return identical overlap pairs for the three layouts, a 12-unit overlapping board and 100 coincident boxes. The grid counts visits across shared cells, including repeated tests. Measurements include sorting or index construction and AABB rejection. They exclude capture, narrow-phase geometry, events and response. Grid timing is illustrative and the uniform grid is confined to this benchmark.
+- `npm run test:packages` bundles external tarballs with Vite. The Grid-only Web fixture must retain CSS, omit PixiJS and emit under 8,192 bytes of minified JS. The complete Web game fixture must stay under 1,000,000 bytes. Both limits include lazy JS chunks before compression. Actual bundles depend on the application and bundler.
