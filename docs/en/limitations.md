@@ -4,14 +4,14 @@
 
 ## Implemented features
 
-| Area | Available now | Boundary |
-| --- | --- | --- |
-| [Runtime](api/runtime.md) | Scene retention, timers and fixed steps | Removal destroys an Actor or Component. The application owns pooling. |
-| [Replay](specs/replay.md) | Play a recorded input stream on a fresh engine | One Scene, no arbitrary state restore or cross-scene rewind |
-| [Rendering](api/rendering.md) | Sprites, shapes, camera follow and display tweens | One camera and viewport. Images can fail after a logical Actor is ready. |
-| [Boards](api/grid.md) | Finite grids, partial refresh, square, diamond, triangle and hex coordinates | Polygon picking does not generate polygon Colliders. |
-| [Audio](api/audio.md) | Buffered sounds, scheduled playback, waveforms and seeking | Audio is decoded in memory. Browsers can require a user gesture. |
-| [Saves and networking](specs/packages.md) | Versioned JSON, message links, permissions and revisions | Games choose what to save, authenticate users and operate servers. |
+| Area                                      | Available now                                                                | Boundary                                                                 |
+| ----------------------------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| [Runtime](api/runtime.md)                 | Scene retention, timers and fixed steps                                      | Removal destroys an Actor or Component. The application owns pooling.    |
+| [Replay](specs/replay.md)                 | Play a recorded input stream on a fresh engine                               | One Scene, no arbitrary state restore or cross-scene rewind              |
+| [Rendering](api/rendering.md)             | Sprites, shapes, camera follow and display tweens                            | One camera and viewport. Images can fail after a logical Actor is ready. |
+| [Boards](api/grid.md)                     | Finite grids, partial refresh, square, diamond, triangle and hex coordinates | Polygon picking does not generate polygon Colliders.                     |
+| [Audio](api/audio.md)                     | Buffered sounds, scheduled playback, waveforms and seeking                   | Audio is decoded in memory. Browsers can require a user gesture.         |
+| [Saves and networking](specs/packages.md) | Versioned JSON, message links, permissions and revisions                     | Games choose what to save, authenticate users and operate servers.       |
 
 ## Collision and runtime constraints
 
@@ -21,14 +21,14 @@ Runtime exceptions during updates do not roll back mutated state. Removing an Ac
 
 ## Unimplemented and unverified scope
 
-| Area                                | Current status                                                                       |
-| ----------------------------------- | ------------------------------------------------------------------------------------ |
-| Infinite maps & streaming           | Unimplemented. Tilemaps are bounded rectangular grids                                |
-| Safari, Firefox, iOS/Android        | Unverified in automated CI. Automated tests target Chromium                          |
-| WebGL context loss recovery         | Unhandled / unverified                                                               |
-| Native desktop / mobile apps        | Unimplemented. No official Electron, Tauri, or native wrapper                        |
-| Streaming audio and asset manifests | No built-in streaming player or manifest loader |
-| Compound shapes | No automatic shape approximation. |
+| Area                                | Current status                                                |
+| ----------------------------------- | ------------------------------------------------------------- |
+| Infinite maps & streaming           | Unimplemented. Tilemaps are bounded rectangular grids         |
+| Safari, Firefox, iOS/Android        | Unverified in automated CI. Automated tests target Chromium   |
+| WebGL context loss recovery         | Unhandled / unverified                                        |
+| Native desktop / mobile apps        | Unimplemented. No official Electron, Tauri, or native wrapper |
+| Streaming audio and asset manifests | No built-in streaming player or manifest loader               |
+| Compound shapes                     | No automatic shape approximation.                             |
 
 ## Canvas UI and devices
 

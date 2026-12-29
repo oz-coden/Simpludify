@@ -1,8 +1,15 @@
 // Old API bookmarks point to the index. Keep a normal, focusable link for
 // readers without JavaScript, and avoid an extra history entry for others.
 function followTopic() {
-  const link = document.querySelector("a[data-api-target]:target");
-  if (link) location.replace(link.href);
+  // The browser may not have resolved :target when deferred scripts run.
+  let id;
+  try {
+    id = decodeURIComponent(location.hash.slice(1));
+  } catch {
+    return;
+  }
+  const link = document.getElementById(id);
+  if (link?.matches("a[data-api-target]")) location.replace(link.href);
 }
 if (document.querySelector("[data-api-target]")) {
   followTopic();

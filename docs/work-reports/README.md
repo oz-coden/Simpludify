@@ -144,3 +144,16 @@ These reports describe their recorded revisions. Consult the [documentation inde
 - [Core modules and host-independent Canvas UI](2026-10-30-core-host-ui.md)
 
 </details>
+
+## Historical paths
+
+<details>
+<summary>Five links from earlier repository layouts</summary>
+
+These snapshots preserve the files referenced by three reports. Use the [current guides](../README.md) when building a new game.
+
+- [Canvas scrolling](2026-10-30-scroll-input.md) — [Host boundary](https://github.com/oz-coden/Simpludify/blob/167ee44fcd5ee8ca3344e106b1fbe4e3ce07e101/docs/host-boundary.md) · [Scrolling](https://github.com/oz-coden/Simpludify/blob/167ee44fcd5ee8ca3344e106b1fbe4e3ce07e101/docs/specs/scrolling.md)
+- [SDK packaging](2026-11-01-npm-packaging.md) — [Publishing](https://github.com/oz-coden/Simpludify/blob/167ee44fcd5ee8ca3344e106b1fbe4e3ce07e101/docs/specs/npm-publishing.md) · [npm setup](https://github.com/oz-coden/Simpludify/blob/167ee44fcd5ee8ca3344e106b1fbe4e3ce07e101/site/ja/npm.md)
+- [Engine boundaries](2026-12-26-engine-boundaries.md) — [Pinned consumer patch](https://github.com/oz-coden/Simpludify/blob/7d14b2f1e6bc4f08ad818e5a8f2d23149878c6f6/scripts/run-to-exit-logger.patch)
+
+</details>

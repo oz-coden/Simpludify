@@ -2,7 +2,7 @@
 
 # 目的別ガイド
 
-Simpludify は TypeScript で 2D ゲームを作るためのエンジンです。作りたい機能から、解説や API の該当箇所へ。
+TypeScript で 2D ゲームを作る。やりたいことから解説や API を探せます。
 
 <!--guides-->
 

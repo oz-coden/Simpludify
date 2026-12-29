@@ -13,3 +13,13 @@ The baseline is [main at add068f](https://github.com/oz-coden/Simpludify/commit/
 A local `npm run site:build -- --base /Simpludify/` and `npm run site:check` passed on the initial implementation. The build checked 126 HTML files, 9,950 internal references, 137 standalone TypeScript examples and 182 Playground entries. Comparing both site manifests and their HTML found all 93 original documentation routes and 1,145 original IDs on their previous pages. All 182 example IDs retained the exact executable code, language and fragment. These checks cover internal references. Five relative links inside three historical reports point to paths that only existed in earlier revisions. Historical report bodies are preserved.
 
 The [work branch and integration record](https://github.com/oz-coden/Simpludify/pulls?q=is%3Apr+head%3Adocs%2Ftask-guides) track commits and CI. Browser checks, the root-base build, repository validation and integration are pending at this checkpoint.
+
+## Review and verification
+
+The [first checkpoint](https://github.com/oz-coden/Simpludify/commit/b9d9956cfac24bd83c81c91781e192c8701c4f1f) and its [CI run](https://github.com/oz-coden/Simpludify/actions/runs/52463999049) exposed three issues. The formatter required aligned Markdown tables. The external starter still looked for the quick start in the API index. Chromium could evaluate the page script before resolving the CSS fragment target.
+
+Tables were formatted, the starter now reads both runtime chapters, and bookmark forwarding resolves the decoded fragment against a generated link. The reports index links to verified Git snapshots for all five historical paths.
+
+- `npm run check` passed after formatting. `npm test -- --maxWorkers=4` passed 1,105 tests in 90 files. `npm run build -- --target web` passed.
+- The rebuilt project-base site passed `npm run site:check` and the baseline URL, ID and code comparison. In local Chromium, both languages passed search, expand/collapse, category changes, an old heading and an old example URL at 1280 and 390 px. Additional home layout checks covered 320, 768 and 1024 px.
+- The [integration record](https://github.com/oz-coden/Simpludify/pulls?q=is%3Apr+head%3Adocs%2Ftask-guides) contains the final commit, full browser and starter results, merge SHA and main workflow evidence when available. Only Chromium browser behavior is in scope.

@@ -14,20 +14,20 @@ An experimental TypeScript engine for 2D games. Compose actors from reusable beh
 
 **Simpludify 0.11.0** · [目的別ガイド](https://github.oz-coden.com/Simpludify/) · [Find a guide](https://github.oz-coden.com/Simpludify/en/index.html) · [Documentation index / 文書一覧](docs/README.md) · [Changelog](CHANGELOG.md)
 
-| 目的 · Task | 日本語 | English |
-| --- | --- | --- |
-| ブラウザで試す · Try it online | [Playground](https://github.oz-coden.com/Simpludify/playground.html) · [ギャラリー](https://github.oz-coden.com/Simpludify/examples.html) | [Playground](https://github.oz-coden.com/Simpludify/en/playground.html) · [Gallery](https://github.oz-coden.com/Simpludify/en/examples.html) |
-| ゲームを作る · Start a game | [初めての移動](docs/ja/getting-started.md) · [npm 導入](docs/ja/npm.md) | [First game](docs/en/getting-started.md) · [npm setup](docs/en/npm.md) |
-| 機能を調べる · Look up a feature | [API](docs/ja/api.md) · [対応範囲](docs/ja/limitations.md) | [API](docs/en/api.md) · [Limits](docs/en/limitations.md) |
-| 導入する版を選ぶ · Choose versions | [互換性一覧](https://github.oz-coden.com/Simpludify/guides/compatibility.html) | [Compatibility](https://github.oz-coden.com/Simpludify/en/compatibility.html) |
+| 目的 · Task                        | 日本語                                                                                                                                    | English                                                                                                                                      |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| ブラウザで試す · Try it online     | [Playground](https://github.oz-coden.com/Simpludify/playground.html) · [ギャラリー](https://github.oz-coden.com/Simpludify/examples.html) | [Playground](https://github.oz-coden.com/Simpludify/en/playground.html) · [Gallery](https://github.oz-coden.com/Simpludify/en/examples.html) |
+| ゲームを作る · Start a game        | [初めての移動](docs/ja/getting-started.md) · [npm 導入](docs/ja/npm.md)                                                                   | [First game](docs/en/getting-started.md) · [npm setup](docs/en/npm.md)                                                                       |
+| 機能を調べる · Look up a feature   | [API](docs/ja/api.md) · [対応範囲](docs/ja/limitations.md)                                                                                | [API](docs/en/api.md) · [Limits](docs/en/limitations.md)                                                                                     |
+| 導入する版を選ぶ · Choose versions | [互換性一覧](https://github.oz-coden.com/Simpludify/guides/compatibility.html)                                                            | [Compatibility](https://github.oz-coden.com/Simpludify/en/compatibility.html)                                                                |
 
 ## Choose an entry point
 
-| Package | Use it for |
-| --- | --- |
-| `@simpludify/web` | ブラウザゲーム · Game, rendering, input and UI, including Runtime |
+| Package               | Use it for                                                              |
+| --------------------- | ----------------------------------------------------------------------- |
+| `@simpludify/web`     | ブラウザゲーム · Game, rendering, input and UI, including Runtime       |
 | `@simpludify/runtime` | 標準構成 · Portable simulation with input, seeded randomness and replay |
-| `@simpludify/core` | 最小構成 · Scenes, actors, components and time |
+| `@simpludify/core`    | 最小構成 · Scenes, actors, components and time                          |
 
 Core 0.10 の一括 import は Runtime に移行します。See [packages](docs/en/specs/packages.md) · [パッケージ構成](docs/ja/specs/packages.md) for migration and standalone modules. The source tree can be ahead of npm.
 
@@ -70,12 +70,12 @@ The browser entry imports the default stylesheet automatically. With no parent s
 
 Replace `character` in the command above with a sample ID. The [gallery](docs/en/examples.md) lists controls and additional games.
 
-| Example | What to try |
-| --- | --- |
-| [composition](examples/composition) | Combine Components, events and timers |
-| [signal-run](examples/signal-run) | Detect pickups and resolve wall contact |
-| [blockfall](examples/blockfall) | Rotate and place pieces on an integer grid |
-| [prism-raid](examples/prism-raid) | Switch between player input and autopilot |
+| Example                             | What to try                                |
+| ----------------------------------- | ------------------------------------------ |
+| [composition](examples/composition) | Combine Components, events and timers      |
+| [signal-run](examples/signal-run)   | Detect pickups and resolve wall contact    |
+| [blockfall](examples/blockfall)     | Rotate and place pieces on an integer grid |
+| [prism-raid](examples/prism-raid)   | Switch between player input and autopilot  |
 
 <a id="sprite-sheets-and-animation"></a>
 <a id="tilemap-terrain"></a>

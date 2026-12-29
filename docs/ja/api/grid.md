@@ -6,7 +6,7 @@
 
 `Grid<T>`は`new Grid(width,height,initial)`、`Grid.generate(width,height,(x,y)=>value)`、読み取り専用のwidth/height、`inBounds`、厳密な`get`/`set`、`fill`、`forEach`、`forEachRect`を提供します。Engine・ライフサイクル・描画から独立し、所有権を持たずに参照を保持し、内部的には行優先の非公開Arrayを使用します。初期値の共有、範囲外エラー、走査順序、サイズ上限については[Gridの契約と例](../specs/grid.md)を参照してください。
 
-Grid 0.2.0 から、、範囲外を許容する `tryGet` と、条件が確定した時点で走査を終える `some`、`every`、`find` が使えます。
+Grid 0.2.0 から、範囲外を許容する `tryGet` と、条件が確定した時点で走査を終える `some`、`every`、`find` が使えます。
 
 ## 図形、グリッド、必要時の描画
 
