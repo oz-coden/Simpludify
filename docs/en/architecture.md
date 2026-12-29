@@ -112,7 +112,7 @@ The existing circle/oriented-box narrow phase now returns minimum translation no
 
 Removals/disables suppress later delivery, destroyed recipients receive nothing, and Scene/world disposal clears without synthetic exits. Response is committed before callbacks; callback failures do not roll positions back. A bounded iteration count cannot solve all stacks, narrow gaps or interlocking bodies. This is positional depenetration, not a force/impulse/angular physics simulator; discrete tunneling remains possible. See [API contracts](api.md#trigger-and-solid-contacts) for ordering, pair combinations, mutation and numeric limits.
 
-The X sweep is retained because measured costs do not yet justify a more complex spatial index. Dense overlap and unfavorable axis distributions remain quadratic; diagnostics expose candidates/narrow tests and unresolved movable contacts. Trigger-only worlds do not execute response iterations.
+CollisionWorld chooses X or Y at each geometry capture. For each axis it divides the sum of projected AABB lengths (each extended by contact tolerance) by the total span plus tolerance. It sorts once on the lower ratio, preferring X on ties. The narrow phase keeps the original X ordering and the solver and events keep discovery order. Outliers can mislead the estimate and dense scenes can still require quadratic work. Trigger-only worlds skip response iterations. See the [broad-phase comparison](../benchmarks/performance.md).
 
 CameraFollow is a host-independent world-space helper with zoom-aware bounds and optional exponential smoothing. Applications call it after response, normally from Scene.onUpdate. It does not add renderer/Scene dependencies or special Engine behavior. Signal Run updates tracking immediately on zoom changes to keep rendered and converted pointer coordinates coherent.
 
@@ -139,6 +139,8 @@ The Web renderer defaults to min(devicePixelRatio, 2), configurable by pixelRati
 ## Presentation resources
 
 Pixi presentations reconcile membership when a Renderable, TilemapLayer or GeometryTilemapLayer joins or leaves a Scene. CollisionWorld tracks Collider and TilemapLayer membership independently. Each Renderable has an independent validated revision for display state and immutable source descriptions. Transform/enable/visibility/opacity/depth are read each render; relevant changes alone rebuild ordering. Equal depths preserve Actor insertion order. Changed shape geometry/fill redraws existing Graphics, image replacement reuses Sprite, and unchanged geometry is not rebuilt. Tint/layout changes do not reload images.
+
+PixiRenderer projects the padded view clip into world space once per draw. Renderables fully outside that region skip visible display updates. Rotated objects use conservative bounds. Re-entry applies the current transform and opacity. The renderer still scans membership and maintains image loading, readiness and ownership. The Web package preserves internal modules for tree shaking, so a named Grid import can omit PixiJS in a production bundle. The entry still imports the Web stylesheet.
 
 The asset store needs image dimensions and a release contract. The renderer checks for a native Pixi texture when cropping a frame or assigning a sprite. Public Web declarations therefore do not pull in the PixiJS declaration graph.
 

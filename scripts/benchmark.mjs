@@ -1,6 +1,24 @@
-import { writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync } from "node:fs";
 import { arch, cpus, platform, release } from "node:os";
+import { resolve } from "node:path";
+import { compareBaseline, measureRegression } from "./benchmark-regression.mjs";
 import { createServer } from "./workspace-vite.mjs";
+
+function option(flag) {
+  const index = process.argv.indexOf(flag);
+  if (index < 0) return;
+  const file = process.argv[index + 1];
+  if (!file || file.startsWith("--"))
+    throw new Error(`Missing path for ${flag}`);
+  return resolve(file);
+}
+const out = option("--out");
+const compare = option("--compare");
+if (compare && compare === out)
+  throw new Error("Use distinct baseline and output files");
+const baseline = compare
+  ? JSON.parse(readFileSync(compare, "utf8"))
+  : undefined;
 
 const server = await createServer({
   configFile: false,
@@ -33,7 +51,7 @@ try {
     durations.sort((a, b) => a - b);
     const percentile = (p) => durations[Math.floor((durations.length - 1) * p)];
     results.push({
-      workload: count ? "1000 moving characters (core only)" : "idle core",
+      workload: count ? "1000 moving characters (Runtime)" : "idle Runtime",
       samples: durations.length,
       milliseconds: {
         p50: percentile(0.5),
@@ -45,6 +63,7 @@ try {
     });
     engine.dispose();
   }
+  const regression = await measureRegression(server);
   const report = {
     date: new Date().toISOString(),
     environment: {
@@ -56,13 +75,14 @@ try {
       logicalCpus: cpus().length,
     },
     scope:
-      "Engine.step only; no rendering, no GC control, no hardware performance guarantee",
-    results,
+      "Runtime steps, grid refresh and isolated broad phases; no rendering, no GC control, no hardware performance guarantee",
+    results: [...results, ...regression.results],
+    broadPhase: regression.comparison,
   };
   const output = `${JSON.stringify(report, null, 2)}\n`;
-  if (process.argv.includes("--out"))
-    writeFileSync(process.argv[process.argv.indexOf("--out") + 1], output);
+  if (out) writeFileSync(out, output);
   console.log(output);
+  if (compare) compareBaseline(report, baseline);
 } finally {
   await server.close();
 }

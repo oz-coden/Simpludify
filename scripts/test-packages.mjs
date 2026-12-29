@@ -550,6 +550,47 @@ if (typeof Grid !== 'function' || !TileGeometry || !Tween) throw new Error('Miss
       assetsInlineLimit: 0,
     },
   });
+  if (!registryMode) {
+    // Count both eager and lazy chunks in the physical tarball consumer.
+    const assets = join(web, "dist/assets");
+    const gameBytes = readdirSync(assets)
+      .filter((name) => name.endsWith(".js"))
+      .reduce((sum, name) => sum + readFileSync(join(assets, name)).length, 0);
+    assert(
+      gameBytes > 0 && gameBytes < 1000000,
+      `Web game JS budget: ${gameBytes} bytes`,
+    );
+    checks(`Web game fixture within JS budget (${gameBytes} bytes)`);
+    const entry = join(web, "grid-only.js");
+    writeFileSync(
+      entry,
+      'import { Grid } from "@simpludify/web"; globalThis.testGrid = new Grid(2,2,0);',
+    );
+    const { output } = await build({
+      configFile: false,
+      root: web,
+      build: {
+        write: false,
+        target: "es2022",
+        rolldownOptions: { input: entry },
+      },
+    });
+    const chunks = output.filter((o) => o.type === "chunk");
+    const bytes = chunks.reduce((sum, c) => sum + Buffer.byteLength(c.code), 0);
+    assert(bytes < 8192, `Web Grid-only JS exceeds budget: ${bytes} bytes`);
+    assert(
+      !chunks.some((c) =>
+        Object.keys(c.modules).some((id) => id.includes("/pixi.js/")),
+      ),
+      "Grid pulled in PixiJS",
+    );
+    assert(
+      output.some(
+        (o) => o.fileName.endsWith(".css") && o.source.includes(".simpludify"),
+      ),
+    );
+    checks(`Grid via Web retains CSS and omits PixiJS (${bytes} JS bytes)`);
+  }
   const assets = readdirSync(join(web, "dist/assets"));
   assert(assets.some((name) => name.endsWith(".svg")));
   assert(

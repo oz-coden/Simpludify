@@ -90,7 +90,7 @@ payloadのnormalX/Yは自分から相手への法線、depthはそのパスで�
 
 高速移動では薄い壁を端点間ですり抜けます。適切に小さなEngine.stepへの分割は緩和策ですが、Sweep/CCDの保証はありません。窮屈な隙間・深い重なり・密集では貫通や振動が残ります。`world.responseDiagnostics.unresolved`を確認します。100体を密集させた測定では既定6反復後も147ペアが未解消でした。
 
-X軸SweepのBroad Phaseを使用しますが、密集・不利な分布では二次的なコストになります。[性能記録](../benchmarks/performance.md)は特定環境での観測であり一般的な優劣ではありません。
+X軸とY軸を自動選択するBroad Phaseを使用しますが、密集・不利な分布では二次的なコストになります。[性能記録](../benchmarks/performance.md)は特定環境での観測であり一般的な優劣ではありません。
 
 ## Colliderを使わないゲーム
 

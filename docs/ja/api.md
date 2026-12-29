@@ -217,7 +217,7 @@ CollisionBodyはTransformを必要とする受動的なComponentです。`motion
 
 `new CollisionWorld(scene, { iterations: 6, tolerance: 1e-7 })`によりSceneで検出・応答が有効化されます。iterationsは1から32の整数、toleranceは有限・非負でなければなりません。1つのSceneにつき1つのワールドのみ許可されます（`COLLISION_WORLD_DUPLICATE`）。既定の反復回数は有界であり、剛体の完全な安定性を保証するものではありません。
 
-各Engine stepはComponent更新を実行し、次に登録されたポスト更新フックでワールドを実行し、続いてシミュレーションTween、タイマー、Scene.onUpdateを実行します。ワールドはまず適格な幾何形状を検証・捕捉し、次にX境界のスイープ、Y/フィルタの除外、Solidペアの最小移動法線の計算を繰り返し行います。ペアは決定論的な発見順序で補正され、各補正の前に現在の幾何形状が再計算されます。補正によって生じた新しい重なりは後続の反復で考慮されます。移動が不要になるか反復予算が尽きると補正は終了します。最終パスで補正後位置におけるTrigger接触を検出し、現在のSolid接触を記録します。すべてのイベントコールバックは**位置補正の後**に実行されます。
+各Engine stepはComponent更新を実行し、次に登録されたポスト更新フックでワールドを実行し、続いてシミュレーションTween、タイマー、Scene.onUpdateを実行します。ワールドはまず適格な幾何形状を検証・捕捉し、次に各パスで選んだ軸のスイープ、もう一方の軸とフィルタによる除外、Solidペアの最小移動法線の計算を繰り返し行います。ペアは決定論的な発見順序で補正され、各補正の前に現在の幾何形状が再計算されます。補正によって生じた新しい重なりは後続の反復で考慮されます。移動が不要になるか反復予算が尽きると補正は終了します。最終パスで補正後位置におけるTrigger接触を検出し、現在のSolid接触を記録します。すべてのイベントコールバックは**位置補正の後**に実行されます。
 
 壁に向かう移動は法線に沿って停止し、接線方向の移動量は維持されるため、滑り移動が可能です。狭い隙間、深く食い込んだボディ、多数の密集、小さすぎる反復予算では、めり込みや振動が残る場合があります。`responseDiagnostics.unresolved`を確認してください。衝撃量、反発係数、重力、摩擦、トルク、角運動応答、剛体拘束は存在しません。
 
@@ -231,7 +231,7 @@ CollisionBodyはTransformを必要とする受動的なComponentです。`motion
 
 接触ペイロードには、self/other Collider、selfActor/otherActor、normalX/Y（自身から相手への単位ベクトル）、depth（そのパスで観測された最大の補正前めり込み深さ）、response（有効なペアポリシー）、resolved（このパスでボディを移動させたか）が含まれます。Exitは最後に観測されたペイロードを保持します。イベントペイロードはパス間で再利用されるため、履歴を保持する場合はスカラー値をコピーしてください。`world.contactsFor(collider)`は、現在追跡されている適格な接触の独立した読み取り専用スカラースナップショットを割り当てます。参照されるActorやColliderは生きたオブジェクトのままです。
 
-`world.diagnostics`は整合されたCollider数、追跡中の接触数、X候補数、ナローフェーズテスト数を報告します。`responseDiagnostics`はソルバーパス数、ペア補正回数、最終スキャンでの未解消の可動Solid重なり数を報告します。
+`world.diagnostics`は整合されたCollider数、追跡中の接触数、走査軸上の候補数、ナローフェーズテスト数を報告します。`responseDiagnostics`はソルバーパス数、ペア補正回数、最終スキャンでの未解消の可動Solid重なり数を報告します。
 
 ## カメラと座標空間
 
@@ -584,6 +584,8 @@ Web 0.8.0 では `game.audio.play` の `playbackRate` に再生中一定の倍�
 
 Graphics の Box と Circle は中心座標を指定する図形です。幅、高さ、半径は正のワールド単位です。戻り値の Actor は transform と visual を持ち、当たり判定は必要に応じて追加します。固定の `width`、`height` と `get(x, y)` を持つ `GridSource<T>` を渡せます。Tilemap と GeometryTilemap は生成時に値をコピーします。Tilemap の GridView は行順に各マスの表示を一度作ります。第4引数は原点の移動量です。pick はワールド座標からマスを返し、範囲外は undefined です。データ変更後は refresh で現在値を反映します。自動監視や Actor の破棄は行いません。
 
+1マスの変更には `refreshAt(x, y, update)`、複数マスにはグリッド座標 `{ x, y }` の反復可能な列を渡す `refreshCells(cells, update)` を使います。コールバックは全件更新の `refresh(update)` と共通の `update(view, value, x, y)` です。指定順に1回ずつ読み取り、重複もそのまま処理します。不正な座標ではそのマスを読み取る前に例外が発生し、反映済みの更新は残ります。変更箇所が不明なときは全件更新を使います。
+
 Web は既定で連続描画します。必要時描画では各フレームで図形の変更、座標、カメラ、タイル、Actor の増減を確認します。入力、シミュレーション、タイマー、アニメーションは継続します。Canvas UI と仮想入力の使用中は連続描画します。独自の描画データが変わったら game.requestRender() を呼びます。複数の要求は次の可視フレームでまとめて処理します。リサイズ、シーンの有効化や読み込み完了でも描画します。変化が多い場面では状態比較の負担が増える場合があります。
 
 <!-- playground: grid-view -->
@@ -613,7 +615,7 @@ game.pointer.events.on(PointerDown, ({ world, inside, button }) => {
   const tile = board.pick(world);
   if (!inside || button !== 0 || !tile) return;
   cells.set(tile.x, tile.y, true);
-  board.refresh((disc, value) => {
+  board.refreshAt(tile.x, tile.y, (disc, value) => {
     disc.visual.visible = value;
   });
 });

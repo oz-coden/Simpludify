@@ -178,7 +178,7 @@ To use selected modules in a minimal ESM project, run `npm run create -- ../logi
 | `npm run build -- --target web`                     | Static Web output in `dist/`, including dependency notices and inventory                                      |
 | `npm run build -- --target web --example character` | Build the minimal example                                                                                     |
 | `npm run doctor -- --json`                          | Machine-readable tooling diagnostics                                                                          |
-| `npm run bench`                                     | Headless idle and 1,000-character baseline as JSON                                                            |
+| `npm run bench`                                     | Runtime, collision and grid budgets with [local comparisons](docs/benchmarks/performance.md)                  |
 | `npm run bench:browser`                             | Browser workload measurements as JSON                                                                         |
 | `npm run bench:practical`                           | Contact workloads, accelerated sessions and forced-GC disposal observations                                   |
 | `npm run bench:response`                            | Trigger/Solid costs, pair churn and memory; browser mode separates simulation and draw CPU                    |

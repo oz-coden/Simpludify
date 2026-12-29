@@ -3,6 +3,7 @@ import {
   Collider,
   CollisionBody,
   CollisionResponse,
+  CollisionShape,
   CollisionWorld,
   Component,
   ComponentPhase,
@@ -240,4 +241,54 @@ it("changes axes between captures and preserves tolerance and discovery order", 
   engine.step(0);
   expect(world.diagnostics.contacts).toBe(1);
   engine.dispose();
+});
+
+it("preserves mixed contact normals, delivery order and Solid corrections across sweep axes", () => {
+  function run(vertical: boolean) {
+    const { engine, world, add } = setup();
+    const hits: unknown[] = [];
+    const positions = [];
+    for (let i = 0; i < 12; i++) {
+      const actor = engine.scene.add(new Actor({ id: String(i) }));
+      positions.push(
+        actor.add(
+          new Transform({
+            x: (i % 4) * 16,
+            y: -Math.floor(i / 4) * 16,
+            rotation: i * 0.2,
+            scaleX: i % 2 ? -1 : 1,
+          }),
+        ),
+      );
+      const collider = actor.add(
+        new Collider({
+          ...(i % 3
+            ? { width: 21, height: 18 }
+            : { shape: CollisionShape.Circle, radius: 11 }),
+          mask: i === 5 ? 0 : 1,
+          response: i < 8 ? CollisionResponse.Solid : CollisionResponse.Trigger,
+        }),
+      );
+      if (i === 2) actor.add(new CollisionBody());
+      collider.events.on(ContactEnter, (e) =>
+        hits.push([
+          i,
+          e.otherActor.id,
+          e.normalX,
+          e.normalY,
+          e.depth,
+          e.resolved,
+        ]),
+      );
+    }
+    // Force a different projection without introducing any extra contacts.
+    add(vertical ? 0 : 10000, vertical ? 10000 : 0);
+    engine.step(0);
+    expect(world.responseDiagnostics.corrections).toBeGreaterThan(0);
+    expect(hits.length).toBeGreaterThan(0);
+    const result = { hits, positions: positions.map((t) => [t.x, t.y]) };
+    engine.dispose();
+    return result;
+  }
+  expect(run(true)).toEqual(run(false));
 });
