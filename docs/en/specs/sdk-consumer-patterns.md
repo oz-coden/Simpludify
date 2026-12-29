@@ -10,7 +10,7 @@ Include the dependency license texts and notices when redistributing a bundled g
 
 ## Canvas HUD and game world viewport
 
-Canvas UI uses CSS-sized layout while world rendering is controlled by the Game viewport. Starting with v0.1.2, bind the resolved Flex region rather than duplicating HUD height constants:
+Canvas UI uses CSS-sized layout while world rendering is controlled by the Game viewport. Bind the resolved Flex region so the viewport follows the actual HUD height.
 
 ```ts
 const region = CanvasPanel([], { grow: 1, pointerEvents: "none" });
@@ -22,18 +22,18 @@ game.bindViewport(ui, region);
 
 The binding follows layout changes, text wrapping, UI scale and host resize. It converts resolved UI units to CSS viewport pixels, clips empty regions and releases automatically when the UI or region is disposed. Use `pointerEvents: "none"` for a noninteractive world spacer so it does not capture world input. See [API contracts](../api.md) and the [integration lab](../../../examples/sdk-integration/README.md).
 
-Published v0.1.1 consumers continue to use `setViewport` with their own scoped `ResizeObserver`; `bindViewport` requires the v0.1.2 release. Convert pointer world positions through `tilemap.worldToTile` rather than dividing browser client coordinates by tile size.
+Convert pointer world positions through `tilemap.worldToTile` rather than dividing browser client coordinates by tile size.
 
 ## Canvas and DOM focus integration
 
-Canvas controls can also compose instruction editors and paged event logs. Use Scroll for bounded forms, retain node identity during simulation updates, and restore logical focus after structural edits. SDK v0.1.3 mirrors CanvasLabel text, with optional heading levels and atomic status/alert regions. Published 0.1.2 omits noninteractive text from its mirror; full Canvas migrations require v0.1.3 or later. Actual screen-reader announcements require separate manual verification.
+Canvas controls can also compose instruction editors and paged event logs. Use Scroll for bounded forms, retain node identity during simulation updates, and restore logical focus after structural edits. The accessibility tree mirrors CanvasLabel text, with optional heading levels and atomic status/alert regions. Actual screen-reader announcements require separate manual verification.
 
 - Give a keyboard-operable map region an accessible name, a visible focus state and a textual description of its selected cell. Use arrow keys only when **that region** has focus, so DOM text and number fields retain their key ownership.
 - When rebuilding DOM command rows after inserting, deleting or reordering, identify a surviving control to focus. Prefer logical row identity to a stale DOM element.
 - Keep Canvas controls in the expected Tab sequence via the engine's accessibility/mirror support; test transitions between Canvas and DOM.
 - Test real pointer/touch input separately from keyboard input, including narrow screen scroll and native editing behavior.
 
-These are application integration responsibilities; avoid a game-specific giant widget in Core solely to accommodate one command editor.
+These are application integration responsibilities; avoid a game-specific giant widget in the SDK solely to accommodate one command editor.
 
 ## Deterministic world state and presentation Tween
 
@@ -72,6 +72,6 @@ See [Tween and animation](tween.md) and the [Tween lab](../../../examples/tween/
 
 ## Executable integration and independent starter
 
-The [SDK integration lab](../../../examples/sdk-integration/README.md) exercises Flex-owned world space, DOM/Canvas Tab traversal, display-only discrete Tween and Scene replacement. Its `Game.bindViewport` helper is published functionality in v0.1.2. The existing `setViewport` pattern above remains valid for 0.1.1.
+The [SDK integration lab](../../../examples/sdk-integration/README.md) exercises Flex-owned world space, DOM/Canvas Tab traversal, display-only discrete Tween and Scene replacement.
 
 The [independent npm/Vite starter](../../../templates/npm-vite/README.md) supports layout-bound viewports and gamepad bindings. Windows and Linux CI exercise CSS, Scene startup and disposal, Pages `--base`, missing license detection and the getting-started example with the current SDK.

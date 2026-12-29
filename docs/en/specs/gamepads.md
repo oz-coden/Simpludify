@@ -1,6 +1,6 @@
 # Gamepads and unified input
 
-GamepadSource follows controller bindings when its bindings option is omitted. Explicit bindings retain the independent legacy path. See [common settings and capture](input-bindings.md).
+GamepadSource follows controller bindings when its bindings option is omitted. Passing `bindings` gives the source its own mapping. Calling `source.rebind()` without arguments restores controller tracking. See [common settings and capture](input-bindings.md).
 
 Use Runtime for logical input and Web for browser devices. See the [npm guide](../npm.md).
 

@@ -16,7 +16,7 @@ Canvas panels also support `move(child, finalIndex)` without disposal and `clear
 
 CanvasScroll supports per-node dragScroll/inertia/scrollbar/dragThreshold, direct thumbs and keyboard scrolling. [Scroll contracts](../specs/scrolling.md) cover default values, timestamps, Runtime advance(seconds), runtime mutation and cancellation. Offset-only updates now project cached layout instead of repeating Flex.
 
-CanvasLabel accepts a string or CanvasLabelOptions with `text` and optional `role: "status" | "alert"`, or `role: "heading"` with `level: 1..6`. These creation-time text semantics add no focus/pointer ownership; Web supplies heading or atomic live-region semantics. See [semantic label text](../specs/canvas-ui.md#semantic-label-text-since-v013).
+CanvasLabel accepts a string or CanvasLabelOptions with `text` and optional `role: "status" | "alert"`, or `role: "heading"` with `level: 1..6`. These creation-time text semantics add no focus/pointer ownership; Web supplies heading or atomic live-region semantics. See [semantic label text](../specs/canvas-ui.md#semantic-label-text).
 
 ## Standard Canvas value controls
 

@@ -1,6 +1,6 @@
 # Random, Replay and fixed steps
 
-Random is standard Engine functionality. Replay is an opt-in execution driver: ordinary play creates no recorder, input log or per-step random snapshots. These APIs help reproduce a controlled run; they are not a save-game, arbitrary state serializer or universal determinism guarantee.
+The `Engine` in `@simpludify/runtime` owns random streams. The minimal `@simpludify/core` entry provides fixed stepping without random streams or replay. Replay is an opt-in execution driver: ordinary play creates no recorder, input log or per-step random snapshots. These APIs help reproduce a controlled run; they are not a save-game, arbitrary state serializer or universal determinism guarantee.
 
 ## Random streams
 

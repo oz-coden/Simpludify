@@ -13,6 +13,7 @@ import {
 import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import MarkdownIt from "markdown-it";
 import { chromium } from "playwright";
 import { build, preview, createServer as viteServer } from "vite";
 import { createProject } from "./create-project.mjs";
@@ -82,6 +83,44 @@ const checks = (message) => {
   report.checks.push(message);
   console.log(`PASS ${message}`);
 };
+// Exercise the examples exactly as printed against an isolated installation.
+// The Playground supplies context to fragments and cannot validate this setup.
+function fence(file, info) {
+  const matches = new MarkdownIt()
+    .parse(readFileSync(file, "utf8"), {})
+    .filter((token) => token.type === "fence" && token.info.trim() === info);
+  assert.equal(matches.length, 1, `Expected one ${info} block in ${file}`);
+  return matches[0].content;
+}
+
+async function checkNpmGuides(web) {
+  for (const language of ["ja", "en"]) {
+    const guide = `docs/${language}/npm.md`;
+    const directory = join(web, `npm-${language}`);
+    mkdirSync(directory);
+    for (const [file, format] of [
+      ["index.html", "html"],
+      ["tsconfig.json", "json"],
+      ["main.ts", "ts verify"],
+    ])
+      writeFileSync(join(directory, file), fence(guide, format));
+    await run(
+      process.execPath,
+      [join(web, "node_modules/typescript/bin/tsc"), "--noEmit"],
+      directory,
+    );
+    await build({
+      root: directory,
+      configFile: false,
+      logLevel: "error",
+      build: { target: "es2022" },
+    });
+    checks(
+      `${guide} HTML, TypeScript and tsconfig build against installed Web`,
+    );
+  }
+}
+
 let registry, browser;
 try {
   if (!registryMode && !process.argv.includes("--packed"))
@@ -346,6 +385,12 @@ if(n!==1)throw Error('Core step failed');`,
     ],
     core,
   );
+  await run(
+    process.execPath,
+    ["--input-type=module", "-e", fence("packages/core/README.md", "js")],
+    core,
+  );
+  checks("Core README runs with only the minimal engine installed");
   const runtimeSpec = registryMode
     ? `@simpludify/runtime@${packageVersions.runtime}`
     : tarballs.runtime.path;
@@ -511,7 +556,9 @@ if (typeof Grid !== 'function' || !TileGeometry || !Tween) throw new Error('Miss
     ],
     web,
   );
+  await checkNpmGuides(web);
   cpSync("tests/package-fixture", web, { recursive: true });
+  writeFileSync(join(web, "readme.ts"), fence("packages/web/README.md", "ts"));
   writeFileSync(
     join(web, "explicit-css.ts"),
     'import "@simpludify/web/style.css";\n',
@@ -529,7 +576,7 @@ if (typeof Grid !== 'function' || !TileGeometry || !Tween) throw new Error('Miss
         skipLibCheck: false,
         noEmit: true,
       },
-      include: ["main.ts", "explicit-css.ts"],
+      include: ["main.ts", "explicit-css.ts", "readme.ts"],
     }),
   );
   await run(
@@ -538,7 +585,7 @@ if (typeof Grid !== 'function' || !TileGeometry || !Tween) throw new Error('Miss
     web,
   );
   checks(
-    "Web consumer public declarations typecheck without workspace paths or skipLibCheck",
+    "Web README and consumer public declarations typecheck without workspace paths or skipLibCheck",
   );
   await build({
     configFile: false,

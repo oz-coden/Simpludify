@@ -144,7 +144,9 @@ await game.run("typing");
 
 編集ごとのフィードバックには`onDraftChange`を使用し、`draft.composing`を検査してください。中間候補は提出ではありません。[ネイティブ文字編集契約](text-input-design.md)を参照してください。
 
-## 入力元の有効化とゲームパッド（v0.1.4）
+<div id="入力元の有効化とゲームパッドv014"></div>
+
+## 入力元の有効化とゲームパッド
 
 `ActionSource.enabled`と`KeyboardSource.enabled`の既定値はtrueです。falseに設定すると保持された入力寄与がクリアされ、通常の解放エッジが記録されます。再有効化時に以前の値が自動復元されることはありません。`Controller.keyboardEnabled`は自動キーボード寄与のみをゲートします。
 

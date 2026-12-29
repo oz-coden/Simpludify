@@ -1,6 +1,6 @@
 # Start an independent npm SDK project
 
-Start with **Simpludify 0.11.0** by generating a [Vite starter](../../templates/npm-vite/README.md) from source in section 1. Section 2 installs the published 0.10.0 SDK. Check [package compatibility](compatibility.md) before combining versions.
+For **Simpludify 0.11.0** from source, generate a [Vite starter](../../templates/npm-vite/README.md) in section 1. To start with a published package, go straight to section 2. See [package compatibility](compatibility.md) for the individual versions.
 
 ## 1. Requirements and packages
 
@@ -32,7 +32,9 @@ Edit `main.ts` and use `index.html` for the host element and page size. The proj
 
 For a smaller project, [select just the packages you need](specs/packages.md).
 
-## 2. Manually set up the published 0.10.0 release
+<div id="2-manually-set-up-the-published-0100-release"></div>
+
+## 2. Set up a project from npm
 
 Skip this section if you generated the starter in section 1. These commands target the registry release.
 
@@ -42,11 +44,11 @@ cd my-game
 npm init -y
 npm pkg set type=module
 npm pkg set scripts.dev=vite scripts.build="tsc --noEmit && vite build" scripts.preview="vite preview"
-npm install --save-exact @simpludify/web@0.10.0
+npm install --save-exact @simpludify/web
 npm install --save-dev vite typescript
 ```
 
-> **Note on version pinning**: During the 0.x experimental phase, you can optionally pin an exact release with `npm install --save-exact @simpludify/web`.
+> `--save-exact` pins the current npm release. Check the installed version with `npm ls @simpludify/web`. To select a specific version, check `npm view @simpludify/web versions` and append `@<version>` to the package name.
 
 Create `index.html`:
 

@@ -196,17 +196,21 @@ Consumed/default-prevented keydown is not also delivered to gameplay. This inclu
 
 Noninteractive Panel/Row/Column/Scroll backgrounds do not brighten by default. `hoverEffect: "highlight"` explicitly opts a custom pointer panel into the highlight; `"none"` suppresses a control's highlight. Neither changes hit tests, PointerEnter/Leave delivery, interactivity or Tab order. Use `pointerEvents: "auto"` separately when a panel should receive pointer events.
 
-A native accessibility activation invokes Button callbacks. Since v0.1.3, CanvasLabel text is mirrored in reading order, with optional heading/status/alert semantics. Panels are not a general semantic document and HoldButton is not a universal assistive-technology gesture replacement. No actual screen-reader/OS IME/physical mobile conformance is claimed. Use DOM UI for those richer requirements. Focus is released when a Scene UI is removed; the application/browser chooses the next focus, and the engine does not trap Tab.
+A native accessibility activation invokes Button callbacks. CanvasLabel text is mirrored in reading order, with optional heading/status/alert semantics. Panels are not a general semantic document and HoldButton is not a universal assistive-technology gesture replacement. No actual screen-reader/OS IME/physical mobile conformance is claimed. Use DOM UI for those richer requirements. Focus is released when a Scene UI is removed; the application/browser chooses the next focus, and the engine does not trap Tab.
 
 Run [Canvas trail](../../../examples/canvas-ui/README.md) for the complete Sprite/Tilemap/Collision/HUD/input/Scene integration example. [Implementation and validation](../../archive/canvas-ui-implementation.md) records actual gates and limitations.
 
 [Touch dragging, inertia, overlay scrollbars and dynamic policy](scrolling.md) document the current portable scrolling API. [Measured projection costs](../../benchmarks/scroll-performance.md) separate layout work from actual renderer performance.
 
-## Layout-owned world viewport (since v0.1.2)
+<div id="layout-owned-world-viewport-since-v012"></div>
 
-The Web-only `game.bindViewport(ui, region)` uses a dedicated unscrolled Canvas layout slot as the world viewport. It resolves Flex geometry before rendering and pointer conversion, follows UI scale and host resize, and releases with the UI/region. A `pointerEvents: "none"` slot remains a visible world region; input transparency does not hide it. Hidden/disabled/empty slots clip world rendering and pointer input. Existing `setViewport` is the manual fallback after unbinding. See the [SDK integration lab](../../../examples/sdk-integration/README.md) for complete ownership, empty-region and replacement semantics. This helper is unavailable in immutable npm v0.1.1.
+## Layout-owned world viewport
 
-## Semantic label text (since v0.1.3)
+The Web-only `game.bindViewport(ui, region)` uses a dedicated unscrolled Canvas layout slot as the world viewport. It resolves Flex geometry before rendering and pointer conversion, follows UI scale and host resize, and releases with the UI/region. A `pointerEvents: "none"` slot remains a visible world region; input transparency does not hide it. Hidden/disabled/empty slots clip world rendering and pointer input. Existing `setViewport` is the manual fallback after unbinding. See the [SDK integration lab](../../../examples/sdk-integration/README.md) for complete ownership, empty-region and replacement semantics.
+
+<div id="semantic-label-text-since-v013"></div>
+
+## Semantic label text
 
 Web mirrors CanvasLabel text in tree reading order alongside the existing interactive controls. Labels add no Tab stops and never own pointer input. Hidden/disposed labels are removed; zero-opacity text is excluded. Scroll-clipped label text remains available for semantic reading. Text updates and sibling reorder preserve the active native editor and its selection/composition session. This is an accessibility-tree contract, not certification for a physical screen reader. Labels are ordinary text by default. For document headings or concise state/error announcements use the options form:
 
@@ -218,9 +222,9 @@ const error = CanvasLabel({ text: "", role: "alert" });
 
 Headings require level 1–6. Status/alert mirror polite/assertive atomic live regions; keep the node mounted and update its text rather than recreating it. These creation-time semantics do not add Tab stops or change layout. Do not mark every simulation tick or log row as a live region: excessive announcements obscure useful state changes. Actual speech delivery/timing depends on the browser and assistive technology and is not certified by DOM attribute tests.
 
-Published 0.1.2 mirrors interactive controls only. Full Canvas consumers need v0.1.3 or later for semantic label text. Keep document titles/language and mount sizing in the host document.
+Keep document titles/language and mount sizing in the host document.
 
-After the first Host layout, explicit focus and traversal also resolve pending layout mutations using that Host's last text metrics. A newly added or newly visible input can receive focus immediately; callers do not need a frame callback solely to acquire nonzero bounds. Ownership, visibility and permanent clipping restrictions still apply. This correction is included in v0.1.3 alongside label semantics.
+After the first Host layout, explicit focus and traversal also resolve pending layout mutations using that Host's last text metrics. A newly added or newly visible input can receive focus immediately; callers do not need a frame callback solely to acquire nonzero bounds. Ownership, visibility and permanent clipping restrictions still apply.
 
 
 ## Virtual lists

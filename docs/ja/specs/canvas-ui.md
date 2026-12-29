@@ -176,7 +176,9 @@ Tab／Shift-TabはRow・Column・入れ子Panelを含むツリーの宣言順／
 
 [Canvas trail](../../../examples/canvas-ui/README.md)はSpriteAnimation・Tilemap・Collision・HUD・タッチ・Pause・Scene往復を組み合わせた実行例です。[詳細仕様](canvas-ui.md)・[測定結果](../../benchmarks/canvas-ui-performance.md)・[検証記録](../../archive/canvas-ui-implementation.md)も参照してください。
 
-## Core共通UIと動的リスト
+<div id="core共通uiと動的リスト"></div>
+
+## 環境に依存しない UIと動的リスト
 
 Canvas UIのツリー・Flex計算・ヒットテスト・スクロール・フォーカス・入力配送はRuntimeにあり、WebはPixi描画・文字計測・ブラウザ入力・ネイティブのフォーカス補助を担当します。`CanvasScroll`で範囲を区切り、`add`・`remove`・`move(child, index)`・`clear`でリストを更新できます。`move`はノードを破棄しません。スクロール量は`scrollTo` / `scrollBy`で変更し、レイアウト後の`maxScrollX/Y`へ収まります。
 
@@ -215,9 +217,11 @@ UIが消費したkeydownをActionへ重複配送しません。keyupはUIが伝�
 
 明示的な`ui.focus(node)`の変更をネイティブへ反映し、無関係なホバー再描画でフォーカスを奪い返しません。並べ替えでは編集中のネイティブ要素を取り外さず、選択範囲と変換セッションの同一性を保ちます。実OS日本語IME・物理モバイルキーボード・他ブラウザは未検証です。[英語リファレンスのキーボード・アクセシビリティ詳細](../../en/specs/canvas-ui.md#keyboard-and-accessibility-scope)を参照してください。
 
-## SDK 0.1.3の入力改善
+<div id="sdk-013の入力改善"></div>
 
-0.1.3では、CanvasLabelの説明文もセマンティックミラーへ渡し、動的リストやフォーム直後のフォーカスと破棄を改善しています。`CanvasTextInput({inputMode: "numeric"})` は文字列を正規化せず、数値用のソフトキーボードを要求する設定です。値の検証はゲーム側で行います。これらの機能には0.1.3以降が必要です。実機IME・読み上げソフトでの動作保証とは区別してください。
+## ラベルの読み上げと数値入力
+
+`CanvasLabel` のテキストは読み上げ用の DOM にも反映されます。`CanvasTextInput({inputMode: "numeric"})` は文字列を正規化せず、数値用のソフトキーボードを要求する設定です。値の検証はゲーム側で行います。実機IME・読み上げソフトでの動作保証とは区別してください。
 
 見出し・状態通知・入力エラーは `CanvasLabel({text: "計画", role: "heading", level: 2})`、`CanvasLabel({text: "計画中", role: "status"})`、`CanvasLabel({text: "", role: "alert"})` で表せます。見出しレベルは1〜6。通知は同じノードを保持し、setTextで更新します。statusはpolite、alertはassertiveのatomic live regionとなります。毎ステップやログ全行を通知対象にしないでください。実際の読み上げは利用環境で別途確認が必要です。
 

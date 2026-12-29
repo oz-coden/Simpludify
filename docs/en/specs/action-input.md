@@ -160,7 +160,7 @@ engine.dispose();
 
 Action controllers are not an input-context/priority stack or a full game-state save system. The Web [GamepadInput adapter](gamepads.md) now writes ordinary ActionSources; the logical controller remains device-independent. snapshot copies captured logical state; events/tokens and user component state are not a restorable save format. Reproducibility requires controlled seed, step sequence and inputs, including command order.
 
-InputState, InputSource, InputReader, KeyMap/KeyMaps, Movement and KeyboardController have been removed, along with UpdateContext.input and the implicit scripted-key writer. All six samples, headless entry points and maintained benchmarks use the unified path. Physical binding tests explicitly create a KeyboardSource. No Engine movement behavior depends on an Action name.
+Inject an Action reader into the Component that consumes it. Physical binding tests can create a KeyboardSource directly. The engine does not reserve an Action name for movement. See [updating early APIs](../migrate-0.2.0.md#updating-early-apis) for older input paths.
 
 ## Component dependencies and Character
 
@@ -241,7 +241,9 @@ The 100-enemy/1000-shot contact/removal profile has step p95 about 3.68ms; it is
 Remaining limits: no input-context priority stack or arbitrary game-state save/restore. [Replay and fixed-step scheduling](replay.md) are implemented with their documented single-Scene and reproducibility limits. Axis excursions completed between steps are continuous-state changes rather than queued commands. Browser/OS-reserved keys may not be delivered. Physical mobile devices, Safari/Firefox and cross-platform bitwise reproducibility remain unverified.
 
 
-## Source gating and gamepads (v0.1.4)
+<div id="source-gating-and-gamepads-v014"></div>
+
+## Source gating and gamepads
 
 ActionSource.enabled and KeyboardSource.enabled default true. Setting false clears held contributions and records ordinary logical releases where needed; validated writes while disabled are ignored. Setting true restores no prior values. Controller.keyboardEnabled gates only its automatic keyboard contribution; re-enable blocks already-held keys until they are released and pressed again. The explicit constructor also accepts keyboard:false. Shared keys deliberately feed every enabled matching controller.
 

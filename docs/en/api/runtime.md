@@ -2,7 +2,7 @@
 
 [API index](../api.md) · Startup, events, timers, retention and headless execution
 
-`@simpludify/core` is DOM-free. [Typed Action input](../specs/action-input.md) defines logical buttons/axes, key bindings, source composition and input boundaries. `@simpludify/web` re-exports Runtime and supplies Game, PixiRenderer, browser input, DOM UI and scoped default CSS. All mode objects export corresponding union types. Check [compatibility](../compatibility.md) for published versions.
+Use `@simpludify/runtime` for portable input. [Typed Action input](../specs/action-input.md) defines logical buttons/axes, key bindings, source composition and input boundaries. `@simpludify/web` re-exports Runtime and supplies Game, PixiRenderer, browser input, DOM UI and scoped default CSS. All mode objects export corresponding union types. Check [compatibility](../compatibility.md) for published versions.
 
 `@simpludify/core` runs scenes, actors, components, timers and fixed steps. Its only SDK dependencies are Foundation, Scene and Time. Use `createHeadlessEngine()` or `new Engine()` for a minimal simulation. The optional `input` port belongs to the engine and is disposed with it.
 
@@ -34,29 +34,34 @@ await game.run();
 
 Click or Tab into the game host to use movement keys. Game does not autofocus. Without parent, the host is appended to document.body; give the parent/page a height for full-screen layout. Default host CSS is 100% width/height with a 20rem minimum height. Engine-owned buttons consume activation/navigation keys and permit unrelated gameplay bindings; native text/number/select editing owns its keys and clears browser movement. Tab navigates UI/page order. See [keyboard priority and focus](../specs/canvas-ui.md#keyboard-and-accessibility-scope). Call game.dispose when removing it.
 
-| Game option | Default                       | Meaning                                                               |
-| ----------- | ----------------------------- | --------------------------------------------------------------------- |
-| parent      | document.body                 | Existing parent; only the Game-owned child is removed                 |
-| resolution  | `{ width: 800, height: 450 }` | Positive nominal logical view extent                                  |
-| aspect      | Aspect.Fit                    | Fit / Fill / Adaptive world presentation                              |
-| camera      | `new Camera()`                | Mutable x/y world origin and positive zoom                            |
-| viewport    | full host                     | Explicit host-local CSS-pixel rectangle, including x/y offset         |
-| pixelRatio  | min(devicePixelRatio, 2)      | Positive physical backing-buffer density; independent of world units  |
-| theme       | Theme.Dark                    | Dark or Light semantic tokens                                         |
-| tokens      | no overrides                  | Partial background/surface/text/muted/accent/font overrides           |
-| seed        | automatic                     | Optional validated uint32 initial seed                                |
-| maxDelta    | 0.05 seconds                  | Positive Web frame delta cap                                          |
-| renderer    | PixiRenderer factory          | Receives the owned HTMLElement and returns a WebRendererPort          |
-| frames      | RAF driver                    | FrameDriver request/cancel; callbacks must be asynchronous            |
-| logging     | `{ console: true }`           | Configures the Console sink independently of diagnostic subscriptions |
+| Game option    | Default                       | Meaning                                                                              |
+| -------------- | ----------------------------- | ------------------------------------------------------------------------------------ |
+| parent         | document.body                 | Existing parent; only the Game-owned child is removed                                |
+| resolution     | `{ width: 800, height: 450 }` | Positive nominal logical view extent                                                 |
+| aspect         | Aspect.Fit                    | Fit / Fill / Adaptive world presentation                                             |
+| camera         | `new Camera()`                | Mutable x/y world origin and positive zoom                                           |
+| viewport       | full host                     | Explicit host-local CSS-pixel rectangle, including x/y offset                        |
+| pixelRatio     | min(devicePixelRatio, 2)      | Positive physical backing-buffer density; independent of world units                 |
+| theme          | Theme.Dark                    | Dark or Light semantic tokens                                                        |
+| tokens         | no overrides                  | Partial background/surface/text/muted/accent/font overrides                          |
+| seed           | automatic                     | Optional validated uint32 initial seed                                               |
+| maxDelta       | 0.05 seconds                  | Elapsed time cap before applying speed in variable-step mode                         |
+| speed          | 1                             | Positive live simulation multiplier. Presentation and replay use separate clocks.    |
+| fixedStep      | omitted (variable)            | Pass `{}` for 1/60 s per step, at most 8 steps and 0.25 s of incoming time per frame |
+| renderMode     | `RenderMode.Continuous`       | [On-demand rendering](grid.md) keeps input and simulation running                    |
+| sceneRetention | `"dispose"`                   | Each Scene registration can override this with `retention`                           |
+| assets         | `cacheEntries: 16`            | [Idle resource capacity](audio.md). With 0, the last release evicts the resource.    |
+| renderer       | PixiRenderer factory          | Receives the owned HTMLElement and returns a WebRendererPort                         |
+| frames         | RAF driver                    | FrameDriver request/cancel; callbacks must be asynchronous                           |
+| logging        | `{ console: true }`           | Configures the Console sink independently of diagnostic subscriptions                |
 
-`Game.gamepads` is the owned GamepadInput adapter. `bind(controller,{index,bindings,deadZone?,mapping?})` returns a controller-owned GamepadSource with enabled/clear/dispose, assign and rebind. Device snapshots and onChange expose browser facts separately from inferred button labels. See the [gamepad API](../specs/gamepads.md). `ActionSource.enabled`, `KeyboardSource.enabled` and per-controller `keyboardEnabled` gate existing input paths without replacing readers/Actors. See [source contracts](../specs/action-input.md#source-gating-and-gamepads-v014).
+`Game.gamepads` is the owned GamepadInput adapter. `bind(controller,{index,bindings?,deadZone?,mapping?})` returns a controller-owned GamepadSource with enabled/clear/dispose, assign and rebind. Device snapshots and onChange expose browser facts separately from inferred button labels. See the [gamepad API](../specs/gamepads.md). `ActionSource.enabled`, `KeyboardSource.enabled` and per-controller `keyboardEnabled` gate existing input paths without replacing readers/Actors. See [source contracts](../specs/action-input.md#source-gating-and-gamepads).
 
 Game.add(actor) returns the same Actor and works both before run and during execution. Game.remove(actorOrId) destroys a member of the current Scene and returns whether it existed. During preparation of another Scene these methods still target the current Scene; use the staged context's add/scene for the candidate.
 
-Game.scene(id, setup) registers a unique factory. `Game<'menu' | 'play'>` restricts IDs at compile time. Setup receives scene, assets, signal, add, ui, onUpdate, onActivate, onDeactivate and onDispose. Async setup is allowed; use signal for cancellable work and register cleanup before awaiting. run(id?) returns a shared startup Promise; await it before changeScene. changeScene(id) returns a readiness Promise, coalesces consecutive identical pending requests, queues different IDs and creates a fresh Scene after a completed reload by default. A registration can opt into retention. Before-commit setup/asset failures preserve the current scene. Lifecycle callback errors are reported after commit while retaining the new scene. Game.dispose is synchronous and idempotent; it promptly rejects outstanding navigation.
+Game.scene(id, setup) registers a unique factory. `Game<'menu' | 'play'>` restricts IDs at compile time. The factory receives a `SceneContext`. Access the Scene and assets with `scene`, `assets` and `signal`. Use `add`, `ui` and `canvasUI` for content, `actions`, `pointer` and `virtualInput` for input, and `tweens` or `presentationTweens` for animation. Lifecycle hooks are `onUpdate`, `onActivate`, `onDeactivate` and `onDispose`. Async setup is allowed; use signal for cancellable work and register cleanup before awaiting. run(id?) returns a shared startup Promise; await it before changeScene. changeScene(id) returns a readiness Promise, coalesces consecutive identical pending requests, queues different IDs and creates a fresh Scene after a completed reload by default. A registration can opt into retention. Before-commit setup/asset failures preserve the current scene. Lifecycle callback errors are reported after commit while retaining the new scene. Game.dispose is synchronous and idempotent; it promptly rejects outstanding navigation.
 
-`Game.bindViewport(ui, node): () => void` (published since v0.1.2) binds the mounted Game-owned Canvas UI's dedicated layout region to the world viewport. It applies resolved bounds × UI scale in CSS pixels before drawing and pointer conversion, independent of DPR and logical resolution. The existing aspect/camera projection remains in effect. One binding per UI; replacement is safe and the returned unbind is idempotent. UI/region disposal unbinds. Staged UI does not affect the current Scene. `setViewport` maintains the manual fallback restored on unbind. Hidden/disabled/zero-size regions clip world paint/input completely; conversions in that empty region have no visible-world meaning. Use an unscrolled dedicated slot; this is not an arbitrary nested mask. See the [integration lab](../../../examples/sdk-integration/README.md).
+`Game.bindViewport(ui, node): () => void` binds the mounted Game-owned Canvas UI's dedicated layout region to the world viewport. It applies resolved bounds × UI scale in CSS pixels before drawing and pointer conversion, independent of DPR and logical resolution. The existing aspect/camera projection remains in effect. One binding per UI; replacement is safe and the returned unbind is idempotent. UI/region disposal unbinds. Staged UI does not affect the current Scene. `setViewport` maintains the manual fallback restored on unbind. Hidden/disabled/zero-size regions clip world paint/input completely; conversions in that empty region have no visible-world meaning. Use an unscrolled dedicated slot; this is not an arbitrary nested mask. See the [integration lab](../../../examples/sdk-integration/README.md).
 
 `game.dispose()` immediately detaches the host, stops input and frame scheduling, and releases owned Pixi resources. WebGL2 can issue its final context-loss request later. `await game.disposeAsync()` starts the same idempotent cleanup and also awaits the renderer's optional `whenReleased()` hook. The default renderer includes late initialization and the release request. This is not a physical GPU memory measurement. The WebGL2 adapter polls a fence with a zero timeout and yields between polls. Missing fences, failed waits or a ten-second polling deadline fall back to requesting loss. Browser throttling and the driver can delay completion. WebGL1 and Canvas2D use Pixi's ordinary teardown.
 

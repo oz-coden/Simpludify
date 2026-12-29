@@ -10,7 +10,7 @@
 
 ## Canvas HUDとゲームワールドViewportの連動
 
-Canvas UIはCSSサイズのレイアウトを使用し、ワールド描画はGameのViewportによって制御されます。v0.1.2以降では、HUDの高さを定数で二重管理するのではなく、解決されたFlex領域をバインドできます。
+Canvas UIはCSSサイズのレイアウトを使用し、ワールド描画はGameのViewportによって制御されます。Flex で計算した領域を `bindViewport` に渡すと、HUD の高さが変わっても表示範囲が追従します。
 
 ```ts
 const region = CanvasPanel([], { grow: 1, pointerEvents: "none" });

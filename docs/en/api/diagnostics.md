@@ -2,7 +2,7 @@
 
 [API index](../api.md) · Log subscriptions, renderer ports and error handling
 
-Since v0.4.0, subscribe to `game.logger` before startup in place of `GameOptions.onError`. See the [migration guide](../migrate-0.2.0.md) for earlier changes to assets, scene retention and diagnostics.
+Subscribe to `game.logger` before startup. The [migration guide](../migrate-0.2.0.md) covers the removed error callback and its replacement.
 
 ## Logger and diagnostics
 
@@ -10,7 +10,7 @@ Since v0.4.0, subscribe to `game.logger` before startup in place of `GameOptions
 
 `game.logger.subscribe(handler, owner?)` receives every top-level diagnostic regardless of those settings. It returns an unsubscribe function and can follow a `LifetimeOwner`. Diagnostic callbacks must return promptly. Errors from callbacks and synchronous recursive logging are isolated. The logger retains no history.
 
-Engine diagnostics can include `code`, `source`, `fatal`, `details` and the original `cause`. A fatal Game diagnostic indicates a terminal Game failure. Recoverable reports include failures returned to the caller while the current Scene remains active. Logging at error level leaves execution policy to the caller. Engine Console and alert output use safe summaries. The source tree removes `GameOptions.onError`. Subscribe before startup and handle rejections from `run()`, `changeScene()` and `whenReady()` at their call sites. The following subscription also receives preparation errors. Filter on `source` if those are handled separately.
+Engine diagnostics can include `code`, `source`, `fatal`, `details` and the original `cause`. A fatal Game diagnostic indicates a terminal Game failure. Recoverable reports include failures returned to the caller while the current Scene remains active. Logging at error level leaves execution policy to the caller. Engine Console and alert output use safe summaries. Handle rejections from `run()`, `changeScene()` and `whenReady()` at their call sites. The following subscription also receives preparation errors. Filter on `source` if those are handled separately.
 
 ```ts verify
 import { Game } from "@simpludify/web";
@@ -31,16 +31,4 @@ RendererPort exposes init(), prepare(scene), resize(cssWidth, cssHeight, dpr) an
 
 EngineError carries code/message/details and toJSON. Ownership/state diagnostics include ACTOR_OWNERSHIP, DUPLICATE_ACTOR, COMPONENT_OWNERSHIP, COMPONENT_MISSING, COMPONENT_DUPLICATE, COMPONENT_CYCLE, COMPONENT_REQUIRED, COMPONENT_PHASE, SCENE_STATE, SCENE_OWNERSHIP, TRANSITION_REENTRANT, STEP_REENTRANT and EVENT_REENTRANT. Disposed scopes reject new resource acquisition. User errors remain ordinary Errors/AggregateErrors. See architecture for commit-time error semantics.
 
-This experimental revision intentionally removes obsolete storage APIs:
-
-| Previous API                                          | Current API / reason                                                                       |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| CharacterState plain object                           | CharacterActor composition preset; custom objects use Actor + Components                   |
-| Scene.characters / Scene.seal                         | Scene.actors with dynamic membership; no sealed roster                                     |
-| Character direct keys/speed/size/color/sprite fields  | inject an ActionReader; get/require Motion or Renderable; x/y convenience accessors remain |
-| snapshot().characters                                 | snapshot().actors with optional transform                                                  |
-| GameOptions.world                                     | resolution + aspect + camera + viewport, separated by responsibility                       |
-| viewTransform / WorldView                             | createViewTransform with explicit logical resolution, camera and viewport                  |
-| Renderer.prepare(characterList), resize(...worldView) | prepare(scene), resize(cssWidth,cssHeight,dpr), render(view)                               |
-
-This experimental revision also removes InputState, InputSource, InputReader, KeyMap/KeyMaps, Movement and KeyboardController. Character now accepts an explicit Axis2D ActionReader. UpdateContext no longer contains raw input. See `examples/composition` for a runnable game exercising custom Components, typed events, scoped timers/listeners, spawning, removal and Camera zoom.
+See the [early API migration table](../migrate-0.2.0.md#updating-early-apis) for replacements for older Actor, input and rendering APIs.

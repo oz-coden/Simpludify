@@ -56,7 +56,7 @@ The [registry acceptance workflow](npm-publishing.md) verifies the exact publish
 
 #### Audio and asset infrastructure
 
-- Use buffered playback, category volume and explicit preloading. Version 0.7.0 adds scheduled clips and optional linear fades. Version 0.8.0 adds a fixed playback rate per voice. Evaluate streaming and manifests when a game needs them.
+- The [audio API](api/audio.md) supports buffered playback, group volume, preloading, scheduled clips, fades, fixed playback rates, position, seeking and waveform peaks. Evaluate streaming and manifests when a game needs them.
 - Decide which resources are application-wide versus Scene-owned. Verify cancellation, overlapping Scene lifetimes, repeated loads, failures and disposal. Avoid unbounded implicit caching.
 
 #### Persistent game state

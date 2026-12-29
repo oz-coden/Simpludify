@@ -272,11 +272,6 @@ export function exampleSource(page, keyPart, token) {
   const [before = "", after = ""] = recipe ?? [];
   const imports = new Set();
   let body = token.content.trimEnd();
-  if (key === "migrate-0.2.0:3")
-    body = body.replace(
-      "game.setFont(font);",
-      "await font.ready;\ngame.setFont(font);",
-    );
   if (key === "input-bindings:2") {
     const prompt =
       page.lang === "ja"
