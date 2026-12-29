@@ -4,18 +4,18 @@
 
 ## 責務と所有権
 
-Simpludifyでは、深いクラス継承（`Player extends Character extends Entity...`）を使わず、**Actor（実体）**に**Component（部品）**を組み合わせてゲーム内の対象を作ります。たとえば「プレイヤー」というActorに「位置（Transform）」「見た目（Renderable）」「動く能力（Motion）」を追加することで、画面に表示されて移動できるキャラクターになります。
+Simpludify では **Actor** に **Component** を組み合わせてゲーム内の対象を作ります。たとえば `Transform` で位置を決め、`Renderable` で外見を設定し、`Motion` に速度と方向を渡すと、画面内を移動するキャラクターになります。入力に追従させるには `ActionMovement` を追加します。
 
-また、DOMに依存しないシミュレーション計算を行う**Engine**と、それをブラウザ上で動かす**Web Game**（PixiJS描画・キーボード入力・DOM/Canvas UI）が分かれているため、ゲームロジック単体をブラウザなしで高速に自動テストできます。
+以下の例は `@simpludify/runtime` の `Engine` を使います。ブラウザを使わずにゲームのルールを検証できます。[最小構成の Core](specs/packages.md) には標準の入力処理や乱数ストリームは含まれません。ブラウザでは Web の `Game` が Runtime と描画・入力デバイスを接続します。
 
-| 概念      | 担当                                               | 寿命                         |
-| --------- | -------------------------------------------------- | ---------------------------- |
-| Engine    | 現在のScene、入力の固定、明示的な時間更新、乱数    | アプリケーションが所有       |
-| Scene     | Actor集合、タイマー、ローカルイベント              | 切り替え時に旧Sceneを破棄    |
-| Actor     | ゲーム内の識別可能な対象（プレイヤー・敵・壁など） | 1つのSceneに所属。削除は破棄 |
-| Component | データまたは再利用可能な機能（Transform、Motion）  | 1つのActorに所属             |
-| EventBus  | 任意の型付き同期通知                               | 明示した所有者が管理         |
-| Web Game  | 画面描画、ブラウザ入力、非同期Scene準備、UI表示    | `dispose()`で解放            |
+| 概念      | 担当                                               | 寿命                                                             |
+| --------- | -------------------------------------------------- | ---------------------------------------------------------------- |
+| Engine    | 現在のScene、入力の固定、明示的な時間更新、乱数    | アプリケーションが所有                                           |
+| Scene     | Actor 集合、タイマー、ローカルイベント             | 遷移時に破棄するのが既定。`retention: "retain"` で再入場まで保持 |
+| Actor     | ゲーム内の識別可能な対象（プレイヤー・敵・壁など） | 1つのSceneに所属。削除は破棄                                     |
+| Component | データまたは再利用可能な機能（Transform、Motion）  | 1つのActorに所属                                                 |
+| EventBus  | 任意の型付き同期通知                               | 明示した所有者が管理                                             |
+| Web Game  | 画面描画、ブラウザ入力、非同期Scene準備、UI表示    | `dispose()`で解放                                                |
 
 SceneやComponentを破棄後に再利用するAPIではありません。`remove`は一時的な取り外しではなく終端の破棄です。
 
@@ -81,14 +81,14 @@ scene.events.emit(ScoreChanged, { score: 1 });
 
 各`Engine.step`は決定論的な順序で実行されます。
 
-1. deltaの検証と、アクティブなActionControllerの入力状態の固定（フリーズ）。
-2. `onPressed` コールバックの配信（pause中も発火可能）。
+1. delta を検証し、初回は Scene を有効化する。このステップで更新する Actor、Component、タイマー、シミュレーション Tween を確定し、入力を読み取る。
+2. 一時停止中も `onPressed` を配信する。この時点で停止中なら 3〜7 を飛ばす。ここで再開した場合は同じステップで更新に進む。
 3. 全ActorのInputフェーズComponentを実行する。
 4. UpdateフェーズComponent（ActionMovementやカスタム移動ポリシーによるコマンド計算）を実行する。
 5. IntegrateフェーズComponent（MotionがTransformへ速度を適用）を実行し、続いてLateUpdateフェーズComponent（位置のクランプや移動後処理）を実行する。
 6. ポスト更新フックを実行（CollisionWorldの位置補正、接触検出、イベント配信）。
 7. シミュレーションTween、シミュレーションタイマー、`Scene.onUpdate` を進める。
-8. ホストへ戻り、Web層が現在の状態を画面へ描画（Presentation commit）する。
+8. ホストへ戻る。Web は 1 フレームに複数の固定ステップを処理でき、オンデマンド描画では状態に変化がないフレームの描画を省ける。
 
 同一フェーズ内ではActor・Componentの追加順で実行されます。追加したActorやComponentの更新は**次のステップから**開始され、削除や無効化は後続フェーズの実行を即時抑止します。`onUpdate`で直接動かした座標への接触判定は次のステップになります。通常の移動はComponentに配置してください。[標準移動と独自Component](specs/movement.md)も参照してください。
 

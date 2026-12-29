@@ -4,18 +4,18 @@ Simpludify balances convenient presets with small, composable building blocks. G
 
 ## Responsibilities and ownership
 
-Instead of deep object-oriented inheritance hierarchies (`Player extends Character extends Entity...`), Simpludify constructs entities by composing **Actors** with reusable **Components**. For example, adding `Transform` (position), `Renderable` (visual appearance), and `Motion` (velocity integration) to a `player` Actor yields a visible, controllable character.
+Build a game object by attaching **Components** to an **Actor**. For example, `Transform` sets its position, `Renderable` describes its appearance, and `Motion` moves it in a specified direction at a given speed. Add `ActionMovement` to drive that motion from player input.
 
-Furthermore, simulation logic runs inside **Engine** (DOM-independent, fast, headless, and deterministic for unit tests), while presentation, PixiJS rendering, browser input, and DOM/Canvas UI are handled by **Web Game**.
+The examples use the `Engine` from `@simpludify/runtime` to test rules without a browser. The [minimal Core engine](specs/packages.md) omits the standard input system and random streams. In a browser, Web’s `Game` connects Runtime to the renderer and input devices.
 
-| Concept   | Responsibility                                                                  | Lifetime                                  |
-| --------- | ------------------------------------------------------------------------------- | ----------------------------------------- |
-| Engine    | Active Scene, frozen input frame, explicit step progression, seeded PRNG        | Owned by the application                  |
-| Scene     | Actor roster, simulation timers, local typed events                             | Old instance destroyed upon transition    |
-| Actor     | Identifiable entity in the game world, Component composition                    | Belongs to one Scene; removal destroys it |
-| Component | Modular data or reusable behavior capability                                    | Belongs to one Actor                      |
-| EventBus  | Optional typed synchronous notifications                                        | Managed by an explicit owner              |
-| Web Game  | Pixi presentation, browser input, asynchronous Scene preparation, DOM/Canvas UI | Released via `dispose()`                  |
+| Concept   | Responsibility                                                                  | Lifetime                                                                        |
+| --------- | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| Engine    | Active Scene, frozen input frame, explicit step progression, seeded PRNG        | Owned by the application                                                        |
+| Scene     | Actor roster, simulation timers and local events                                | Disposed on exit by default. Use `retention: "retain"` to keep it for re-entry. |
+| Actor     | Identifiable entity in the game world, Component composition                    | Belongs to one Scene; removal destroys it                                       |
+| Component | Modular data or reusable behavior capability                                    | Belongs to one Actor                                                            |
+| EventBus  | Optional typed synchronous notifications                                        | Managed by an explicit owner                                                    |
+| Web Game  | Pixi presentation, browser input, asynchronous Scene preparation, DOM/Canvas UI | Released via `dispose()`                                                        |
 
 Scenes, Actors, and Components are not reused after disposal. `remove` is not a temporary detach or transfer API; it destroys the item permanently.
 
@@ -81,14 +81,14 @@ The optional final owner argument scopes the subscription lifetime to a Scene, A
 
 Each `Engine.step` executes in a deterministic order:
 
-1. Validate delta and freeze the input frame for all active ActionControllers.
-2. Dispatch `onPressed` callbacks, including while paused.
+1. Validate delta and activate the initial Scene if needed. Capture the Actors, Components, timers and simulation Tweens eligible for this step, then freeze the input frame.
+2. Dispatch `onPressed` callbacks even while paused. Skip steps 3–7 if still paused. A resume action can allow updates in this same step.
 3. Run Input-phase Components for all captured Actors.
 4. Run Update-phase Components (commands produced by ActionMovement or custom policies).
 5. Run Integrate Components (`Motion` applies velocity to `Transform`), then LateUpdate Components for clamping and post-movement adjustments.
 6. Run post-update hooks, including `CollisionWorld` position correction, contact detection, and event delivery.
 7. Advance captured simulation Tweens, simulation timers, and `Scene.onUpdate`.
-8. Return to the host, where the Web presentation reconciles changes and renders the current state.
+8. Return to the host. Web may process several fixed steps per frame and can skip unchanged frames when rendering on demand.
 
 Within each phase, Actors and Components execute in insertion order. Newly added Actors or Components update starting on the **next** step; removals and disables take effect immediately for remaining phases.
 

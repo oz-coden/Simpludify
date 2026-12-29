@@ -13,10 +13,13 @@ npm run dev -- --example sdk-integration
 - **Scene / Return**: 古いScene・UI・Tween・Viewport連携を破棄し、新しいインスタンスを作ります。
 - DOMフォーム・Canvasボタン・Canvas日本語入力はTab/Shift+Tabで移動できます。フォーム保存では入力行を再構築しないため、フォーカスを保持します。
 
+<div id="layout-owned-viewport-since-sdk-v012"></div>
+
 ## Layout-owned viewport
 
 Inside the Scene factory, pass the dedicated layout region to `game.bindViewport(ui, region)`. The world follows the region as the HUD wraps or the host changes size.
 
+<!-- playground: 1 -->
 ```ts
 const region = CanvasPanel([], {
   grow: 1,

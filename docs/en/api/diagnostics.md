@@ -31,16 +31,4 @@ RendererPort exposes init(), prepare(scene), resize(cssWidth, cssHeight, dpr) an
 
 EngineError carries code/message/details and toJSON. Ownership/state diagnostics include ACTOR_OWNERSHIP, DUPLICATE_ACTOR, COMPONENT_OWNERSHIP, COMPONENT_MISSING, COMPONENT_DUPLICATE, COMPONENT_CYCLE, COMPONENT_REQUIRED, COMPONENT_PHASE, SCENE_STATE, SCENE_OWNERSHIP, TRANSITION_REENTRANT, STEP_REENTRANT and EVENT_REENTRANT. Disposed scopes reject new resource acquisition. User errors remain ordinary Errors/AggregateErrors. See architecture for commit-time error semantics.
 
-This experimental revision intentionally removes obsolete storage APIs:
-
-| Previous API                                          | Current API / reason                                                                       |
-| ----------------------------------------------------- | ------------------------------------------------------------------------------------------ |
-| CharacterState plain object                           | CharacterActor composition preset; custom objects use Actor + Components                   |
-| Scene.characters / Scene.seal                         | Scene.actors with dynamic membership; no sealed roster                                     |
-| Character direct keys/speed/size/color/sprite fields  | inject an ActionReader; get/require Motion or Renderable; x/y convenience accessors remain |
-| snapshot().characters                                 | snapshot().actors with optional transform                                                  |
-| GameOptions.world                                     | resolution + aspect + camera + viewport, separated by responsibility                       |
-| viewTransform / WorldView                             | createViewTransform with explicit logical resolution, camera and viewport                  |
-| Renderer.prepare(characterList), resize(...worldView) | prepare(scene), resize(cssWidth,cssHeight,dpr), render(view)                               |
-
-This experimental revision also removes InputState, InputSource, InputReader, KeyMap/KeyMaps, Movement and KeyboardController. Character now accepts an explicit Axis2D ActionReader. UpdateContext no longer contains raw input. See `examples/composition` for a runnable game exercising custom Components, typed events, scoped timers/listeners, spawning, removal and Camera zoom.
+See the [early API migration table](../migrate-0.2.0.md#updating-early-apis) for replacements for older Actor, input and rendering APIs.

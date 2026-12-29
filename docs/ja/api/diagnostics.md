@@ -31,16 +31,4 @@ await game.run();
 
 `EngineError`はcode/message/detailsおよびtoJSONを保持します。所有権／状態の診断には、ACTOR_OWNERSHIP、DUPLICATE_ACTOR、COMPONENT_OWNERSHIP、COMPONENT_MISSING、COMPONENT_DUPLICATE、COMPONENT_CYCLE、COMPONENT_REQUIRED、COMPONENT_PHASE、SCENE_STATE、SCENE_OWNERSHIP、TRANSITION_REENTRANT、STEP_REENTRANT、EVENT_REENTRANTが含まれます。破棄されたスコープは新しいリソースの取得を拒否します。ユーザーエラーは通常のError/AggregateErrorのままです。
 
-この実験的リビジョンでは、非推奨となった古いストレージAPIが意図的に削除されています。
-
-| 以前のAPI                                                  | 現在のAPI / 理由                                                                       |
-| ---------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| CharacterState プレーンオブジェクト                        | CharacterActor 合成プリセット。カスタムオブジェクトは Actor + Component を使用         |
-| Scene.characters / Scene.seal                              | 動的メンバーシップを持つ Scene.actors。封印されたロスターは廃止                        |
-| Character の直接の keys/speed/size/color/sprite フィールド | ActionReader を注入。Motion または Renderable を get/require。x/y 便利アクセサーは維持 |
-| snapshot().characters                                      | 任意の transform を持つ snapshot().actors                                              |
-| GameOptions.world                                          | 責務ごとに分離された resolution + aspect + camera + viewport                           |
-| viewTransform / WorldView                                  | 明示的な論理解像度、カメラ、Viewport を持つ createViewTransform                        |
-| Renderer.prepare(characterList), resize(...worldView)      | prepare(scene), resize(cssWidth,cssHeight,dpr), render(view)                           |
-
-また、InputState、InputSource、InputReader、KeyMap/KeyMaps、Movement、KeyboardControllerも削除されています。Characterは明示的なAxis2D ActionReaderを受け取ります。UpdateContextに生の入力は含まれなくなりました。
+初期の Actor・入力・描画 API の置き換え先は[旧 API 対応表](../migrate-0.2.0.md#初期の-api-からの移行)にまとめています。

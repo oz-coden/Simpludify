@@ -91,3 +91,16 @@ await game.run();
 ```
 
 エンジンの既定出力には要約を使います。診断を購読すると元の原因や詳細を参照できます。[Loggerの設定と所有権](api/diagnostics.md#loggerと診断)。
+
+## 初期の API からの移行
+
+以下は初期の実験版を使うコードの読み替え例です。変更時期は機能によって異なります。
+
+| 旧コード                                                  | 現行 SDK での書き方                                                                                                         |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `CharacterState`、`Scene.characters`、`Scene.seal`        | `Character()` または `Actor` に Component を追加し、`scene.actors` から参照します。                                         |
+| Character のキー割り当てと入力状態、`UpdateContext.input` | [Action を定義](specs/action-input.md)し、`Character({ movement: controls.reader(Actions.Move) })` のように入力を渡します。 |
+| Character の速度・大きさ・色の直接変更                    | 作成時は `speed`・`size`・`color` を指定できます。生成後は [Motion と Renderable](api/actors.md) を更新します。             |
+| `snapshot().characters`                                   | `engine.snapshot().actors` を参照します。Core は ID と有効状態、Runtime は存在すれば Transform も返します。                 |
+| `GameOptions.world`、`WorldView`                          | `resolution`・`aspect`・`camera`・`viewport` を設定し、座標変換には `createViewTransform` を使います。                      |
+| キャラクター一覧を渡す独自 Renderer                       | `prepare(scene)` と `resize(width, height, dpr)` を実装し、準備済みの表示に `render(view)` を持たせます。                   |

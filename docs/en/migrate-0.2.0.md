@@ -91,3 +91,16 @@ await game.run();
 ```
 
 Engine output uses safe summaries. Diagnostic subscribers can inspect the original cause and details. [Logger settings and ownership](api/diagnostics.md#logger-and-diagnostics).
+
+## Updating early APIs
+
+These replacements cover several experimental releases. Use them when reading older examples.
+
+| Older code                                                | Current SDK                                                                                                               |
+| --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `CharacterState`, `Scene.characters`, `Scene.seal`        | Use `Character()` or compose an `Actor` from Components. Read `scene.actors` for the current roster.                      |
+| Character key maps, input state and `UpdateContext.input` | [Define actions](specs/action-input.md) and pass a reader, e.g. `Character({ movement: controls.reader(Actions.Move) })`. |
+| Writing speed, size or color on a Character               | Use `speed`, `size` and `color` during construction. Update [Motion and Renderable](api/actors.md) afterwards.            |
+| `snapshot().characters`                                   | Use `engine.snapshot().actors`. Core returns IDs and enabled flags. Runtime also includes each available Transform.       |
+| `GameOptions.world`, `WorldView`                          | Set `resolution`, `aspect`, `camera` and `viewport`. Use `createViewTransform` for coordinate conversion.                 |
+| Passing a character list to a custom renderer             | Implement `prepare(scene)` and `resize(width, height, dpr)`. The prepared presentation provides `render(view)`.           |

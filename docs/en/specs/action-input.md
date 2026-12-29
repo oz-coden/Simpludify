@@ -160,7 +160,7 @@ engine.dispose();
 
 Action controllers are not an input-context/priority stack or a full game-state save system. The Web [GamepadInput adapter](gamepads.md) now writes ordinary ActionSources; the logical controller remains device-independent. snapshot copies captured logical state; events/tokens and user component state are not a restorable save format. Reproducibility requires controlled seed, step sequence and inputs, including command order.
 
-InputState, InputSource, InputReader, KeyMap/KeyMaps, Movement and KeyboardController have been removed, along with UpdateContext.input and the implicit scripted-key writer. All six samples, headless entry points and maintained benchmarks use the unified path. Physical binding tests explicitly create a KeyboardSource. No Engine movement behavior depends on an Action name.
+Inject an Action reader into the Component that consumes it. Physical binding tests can create a KeyboardSource directly. The engine does not reserve an Action name for movement. See [updating early APIs](../migrate-0.2.0.md#updating-early-apis) for older input paths.
 
 ## Component dependencies and Character
 
