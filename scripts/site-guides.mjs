@@ -288,7 +288,7 @@ export const groups = [
         ["イベント駆動の盤面未リリース", "event-driven-boards-unreleased"],
         "盤面の操作を待つ間は更新を止める（未リリース）",
         "Sleep between board interactions (unreleased)",
-        "イベント駆動 待機 描画 RenderMode.EventDriven game.requestRender idle",
+        "イベント駆動 待機 描画 RenderMode.EventDriven game.requestRender requestContinuousFrames Tween idle",
       ],
       [
         "guides/tile-geometry.html",

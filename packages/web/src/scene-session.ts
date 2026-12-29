@@ -23,6 +23,8 @@ export interface SceneContext {
   readonly signal: AbortSignal;
   readonly tweens: TweenScheduler;
   readonly presentationTweens: TweenScheduler;
+  /** Keep this scene stepping until the returned release function is called. */
+  requestContinuousFrames(): () => void;
   add<T extends Actor>(actor: T): T;
   ui(...nodes: UINode[]): void;
   canvasUI(root: CanvasNode, options?: CanvasUIOptions): CanvasUI;
@@ -46,16 +48,23 @@ export class SceneSession {
   readonly pointer: ScenePointer;
   canvas: CanvasUI | undefined;
   private virtual: VirtualInput | undefined;
+  private requests = 0;
   constructor(
     readonly scene: Scene,
     readonly retention: SceneRetention,
     private readonly input: InputSystem,
     shutdown: AbortSignal,
     private readonly ownedCanvas: WeakSet<CanvasUI>,
+    private readonly activityChanged?: (session: SceneSession) => void,
   ) {
     this.pointer = new ScenePointer(scene);
     const controller = new AbortController();
     this.signal = AbortSignal.any([shutdown, controller.signal]);
+    if (activityChanged) {
+      const changed = () => activityChanged(this);
+      scene.tweens.onActivityChange(changed);
+      scene.presentationTweens.onActivityChange(changed);
+    }
     scene.onDispose(() => {
       controller.abort(
         new EngineError("SCENE_DISPOSED", "Scene has been disposed", {
@@ -66,6 +75,20 @@ export class SceneSession {
       this.canvas = undefined;
       this.virtual = undefined;
     });
+  }
+  get needsSimulation(): boolean {
+    return this.requests > 0 || this.scene.tweens.running;
+  }
+  requestContinuousFrames(): () => void {
+    this.signal.throwIfAborted();
+    if (!this.activityChanged) return () => {};
+    if (++this.requests === 1) this.activityChanged(this);
+    let released = false;
+    return () => {
+      if (released || this.signal.aborted) return;
+      released = true;
+      if (--this.requests === 0) this.activityChanged?.(this);
+    };
   }
   get currentVirtual(): VirtualInput | undefined {
     return this.virtual?.disposed ? undefined : this.virtual;
@@ -99,6 +122,7 @@ export class SceneSession {
       scene,
       assets,
       signal: this.signal,
+      requestContinuousFrames: () => session.requestContinuousFrames(),
       pointer: this.pointer,
       get tweens() {
         return scene.tweens;

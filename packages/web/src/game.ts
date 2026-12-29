@@ -69,7 +69,7 @@ export interface GameLoggingOptions extends Omit<LoggerOptions, "sink"> {
 export const RenderMode = {
   Continuous: "continuous",
   OnDemand: "on-demand",
-  /** Sleep between events. A burst of host input runs one zero-time step. */
+  /** Sleep between input, scene frame requests and running tweens. */
   EventDriven: "event-driven",
 } as const;
 export type RenderMode = (typeof RenderMode)[keyof typeof RenderMode];
@@ -163,6 +163,9 @@ export class Game<SceneId extends string = string> {
         this.engine.input,
         this.shutdown.signal,
         this.surface.ownedCanvas,
+        this.eventDriven
+          ? (session) => this.activityChanged(session)
+          : undefined,
       );
     this.active = create(this.engine.scene, "dispose");
     this.assetStore = new AssetStore(
@@ -365,6 +368,7 @@ export class Game<SceneId extends string = string> {
     this.devices.pointers.release();
     this.engine.resume();
     this.clock.reset();
+    this.scheduleActivity();
   }
 
   playReplay(data: unknown, options: PlaybackOptions): ReplayPlayer {
@@ -541,6 +545,7 @@ export class Game<SceneId extends string = string> {
       this.surface.resize(this.element, this.renderer);
       this.render();
       this.assertAlive();
+      this.scheduleActivity();
     } catch (error) {
       if (this.presentation !== next) next.dispose();
       if (activated && !this.dead) {
@@ -619,6 +624,11 @@ export class Game<SceneId extends string = string> {
     if (this.surface.resize(this.element, this.renderer) && this.ready)
       this.render();
   }
+  /** Request timed updates for the current scene. Each call has an independent, idempotent release. */
+  requestContinuousFrames(): () => void {
+    this.assertAlive();
+    return this.current.requestContinuousFrames();
+  }
   /** Coalesce custom visual changes into the next visible frame without advancing simulation. */
   requestRender(): void {
     this.assertAlive();
@@ -628,6 +638,31 @@ export class Game<SceneId extends string = string> {
     this.demand?.invalidate();
     // An update is followed by presentation in the same frame.
     if (!this.updating) this.wake(false);
+  }
+  private get simulating(): boolean {
+    return (
+      !this.eventDriven || (!this.engine.paused && this.active.needsSimulation)
+    );
+  }
+  private activityChanged(session: SceneSession): void {
+    if (
+      session !== this.active ||
+      this.updating ||
+      this.committing ||
+      this.dead ||
+      session.scene.disposed
+    )
+      return;
+    // A handle may finish outside an update, including while paused. Present its final value.
+    this.scheduleActivity(true);
+  }
+  private scheduleActivity(redraw = false): void {
+    if (!this.eventDriven || this.dead || this.active.scene.disposed) return;
+    const simulate = this.simulating;
+    if (!simulate) this.clock.stopSimulation();
+    const running = simulate || this.active.scene.presentationTweens.running;
+    if (!running) this.clock.reset();
+    if (running || redraw) this.wake(false);
   }
   private wake(step: boolean): void {
     // A resource may settle after first paint but before run() resolves.
@@ -673,13 +708,12 @@ export class Game<SceneId extends string = string> {
     try {
       if (document.hidden) this.interrupt();
       else {
-        if (step) {
+        const simulate = this.simulating;
+        if (step || simulate || this.active.scene.presentationTweens.running) {
           this.updating = true;
           try {
             if (this.active.currentVirtual) this.updateProjection();
-            const { elapsed, delta } = this.clock.step(
-              this.eventDriven ? 0 : time,
-            );
+            const { elapsed, delta } = this.clock.step(time, simulate, step);
             if (this.dead) return;
             if (this.engine.paused) this.active.canvas?.stopMotion();
             else this.active.canvas?.advance(elapsed);
@@ -692,6 +726,7 @@ export class Game<SceneId extends string = string> {
           this.surface.densityChanged &&
           this.surface.resize(this.element, this.renderer);
         this.render(resized);
+        this.scheduleActivity();
       }
       if (!this.dead && !this.eventDriven) this.clock.request(this.tick);
     } catch (error) {

@@ -45,13 +45,11 @@ h1 {
   margin: auto;
 }
 #board {
+  --s-min-height: 0;
   height: clamp(240px, 48dvh, 480px);
   min-width: 0;
   border: 1px solid #54727a;
   background: #0a121b;
-}
-#board .simpludify {
-  min-height: 0;
 }
 aside {
   padding: 0 4px;
