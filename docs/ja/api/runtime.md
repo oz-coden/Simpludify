@@ -50,7 +50,7 @@ await game.run();
 | maxDelta       | 0.05 秒                       | 可変ステップで speed を掛ける前の経過時間の上限                                      |
 | speed          | 1                             | 通常のシミュレーションに掛ける正の倍率。表示と Replay の時計は独立                   |
 | fixedStep      | 未指定（可変）                | `{}` を渡すと 1/60 秒刻み。1 フレームに最大 8 ステップ、取り込む時間の上限は 0.25 秒 |
-| renderMode     | `RenderMode.Continuous`       | [描画モード](grid.md)は連続描画、必要時描画、イベント駆動から選択      |
+| renderMode     | `RenderMode.Continuous`       | [描画モード](grid.md)は連続描画、必要時描画、イベント駆動から選択                    |
 | sceneRetention | `"dispose"`                   | Scene 登録ごとに `retention` で上書き可能                                            |
 | assets         | `cacheEntries: 16`            | [未使用のリソースを保持する件数](audio.md)。0 で最後の参照を解放したときに破棄       |
 | renderer       | PixiRenderer factory          | Game所有のHTMLElementを受け取り、WebRendererPortを返す                               |
