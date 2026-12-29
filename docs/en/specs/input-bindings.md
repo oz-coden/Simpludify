@@ -49,8 +49,17 @@ Only accepted world bindings suppress the corresponding contextmenu/auxclick def
 
 Choose **Assign input**, then press the key or button to bind. Starting from a user action gives the embedded game focus before capture begins.
 
+<!-- playground: 2 -->
+
 ```ts verify
-import { Action, Button, defineActions, Game, type InputCapture, InputDevice } from "@simpludify/web";
+import {
+  Action,
+  Button,
+  defineActions,
+  Game,
+  type InputCapture,
+  InputDevice,
+} from "@simpludify/web";
 
 const game = new Game();
 const A = defineActions({ Jump: Action.button() });
