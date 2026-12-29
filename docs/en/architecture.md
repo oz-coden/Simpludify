@@ -14,6 +14,7 @@ Core owns the synchronous scene lifecycle. Runtime assembles portable features. 
 
 | Concept                          | Responsibility                                                                                | Ownership                                                           |
 | -------------------------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Core Engine                      | Activation, stepping, pause and plugin cleanup                                                | Current and retained scenes, input port                             |
 | Runtime Engine                   | Active Scene, frozen frame input, explicit stepping, seeded randomness, diagnostics/snapshots | One current Scene                                                   |
 | Scene                            | Synchronous lifecycle, Actor membership, update callbacks, local events and simulation timers | Actors and registered cleanup                                       |
 | Actor                            | Identity, membership, enable state, Component composition                                     | Components and registered cleanup                                   |
@@ -192,7 +193,7 @@ Canvas Checkbox/Slider use a small optional control port and typed value-node fo
 
 ## Numeric animation clocks
 
-Generic Tween/Easing lives in foundation and depends only on diagnostics/Lifetime. Scene owns lazy simulation and presentation schedulers. Simulation eligibility is captured before input and advances after contacts, before timers. Web feeds presentation seconds once per visible capped frame, including Engine pause; resize/layout does not advance clocks. Display time is independent of fixed/replay simulation. Actor adapters grant Renderable-only capabilities; UI adapters grant projected translation/opacity or Slider value/display capabilities. Canonical target/key claims span clocks, and synchronous lifetime/invalidation cleanup precedes callbacks. See [Tween contracts](./specs/tween.md).
+Generic Tween/Easing lives in `@simpludify/time` and depends only on diagnostics/Lifetime. Scene owns lazy simulation and presentation schedulers. Simulation eligibility is captured before input and advances after contacts, before timers. Web feeds presentation seconds once per visible capped frame, including Engine pause; resize/layout does not advance clocks. Display time is independent of fixed/replay simulation. Actor adapters grant Renderable-only capabilities; UI adapters grant projected translation/opacity or Slider value/display capabilities. Canonical target/key claims span clocks, and synchronous lifetime/invalidation cleanup precedes callbacks. See [Tween contracts](./specs/tween.md).
 
 ## Polygon tilings
 

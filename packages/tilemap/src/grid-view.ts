@@ -5,7 +5,7 @@ import type { Point, TileGeometry, TilePoint } from "@simpludify/spatial";
 import type { GridSource } from "./grid-source";
 
 /** One caller-owned view per cell. Geometry and origin apply to both placement and picking. */
-export class GridView<T, V, G extends GridSource<T> = GridSource<T>> {
+export class GridView<T, V, G extends GridSource<T> = Grid<T>> {
   readonly grid: G;
   readonly geometry: TileGeometry;
   private readonly views: Grid<V>;

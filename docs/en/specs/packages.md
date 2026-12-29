@@ -29,6 +29,24 @@ engine.dispose();
 ```
 
 
+## Record a step with the standard engine
+
+`@simpludify/runtime` includes logical input, random streams and replay. This example starts with a fixed seed and records one step. The installer receives the standard engine, including its random streams.
+
+<!-- playground: standard-engine -->
+```ts verify
+import { createDefaultEngine, ReplayRecorder } from "@simpludify/runtime";
+
+const engine = createDefaultEngine({ seed: 42 });
+engine.use(({ scene, random }) =>
+  scene.onUpdate(() => console.log(random.stream("demo").next())),
+);
+const recording = new ReplayRecorder(engine, { controllers: {} });
+engine.step(1 / 60);
+console.log(recording.finish().steps.length);
+engine.dispose();
+```
+
 ## Install individual packages from npm
 
 Run the lines you need in an existing project. Grid and Random each have zero dependencies.

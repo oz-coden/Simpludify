@@ -6,13 +6,14 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
-## Unreleased
+## [Unreleased]
 
 - Core runs a minimal simulation with fixed stepping and plugin lifetimes. Switch aggregate imports from Core 0.10 to Runtime for input, randomness, replay and the full portable SDK. Browser games retain the Web entry.
 - Compatible package updates can ship independently. SDK dependencies support stable caret ranges and historical exact pins.
-- Tilemap constructors accept structurally compatible grid sources.
-
-## [Unreleased]
+- Tilemaps copy structural grid sources. GridView reads fixed-size sources directly on refresh.
+- Paused first steps activate the scene before input. Playback requires simulation version 2. The storage format remains 2. Closing playback during catch-up stops further replay steps.
+- The internal execution driver contract moved from Scene to Core. Plugins infer the concrete engine type and cannot step during installation.
+- Playground ZIPs use TypeScript import metadata for dependencies and demo assets.
 
 ## [0.10.0] - 2026-12-29
 

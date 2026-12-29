@@ -1,6 +1,6 @@
 # Virtual input lab
 
-This sample demonstrates virtual sticks and pointer controls. Core/Web 0.1.6 are published on npm. Next development milestone is v0.1.7.
+This sample demonstrates virtual sticks and pointer controls.
 
 ```sh
 npm ci

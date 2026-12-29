@@ -12,6 +12,8 @@ For the portable APIs previously exported by Core 0.10, change the direct depend
 
 Call `engine.use(install)` before the first step. Each synchronous installer receives the engine and returns a cleanup callback. Disposal runs callbacks once in reverse installation order.
 
+Stepping during installation is rejected. Even when initially paused, the first step activates the Scene before input. A resume action can then run updates and timers on that step. An `onDeactivate` hook added during deactivation first runs on the next deactivation.
+
 ## Fixed-size two-dimensional data
 
 `Grid<T>` provides `new Grid(width,height,initial)`, `Grid.generate(width,height,(x,y)=>value)`, read-only width/height, `inBounds`, strict `get`/`set`, `fill`, `forEach` and `forEachRect`. It is independent of Engine/lifecycle/rendering, stores references without ownership, and uses a private row-major Array. See [Grid contracts and examples](./specs/grid.md) for shared initial values, range errors, traversal and the dense size limit.
@@ -578,7 +580,7 @@ Use `fadeIn` and `fadeOut` for optional linear ramps in nonnegative, finite seco
 
 ## Shapes, grids and on-demand rendering
 
-Graphics exports Box and Circle. Both return a centered Actor with transform and visual accessors and no collider. Width, height and radius are positive world units. Tilemap's GridView creates one caller-owned view per cell in row order. An optional fourth argument offsets the grid origin. Pass world coordinates to pick for a bounded tile or undefined. After edits, refresh visits the live grid. The view does not observe edits or dispose your actors.
+Graphics exports Box and Circle. Both return a centered Actor with transform and visual accessors and no collider. Width, height and radius are positive world units. A `GridSource<T>` exposes fixed `width`, `height` and `get(x, y)`. Tilemap and GeometryTilemap copy the initial cells. Tilemap's GridView creates one caller-owned view per cell in row order. An optional fourth argument offsets the grid origin. Pass world coordinates to pick for a bounded tile or undefined. After edits, refresh visits the live grid. The view does not observe edits or dispose your actors.
 
 Web defaults to continuous rendering. On-demand mode compares world state each visible frame, including Renderable revisions, transforms, camera, tile layers and actor membership. Input, simulation, timers and animation continue. Canvas UI and virtual controls keep continuous rendering. Call game.requestRender() for external renderer data. Multiple requests coalesce at the next visible frame. Resize, scene activation and readiness can also force presentation. This mode saves unchanged draws but still polls visual state and can cost more for a busy scene.
 

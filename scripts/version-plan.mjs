@@ -1,6 +1,8 @@
 import assert from "node:assert/strict";
 import { layers, sdkNames } from "./sdk-packages.mjs";
 
+import { matchesRequirement } from "./site-assets/resolve-sdk.js";
+
 export const stableVersion = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/;
 
 function bump(version, level) {
@@ -53,7 +55,14 @@ export function planVersions(current, args) {
       if (
         !assigned.has(name) &&
         layers[name].some((dep) => next[dep] !== current[dep])
-      )
-        next[name] = bump(current[name], "patch");
+      ) {
+        // A re-export may expose a dependency break. Avoid publishing it as
+        // a patch by default. Explicit, reviewed assignments take precedence.
+        const incompatible = layers[name].some(
+          (dep) => !matchesRequirement(next[dep], `^${current[dep]}`),
+        );
+        const breaking = current[name].startsWith("0.") ? "minor" : "major";
+        next[name] = bump(current[name], incompatible ? breaking : "patch");
+      }
   return next;
 }

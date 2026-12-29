@@ -217,6 +217,27 @@ async function workflow() {
   assert(
     JSON.parse(strFromU8(zip["package.json"])).dependencies["@simpludify/web"],
   );
+  await edit(
+    [
+      '// import "@simpludify/web";',
+      'console.log("./hero.svg?url");',
+      "const sdk = await import(`@simpludify/core`);",
+      "console.log(sdk.ENGINE_VERSION);",
+    ].join("\n"),
+  );
+  const editedDownload = page.waitForEvent("download");
+  await page.click("#zip");
+  const editedPath = `${output}/playground-edited.zip`;
+  await (await editedDownload).saveAs(editedPath);
+  const files = unzipSync(readFileSync(editedPath));
+  assert(!files["hero.svg"]);
+  assert.deepEqual(
+    Object.keys(JSON.parse(strFromU8(files["package.json"])).dependencies),
+    ["@simpludify/core"],
+  );
+  page.once("dialog", (d) => d.accept());
+  await page.click("#reset");
+  await finished();
   await page.selectOption("#samples", "guides/movement-3");
   await finished();
   for (const width of [320, 390, 768, 1024, 1440]) {

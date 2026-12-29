@@ -8,7 +8,7 @@ Use Node.js 22.12 or later for development and Node.js 24 in CI. The release num
 
 Preview with `npm run version:patch -- grid --dry-run`. Remove `--dry-run` to apply. During 0.x use patch for compatible fixes or additions and minor for breaks. A requirement of `^0.2.0` accepts Grid 0.2.1 without changing the minimum. Consumers with existing lockfiles must update them to pick up a patch.
 
-List multiple targets with spaces, use `--all` for every package or `--dependents` to include transitive consumers. Unselected consumers block incompatible changes. Automatically included consumers receive patch bumps, so choose explicit versions for any breaking changes they expose. Raise dependency floors and update the lockfile when adopting a new API. Specify the snapshot separately, for example `npm run version:sdk -- release=0.11.1 grid=0.2.1`.
+List multiple targets with spaces, use `--all` for every package or `--dependents` to include transitive consumers. Unselected consumers block incompatible changes. Automatically included consumers receive a patch for compatible changes. Crossing a caret boundary propagates a minor bump during 0.x or a major bump after 1.0. Specify a consumer version explicitly when its public contract is known to be unaffected. Raise dependency floors and update the lockfile when adopting a new API. Specify the snapshot separately, for example `npm run version:sdk -- release=0.11.1 grid=0.2.1`.
 
 ```sh
 npm ci

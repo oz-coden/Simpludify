@@ -13,6 +13,7 @@ Try [Grid queries](https://github.oz-coden.com/Simpludify/en/playground.html?exa
 Use [pathfinding, simulation, history, persistence, validation, networking and sessions](docs/en/specs/packages.md) independently or through Runtime. Web adds optional fullscreen, orientation requests, safe areas and responsive layout notifications.
 
 [![Core](https://img.shields.io/npm/v/@simpludify/core?label=core)](https://www.npmjs.com/package/@simpludify/core)
+[![Runtime](https://img.shields.io/npm/v/@simpludify/runtime?label=runtime)](https://www.npmjs.com/package/@simpludify/runtime)
 [![Web](https://img.shields.io/npm/v/@simpludify/web?label=web)](https://www.npmjs.com/package/@simpludify/web)
 [![CI](https://github.com/oz-coden/Simpludify/actions/workflows/ci.yml/badge.svg)](https://github.com/oz-coden/Simpludify/actions/workflows/ci.yml)
 [![Downloads](https://img.shields.io/npm/dm/@simpludify/web?label=downloads%2Fmonth)](https://www.npmjs.com/package/@simpludify/web)
@@ -34,6 +35,8 @@ v0.4.0 で `GameOptions.onError` を廃止しました。起動前に `game.logg
 Version 0.4.0 removes `GameOptions.onError`. Subscribe to `game.logger` before startup. See the [changelog](CHANGELOG.md) for migration details.
 
 ## Choose an entry point
+
+最小構成は `@simpludify/core`、入力・乱数・リプレイを備えた標準構成は `@simpludify/runtime`、ブラウザゲームは `@simpludify/web` を使います。旧 Core の一括 import は Runtime に移します。[最小構成と標準構成の実行例](docs/ja/specs/packages.md)を参照してください。
 
 In the development snapshot, use `@simpludify/core` for a minimal engine, `@simpludify/runtime` for the standard portable SDK and `@simpludify/web` for browser games. To migrate aggregate Core 0.10 imports, switch them to Runtime. See [architecture](docs/en/architecture.md) and [移行方法](docs/ja/architecture.md).
 

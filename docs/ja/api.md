@@ -12,6 +12,8 @@ Core 0.10 の標準機能をまとめて使う場合は、直接依存と import
 
 プラグインは最初のステップの前に `engine.use(install)` で登録します。同期関数の install はエンジンを受け取り、後始末用の関数を返します。破棄時には登録の逆順で各関数を一度ずつ実行します。
 
+インストール中はステップを実行できません。最初のステップが一時停止中でも、入力の処理前に Scene を有効化します。解除操作でそのステップから更新を再開でき、タイマーも通常どおり処理されます。非アクティブ化の通知中に追加した `onDeactivate` は次回から呼ばれます。
+
 ## 2次元固定サイズデータ（Grid）
 
 `Grid<T>`は`new Grid(width,height,initial)`、`Grid.generate(width,height,(x,y)=>value)`、読み取り専用のwidth/height、`inBounds`、厳密な`get`/`set`、`fill`、`forEach`、`forEachRect`を提供します。Engine・ライフサイクル・描画から独立し、所有権を持たずに参照を保持し、内部的には行優先の非公開Arrayを使用します。初期値の共有、範囲外エラー、走査順序、サイズ上限については[Gridの契約と例](./specs/grid.md)を参照してください。
@@ -580,7 +582,7 @@ Web 0.8.0 では `game.audio.play` の `playbackRate` に再生中一定の倍�
 
 ## 図形、グリッド、必要時の描画
 
-Graphics の Box と Circle は中心座標を指定する図形です。幅、高さ、半径は正のワールド単位です。戻り値の Actor は transform と visual を持ち、当たり判定は必要に応じて追加します。Tilemap の GridView は行順に各マスの表示を一度作ります。第4引数は原点の移動量です。pick はワールド座標からマスを返し、範囲外は undefined です。データ変更後は refresh で現在値を反映します。自動監視や Actor の破棄は行いません。
+Graphics の Box と Circle は中心座標を指定する図形です。幅、高さ、半径は正のワールド単位です。戻り値の Actor は transform と visual を持ち、当たり判定は必要に応じて追加します。固定の `width`、`height` と `get(x, y)` を持つ `GridSource<T>` を渡せます。Tilemap と GeometryTilemap は生成時に値をコピーします。Tilemap の GridView は行順に各マスの表示を一度作ります。第4引数は原点の移動量です。pick はワールド座標からマスを返し、範囲外は undefined です。データ変更後は refresh で現在値を反映します。自動監視や Actor の破棄は行いません。
 
 Web は既定で連続描画します。必要時描画では各フレームで図形の変更、座標、カメラ、タイル、Actor の増減を確認します。入力、シミュレーション、タイマー、アニメーションは継続します。Canvas UI と仮想入力の使用中は連続描画します。独自の描画データが変わったら game.requestRender() を呼びます。複数の要求は次の可視フレームでまとめて処理します。リサイズ、シーンの有効化や読み込み完了でも描画します。変化が多い場面では状態比較の負担が増える場合があります。
 

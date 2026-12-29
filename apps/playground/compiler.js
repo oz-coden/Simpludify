@@ -98,6 +98,15 @@ const compilerReady = initialize().then(
 );
 self.onmessage = async ({ data }) => {
   try {
+    // Export also works for unfinished drafts and when declaration loading failed.
+    if (data.kind === "imports") {
+      const { importedFiles } = compiler.preProcessFile(data.code, true, true);
+      self.postMessage({
+        id: data.id,
+        result: importedFiles.map(({ fileName }) => fileName),
+      });
+      return;
+    }
     const { handle, error } = await compilerReady;
     if (error) throw error;
     self.postMessage({ id: data.id, result: handle(data) });

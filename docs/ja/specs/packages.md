@@ -29,6 +29,24 @@ engine.dispose();
 ```
 
 
+## 標準構成で記録する
+
+`@simpludify/runtime` には入力や乱数、リプレイが含まれます。次の例はシードを指定して開始し、1 回分のステップを記録します。プラグイン内でも標準構成の乱数ストリームを参照できます。
+
+<!-- playground: standard-engine -->
+```ts verify
+import { createDefaultEngine, ReplayRecorder } from "@simpludify/runtime";
+
+const engine = createDefaultEngine({ seed: 42 });
+engine.use(({ scene, random }) =>
+  scene.onUpdate(() => console.log(random.stream("demo").next())),
+);
+const recording = new ReplayRecorder(engine, { controllers: {} });
+engine.step(1 / 60);
+console.log(recording.finish().steps.length);
+engine.dispose();
+```
+
 ## npm から個別に導入する
 
 既存のプロジェクトで必要な行だけを実行します。Grid と Random はどちらも依存パッケージがありません。
