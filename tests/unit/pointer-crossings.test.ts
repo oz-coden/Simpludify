@@ -1,4 +1,4 @@
-import { pointerCrossings } from "@simpludify/pointer";
+import { axisCrossings, pointerCrossings } from "@simpludify/pointer";
 import { screenPoint, worldPoint } from "@simpludify/runtime";
 import { expect, it } from "vitest";
 
@@ -73,4 +73,76 @@ it("keeps fractional tied timestamps and unchanged coordinates exact across chai
   expect(first.time).toBe(0.1);
   expect(first.screen.y).toBe(0.1);
   expect(pointerCrossings(first, b, options).map((h) => h.index)).toEqual([1]);
+});
+
+it("interpolates a timed lane sweep without a pointer ID or coordinate spaces", () => {
+  const lines = [1, 2, 3, 4, 5, 6] as const;
+  const hits = axisCrossings(
+    { position: 6, time: 8000 },
+    { position: 4, time: 8400 },
+    lines,
+  );
+  const times: number[] = hits.map((hit) => hit.time);
+  expect(times).toEqual([8200, 8400]);
+  expect(hits).toEqual([
+    { position: 5, index: 4, fraction: 0.5, time: 8200 },
+    { position: 4, index: 3, fraction: 1, time: 8400 },
+  ]);
+  const last = hits.at(-1);
+  if (!last) throw Error("missing endpoint");
+  expect(
+    axisCrossings(last, { position: 6, time: 8400 }, lines).map(
+      (hit) => hit.position,
+    ),
+  ).toEqual([5, 6]);
+  expect(axisCrossings(last, last, lines)).toEqual([]);
+});
+
+it("matches the pointer path for uneven boundaries and omits missing times", () => {
+  const lines = [-1, 0, 0.1, 2, 50, 80, 200];
+  const path = axisCrossings(
+    { position: 0, time: 2 },
+    { position: 80, time: 3 },
+    lines,
+  );
+  expect(path).toEqual(
+    pointerCrossings(from, to, { axis: "x", lines }).map(
+      ({ index, fraction, time, screen }) => ({
+        index,
+        fraction,
+        time,
+        position: screen.x,
+      }),
+    ),
+  );
+  expect(
+    axisCrossings({ position: -1, time: 0 }, { position: 0 }, lines),
+  ).toEqual([{ index: 1, fraction: 1, position: 0 }]);
+  expect(
+    axisCrossings(
+      { position: 0, time: -Number.MAX_VALUE },
+      { position: 2, time: Number.MAX_VALUE },
+      [1],
+    )[0]?.time,
+  ).toBe(0);
+});
+
+it("validates both scalar samples and all lines, even outside the segment", () => {
+  const start = { position: 0, time: 1 };
+  for (const end of [
+    { position: NaN },
+    { position: Infinity },
+    { position: 2, time: NaN },
+    { position: 2, time: 0 },
+  ])
+    expect(() => axisCrossings(start, end, [])).toThrow();
+  for (const lines of [[1, 1], [4, 2], [Infinity], [NaN]])
+    expect(() => axisCrossings(start, start, lines)).toThrow();
+  expect(() =>
+    axisCrossings(
+      { position: -Number.MAX_VALUE },
+      { position: Number.MAX_VALUE },
+      [0],
+    ),
+  ).toThrow();
 });

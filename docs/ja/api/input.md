@@ -53,6 +53,21 @@ const [hit] = pointerCrossings(from, to, { axis: "x", lines: [40] });
 console.log(hit?.world.x, hit?.time); // 20, 1.25
 ```
 
+**1次元の通過判定（未リリース）**　レーン番号などの移動には Pointer、Runtime、Web の `axisCrossings(from, to, lines)` を使えます。2つの `AxisSample` と、昇順で重複のない通過位置の配列を渡します。位置と移動量は有限値、任意の時刻は前後で逆転しない有限値とし、不正な入力では `INVALID_VALUE` を送出します。
+
+```ts verify
+import { axisCrossings } from "@simpludify/runtime";
+
+const hits = axisCrossings(
+  { position: 6, time: 8000 },
+  { position: 4, time: 8400 },
+  [1, 2, 3, 4, 5, 6],
+);
+for (const hit of hits) console.log(hit.position, hit.time);
+```
+
+この例では 8200 ms に位置 5、8400 ms に位置 4 を通過します。始点を除き、終点を含めます。`AxisCrossing` は移動順に並び、通過位置 `position`、元の配列での添字 `index`（0始まり）、区間内の割合 `fraction` を返します。両方の点に時刻がある場合だけ、入力と同じ単位の `time` が付きます。
+
 ## DOM UIとスタイリング
 
 `Label(text, { muted? })`はsetTextを公開し、テキストが変更されたときのみ購読者を更新します。`Button(text, handler)`はネイティブボタンであり、ハンドラはマウント解除時に中断されるAbortSignalを受け取ります。非同期ハンドラの実行中は自身を無効化し、失敗を報告します。`HoldButton(text, onHold)`はマウス／タッチポインターおよびEnter/Spaceにわたるブール値の保持状態を報告し、同時ポインターにも対応します。押し続けによる重複コールバックは発生しません。解放、ポインターキャンセル、キャプチャ喪失、blur、非表示、UI破棄によって関連する保持が解放されます。独立して解放可能なコントロールグループごとに個別のActionSourceを使用してください。`Panel(children, { title?, layout?, placement? })`は既定でLayout.ColumnとPlacement.Topを使用します。Rowは折り返し、Gridは自動配置します。パネルは内在サイズ、最大幅30rem、セーフエリアの間隔、ネイティブオーバーレイのスクロールを使用します。テキストはtextContentで挿入されます。空のオーバーレイ領域はポインターイベントをワールドへ通過させます。

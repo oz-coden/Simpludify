@@ -6,6 +6,7 @@ These reports describe their recorded revisions. Consult the [documentation inde
 
 ## Development checkpoints
 
+- 2026-12-29 · [Scalar crossings and fixed audio endpoints](2026-12-29-scalar-crossings-audio-end.md)
 - 2026-12-29 · [Event-driven Web frames](2026-12-29-event-driven-frames.md)
 - 2026-12-29 · [SDK 0.11 documentation audit and release preparation](2026-12-29-sdk-011-docs.md)
 - 2026-12-29 · [Bilingual guide navigation and API chapters](2026-12-29-docs-navigation.md)

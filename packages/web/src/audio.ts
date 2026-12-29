@@ -26,6 +26,8 @@ export interface AudioPlayOptions {
   readonly playbackRate?: number;
   /** Optional positive budget in buffer seconds, including loop wraps. */
   readonly duration?: number;
+  /** Exclusive buffer position in seconds, fixed across seeks. Incompatible with duration and looping. */
+  readonly endAt?: number;
   /** Optional linear fade lengths in playing seconds. Both default to zero. */
   readonly fadeIn?: number;
   readonly fadeOut?: number;
@@ -41,6 +43,18 @@ export type AudioPlaybackState =
   | AudioEndReason;
 
 function checkTiming(options: AudioPlayOptions): void {
+  if (
+    options.endAt !== undefined &&
+    (!Number.isFinite(options.endAt) ||
+      options.endAt <= (options.offset ?? 0) ||
+      options.duration !== undefined ||
+      options.loop)
+  )
+    throw new EngineError(
+      "INVALID_VALUE",
+      "Expected a finite endAt after offset, without duration or looping",
+      { field: "endAt" },
+    );
   const rate = options.playbackRate;
   if (
     rate !== undefined &&
@@ -163,6 +177,7 @@ export class AudioPlayback {
   private readonly rate: number;
   private timelineStart: number;
   private readonly duration: number | undefined;
+  private readonly endAt: number | undefined;
   private delay: number;
   private played = 0;
   private startedAt = 0;
@@ -182,6 +197,7 @@ export class AudioPlayback {
     // AudioParam stores float32. Keep the projected clock on that same rate.
     this.rate = Math.fround(options.playbackRate ?? 1);
     this.duration = options.duration;
+    this.endAt = options.endAt;
     this.fadeIn = options.fadeIn ?? 0;
     this.fadeOut = options.fadeOut ?? 0;
     this.delay = options.delay ?? 0;
@@ -245,6 +261,8 @@ export class AudioPlayback {
   set loop(value: boolean) {
     if (typeof value !== "boolean")
       throw new EngineError("INVALID_VALUE", "Audio loop must be boolean");
+    if (value && this.endAt !== undefined)
+      throw new EngineError("INVALID_VALUE", "Cannot loop playback with endAt");
     if (this.looping === value) return;
     // Capture wraps using the old mode before changing how position advances.
     if (this.source) {
@@ -281,16 +299,29 @@ export class AudioPlayback {
   }
 
   private bufferPosition(seconds: number): number {
-    const length = this.source?.buffer?.duration ?? this.buffer?.duration;
-    if (length === undefined) return seconds;
+    const length = this.bufferEnd();
+    if (length === Infinity) return seconds;
     return this.looping && length > 0
       ? seconds % length
       : Math.min(length, seconds);
   }
 
+  private bufferEnd(
+    length = this.source?.buffer?.duration ?? this.buffer?.duration ?? Infinity,
+  ): number {
+    return Math.min(this.endAt ?? Infinity, length);
+  }
+
+  // A time budget follows total playback. A fixed endpoint follows the cursor.
+  private remaining(length?: number): number {
+    return this.endAt === undefined
+      ? (this.duration ?? Infinity) - this.played
+      : Math.max(0, this.bufferEnd(length) - this.cursor);
+  }
+
   private advance(now: number): number {
     const elapsed = Math.max(0, now - this.startedAt) * this.rate;
-    return Math.min(elapsed, (this.duration ?? Infinity) - this.played);
+    return Math.min(elapsed, this.remaining());
   }
 
   /** Return false when the device reached the end before onended ran. */
@@ -299,10 +330,8 @@ export class AudioPlayback {
     this.delay = Math.max(0, this.startedAt - now);
     const advanced = this.advance(now);
     if (
-      (this.duration !== undefined &&
-        advanced >= this.duration - this.played) ||
-      (!this.looping &&
-        this.cursor + advanced >= (this.source?.buffer?.duration ?? Infinity))
+      advanced >= this.remaining() ||
+      (!this.looping && this.cursor + advanced >= this.bufferEnd())
     ) {
       this.finish("ended");
       return false;
@@ -324,9 +353,7 @@ export class AudioPlayback {
       (this.duration ?? Infinity) / this.rate,
       this.looping
         ? Infinity
-        : elapsed +
-            Math.max(0, (this.source?.buffer?.duration ?? 0) - this.cursor) /
-              this.rate,
+        : elapsed + Math.max(0, this.bufferEnd() - this.cursor) / this.rate,
     );
     const remaining = span - elapsed;
     if (remaining <= 0) return;
@@ -390,10 +417,9 @@ export class AudioPlayback {
       if (context.state !== "running") return;
       this.buffer = current;
       const buffer = current ?? context.createBuffer(1, 1, context.sampleRate);
-      const remaining =
-        this.duration === undefined ? undefined : this.duration - this.played;
-      if (buffer.duration <= 0 || (remaining !== undefined && remaining <= 0)) {
-        this.cursor = Math.min(this.cursor, buffer.duration);
+      const remaining = this.remaining(buffer.duration);
+      if (buffer.duration <= 0 || remaining <= 0) {
+        this.cursor = Math.min(this.cursor, this.bufferEnd(buffer.duration));
         this.finish("ended");
         return;
       }
@@ -426,7 +452,7 @@ export class AudioPlayback {
       this.startedAt = context.currentTime + this.delay;
       this.scheduleEnvelope();
       const when = this.delay === 0 ? 0 : this.startedAt;
-      if (remaining === undefined) source.start(when, this.cursor);
+      if (remaining === Infinity) source.start(when, this.cursor);
       else source.start(when, this.cursor, remaining);
       this.phase = "playing";
       this.resolveSchedule?.(this.timeline);
@@ -458,14 +484,11 @@ export class AudioPlayback {
     if (this.done) return;
     // Freeze the cursor before releasing the buffer, even for an unscheduled seek.
     // onended can arrive later than the last frame, so use the exact clip boundary.
-    this.cursor =
-      reason === "ended" &&
-      this.source &&
-      (!this.looping || this.duration !== undefined)
-        ? this.bufferPosition(
-            this.cursor + ((this.duration ?? Infinity) - this.played),
-          )
-        : this.position;
+    if (reason === "ended" && this.source && this.duration !== undefined)
+      this.cursor = this.bufferPosition(this.cursor + this.remaining());
+    else if (reason === "ended" && this.source && !this.looping)
+      this.cursor = this.bufferEnd();
+    else this.cursor = this.position;
     this.done = true;
     this.resolveSchedule?.(undefined);
     this.resolveSchedule = undefined;

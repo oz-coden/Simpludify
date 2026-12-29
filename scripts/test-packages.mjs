@@ -618,6 +618,10 @@ if (typeof Grid !== 'function' || !TileGeometry || !Tween) throw new Error('Miss
         'import { waveformPeaks } from "@simpludify/web"; globalThis.peaks = waveformPeaks;',
       ],
       [
+        "axisCrossings",
+        'import { axisCrossings } from "@simpludify/web"; globalThis.axisCrossings = axisCrossings;',
+      ],
+      [
         "pointerCrossings",
         'import { pointerCrossings } from "@simpludify/web"; globalThis.crossings = pointerCrossings;',
       ],

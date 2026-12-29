@@ -53,6 +53,21 @@ const [hit] = pointerCrossings(from, to, { axis: "x", lines: [40] });
 console.log(hit?.world.x, hit?.time); // 20, 1.25
 ```
 
+**One-dimensional crossings (unreleased).** Pointer, Runtime and Web export `axisCrossings(from, to, lines)` for positions such as lane numbers. Supply two `AxisSample` values and strictly increasing coordinates. Positions, displacement and coordinates must be finite. Optional timestamps must be finite and nondecreasing. Invalid input throws `INVALID_VALUE`.
+
+```ts verify
+import { axisCrossings } from "@simpludify/runtime";
+
+const hits = axisCrossings(
+  { position: 6, time: 8000 },
+  { position: 4, time: 8400 },
+  [1, 2, 3, 4, 5, 6],
+);
+for (const hit of hits) console.log(hit.position, hit.time);
+```
+
+The example crosses 5 at 8200 ms and 4 at 8400 ms. Results exclude the start and include the end. Each `AxisCrossing` gives the crossed `position`, original zero-based `index` and segment `fraction` in travel order. It includes `time` in the supplied units only when both samples have timestamps.
+
 ## DOM UI and styling
 
 Label(text, {muted?}) exposes setText and only updates subscribers when text changes. Button(text, handler) is a native button; the handler receives the mounted overlay's AbortSignal, aborted on unmount. It disables itself while an async handler runs and reports failures. HoldButton(text, onHold) reports a boolean held state across mouse/touch pointers and Enter/Space, including simultaneous pointers. Repeated presses do not repeat callbacks. Release, pointer cancellation, lost capture, blur, hiding and UI disposal release the relevant hold. Errors reach the UI observer. Use a separate owned ActionSource for each independently releasable control group. Panel(children, {title?,layout?,placement?}) defaults to Layout.Column and Placement.Top; Placement.Center/Bottom align an outer panel within the overlay. Row wraps and Grid auto-fits. Panels use intrinsic sizing, a 30rem maximum width, safe-area spacing and native overlay scrolling. Text is inserted with textContent. Empty overlay space passes pointer events to the world.

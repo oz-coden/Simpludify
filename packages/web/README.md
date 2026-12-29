@@ -10,6 +10,8 @@ For generated sound effects, pass normalized samples to `game.assets.createPcm({
 
 For a local development build, follow the [source instructions](https://github.com/oz-coden/Simpludify/blob/main/docs/en/npm.md).
 
+In the unreleased source build, `game.audio.play(handle, { offset: 10, endAt: 15 })` keeps the end at buffer second 15 across seeks. Use `endAt` only for non-looping playback without a `duration` budget.
+
 ```sh
 npm install @simpludify/web@0.11.0
 npm install --save-dev vite typescript
