@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+- Pointer, Runtime and Web add `axisCrossings` for ordered one-dimensional crossings with optional timestamps.
+- Web adds `endAt` to stop audio at a fixed buffer position across seeks, pauses and playback rates.
 - Web adds `RenderMode.EventDriven` for static games. Game sleeps between events, groups input into zero-time steps and supports explicit redraws through `requestRender()`.
 
 ## [0.11.0] - 2026-12-29

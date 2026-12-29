@@ -392,6 +392,13 @@ it("rejects invalid timing before voice replacement and never starts a disposed 
       { delay: -1 },
       { duration: 0 },
       { duration: NaN },
+      { endAt: Infinity },
+      { endAt: NaN },
+      { endAt: 0 },
+      { offset: 2, endAt: 2 },
+      { offset: 2, endAt: 1 },
+      { duration: 1, endAt: 2 },
+      { loop: true, endAt: 2 },
       ...[0, -1, Infinity, NaN, Number.MIN_VALUE, Number.MAX_VALUE].map(
         (playbackRate) => ({ playbackRate }),
       ),
@@ -758,4 +765,101 @@ it("freezes a paused seek at the wrapped position when stopped", () =>
     voice.stop();
     voice.loop = false;
     expect(voice.position).toBe(2.5);
+  }));
+
+it("keeps the same buffer endpoint on repeated forward and backward seeks", () =>
+  withClock(async (audio, asset, device) => {
+    await audio.unlock();
+    const clip = audio.play(asset, {
+      offset: 1,
+      endAt: 3,
+      playbackRate: 0.5,
+      fadeOut: 0.25,
+      maxVoices: 1,
+    });
+    const first = await clip.scheduled;
+    const source = device.sources[0];
+    const stale = source?.onended;
+    expect(source?.start).toHaveBeenCalledWith(0, 1, 2);
+    device.currentTime = 3;
+    expect(clip.position).toBe(2.5);
+    clip.seek(0.5);
+    stale?.();
+    expect(clip.state).toBe("playing");
+    expect(clip.timeline?.localTime).toBe(0.5);
+    expect(device.sources[1]?.start).toHaveBeenCalledWith(0, 0.5, 2.5);
+    expect(
+      source?.output?.gain.linearRampToValueAtTime,
+    ).toHaveBeenLastCalledWith(0, 8);
+    device.currentTime = 6;
+    expect(clip.position).toBe(2);
+    clip.pause();
+    clip.seek(2.75);
+    expect(clip.position).toBe(2.75);
+    device.currentTime = 9;
+    clip.resume();
+    expect(device.sources[2]?.start).toHaveBeenCalledWith(0, 2.75, 0.25);
+    expect(
+      source?.output?.gain.linearRampToValueAtTime,
+    ).toHaveBeenLastCalledWith(0, 9.5);
+    expect(await clip.scheduled).toBe(first);
+    device.currentTime = 10;
+    expect(clip.position).toBe(3);
+    clip.seek(0);
+    expect(await clip.finished).toBe("ended");
+    expect(clip.position).toBe(3);
+    expect(device.sources).toHaveLength(3);
+  }));
+
+it("honors pending seeks, delay and the natural buffer limit without allowing loop changes", () =>
+  withClock(async (audio, asset, device) => {
+    const clip = audio.play(asset, {
+      offset: 1,
+      endAt: 6,
+      delay: 2,
+      playbackRate: 2,
+    });
+    clip.seek(2);
+    await audio.unlock();
+    await clip.scheduled;
+    expect(device.sources[0]?.start).toHaveBeenCalledWith(2, 2, 2);
+    device.currentTime = 1;
+    expect(() => {
+      clip.loop = true;
+    }).toThrow();
+    expect(clip.loop).toBe(false);
+    expect(device.sources[0]?.stop).not.toHaveBeenCalled();
+    clip.seek(3);
+    expect(device.sources[1]?.start).toHaveBeenCalledWith(2, 3, 1);
+    expect(clip.position).toBe(3);
+    device.currentTime = 2.25;
+    expect(clip.position).toBe(3.5);
+    device.sources[1]?.onended?.();
+    expect(await clip.finished).toBe("ended");
+    expect(clip.position).toBe(4);
+  }));
+
+it("finishes at endAt without starting another node on or beyond the boundary", () =>
+  withClock(async (audio, asset, device) => {
+    const pending = audio.play(asset, { endAt: 2 });
+    pending.seek(8);
+    await audio.unlock();
+    expect(await pending.finished).toBe("ended");
+    expect(await pending.scheduled).toBeUndefined();
+    expect(pending.position).toBe(2);
+    expect(device.sources).toHaveLength(0);
+    const paused = audio.play(asset, { endAt: 1.5 });
+    await paused.scheduled;
+    paused.pause();
+    paused.seek(1.5);
+    expect(paused.state).toBe("paused");
+    paused.resume();
+    expect(await paused.finished).toBe("ended");
+    expect(paused.position).toBe(1.5);
+    const playing = audio.play(asset, { endAt: 2.5 });
+    await playing.scheduled;
+    playing.seek(3);
+    expect(await playing.finished).toBe("ended");
+    expect(playing.position).toBe(2.5);
+    expect(device.sources).toHaveLength(2);
   }));

@@ -141,7 +141,7 @@ export const groups = [
         ["ポインターの通過位置と時刻", "pointer-crossings"],
         "ドラッグで横切った場所と時刻を求める",
         "Find when and where a pointer crossed a line",
-        "入力 タッチ スワイプ ポインター pointerCrossings pointerId",
+        "入力 タッチ スワイプ ポインター pointerCrossings axisCrossings pointerId",
       ],
       [
         "guides/canvas-ui.html",
@@ -342,7 +342,7 @@ export const groups = [
         ["波形の抽出と再生位置の操作", "waveforms-and-playback-controls"],
         "波形の取得と再生位置の変更",
         "Read waveforms and seek audio",
-        "音声 BGM サウンド シーク waveformPeaks voice.seek voice.position",
+        "音声 BGM サウンド シーク waveformPeaks voice.seek voice.position endAt",
       ],
       [
         ["時計の変換と時刻付き入力", "clock-mapping-and-timed-input"],
