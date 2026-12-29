@@ -2,6 +2,11 @@ export const repository = "https://github.com/oz-coden/Simpludify";
 export const examples = [
   {
     id: "input-bindings",
+    en: {
+      summary: "Capture, save and restore bindings",
+      controls:
+        "Move with WASD or the left stick. Jump with Space, mouse Back or the south pad button. Select Capture, release the control, then press a new one. Try Save, Restore and Reset.",
+    },
     title: "Input bindings lab",
     summary: "キー・マウス・パッドの割り当て、入力取得、保存と復元",
     controls:
@@ -10,6 +15,11 @@ export const examples = [
   },
   {
     id: "virtual-input",
+    en: {
+      summary: "Use separate touch zones and multitouch controls",
+      controls:
+        "Use the left stick to move and the right stick to aim. Drag across the center to test pointer ownership. Hold blue or drag and release red. Try the different stick modes and resize.",
+    },
     title: "Virtual input lab",
     summary: "左右スティック・中央の空白・マルチタッチ・方向付きボタン",
     controls:
@@ -18,6 +28,11 @@ export const examples = [
   },
   {
     id: "unified-input",
+    en: {
+      summary: "Switch input sources without replacing either player",
+      controls:
+        "Use WASD and F for P1. Choose Keyboard + pad and use the arrow keys and slash for P2. Try touch sticks, Mode, Pad and Labels.",
+    },
     title: "Unified input lab",
     summary: "2人のCharacterへキーボード・パッド・タッチ・プログラム入力",
     controls:
@@ -26,6 +41,12 @@ export const examples = [
   },
   {
     id: "sdk-integration",
+    en: {
+      summary:
+        "Combine a flexible viewport, a DOM form and presentation tweens",
+      controls:
+        "Press Step repeatedly, then Restart. Pause and watch the UI continue. Use Tab to switch focus and Scene or Return to test disposal.",
+    },
     title: "SDK integration lab",
     summary: "Flex連動Viewport・DOMフォーム・整数ステップの表示Tween",
     controls:
@@ -34,6 +55,11 @@ export const examples = [
   },
   {
     id: "tile-geometry",
+    en: {
+      summary: "Inspect tile picking, neighbors and edits",
+      controls:
+        "Change Geometry and tap a tile to recolor it and highlight neighbors. Try Pan, Zoom, visibility and both hex orientations.",
+    },
     title: "Tile geometry lab",
     summary: "四角形・三角形・六角形の描画、選択、隣接と動的更新",
     controls:
@@ -42,6 +68,11 @@ export const examples = [
   },
   {
     id: "tween",
+    en: {
+      summary: "Compare easing and simulation and presentation clocks",
+      controls:
+        "Use Start or Restart, then move with WASD. Pause the game and try the fade, slide and HP controls. Drag a value and compare Sequence and Parallel.",
+    },
     title: "Tween lab",
     summary: "汎用Tween・Easing・Actor/UI・Slider・2つの時計",
     controls:
@@ -50,6 +81,11 @@ export const examples = [
   },
   {
     id: "character",
+    en: {
+      summary: "Move a single character",
+      controls:
+        "Click the game or focus it with Tab and use WASD. A keyboard is required.",
+    },
     title: "Character",
     summary: "最小のキャラクター移動",
     controls:
@@ -58,6 +94,11 @@ export const examples = [
   },
   {
     id: "ui-scenes",
+    en: {
+      summary: "Switch scenes from a DOM interface",
+      controls:
+        "Move with WASD. Click or tap a button, or use Tab and Enter to change scenes.",
+    },
     title: "UI / Scenes",
     summary: "DOM UIとSceneの切り替え",
     controls:
@@ -66,6 +107,11 @@ export const examples = [
   },
   {
     id: "composition",
+    en: {
+      summary: "Combine Components, events and timers",
+      controls:
+        "Collect amber beacons with WASD. Tap an empty area to add one. Try Add beacon, Zoom and Restart. Movement requires a keyboard.",
+    },
     title: "Beacon Field",
     summary: "Component・イベント・タイマーを組み合わせる",
     controls:
@@ -74,6 +120,11 @@ export const examples = [
   },
   {
     id: "signal-run",
+    en: {
+      summary: "Collect signals and avoid hazards",
+      controls:
+        "Start a run and collect six signals in 30 seconds. Avoid red and slide along blue walls. Use WASD, arrows, tap a destination or hold the on-screen buttons.",
+    },
     title: "Signal Run",
     summary: "Trigger・Solid・勝敗・再プレイ",
     controls:
@@ -82,6 +133,11 @@ export const examples = [
   },
   {
     id: "blockfall",
+    en: {
+      summary: "Use an integer board, a seeded bag, hold and a ghost piece",
+      controls:
+        "Move with the left and right arrows. Rotate with Up, X or Z. Down drops slowly and Space drops instantly. C or Shift holds a piece. Pause with P or Escape. On-screen buttons cover every action.",
+    },
     title: "Blockfall",
     summary: "整数グリッドの落ち物パズル・seed付き7-bag・ホールド・ゴースト",
     controls:
@@ -90,6 +146,11 @@ export const examples = [
   },
   {
     id: "prism-raid",
+    en: {
+      summary: "Survive three waves in a triangular ship",
+      controls:
+        "Select Start mission. Move with WASD or arrows, hold Space to fire, and use Shift to dash. Touch controls support simultaneous movement and fire. Pause with P or Escape, or watch the autopilot.",
+    },
     title: "Prism Raid",
     summary: "Triangle機体で3ウェーブを迎撃するシューティング",
     controls:
@@ -98,6 +159,11 @@ export const examples = [
   },
   {
     id: "sprites",
+    en: {
+      summary: "Share an image and control sprite playback",
+      controls:
+        "Focus the game and use WASD to move. Use the buttons to control companion animations and switch scenes.",
+    },
     title: "Sprite garden",
     summary: "SpriteSheet・アニメーション・共有画像",
     controls:
@@ -106,6 +172,11 @@ export const examples = [
   },
   {
     id: "tilemap",
+    en: {
+      summary: "Paint terrain and follow a character",
+      controls:
+        "Focus the game and move with WASD. Paint under the player, leave and return, or toggle a wall and test collisions. Water acts as a Trigger.",
+    },
     title: "Tile trail",
     summary: "Grid・SpriteSheetで地形配置・編集・カメラ追従",
     controls:
@@ -114,6 +185,11 @@ export const examples = [
   },
   {
     id: "canvas-ui",
+    en: {
+      summary: "Combine a Canvas HUD, flexible layout, input and terrain",
+      controls:
+        "Start, then use WASD or the on-screen buttons. Edit a wall, pause and resume, or return to the menu. Tab, Enter and Space also work.",
+    },
     title: "Canvas trail",
     summary: "Canvas HUD・Flex・Pointer・Action・地形衝突を統合",
     controls:
@@ -122,9 +198,20 @@ export const examples = [
   },
 ];
 
+const chapters = [
+  ["runtime", "Game・Scene と実行環境", "Game, Scenes and runtime"],
+  ["actors", "Actor と Component", "Actors and Components"],
+  ["collision", "衝突判定", "Collision detection"],
+  ["input", "入力と UI", "Input and UI"],
+  ["rendering", "描画とカメラ", "Rendering and cameras"],
+  ["grid", "盤面と地形", "Grids and terrain"],
+  ["audio", "素材・音声と時間", "Assets, audio and timing"],
+  ["diagnostics", "診断と拡張", "Diagnostics and extensions"],
+];
+
 export const pages = [
   // --- Japanese Pages ---
-  ["index.html", "docs/ja/index.md", "ホーム", "はじめに"],
+  ["index.html", "docs/ja/index.md", "目的別ガイド", "はじめに"],
   [
     "getting-started.html",
     "docs/ja/getting-started.md",
@@ -265,7 +352,7 @@ export const pages = [
   [
     "guides/tile-geometry.html",
     "docs/ja/specs/tile-geometry.md",
-    "三角形・六角形タイル",
+    "ひし形・三角形・六角形タイル",
     "ガイド",
   ],
   [
@@ -326,17 +413,12 @@ export const pages = [
   [
     "limitations.html",
     "docs/ja/limitations.md",
-    "制約とロードマップ",
+    "対応範囲と制約",
     "プロジェクト",
   ],
   ["hosting.html", "docs/ja/hosting.md", "ビルド・公開・通信", "プロジェクト"],
   ["licensing.html", "docs/ja/licensing.md", "ライセンス", "プロジェクト"],
-  [
-    "roadmap.html",
-    "docs/ja/roadmap.md",
-    "実装状況とロードマップ",
-    "プロジェクト",
-  ],
+  ["roadmap.html", "docs/ja/roadmap.md", "開発ロードマップ", "プロジェクト"],
   [
     "npm-publishing.html",
     "docs/ja/npm-publishing.md",
@@ -345,12 +427,7 @@ export const pages = [
   ],
 
   // --- English Pages ---
-  [
-    "en/index.html",
-    "docs/en/index.md",
-    "English documentation",
-    "Getting started",
-  ],
+  ["en/index.html", "docs/en/index.md", "Find a guide", "Getting started"],
   [
     "en/getting-started.html",
     "docs/en/getting-started.md",
@@ -369,7 +446,7 @@ export const pages = [
     "Core concepts",
     "Getting started",
   ],
-  ["en/api.html", "docs/en/api.md", "API contracts", "Guides"],
+  ["en/api.html", "docs/en/api.md", "API contracts", "Reference"],
   [
     "en/architecture.html",
     "docs/en/architecture.md",
@@ -506,7 +583,7 @@ export const pages = [
   ],
   ["en/hosting.html", "docs/en/hosting.md", "Build and hosting", "Project"],
   ["en/licensing.html", "docs/en/licensing.md", "Licensing", "Project"],
-  ["en/roadmap.html", "docs/en/roadmap.md", "Implementation status", "Project"],
+  ["en/roadmap.html", "docs/en/roadmap.md", "Roadmap", "Project"],
   [
     "en/npm-publishing.html",
     "docs/en/npm-publishing.md",
@@ -579,7 +656,24 @@ export const pages = [
     "Triangle / shooter validation",
     "Engineering records",
   ],
-].map(([route, source, title, section]) => ({
+  ...chapters.flatMap(([key, ja, en]) => [
+    [
+      `api/${key}.html`,
+      `docs/ja/api/${key}.md`,
+      ja,
+      "リファレンス",
+      "api.html",
+    ],
+    [
+      `en/api/${key}.html`,
+      `docs/en/api/${key}.md`,
+      en,
+      "Reference",
+      "en/api.html",
+    ],
+  ]),
+].map(([route, source, title, section, apiIndex]) => ({
+  apiIndex,
   route,
   source,
   title,
@@ -588,6 +682,7 @@ export const pages = [
 }));
 
 export const languagePairs = [
+  ...chapters.map(([key]) => [`api/${key}.html`, `en/api/${key}.html`]),
   ["index.html", "en/index.html"],
   ["getting-started.html", "en/getting-started.html"],
   ["concepts.html", "en/concepts.html"],

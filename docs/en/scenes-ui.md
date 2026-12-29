@@ -37,7 +37,7 @@ game.scene("play", ({ scene, add, ui }) => {
 await game.run("menu");
 ```
 
-Await `game.run` before calling `game.changeScene`. During scene preparation, the active Scene continues running. If preparation fails, the existing Scene remains active. Once preparation succeeds, the new Scene is committed. By default the old Scene is disposed and navigating to the same Scene ID constructs a fresh instance. To keep a Scene across navigation, set `sceneRetention: "retain"` on Game or pass `{ retention: "retain" }` when registering it. [Retained Scene behavior](api.md#retained-scenes).
+Await `game.run` before calling `game.changeScene`. During scene preparation, the active Scene continues running. If preparation fails, the existing Scene remains active. Once preparation succeeds, the new Scene is committed. By default the old Scene is disposed and navigating to the same Scene ID constructs a fresh instance. To keep a Scene across navigation, set `sceneRetention: "retain"` on Game or pass `{ retention: "retain" }` when registering it. [Retained Scene behavior](api/runtime.md#retained-scenes).
 
 ## Asynchronous setup and cancellation
 

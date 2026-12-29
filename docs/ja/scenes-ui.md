@@ -36,7 +36,7 @@ game.scene("play", ({ scene, add, ui }) => {
 await game.run("menu");
 ```
 
-`run`をawaitしてから`changeScene`します。準備の間は旧Sceneが動き続け、準備失敗なら旧Sceneを保ちます。既定では切り替え前のSceneを破棄し、同じIDへ再入場すると新しいインスタンスを作ります。保持する場合は、Gameの`sceneRetention: "retain"`か登録時の`{ retention: "retain" }`を指定します。[Sceneの保持と再開](api.md#sceneの保持と再開)。
+`run`をawaitしてから`changeScene`します。準備の間は旧Sceneが動き続け、準備失敗なら旧Sceneを保ちます。既定では切り替え前のSceneを破棄し、同じIDへ再入場すると新しいインスタンスを作ります。保持する場合は、Gameの`sceneRetention: "retain"`か登録時の`{ retention: "retain" }`を指定します。[Sceneの保持と再開](api/runtime.md#sceneの保持と再開)。
 
 ## 非同期準備とキャンセル
 

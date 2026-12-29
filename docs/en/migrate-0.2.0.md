@@ -48,7 +48,7 @@ game.scene("stage", async ({ add, assets }) => {
 await game.run("stage");
 ```
 
-The default renderer shares the initial URL image resource with implicit consumers. Use the managed `image.source` for fallback and generation updates, including `image.source.url` in a SpriteSheet or Tilemap. Passing the original URL still uses the implicit path. [Asset options, progress and retry](api.md#assets).
+The default renderer shares the initial URL image resource with implicit consumers. Use the managed `image.source` for fallback and generation updates, including `image.source.url` in a SpriteSheet or Tilemap. Passing the original URL still uses the implicit path. [Asset options, progress and retry](api/audio.md#assets).
 
 ## 3. Add audio or a Game font
 
@@ -80,7 +80,7 @@ game.scene(
 await game.run("stage");
 ```
 
-[Audio, voice limits and font registration](api.md#audio-and-fonts).
+[Audio, voice limits and font registration](api/audio.md#audio-and-fonts).
 
 ## 4. Move error reporting to structured diagnostics
 
@@ -98,4 +98,4 @@ await game.run();
 // Dispose reporting when its consumer is removed.
 ```
 
-Engine output uses safe summaries. Diagnostic subscribers can inspect the original cause and details. [Logger settings and ownership](api.md#logger-and-diagnostics).
+Engine output uses safe summaries. Diagnostic subscribers can inspect the original cause and details. [Logger settings and ownership](api/diagnostics.md#logger-and-diagnostics).

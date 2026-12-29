@@ -5,6 +5,7 @@ import { testBlockfall } from "./site-blockfall-test.mjs";
 import { testCanvasUI } from "./site-canvas-test.mjs";
 import { testCompatibility } from "./site-compatibility-test.mjs";
 import { examples, pages } from "./site-config.mjs";
+import { testGuides } from "./site-guides-test.mjs";
 import { testSiteImages } from "./site-image-test.mjs";
 import { testPrismRaid } from "./site-prism-raid-test.mjs";
 import { testSDKIntegration } from "./site-sdk-integration-test.mjs";
@@ -58,6 +59,7 @@ try {
       if (request.failure()?.errorText !== "net::ERR_ABORTED")
         failures.push(`${request.failure()?.errorText} ${request.url()}`);
     });
+    await testGuides(page, site);
     for (const item of pages) {
       const response = await page.goto(site + item.route);
       assert.equal(response.status(), 200, item.route);

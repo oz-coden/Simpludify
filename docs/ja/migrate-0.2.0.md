@@ -48,7 +48,7 @@ game.scene("stage", async ({ add, assets }) => {
 await game.run("stage");
 ```
 
-既定のRendererでは、初回ロード時に同じURLの画像を暗黙ロードと共有します。Fallbackや差し替えを描画に反映するには、`image.source` を使います。SpriteSheetやTilemapでは `image.source.url` を使用します。元のURLを直接渡す場合は従来どおりの暗黙ロードです。[Assetの設定・進捗・Retry](api.md#asset管理)。
+既定のRendererでは、初回ロード時に同じURLの画像を暗黙ロードと共有します。Fallbackや差し替えを描画に反映するには、`image.source` を使います。SpriteSheetやTilemapでは `image.source.url` を使用します。元のURLを直接渡す場合は従来どおりの暗黙ロードです。[Assetの設定・進捗・Retry](api/audio.md#asset管理)。
 
 ## 3. AudioやGame標準フォントを追加する
 
@@ -80,7 +80,7 @@ game.scene(
 await game.run("stage");
 ```
 
-[Audio・同時再生上限・フォント登録](api.md#audioとフォント)。
+[Audio・同時再生上限・フォント登録](api/audio.md#audioとフォント)。
 
 ## 4. 構造化された診断に移行する
 
@@ -98,4 +98,4 @@ await game.run();
 // 購読元を取り除くときにreportingを破棄します。
 ```
 
-エンジンの既定出力には要約を使います。診断を購読すると元の原因や詳細を参照できます。[Loggerの設定と所有権](api.md#loggerと診断)。
+エンジンの既定出力には要約を使います。診断を購読すると元の原因や詳細を参照できます。[Loggerの設定と所有権](api/diagnostics.md#loggerと診断)。

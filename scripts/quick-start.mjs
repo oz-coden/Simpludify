@@ -18,8 +18,8 @@ export async function buildQuickStart(project) {
   for (const file of [
     "README.md",
     "docs/ja/index.md",
-    "docs/en/api.md",
-    "docs/ja/api.md",
+    "docs/en/api/runtime.md",
+    "docs/ja/api/runtime.md",
   ])
     assert.equal(
       example(file).code,

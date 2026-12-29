@@ -1,33 +1,32 @@
-# English documentation
+<div id="english-documentation"></div>
 
-This guide covers **Simpludify 0.11.0**. Check [compatibility](compatibility.md) for published package versions. See [packages](specs/packages.md) and the [independent game guide](npm.md).
+# Find a guide
 
-<div class="actions"><a class="primary" href="playground.html">Edit in Playground →</a><a href="examples.html">Play the examples</a></div>
+Build a 2D game with Simpludify and TypeScript. Pick a task to open a guide or jump to an API section.
+
+<!--guides-->
 
 ## Start here
 
-- [First game](./getting-started.md) and [independent npm SDK setup](./npm.md)
-- [Core concepts](./concepts.md), [Scenes and UI](./scenes-ui.md), [layout and viewport](./layout.md)
-- [Actions and input boundaries](specs/action-input.md), [gamepads](specs/gamepads.md) and [two-player input lab](../../examples/unified-input/README.md)
-- [Collision guide](./collision.md), [build and hosting](./hosting.md), [platform limits](./limitations.md)
-- [API contracts](api.md), [Canvas UI](specs/canvas-ui.md), [value controls](specs/canvas-controls.md), [native editing](specs/text-input-design.md) and [scrolling](specs/scrolling.md)
-- [Grid](specs/grid.md), [movement](specs/movement.md), [rendering](specs/rendering.md), [sprites](specs/sprites.md), [Tilemap](specs/tilemap.md), [tile geometry](specs/tile-geometry.md), [Tween](specs/tween.md) and [Replay](specs/replay.md)
-- [SDK integration patterns](specs/sdk-consumer-patterns.md), [architecture](architecture.md), [licensing](licensing.md)
-- [Interactive gallery (Japanese instructions; sample controls use English labels)](../ja/examples.md)
+For **Simpludify 0.11.0**, check [published packages and compatibility](compatibility.md), then [set up a game with npm](npm.md) or [run your first game](getting-started.md).
+
+- **Character** — connect [actions](specs/action-input.md) to [movement](specs/movement.md).
+- **Signal Run** — use [collision events](collision.md) to distinguish pickups from walls.
+- **Tile trail** — combine [tile rendering](specs/tilemap.md) with [terrain collisions](specs/tilemap-collision.md).
+
+See [core concepts](concepts.md), [API contracts](api.md) and [current limits](limitations.md) for details.
 
 ## Language coverage
 
-The maintained onboarding, current API and major user guides have Japanese and English routes. The header switches to the corresponding guide where a pair exists; unpaired sample instructions and engineering records link to the other language's index. Both language indexes stay available in navigation. Existing URLs are retained.
-
-Detailed English contracts are rendered directly from repository docs. Design proposals, historical implementation/validation reports and performance measurements are separate engineering records, not promises of current API behavior. Not every historical report or sample instruction is translated. The gallery instructions and game UI are not fully localized.
+The language switch opens the matching guide where available. The **JA** label marks Japanese sample walkthroughs. For controls in English, see the [gallery](examples.md).
 
 ## Source examples
+
+From the repository root, use Node.js 22.12 or newer and run
 
 ```sh
 npm ci
 npm run dev -- --example unified-input
 ```
 
-Use Node.js 22.12+ (CI: Node 24). Focus the game area with click/Tab. The input lab supports keyboard, touch and program operation without physical pads. The automated target is Chromium with WebGL/Canvas2D fixtures; physical pads, OS IME, mobile hardware and Safari/Firefox remain unverified.
-
-Trigger/Solid contacts, bounded inverse-mass position correction and sprite animation are implemented. Collision is discrete, without force/impulse rigid-body dynamics or continuous collision detection. Web v0.2.0 adds audio and font loading through Assets. Networking and native desktop packaging remain unimplemented. APIs may change before stabilization. See [platform limits](./limitations.md) and the [implemented roadmap](roadmap.md).
+Click or Tab into the game. The [two-player lab](../../examples/unified-input/README.md) supports keyboard, touch and programmatic input without a physical gamepad.

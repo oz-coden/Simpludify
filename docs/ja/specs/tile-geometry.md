@@ -39,7 +39,7 @@ await game.run();
 
 ### ひし形のタイルと連続座標（Spatial 0.2.0）
 
-`TileGeometry.diamond` と `DiamondProjection` はSpatial 0.2.0、Core 0.8.0、Web 0.8.0 から利用できます。`TileGeometryKind` を網羅的に分岐する場合は `"diamond"` を追加してください。
+`TileGeometry.diamond` と `DiamondProjection` は Spatial 0.2.0 で追加されました。現行 SDK では Spatial、Runtime、Web から利用できます。`TileGeometryKind` を網羅的に分岐する場合は `"diamond"` を追加してください。
 
 `new DiamondProjection({ width: 64, height: 32 })` は不変です。寸法とその半分は正の有限値とします。列が増えると右下、行が増えると左下へ進みます。`project(列, 行)` は整数位置を頂点、各軸に 0.5 を加えた位置を中心に投影します。例えば `project(2.5, 1.5)` は (32, 64) です。`unproject(32, 64)` は小数を保ったまま (2.5, 1.5) に戻します。原点の移動とカメラの変換は別に適用します。
 

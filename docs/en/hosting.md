@@ -27,11 +27,11 @@ Output is purely static files deployable to any HTTP(S) host. The generator clea
 
 Only built-in examples start automatically. Drafts and shared source in the URL fragment require an explicit run. Each run uses a fresh `sandbox="allow-scripts"` iframe with a dedicated MessageChannel for logs and inspection. The preview restricts external resource loading. It cannot guarantee time or memory limits, so run only trusted code.
 
-Use a `ts verify` fence for an independently typecheckable example. For a partial `ts` fence, register setup or output in `scripts/playground/examples.mjs`. Immediately precede each new TypeScript fence with a stable key such as `<!-- playground: move-player -->`. Use a unique key per page with lowercase letters, digits and single hyphens between words. Keep it with that example when moving blocks. Never renumber or reuse keys, since links, drafts and setup recipes depend on them. The 170 examples published before stable keys retain their numeric keys through the frozen lookup table in `scripts/playground/published-keys.json`. When editing an unmarked example, add a marker with the existing numeric suffix from its Playground URL. Do not regenerate the table. Setup keys combine the file stem with this key, optionally qualified by language. After inserting or reordering fences, run `npm run site:check` for links and types and `npm run test:playground` for browser execution.
+Use a `ts verify` fence for an independently typecheckable example. For a partial `ts` fence, register setup or output in `scripts/playground/examples.mjs`. Immediately precede each new TypeScript fence with a stable key such as `<!-- playground: move-player -->`. Use lowercase letters, digits and single hyphens between words. All API chapters in one language share the original API namespace. Give each new example a key unique across those chapters. Other pages use a key unique to that page. Keep it with that example when moving blocks. Never renumber or reuse keys, since links, drafts and setup recipes depend on them. The 170 examples published before stable keys retain their numeric keys through the frozen lookup table in `scripts/playground/published-keys.json`. When editing an unmarked example, add a marker with the existing numeric suffix from its Playground URL. Do not regenerate the table. Setup keys combine the file stem (`api` for API chapters) with this key, optionally qualified by language. After inserting or reordering fences, run `npm run site:check` for links and types and `npm run test:playground` for browser execution.
 
 ## Technology choices and site generator
 
-The site generator uses Vite to build static pages and compiled sample bundles, converting Markdown into HTML using markdown-it at build time. No runtime Markdown parser, Vue, React, or heavy client-side documentation framework is shipped. Pages and sample metadata are defined in `scripts/site-config.mjs`, with source documents residing under `docs/ja/` and `docs/en/`. Relative links between documents are rewritten to site routes at build time, while links to repository files outside the site link out to GitHub.
+Vite builds the site and playable samples. Markdown is converted at build time. [Site configuration](../../scripts/site-config.mjs) pairs Japanese and English pages. The [task list](../../scripts/site-guides.mjs) supplies labels and search terms. Each guide links directly to its destination in the generated HTML. The browser filters these links locally. A link to a moved API fragment resolves to its chapter, with a clickable fallback if JavaScript is disabled. Relative links to other repository files open on GitHub. See [editing and checks](../README.md).
 
 ## GitHub Pages deployment
 
@@ -43,11 +43,11 @@ The public documentation site is published at `https://github.oz-coden.com/Simpl
 
 ## Concepts: static delivery vs networking
 
-| Concept                 | Meaning in Simpludify                                                                    |
-| ----------------------- | ---------------------------------------------------------------------------------------- |
-| Static delivery         | Serving HTML, JS, CSS, and asset files. An HTTP server is required for delivery.         |
-| Standalone offline play | Once loaded, the game requires no API, authentication, database, or external game server |
-| Online communication    | Client code can connect to external WebSockets/REST APIs; engine networking is optional  |
-| Dedicated game server   | An architectural choice for multiplayer; not mandated by the core runtime                |
+| Concept                 | Meaning in Simpludify                                                                                               |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| Static delivery         | Serving HTML, JS, CSS, and asset files. An HTTP server is required for delivery.                                    |
+| Standalone offline play | Once loaded, the game requires no API, authentication, database, or external game server                            |
+| Online communication    | [Message connections and sessions](specs/packages.md) are optional. The application supplies its socket and server. |
+| Dedicated game server   | An architectural choice for multiplayer; not mandated by the core runtime                                           |
 
 No Service Worker or P2P networking is bundled in the default engine. The absence of external service dependencies means standalone games run locally in the browser once downloaded.

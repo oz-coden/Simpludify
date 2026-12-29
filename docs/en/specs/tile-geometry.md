@@ -39,7 +39,7 @@ A cell is a 24-bit RGB integer (including zero/black), or `null` for no drawing.
 
 ### Diamond tiles and fractional positions (Spatial 0.2.0)
 
-Spatial 0.2.0, Core 0.8.0 and Web 0.8.0 export `TileGeometry.diamond` and `DiamondProjection`. Include `"diamond"` in exhaustive switches over `TileGeometryKind`.
+Spatial 0.2.0 introduced `TileGeometry.diamond` and `DiamondProjection`. Import them from Spatial, Runtime or Web in the current SDK. Include `"diamond"` in exhaustive switches over `TileGeometryKind`.
 
 `new DiamondProjection({ width: 64, height: 32 })` is immutable. Dimensions and their halves must be positive and finite. Columns run down-right and rows run down-left. `project(column,row)` maps integers to vertices. Add 0.5 to both indices for a center. For example, `project(2.5, 1.5)` gives (32, 64). `unproject(32, 64)` returns the fractional position (2.5, 1.5). Apply placement and camera transforms separately.
 
