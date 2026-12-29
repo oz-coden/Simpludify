@@ -55,17 +55,20 @@ export class SceneSession {
     private readonly input: InputSystem,
     shutdown: AbortSignal,
     private readonly ownedCanvas: WeakSet<CanvasUI>,
-    private readonly activityChanged?: (session: SceneSession) => void,
+    private activityChanged?: (session: SceneSession) => void,
   ) {
     this.pointer = new ScenePointer(scene);
     const controller = new AbortController();
     this.signal = AbortSignal.any([shutdown, controller.signal]);
     if (activityChanged) {
-      const changed = () => activityChanged(this);
+      const changed = () => this.activityChanged?.(this);
       scene.tweens.onActivityChange(changed);
       scene.presentationTweens.onActivityChange(changed);
     }
     scene.onDispose(() => {
+      // An application may still hold a release function after the scene is gone.
+      this.activityChanged = undefined;
+      this.requests = 0;
       controller.abort(
         new EngineError("SCENE_DISPOSED", "Scene has been disposed", {
           sceneId: scene.id,

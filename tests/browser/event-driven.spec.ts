@@ -249,14 +249,17 @@ test("timed requests share one clock and leave presentation tweens running on th
       url
     )) as typeof import("@simpludify/web");
     let frame: FrameRequestCallback | undefined;
+    let failNext = false;
     const updates: number[] = [],
       paints: number[] = [];
     const game = new Game({
       renderMode: "event-driven",
       maxDelta: 0.25,
       speed: 2,
+      logging: { console: false },
       frames: {
         request(fn) {
+          if (failNext) throw Error("Frame driver stopped");
           if (frame) throw Error("Two pending frames");
           frame = fn;
           return 1;
@@ -280,7 +283,14 @@ test("timed requests share one clock and leave presentation tweens running on th
       }),
     });
     const box = game.add(Box({ width: 10, height: 10 }));
-    const x = Tween.property(box.transform, "x");
+    const x = Tween.bind({
+      target: box.transform,
+      key: "x",
+      read: () => box.transform.x,
+      write(value) {
+        box.transform.x = value;
+      },
+    });
     const flush = (time: number) => {
       const callback = frame;
       if (!callback) throw Error("Missing frame");
@@ -338,8 +348,12 @@ test("timed requests share one clock and leave presentation tweens running on th
     manual.finish();
     const finished = flush(99125);
     const last = paints.at(-1);
+    failNext = true;
+    const pending = game.presentationTweens.play(Tween.delay(1));
+    const failed = [game.engine.disposed, pending.state];
     game.dispose();
     return {
+      failed,
       start,
       move,
       tail,
@@ -378,6 +392,7 @@ test("timed requests share one clock and leave presentation tweens running on th
     restarted: [10, 7, true],
     complete: [12, 7, false],
     finished: [20, 7, false],
+    failed: [true, "cancelled"],
     last: 20,
     state: "completed",
     updates: [0, 0.25, 0, 0, 0.25, 0, 0.5],

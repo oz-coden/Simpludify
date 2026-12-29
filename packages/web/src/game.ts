@@ -654,7 +654,12 @@ export class Game<SceneId extends string = string> {
     )
       return;
     // A handle may finish outside an update, including while paused. Present its final value.
-    this.scheduleActivity(true);
+    try {
+      this.scheduleActivity(true);
+    } catch (error) {
+      // A failing frame driver must not interrupt tween or owner cleanup.
+      this.failFrame(error);
+    }
   }
   private scheduleActivity(redraw = false): void {
     if (!this.eventDriven || this.dead || this.active.scene.disposed) return;
@@ -730,10 +735,13 @@ export class Game<SceneId extends string = string> {
       }
       if (!this.dead && !this.eventDriven) this.clock.request(this.tick);
     } catch (error) {
-      this.report(error, "engine.frame", true);
-      this.dispose();
+      this.failFrame(error);
     }
   };
+  private failFrame(error: unknown): void {
+    this.report(error, "engine.frame", true);
+    this.dispose();
+  }
   private readonly report = (
     error: unknown,
     source = "engine.runtime",
