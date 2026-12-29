@@ -621,3 +621,40 @@ game.pointer.events.on(PointerDown, ({ world, inside, button }) => {
 });
 await game.run();
 ```
+
+## 波形の抽出と再生位置の操作
+
+Web の `waveformPeaks(buffer, bins, { offset?, duration?, channel? })` に、読み込み済みの音源ハンドルから取得した `AudioBuffer` を渡します。戻り値は各区間のサンプルの絶対値の最大値を並べた新しい `Float32Array` です。標準では全チャンネルから最大値を取り、`channel` に 0 始まりの番号を指定するとそのチャンネルだけを集計します。1 を超える値も元の振幅のまま返します。波形は音源や選択範囲が変わったときに計算します。
+
+`bins` は正の安全な整数です。区間数の上限は対象のフレーム数です。開始位置 `offset` の初期値は音源の先頭（0 秒）です。正の秒数 `duration` を指定した場合は、開始時刻が `offset` 以上、`offset + duration` 未満のフレームを集計します。音源の範囲外は除外し、対象がなければ空の配列を返します。引数が不正な場合や対象のサンプルが有限値でない場合は `INVALID_VALUE` を送出します。
+
+`voice.position` は音声デバイスの時計に基づく音源内の秒数です。再生待ちと一時停止中は進まず、ループ時は先頭に戻り、終了後は最後の位置を保ちます。音源が確定する前は指定した開始位置を返します。時刻付きの入力との同期やループをまたいだ経過位置には `voice.timeline` を使います。
+
+`voice.seek(seconds)` で音源内の位置を指定します。負数や有限でない値は変更前に `INVALID_VALUE` になります。再生中は同じ音源を新しい再生ノードで予約し直します。待機中と一時停止中は次の予約まで位置を記憶します。終端以降を指定した場合、次の予約時点のループ設定に従って折り返すか、再生を終了します。デバイスが再生を終えた後は、終了通知がまだ届いていなくてもシークで再開しません。所有者、再生倍率、残りの待ち時間、再生時間の消費量を引き継ぎます。フェードは再生経過時間と移動後の終端に合わせます。移動後は `voice.timeline` を再取得してください。指定した秒数から新しい変換区間が始まります。`scheduled` は最初の予約を指し続けます。
+
+## ポインターの通過位置と時刻
+
+Pointer、Runtime、Web の `pointerCrossings(from, to, { axis, lines, space? })` に、同じ操作中の連続した 2 点を渡します。縦線には `axis: "x"`、横線には `"y"` を指定します。標準の `"screen"` はホスト内の CSS ピクセル、`"world"` はワールド座標です。`lines` は有限な座標を小さい順に重複なく並べます。
+
+逆向きに動かした場合も通過順に返します。各要素は元の線の `index`、`pointerId`、線分上の割合 `fraction`、補間した `screen` と `world` を持ち、両端に時刻があればホストの秒数 `time` も含みます。始点を除いて終点を含め、線上に沿った移動は数えません。座標が不正な場合、ポインター ID が異なる場合や時刻が逆行する場合は `INVALID_VALUE` になります。2 点間を直線と仮定した推定で、イベントの発行は行いません。操作をキャンセルしたときや指を離したときは前回の点を破棄します。
+
+<!-- playground: pointer-crossings -->
+
+```ts verify
+import { pointerCrossings, screenPoint, worldPoint } from "@simpludify/web";
+
+const from = {
+  pointerId: 1,
+  screen: screenPoint(0, 0),
+  world: worldPoint(0, 0),
+  time: 1,
+};
+const to = {
+  pointerId: 1,
+  screen: screenPoint(80, 0),
+  world: worldPoint(40, 0),
+  time: 1.5,
+};
+const [hit] = pointerCrossings(from, to, { axis: "x", lines: [40] });
+console.log(hit?.world.x, hit?.time); // 20, 1.25
+```

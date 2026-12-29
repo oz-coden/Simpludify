@@ -9,6 +9,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ## [Unreleased]
 
 - Core runs a minimal simulation with fixed stepping and plugin lifetimes. Switch aggregate imports from Core 0.10 to Runtime for input, randomness, replay and the full portable SDK. Browser games retain the Web entry.
+- Web adds `waveformPeaks` for decoded buffers and `AudioPlayback.position` and `seek(seconds)` for playback controls.
+- Pointer adds `pointerCrossings` to estimate where and when one pointer segment crossed a set of horizontal or vertical lines.
 - Compatible package updates can ship independently. SDK dependencies support stable caret ranges and historical exact pins.
 - Tilemaps copy structural grid sources. GridView reads fixed-size sources directly on refresh. Use `refreshAt` and `refreshCells` for known edits.
 - CollisionWorld selects a sweep axis per capture. Headless benchmarks check candidate and cell-read budgets and support local timing comparisons.

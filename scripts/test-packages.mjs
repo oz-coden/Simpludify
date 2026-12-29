@@ -561,35 +561,56 @@ if (typeof Grid !== 'function' || !TileGeometry || !Tween) throw new Error('Miss
       `Web game JS budget: ${gameBytes} bytes`,
     );
     checks(`Web game fixture within JS budget (${gameBytes} bytes)`);
-    const entry = join(web, "grid-only.js");
-    writeFileSync(
-      entry,
-      'import { Grid } from "@simpludify/web"; globalThis.testGrid = new Grid(2,2,0);',
-    );
-    const { output } = await build({
-      configFile: false,
-      root: web,
-      build: {
-        write: false,
-        target: "es2022",
-        rolldownOptions: { input: entry },
-      },
-    });
-    const chunks = output.filter((o) => o.type === "chunk");
-    const bytes = chunks.reduce((sum, c) => sum + Buffer.byteLength(c.code), 0);
-    assert(bytes < 8192, `Web Grid-only JS exceeds budget: ${bytes} bytes`);
-    assert(
-      !chunks.some((c) =>
-        Object.keys(c.modules).some((id) => id.includes("/pixi.js/")),
-      ),
-      "Grid pulled in PixiJS",
-    );
-    assert(
-      output.some(
-        (o) => o.fileName.endsWith(".css") && o.source.includes(".simpludify"),
-      ),
-    );
-    checks(`Grid via Web retains CSS and omits PixiJS (${bytes} JS bytes)`);
+    for (const [name, source] of [
+      [
+        "Grid",
+        'import { Grid } from "@simpludify/web"; globalThis.testGrid = new Grid(2,2,0);',
+      ],
+      [
+        "waveformPeaks",
+        'import { waveformPeaks } from "@simpludify/web"; globalThis.peaks = waveformPeaks;',
+      ],
+      [
+        "pointerCrossings",
+        'import { pointerCrossings } from "@simpludify/web"; globalThis.crossings = pointerCrossings;',
+      ],
+    ]) {
+      const entry = join(web, `${name}-only.js`);
+      writeFileSync(entry, source);
+      const { output } = await build({
+        configFile: false,
+        root: web,
+        build: {
+          write: false,
+          target: "es2022",
+          rolldownOptions: { input: entry },
+        },
+      });
+      const chunks = output.filter((o) => o.type === "chunk");
+      const bytes = chunks.reduce(
+        (sum, c) => sum + Buffer.byteLength(c.code),
+        0,
+      );
+      assert(
+        bytes > 0 && bytes < 8192,
+        `Web ${name}-only JS exceeds budget: ${bytes} bytes`,
+      );
+      assert(
+        !chunks.some((c) =>
+          Object.keys(c.modules).some((id) => id.includes("/pixi.js/")),
+        ),
+        `${name} pulled in PixiJS`,
+      );
+      assert(
+        output.some(
+          (o) =>
+            o.fileName.endsWith(".css") && o.source.includes(".simpludify"),
+        ),
+      );
+      checks(
+        `${name} via Web retains CSS and omits PixiJS (${bytes} JS bytes)`,
+      );
+    }
   }
   const assets = readdirSync(join(web, "dist/assets"));
   assert(assets.some((name) => name.endsWith(".svg")));

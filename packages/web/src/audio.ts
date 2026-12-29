@@ -159,9 +159,9 @@ export class AudioPlayback {
   private envelope: GainNode | undefined;
   private readonly fadeIn: number;
   private readonly fadeOut: number;
-  private position: number;
+  private cursor: number;
   private readonly rate: number;
-  private readonly offset: number;
+  private timelineStart: number;
   private readonly duration: number | undefined;
   private delay: number;
   private played = 0;
@@ -178,7 +178,7 @@ export class AudioPlayback {
     options: AudioPlayOptions,
   ) {
     this.assetId = use.id;
-    this.position = this.offset = options.offset ?? 0;
+    this.cursor = this.timelineStart = options.offset ?? 0;
     // AudioParam stores float32. Keep the projected clock on that same rate.
     this.rate = Math.fround(options.playbackRate ?? 1);
     this.duration = options.duration;
@@ -202,7 +202,7 @@ export class AudioPlayback {
   /**
    * Snapshot from monotonic host seconds to unwrapped buffer seconds.
    * Available only for a scheduled or playing source on a running device.
-   * Resample after pause, resume or device interruption.
+   * Resample after seek, pause, resume or device interruption.
    */
   get timeline(): TimeMapping | undefined {
     if (this.phase !== "playing" || !this.source) return undefined;
@@ -224,8 +224,7 @@ export class AudioPlayback {
       rate: this.rate,
       sourceTime: usable ? stamp / 1000 : now,
       localTime:
-        this.offset +
-        this.played +
+        this.timelineStart +
         ((usable ? context : device.currentTime) - this.startedAt) * this.rate,
     });
   }
@@ -249,22 +248,70 @@ export class AudioPlayback {
     if (this.looping === value) return;
     // Capture wraps using the old mode before changing how position advances.
     if (this.source) {
-      this.captureProgress();
+      if (!this.captureProgress()) return;
       this.source.loop = value;
     }
     this.looping = value;
     if (this.source) this.scheduleEnvelope();
   }
 
-  private captureProgress(): void {
+  /** Buffer seconds on the device clock. Holds during delays and pauses and wraps on loops. */
+  get position(): number {
+    if (!this.source) return this.bufferPosition(this.cursor);
+    return this.bufferPosition(
+      this.cursor + this.advance(this.source.context.currentTime),
+    );
+  }
+
+  /** Move within the selected buffer without resetting the delay, fades or duration budget. */
+  seek(seconds: number): void {
+    if (!Number.isFinite(seconds) || seconds < 0)
+      throw new EngineError(
+        "INVALID_VALUE",
+        "Expected a nonnegative finite seek position",
+      );
+    if (this.done) return;
+    // BufferSource nodes are single-use. Pause preserves the voice and its selected buffer.
+    const playing = this.phase === "playing";
+    if (playing) this.pause();
+    if (this.done) return;
+    // The loop mode can still change before a paused or pending seek is scheduled.
+    this.timelineStart = this.cursor = seconds;
+    if (playing) this.resume();
+  }
+
+  private bufferPosition(seconds: number): number {
+    const length = this.source?.buffer?.duration ?? this.buffer?.duration;
+    if (length === undefined) return seconds;
+    return this.looping && length > 0
+      ? seconds % length
+      : Math.min(length, seconds);
+  }
+
+  private advance(now: number): number {
+    const elapsed = Math.max(0, now - this.startedAt) * this.rate;
+    return Math.min(elapsed, (this.duration ?? Infinity) - this.played);
+  }
+
+  /** Return false when the device reached the end before onended ran. */
+  private captureProgress(): boolean {
     const now = this.audio.device().currentTime;
-    const delta = now - this.startedAt;
-    this.delay = Math.max(0, -delta);
-    const advanced = Math.max(0, delta) * this.rate;
+    this.delay = Math.max(0, this.startedAt - now);
+    const advanced = this.advance(now);
+    if (
+      (this.duration !== undefined &&
+        advanced >= this.duration - this.played) ||
+      (!this.looping &&
+        this.cursor + advanced >= (this.source?.buffer?.duration ?? Infinity))
+    ) {
+      this.finish("ended");
+      return false;
+    }
     this.played += advanced;
-    this.position += advanced;
+    this.timelineStart += advanced;
+    this.cursor = this.bufferPosition(this.cursor + advanced);
     this.startedAt = Math.max(now, this.startedAt);
-    if (this.looping && this.buffer) this.position %= this.buffer.duration;
+    return true;
   }
 
   private scheduleEnvelope(): void {
@@ -278,7 +325,7 @@ export class AudioPlayback {
       this.looping
         ? Infinity
         : elapsed +
-            Math.max(0, (this.source?.buffer?.duration ?? 0) - this.position) /
+            Math.max(0, (this.source?.buffer?.duration ?? 0) - this.cursor) /
               this.rate,
     );
     const remaining = span - elapsed;
@@ -309,7 +356,7 @@ export class AudioPlayback {
     if (this.phase !== "playing" && this.phase !== "pending") return;
     try {
       if (this.phase === "playing") {
-        this.captureProgress();
+        if (!this.captureProgress()) return;
         this.clearSource(true);
       }
       this.phase = "paused";
@@ -346,15 +393,17 @@ export class AudioPlayback {
       const remaining =
         this.duration === undefined ? undefined : this.duration - this.played;
       if (buffer.duration <= 0 || (remaining !== undefined && remaining <= 0)) {
+        this.cursor = Math.min(this.cursor, buffer.duration);
         this.finish("ended");
         return;
       }
-      if (this.position >= buffer.duration) {
+      if (this.cursor >= buffer.duration) {
         if (!this.looping) {
+          this.cursor = buffer.duration;
           this.finish("ended");
           return;
         }
-        this.position %= buffer.duration;
+        this.cursor %= buffer.duration;
       }
       if (!this.gain) {
         this.gain = context.createGain();
@@ -377,8 +426,8 @@ export class AudioPlayback {
       this.startedAt = context.currentTime + this.delay;
       this.scheduleEnvelope();
       const when = this.delay === 0 ? 0 : this.startedAt;
-      if (remaining === undefined) source.start(when, this.position);
-      else source.start(when, this.position, remaining);
+      if (remaining === undefined) source.start(when, this.cursor);
+      else source.start(when, this.cursor, remaining);
       this.phase = "playing";
       this.resolveSchedule?.(this.timeline);
       this.resolveSchedule = undefined;
@@ -407,6 +456,16 @@ export class AudioPlayback {
 
   private finish(reason: AudioEndReason): void {
     if (this.done) return;
+    // Freeze the cursor before releasing the buffer, even for an unscheduled seek.
+    // onended can arrive later than the last frame, so use the exact clip boundary.
+    this.cursor =
+      reason === "ended" &&
+      this.source &&
+      (!this.looping || this.duration !== undefined)
+        ? this.bufferPosition(
+            this.cursor + ((this.duration ?? Infinity) - this.played),
+          )
+        : this.position;
     this.done = true;
     this.resolveSchedule?.(undefined);
     this.resolveSchedule = undefined;

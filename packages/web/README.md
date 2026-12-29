@@ -4,6 +4,8 @@ Experimental v0.11.0 browser SDK for Simpludify, a code-first TypeScript 2D engi
 
 For timed playback, `game.audio.play(handle, { offset: 1, delay: 0.25, duration: 2, fadeOut: 0.08 })` schedules a clip after the audio device and buffer are ready. Times are in seconds. Use the returned voice’s `timeline` to project live input timestamps into the buffer.
 
+Read `voice.position` in buffer seconds and call `voice.seek(seconds)` to move the playhead. Refresh `voice.timeline` after each seek. Use `waveformPeaks(buffer, 256)` on a decoded AudioBuffer to obtain up to 256 absolute peaks without starting playback.
+
 For generated sound effects, pass normalized samples to `game.assets.createPcm({ sampleRate: 32000, channels: [samples] })`. Each channel is a Float32Array. Play the returned handle with `game.audio.play` and release it with its owning scope.
 
 Install after publication. For a development build, use the [source instructions](https://github.com/oz-coden/Simpludify/blob/main/docs/en/npm.md).
