@@ -50,6 +50,14 @@ game.pointer.events.on(PointerDown, ({ world, inside, button }) => {
 await game.run();
 ```
 
+## イベント駆動の盤面（未リリース）
+
+静止する盤面では、ソース版で `new Game({ renderMode: RenderMode.EventDriven })` を指定できます。`run()` で初回描画を終えると、待機中の Game はフレームを要求しません。ゲーム領域のキー、ポインター、ホイール、フォーカス、フォーム操作を次の可視フレームでまとめ、経過時間 0 秒で入力とシミュレーションを 1 回更新します。その後の描画判定は必要時描画と同じです。ポインターのコールバックは個々のイベントを受け取ります。フォーカス移動でも更新が起きるため、手を進める処理は入力に結び付けてください。
+
+外部から Actor、タイル、カメラを変更したら `game.requestRender()` を呼びます。複数回呼んでも描画は 1 回で、シミュレーションは進みません。同じフレームに入力があれば更新も行います。リサイズ、素材の読み込み完了、ページの再表示でも画面を更新できます。シーン切り替えや破棄の際は保留中の要求を取り消します。
+
+タイマー、Tween、慣性スクロール、長押し移動、ゲームパッドの継続監視には `Continuous` または `OnDemand` を使います。`EventDriven` は待機時間を持ち越しません。`fixedStep` を併用すると構築時に `INVALID_VALUE`、リプレイを開始すると `REPLAY_STATE` になります。
+
 ## Tilemap配置
 
 [Tilemap](../specs/tilemap.md)は、マップごとに1つの既存Actor/TilemapLayer配置をラップするファサードです。Grid/行データをコピーし、型付けされたタイルID、set/fill、タイル／ワールド変換、平行移動、深度／可視性を公開します。Webはカリングされた増分可視セルレンダラーと共有シートリースを所有します。任意の[地形衝突](../specs/tilemap-collision.md)は、同じCollisionWorldをID既定値／セル上書きおよび専用のTileContactイベントと共に使用します。セルごとのActor/Componentは追加されません。

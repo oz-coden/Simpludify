@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [Unreleased]
+
+- Web adds `RenderMode.EventDriven` for static games. Game sleeps between events, groups input into zero-time steps and supports explicit redraws through `requestRender()`.
+
 ## [0.11.0] - 2026-12-29
 
 [Published versions and verification](docs/work-reports/2026-12-29-v0.11.0-publication.md)

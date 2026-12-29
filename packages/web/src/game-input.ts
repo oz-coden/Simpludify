@@ -14,6 +14,7 @@ export type ActiveInputDevice = "keyboard" | "mouse" | "touch" | "gamepad";
 interface InputHost {
   readonly element: HTMLElement;
   readonly input: InputSystem;
+  readonly wake?: { signal: AbortSignal; step: () => void };
   scene(): Scene;
   screen(event: { clientX: number; clientY: number }): ScreenPoint | undefined;
   view(): ViewTransform;
@@ -31,9 +32,10 @@ export class GameInput {
   }
 
   constructor(
-    { element, input, scene, screen, view, report }: InputHost,
+    { element, input, scene, screen, view, report, wake }: InputHost,
     resources: HostLifetime,
   ) {
+    if (wake) this.wakeOnInput(element, wake.signal, wake.step);
     this.captures = new InputCaptureManager(
       element,
       input,
@@ -78,5 +80,44 @@ export class GameInput {
       },
     );
     resources.add(() => this.pointers.dispose());
+  }
+
+  private wakeOnInput(
+    element: HTMLElement,
+    signal: AbortSignal,
+    step: () => void,
+  ) {
+    const options = { signal, capture: true, passive: true };
+    for (const name of [
+      "keydown",
+      "keyup",
+      "compositionstart",
+      "focusin",
+      "focusout",
+      "pointerdown",
+      "lostpointercapture",
+      "wheel",
+      "click",
+      "input",
+      "change",
+    ])
+      element.addEventListener(name, step, options);
+    element.addEventListener("pointerleave", step, { signal });
+    window.addEventListener("blur", step, { signal });
+    // Check ownership before BrowserPointer releases it on up/cancel. This
+    // also covers drags outside the element when DOM capture is unavailable.
+    for (const name of ["pointermove", "pointerup", "pointercancel"] as const)
+      window.addEventListener(
+        name,
+        (event) => {
+          if (
+            (event.target instanceof Node && element.contains(event.target)) ||
+            this.pointers.routing.owns(event.pointerId) ||
+            this.pointers.routing.hasHover(event.pointerId)
+          )
+            step();
+        },
+        options,
+      );
   }
 }

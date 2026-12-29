@@ -26,6 +26,7 @@ export interface PlaybackOptions {
 export class GameClock {
   private readonly frames: FrameDriver;
   private frame: number | undefined;
+  private pending: { step: boolean } | undefined;
   private previousTime: number | undefined;
   private rate = 1;
   get speed() {
@@ -56,8 +57,33 @@ export class GameClock {
   request(tick: (time: number) => void): void {
     this.frame = this.frames.request(tick);
   }
+  /** Merge a burst into one frame. Input upgrades a pending presentation. */
+  requestOnce(
+    tick: (time: number, step: boolean) => void,
+    step: boolean,
+  ): void {
+    if (this.pending) {
+      this.pending.step ||= step;
+      return;
+    }
+    const pending = { step };
+    this.pending = pending;
+    try {
+      this.request((time) => {
+        // A cancelled driver callback must not consume a later request.
+        if (this.pending !== pending) return;
+        this.pending = undefined;
+        this.frame = undefined;
+        tick(time, pending.step);
+      });
+    } catch (error) {
+      this.pending = undefined;
+      throw error;
+    }
+  }
   cancel(): void {
     const handle = this.frame;
+    this.pending = undefined;
     this.frame = undefined;
     if (handle !== undefined) this.frames.cancel(handle);
   }

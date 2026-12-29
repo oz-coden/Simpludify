@@ -50,6 +50,14 @@ game.pointer.events.on(PointerDown, ({ world, inside, button }) => {
 await game.run();
 ```
 
+## Event-driven boards (unreleased)
+
+For a static board, use `new Game({ renderMode: RenderMode.EventDriven })` in the source build. The first presentation happens during `run()`. Once idle, Game requests no frames. Keyboard, pointer, wheel, focus and form events on the game surface are grouped until the next visible frame. A group runs one input and simulation step with a delta of zero seconds, then the same visual checks as on-demand rendering. Pointer callbacks still receive individual events. Handle individual moves in an input callback, since an update can also be caused by focus changes.
+
+After external edits to actors, tiles or the camera, call `game.requestRender()`. Multiple requests share one presentation without advancing simulation. Input can upgrade that request to a step. Resize, asset completion and returning to a visible page can refresh the display. Scene changes and disposal cancel queued work.
+
+Use `Continuous` or `OnDemand` for timers, tweens, scrolling inertia, held movement or gamepad polling. Idle time is never accumulated. With `EventDriven`, constructing with `fixedStep` throws `INVALID_VALUE` and starting replay throws `REPLAY_STATE`.
+
 ## Tilemap placements
 
 [Tilemap](../specs/tilemap.md) is a facade over one existing Actor/TilemapLayer placement per map. It copies Grid/row data and exposes typed tile IDs, set/fill, tile/world conversion, translation and depth/visibility. Web owns a culled incremental visible-cell renderer and shared sheet lease. Optional [terrain collision](../specs/tilemap-collision.md) uses the same CollisionWorld with ID defaults/cell overrides and dedicated TileContact events. No per-cell Actor/Component is added.
