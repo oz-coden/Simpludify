@@ -47,19 +47,29 @@ ButtonはOR合成です。Spaceを離してもSouthが押されていれば解�
 
 ## 1入力を取得する
 
+「入力を割り当てる」を押してから、登録するキーやボタンを押します。埋め込み画面でもユーザーの操作でフォーカスが移ってから取得を始めます。
+
 ```ts verify
-import { Action, defineActions, Game, InputDevice } from "@simpludify/web";
+import { Action, Button, defineActions, Game, type InputCapture, InputDevice } from "@simpludify/web";
 
 const game = new Game();
 const A = defineActions({ Jump: Action.button() });
 const controls = game.actions(A);
-await game.run();
-game.element.focus();
-const capture = game.captureInput({
-  devices: [InputDevice.Keyboard, InputDevice.Mouse, InputDevice.Gamepad],
-  gamepadIndex: 0,
+const request = new Promise<InputCapture>((resolve) => {
+  let session: InputCapture | undefined;
+  const button = Button("入力を割り当てる", () => {
+    if (session) return session.cancel();
+    session = game.captureInput({
+      devices: [InputDevice.Keyboard, InputDevice.Mouse, InputDevice.Gamepad],
+      gamepadIndex: 0,
+    });
+    button.setText("キャンセル");
+    resolve(session);
+  });
+  game.uiOverlay(button);
 });
-// 別のキャンセル操作からcapture.cancel()を呼ぶ。
+await game.run();
+const capture = await request;
 const input = await capture.result;
 if (input) controls.addBindings(A.Jump, input.binding);
 game.dispose();

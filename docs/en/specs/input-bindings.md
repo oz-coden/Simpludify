@@ -47,19 +47,29 @@ Only accepted world bindings suppress the corresponding contextmenu/auxclick def
 
 ## Capture one input
 
+Choose **Assign input**, then press the key or button to bind. Starting from a user action gives the embedded game focus before capture begins.
+
 ```ts verify
-import { Action, defineActions, Game, InputDevice } from "@simpludify/web";
+import { Action, Button, defineActions, Game, type InputCapture, InputDevice } from "@simpludify/web";
 
 const game = new Game();
 const A = defineActions({ Jump: Action.button() });
 const controls = game.actions(A);
-await game.run();
-game.element.focus();
-const capture = game.captureInput({
-  devices: [InputDevice.Keyboard, InputDevice.Mouse, InputDevice.Gamepad],
-  gamepadIndex: 0,
+const request = new Promise<InputCapture>((resolve) => {
+  let session: InputCapture | undefined;
+  const button = Button("Assign input", () => {
+    if (session) return session.cancel();
+    session = game.captureInput({
+      devices: [InputDevice.Keyboard, InputDevice.Mouse, InputDevice.Gamepad],
+      gamepadIndex: 0,
+    });
+    button.setText("Cancel");
+    resolve(session);
+  });
+  game.uiOverlay(button);
 });
-// An application Cancel control calls capture.cancel().
+await game.run();
+const capture = await request;
 const input = await capture.result;
 if (input) controls.addBindings(A.Jump, input.binding);
 game.dispose();

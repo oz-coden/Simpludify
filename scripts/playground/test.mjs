@@ -309,6 +309,16 @@ async function workflow() {
   await page.waitForURL("**/getting-started.html#example-1");
 }
 
+async function startCapture() {
+  const preview = page.frameLocator("iframe");
+  await preview
+    .getByRole("button", { name: /Assign input|入力を割り当てる/ })
+    .click();
+  const cancel = preview.getByRole("button", { name: /Cancel|キャンセル/ });
+  await cancel.waitFor();
+  return { cancel, surface: preview.locator("canvas").first() };
+}
+
 async function catalog() {
   const { examples, versions } = JSON.parse(
     readFileSync(`site-dist/${playground}/examples.json`, "utf8"),
@@ -321,12 +331,21 @@ async function catalog() {
   for (const { id, code } of examples) {
     try {
       await page.selectOption("#samples", id);
-      // The capture example resolves only after a real input.
       if (id.endsWith("input-bindings-2")) {
-        await page.frameLocator("iframe").locator("canvas").first().click();
+        const { surface } = await startCapture();
+        await surface.click();
         await page.keyboard.press("k");
-      }
-      await finished();
+        await finished();
+        assert.match(
+          await page.locator("#logs").textContent(),
+          /"device":"(mouse|keyboard)"/,
+        );
+        await page.click("#run");
+        const { cancel } = await startCapture();
+        await cancel.click();
+        await finished();
+        assert.match(await page.locator("#logs").textContent(), /undefined/);
+      } else await finished();
       await page.waitForTimeout(60);
       assert.equal(
         await page.locator("#logs .error").count(),
