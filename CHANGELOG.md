@@ -6,7 +6,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
-## [Unreleased]
+## [0.11.0] - 2026-12-29
+
+[Published versions and verification](docs/work-reports/2026-12-29-v0.11.0-publication.md)
 
 - Core runs a minimal simulation with fixed stepping and plugin lifetimes. Switch aggregate imports from Core 0.10 to Runtime for input, randomness, replay and the full portable SDK. Browser games retain the Web entry.
 - Web adds `waveformPeaks` for decoded buffers and `AudioPlayback.position` and `seek(seconds)` for playback controls.

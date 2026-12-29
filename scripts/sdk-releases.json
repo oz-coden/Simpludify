@@ -1,5 +1,5 @@
 {
-  "registryCheckedAt": "2026-12-28T18:28:45.834Z",
+  "registryCheckedAt": "2026-12-29T08:20:36.382Z",
   "releases": [
     {
       "name": "foundation",
@@ -147,6 +147,17 @@
     },
     {
       "name": "time",
+      "version": "0.2.1",
+      "channel": "npm",
+      "requires": {
+        "foundation": "^0.1.0"
+      },
+      "external": {},
+      "node": ">=22.12.0",
+      "integrity": "sha512-s5pIoXhysVar0gABMFkMBip9afNLgHKcMRQabzramszykMW9h1U+49RHu8GlG269shocJ2n05vKaIx706EX0/w=="
+    },
+    {
+      "name": "time",
       "version": "0.2.0",
       "channel": "npm",
       "requires": {
@@ -166,6 +177,18 @@
       "external": {},
       "node": ">=22.12.0",
       "integrity": "sha512-bTPDuQamFSY/kDr8xlvtl8ebHS72Ov/BrgYkwQ74b4veI+Ur/091YSDKVJVGGhJ5iamDdpEKWmcRqJA97wEpZA=="
+    },
+    {
+      "name": "scene",
+      "version": "0.1.2",
+      "channel": "npm",
+      "requires": {
+        "time": "^0.2.1",
+        "foundation": "^0.1.0"
+      },
+      "external": {},
+      "node": ">=22.12.0",
+      "integrity": "sha512-yBhKTmjxuVm5CGGtHsZpKvhHkG450GVoxXzuDnBxZyUF7GTLJ7KNZ8mrysvkEwKWfBoa8MMvaM25DIjtawmqug=="
     },
     {
       "name": "scene",
@@ -190,6 +213,18 @@
       "external": {},
       "node": ">=22.12.0",
       "integrity": "sha512-aRG4YZxjdlM4TFMCBv+MjBix8g3ur94smUy0VpCNcddAyNUd37gC7MTv+CS4W2bdIbMZRTr/YFM6VaXTheg8yw=="
+    },
+    {
+      "name": "spatial",
+      "version": "0.2.1",
+      "channel": "npm",
+      "requires": {
+        "scene": "^0.1.2",
+        "foundation": "^0.1.0"
+      },
+      "external": {},
+      "node": ">=22.12.0",
+      "integrity": "sha512-ZI0L7CKdCbBhkB0uSdgXG1/I2CeRmlI1LeQNOq6u3ZYf1X70tRmp93fMleSdVH+tEsbqCxsPE/uRtGZFwneI7Q=="
     },
     {
       "name": "spatial",
@@ -226,6 +261,19 @@
       "external": {},
       "node": ">=22.12.0",
       "integrity": "sha512-dA5DtDFibraaga9Z4r51YFQ2oiN2XdjnfFFl7DmKZaucVsW+1uEnZdqYki44O6tAXBBRMQFjLhLngqxuXnBZ2g=="
+    },
+    {
+      "name": "graphics",
+      "version": "0.2.1",
+      "channel": "npm",
+      "requires": {
+        "scene": "^0.1.2",
+        "spatial": "^0.2.1",
+        "foundation": "^0.1.0"
+      },
+      "external": {},
+      "node": ">=22.12.0",
+      "integrity": "sha512-FP/KagPMAPR0/QXf5vvWWX3n6FdvBTtqJSKvHdf9hZ10+dFA0MsO4UiKR06olfC2skjK8iyf9jX7E03LzKEz5g=="
     },
     {
       "name": "graphics",
@@ -281,6 +329,18 @@
     },
     {
       "name": "ui",
+      "version": "0.2.2",
+      "channel": "npm",
+      "requires": {
+        "time": "^0.2.1",
+        "foundation": "^0.1.0"
+      },
+      "external": {},
+      "node": ">=22.12.0",
+      "integrity": "sha512-+DhzamXRrPizgQaK1VhPQotN72fbTIOCZklsIt48C42iphWomN+HrtIJGmBUduIIf2PlPVODtEhXnvbVbOzKjQ=="
+    },
+    {
+      "name": "ui",
       "version": "0.2.1",
       "channel": "npm",
       "requires": {
@@ -314,6 +374,19 @@
       "external": {},
       "node": ">=22.12.0",
       "integrity": "sha512-LZM/WHnkdOSraaIs99KDKuRI7XIJN8juo//rAhkRBa6NQUxcp3Qe9xjjPgjSFSQcftN+KE73R6DOpDUA9SApPw=="
+    },
+    {
+      "name": "input",
+      "version": "0.2.2",
+      "channel": "npm",
+      "requires": {
+        "scene": "^0.1.2",
+        "spatial": "^0.2.1",
+        "foundation": "^0.1.0"
+      },
+      "external": {},
+      "node": ">=22.12.0",
+      "integrity": "sha512-D1hzGCgNqPYXeERpCSeWf/Zd54XLGA0u62Sx4z2crkSZRQTg38EDxM2sxPrbzfiiwEj5ynHa3q2VPQKaBvUliw=="
     },
     {
       "name": "input",
@@ -353,6 +426,19 @@
       "external": {},
       "node": ">=22.12.0",
       "integrity": "sha512-2hKlv9j2Q6gMJ8w1gt/z7lUFHQyS2dqVicKVVXl94JGUQt0Ij/A2S/LcGLqKcRpRjE0E/mLiTDVML2gfPXKDOA=="
+    },
+    {
+      "name": "pointer",
+      "version": "0.1.4",
+      "channel": "npm",
+      "requires": {
+        "ui": "^0.2.2",
+        "input": "^0.2.2",
+        "foundation": "^0.1.0"
+      },
+      "external": {},
+      "node": ">=22.12.0",
+      "integrity": "sha512-Su2baQ5Pd94Lqr0cjHlnGVH0+frTOLVZdWeNLxMeABhkd9OFy2f++7kgUn4rtlGKAdbYBodBNZYYANLpxc68aA=="
     },
     {
       "name": "pointer",
@@ -408,6 +494,19 @@
     },
     {
       "name": "motion",
+      "version": "0.1.3",
+      "channel": "npm",
+      "requires": {
+        "scene": "^0.1.2",
+        "spatial": "^0.2.1",
+        "foundation": "^0.1.0"
+      },
+      "external": {},
+      "node": ">=22.12.0",
+      "integrity": "sha512-9t2fMNZc72Q0gmsLV/s1isvTbB4Y19mayeetogDS1eih5NjUUN2riUqHfmkJuFzvCgy74Ihe+9FRZ9J/c3tVQA=="
+    },
+    {
+      "name": "motion",
       "version": "0.1.2",
       "channel": "npm",
       "requires": {
@@ -444,6 +543,20 @@
       "external": {},
       "node": ">=22.12.0",
       "integrity": "sha512-634shHugHCV9ZZqTCTDH1i25bW05e4AncjUJ+05UPqg/yaDlXYsMZ2Lfy1mJEoXpvfOyxfvmsuHeLHdeOsRzow=="
+    },
+    {
+      "name": "animation",
+      "version": "0.1.4",
+      "channel": "npm",
+      "requires": {
+        "time": "^0.2.1",
+        "scene": "^0.1.2",
+        "graphics": "^0.2.1",
+        "foundation": "^0.1.0"
+      },
+      "external": {},
+      "node": ">=22.12.0",
+      "integrity": "sha512-2IdYOv6/EvJ3x/OqFUXcAI9XZy7WBUqoXUZVsqxspNarFEe0W63TPLzWb2pd3XhHdlGedxNJPfuuJ25Voa95Xw=="
     },
     {
       "name": "animation",
@@ -503,6 +616,20 @@
     },
     {
       "name": "character",
+      "version": "0.1.4",
+      "channel": "npm",
+      "requires": {
+        "scene": "^0.1.2",
+        "motion": "^0.1.3",
+        "spatial": "^0.2.1",
+        "graphics": "^0.2.1"
+      },
+      "external": {},
+      "node": ">=22.12.0",
+      "integrity": "sha512-Vw67L0AFQBfBSoVCoIXPBIzf0X8SxKZjLs8w8/QqQDGQaICvJe9W/PuH3C0RE78yfU0Q56bhfoT+tuoTwpF5rQ=="
+    },
+    {
+      "name": "character",
       "version": "0.1.3",
       "channel": "npm",
       "requires": {
@@ -559,6 +686,19 @@
     },
     {
       "name": "colliders",
+      "version": "0.1.3",
+      "channel": "npm",
+      "requires": {
+        "scene": "^0.1.2",
+        "spatial": "^0.2.1",
+        "foundation": "^0.1.0"
+      },
+      "external": {},
+      "node": ">=22.12.0",
+      "integrity": "sha512-u4Rk19ikJPztM36mIcTzk+PMcuvrhDWwQCrwYh6gxl2qW1SewiuDLyWnphFVEOJUOgWgMDEd6FFJcTdB498BJA=="
+    },
+    {
+      "name": "colliders",
       "version": "0.1.2",
       "channel": "npm",
       "requires": {
@@ -595,6 +735,22 @@
       "external": {},
       "node": ">=22.12.0",
       "integrity": "sha512-9ozdtc0O5rwLwrAI2ZwBMt3/xevvl5nMFRvdiKivEw7AijfLyq03AJ8B5u25HQVJ291ilGzXZJjkrcPLFgXYAA=="
+    },
+    {
+      "name": "tilemap",
+      "version": "0.2.2",
+      "channel": "npm",
+      "requires": {
+        "grid": "^0.2.0",
+        "scene": "^0.1.2",
+        "spatial": "^0.2.1",
+        "graphics": "^0.2.1",
+        "colliders": "^0.1.3",
+        "foundation": "^0.1.0"
+      },
+      "external": {},
+      "node": ">=22.12.0",
+      "integrity": "sha512-Pgyy96gsFuWH8Ui5VBuP8pG1lWJfPBxa3l/E0RueROuemecxQoG1b1dKoAuLHqHQGeEGHWqNLU1NRKK4CziQBA=="
     },
     {
       "name": "tilemap",
@@ -678,6 +834,21 @@
     },
     {
       "name": "collision-world",
+      "version": "0.1.5",
+      "channel": "npm",
+      "requires": {
+        "scene": "^0.1.2",
+        "spatial": "^0.2.1",
+        "tilemap": "^0.2.2",
+        "colliders": "^0.1.3",
+        "foundation": "^0.1.0"
+      },
+      "external": {},
+      "node": ">=22.12.0",
+      "integrity": "sha512-t1lGCMWlO6FDWuTrb3su3M4IHA3/CTxrRIS4Vu+ION7rF1KdiudXpzOTtZe8d73JtIx+8uE2jI2WuY1JOUTpmA=="
+    },
+    {
+      "name": "collision-world",
       "version": "0.1.4",
       "channel": "npm",
       "requires": {
@@ -752,49 +923,17 @@
       "integrity": "sha512-nLhpdMdy/DmlUnixgWH3FPtuorX1RT1vAvo/F1SPr6RQ+XCeu+3qdegw9agPDc2bmWYBDfP57A+HBU8sqx01yQ=="
     },
     {
-      "name": "runtime",
-      "version": "0.1.2",
+      "name": "core",
+      "version": "0.11.0",
       "channel": "npm",
       "requires": {
-        "input": "0.2.1",
-        "scene": "0.1.1",
-        "random": "0.1.0",
-        "spatial": "0.2.0",
-        "foundation": "0.1.0"
+        "time": "^0.2.1",
+        "scene": "^0.1.2",
+        "foundation": "^0.1.0"
       },
       "external": {},
       "node": ">=22.12.0",
-      "integrity": "sha512-vaRtnqFIH054rLV5i5NtjLLygTsETVVcj9uoitFAd5DYBVUSA5Lmv0R2si4rH+Fn59odJGFerc9D6cwCc2C1Mw=="
-    },
-    {
-      "name": "runtime",
-      "version": "0.1.1",
-      "channel": "npm",
-      "requires": {
-        "input": "0.2.0",
-        "scene": "0.1.1",
-        "random": "0.1.0",
-        "spatial": "0.1.1",
-        "foundation": "0.1.0"
-      },
-      "external": {},
-      "node": ">=22.12.0",
-      "integrity": "sha512-AFcTWk7C/HJFVnG0E+IS0Tvi9k5BwI94IfDuP4vDlRfhQju/1iWBzM8/hHSENI/o+zPYMOMzagQrBSDfFcXn1A=="
-    },
-    {
-      "name": "runtime",
-      "version": "0.1.0",
-      "channel": "npm",
-      "requires": {
-        "input": "0.1.0",
-        "scene": "0.1.0",
-        "random": "0.1.0",
-        "spatial": "0.1.0",
-        "foundation": "0.1.0"
-      },
-      "external": {},
-      "node": ">=22.12.0",
-      "integrity": "sha512-u+qYME/1JbBnl9lU/YFWUCDzsSrpIQjtvHCTuDhIBFC76rIsiNHXCIoYzBykVOm4d3W/Ej21DmWAv68ddiJU2Q=="
+      "integrity": "sha512-eascA1kMa8JV3bw7g3gElQ8bCOtC86tMyf7bKAxImBHIaA/b8uaR2PLGSRo4t8OgO2Wr743q5Ieba0Dpvjk/7g=="
     },
     {
       "name": "core",
@@ -1193,6 +1332,106 @@
       "external": {},
       "node": ">=22.12.0",
       "integrity": "sha512-IsWuwaPiu/yWg1PeG+SShMhb+GQx7L6UKEL8Mmg3719kwIg6wnvwB+OGK6KPjCoZtnBnd2j/og+/Y8MMDoD3ug=="
+    },
+    {
+      "name": "runtime",
+      "version": "0.2.0",
+      "channel": "npm",
+      "requires": {
+        "ui": "^0.2.2",
+        "core": "^0.11.0",
+        "grid": "^0.2.0",
+        "input": "^0.2.2",
+        "scene": "^0.1.2",
+        "motion": "^0.1.3",
+        "random": "^0.1.0",
+        "history": "^0.1.0",
+        "network": "^0.1.2",
+        "pointer": "^0.1.4",
+        "session": "^0.1.1",
+        "spatial": "^0.2.1",
+        "tilemap": "^0.2.2",
+        "gameplay": "^0.1.0",
+        "graphics": "^0.2.1",
+        "animation": "^0.1.4",
+        "character": "^0.1.4",
+        "foundation": "^0.1.0",
+        "simulation": "^0.1.1",
+        "validation": "^0.1.0",
+        "pathfinding": "^0.1.0",
+        "persistence": "^0.1.0",
+        "collision-world": "^0.1.5"
+      },
+      "external": {},
+      "node": ">=22.12.0",
+      "integrity": "sha512-hsXcJ6iR9IS24THrgxy9in4t/MoHH08b0vXDIYe+V6b5oct1qSjr9gTvztWuha55At593fab5xaCw9Xdu24KjA=="
+    },
+    {
+      "name": "runtime",
+      "version": "0.1.2",
+      "channel": "npm",
+      "requires": {
+        "input": "0.2.1",
+        "scene": "0.1.1",
+        "random": "0.1.0",
+        "spatial": "0.2.0",
+        "foundation": "0.1.0"
+      },
+      "external": {},
+      "node": ">=22.12.0",
+      "integrity": "sha512-vaRtnqFIH054rLV5i5NtjLLygTsETVVcj9uoitFAd5DYBVUSA5Lmv0R2si4rH+Fn59odJGFerc9D6cwCc2C1Mw=="
+    },
+    {
+      "name": "runtime",
+      "version": "0.1.1",
+      "channel": "npm",
+      "requires": {
+        "input": "0.2.0",
+        "scene": "0.1.1",
+        "random": "0.1.0",
+        "spatial": "0.1.1",
+        "foundation": "0.1.0"
+      },
+      "external": {},
+      "node": ">=22.12.0",
+      "integrity": "sha512-AFcTWk7C/HJFVnG0E+IS0Tvi9k5BwI94IfDuP4vDlRfhQju/1iWBzM8/hHSENI/o+zPYMOMzagQrBSDfFcXn1A=="
+    },
+    {
+      "name": "runtime",
+      "version": "0.1.0",
+      "channel": "npm",
+      "requires": {
+        "input": "0.1.0",
+        "scene": "0.1.0",
+        "random": "0.1.0",
+        "spatial": "0.1.0",
+        "foundation": "0.1.0"
+      },
+      "external": {},
+      "node": ">=22.12.0",
+      "integrity": "sha512-u+qYME/1JbBnl9lU/YFWUCDzsSrpIQjtvHCTuDhIBFC76rIsiNHXCIoYzBykVOm4d3W/Ej21DmWAv68ddiJU2Q=="
+    },
+    {
+      "name": "web",
+      "version": "0.11.0",
+      "channel": "npm",
+      "requires": {
+        "ui": "^0.2.2",
+        "time": "^0.2.1",
+        "input": "^0.2.2",
+        "scene": "^0.1.2",
+        "pointer": "^0.1.4",
+        "runtime": "^0.2.0",
+        "spatial": "^0.2.1",
+        "tilemap": "^0.2.2",
+        "graphics": "^0.2.1",
+        "foundation": "^0.1.0"
+      },
+      "external": {
+        "pixi.js": "8.22.0"
+      },
+      "node": ">=22.12.0",
+      "integrity": "sha512-82aS7JdSAxFvk2FHKv/H9CvFFz4AVy4Jh2xLIrlkjk+3hFc8vOapdSbI2Ui/Qb3PjvIEGea13/8/uktpFf0J2Q=="
     },
     {
       "name": "web",
