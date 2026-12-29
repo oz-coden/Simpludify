@@ -12,3 +12,12 @@ Branch `feat/audio-tools-pointer-crossings` starts at [main 1b3d3a9](https://git
 ## Checkpoint
 
 `npm ci --no-audit --no-fund`, `node_modules/.bin/tsc --noEmit` and the three targeted unit files passed (24 tests). Full checks, browser and distribution validation, CI and final integration comparison are pending. No main merge or release.
+
+## Verification after implementation
+
+[Implementation c5382f5](https://github.com/oz-coden/Simpludify/commit/c5382f5cf02707e10204168b4226ea72504d15ef) triggered [branch CI](https://github.com/oz-coden/Simpludify/actions/runs/52453489152). The first quality and site jobs failed. Local checks found formatting errors in the new code fences and a missing Playground key. Both translations now carry the same stable `pointer-crossings` key and formatted example.
+
+- `npm run check` passed after formatting. `npm test -- --maxWorkers=4` passed 1,098 tests in 90 files. `npm run build -- --target web` and `npm run test:build` passed, including 1440×900 and 390×844 production smoke tests.
+- `npm run test:browser -- tests/browser/{media,pointer-crossings}.spec.ts` passed 6 tests on desktop and narrow Chromium. The first launch used an incomplete system installation. The successful run used Chromium 158 via `CHROMIUM_PATH`.
+- `npm run site:build -- --base /Simpludify/` and `npm run site:check` passed after adding the key. Verification covered 110 pages, 137 standalone snippets and 182 Playground entries.
+- A local `git merge-tree` against [perf/adaptive-2d e62a53d](https://github.com/oz-coden/Simpludify/commit/e62a53d95ce920d17bb93d93a9b45eb2543597b4) succeeded. Only the work report index was edited on both branches. This comparison does not change the base branch.

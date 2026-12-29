@@ -636,11 +636,23 @@ Pointer、Runtime、Web の `pointerCrossings(from, to, { axis, lines, space? })
 
 逆向きに動かした場合も通過順に返します。各要素は元の線の `index`、`pointerId`、線分上の割合 `fraction`、補間した `screen` と `world` を持ち、両端に時刻があればホストの秒数 `time` も含みます。始点を除いて終点を含め、線上に沿った移動は数えません。座標が不正な場合、ポインター ID が異なる場合や時刻が逆行する場合は `INVALID_VALUE` になります。2 点間を直線と仮定した推定で、イベントの発行は行いません。操作をキャンセルしたときや指を離したときは前回の点を破棄します。
 
+<!-- playground: pointer-crossings -->
+
 ```ts verify
 import { pointerCrossings, screenPoint, worldPoint } from "@simpludify/web";
 
-const from = { pointerId: 1, screen: screenPoint(0, 0), world: worldPoint(0, 0), time: 1 };
-const to = { pointerId: 1, screen: screenPoint(80, 0), world: worldPoint(40, 0), time: 1.5 };
+const from = {
+  pointerId: 1,
+  screen: screenPoint(0, 0),
+  world: worldPoint(0, 0),
+  time: 1,
+};
+const to = {
+  pointerId: 1,
+  screen: screenPoint(80, 0),
+  world: worldPoint(40, 0),
+  time: 1.5,
+};
 const [hit] = pointerCrossings(from, to, { axis: "x", lines: [40] });
 console.log(hit?.world.x, hit?.time); // 20, 1.25
 ```

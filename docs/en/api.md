@@ -634,11 +634,23 @@ Pointer, Runtime and Web export `pointerCrossings(from, to, { axis, lines, space
 
 Results follow travel order, including reverse motion. Each crossing has the original line `index`, `pointerId`, `fraction` along the segment, interpolated `screen` and `world` points and an optional `time` in host seconds when both timestamps exist. A segment excludes its start and includes its end. A motion along a line produces no hit. Invalid coordinates, mixed pointer IDs or decreasing timestamps throw `INVALID_VALUE`. These estimates assume straight motion between samples. No events are dispatched. Discard the last sample on cancellation or release.
 
+<!-- playground: pointer-crossings -->
+
 ```ts verify
 import { pointerCrossings, screenPoint, worldPoint } from "@simpludify/web";
 
-const from = { pointerId: 1, screen: screenPoint(0, 0), world: worldPoint(0, 0), time: 1 };
-const to = { pointerId: 1, screen: screenPoint(80, 0), world: worldPoint(40, 0), time: 1.5 };
+const from = {
+  pointerId: 1,
+  screen: screenPoint(0, 0),
+  world: worldPoint(0, 0),
+  time: 1,
+};
+const to = {
+  pointerId: 1,
+  screen: screenPoint(80, 0),
+  world: worldPoint(40, 0),
+  time: 1.5,
+};
 const [hit] = pointerCrossings(from, to, { axis: "x", lines: [40] });
 console.log(hit?.world.x, hit?.time); // 20, 1.25
 ```
