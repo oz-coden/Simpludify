@@ -13,6 +13,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Tilemaps copy structural grid sources. GridView reads fixed-size sources directly on refresh.
 - Paused first steps activate the scene before input. Playback requires simulation version 2. The storage format remains 2. Closing playback during catch-up stops further replay steps.
 - The internal execution driver contract moved from Scene to Core. Plugins infer the concrete engine type and cannot step during installation.
+- Web asset declarations no longer load PixiJS types when checking an SDK consumer with exact optional properties.
 - Playground ZIPs use TypeScript import metadata for dependencies and demo assets.
 
 ## [0.10.0] - 2026-12-29

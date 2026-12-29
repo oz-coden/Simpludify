@@ -1,17 +1,9 @@
 import { EngineError } from "@simpludify/foundation";
-import { type SpriteFrame, spriteFrameBounds } from "@simpludify/graphics";
+import { spriteFrameBounds } from "@simpludify/graphics";
 import { Rectangle, Texture } from "pixi.js";
+import type { ImageLease, ImageResource } from "./assets";
+import { pixiTexture } from "./pixi-texture";
 
-/** Internal ownership boundary: the loader owns a Texture and its TextureSource. */
-export interface ImageResource {
-  readonly texture: Texture;
-  release(): void;
-}
-export interface ImageLease extends ImageResource {
-  textureFor(frame?: SpriteFrame): Texture;
-  useFrames?(frames: () => Iterable<SpriteFrame>): void;
-  onChange?(listener: () => void): () => void;
-}
 interface Consumer {
   ready(resource: ImageResource): void;
   fail(error: unknown): void;
@@ -118,7 +110,7 @@ export class SharedImages {
               let texture = current.frames.get(key);
               if (!texture) {
                 texture = new Texture({
-                  source: resource.texture.source,
+                  source: pixiTexture(resource.texture).source,
                   frame: new Rectangle(rect.x, rect.y, rect.width, rect.height),
                 });
                 current.frames.set(key, texture);

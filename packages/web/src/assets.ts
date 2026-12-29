@@ -16,7 +16,6 @@ import {
 } from "./asset-policy";
 import { waitFor } from "./host-lifetime";
 import { type PcmSource, pcmBuffer } from "./pcm";
-import type { ImageLease } from "./shared-images";
 
 export interface AssetData {
   image: Readonly<{ width: number; height: number }>;
@@ -56,6 +55,17 @@ export interface AssetProgress {
 export interface ImageAssetSource {
   readonly kind: "image";
   readonly url: string;
+}
+
+/** Leases expose dimensions to the asset store. The renderer owns the native texture. */
+export interface ImageResource {
+  readonly texture: AssetData["image"];
+  release(): void;
+}
+export interface ImageLease extends ImageResource {
+  textureFor(frame?: SpriteFrame): AssetData["image"];
+  useFrames?(frames: () => Iterable<SpriteFrame>): void;
+  onChange?(listener: () => void): () => void;
 }
 
 export interface AssetResource {

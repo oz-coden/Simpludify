@@ -516,6 +516,7 @@ if (typeof Grid !== 'function' || !TileGeometry || !Tween) throw new Error('Miss
         module: "ESNext",
         moduleResolution: "Bundler",
         lib: ["ES2022", "DOM", "DOM.Iterable"],
+        exactOptionalPropertyTypes: true,
         skipLibCheck: false,
         noEmit: true,
       },
