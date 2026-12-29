@@ -38,4 +38,5 @@ export type {
   WebRendererPort,
 } from "./renderer-port";
 export * from "./ui";
+export { type WaveformOptions, waveformPeaks } from "./waveform";
 export type { WorldMaskRegion } from "./world-mask";

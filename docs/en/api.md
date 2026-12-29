@@ -617,3 +617,28 @@ game.pointer.events.on(PointerDown, ({ world, inside, button }) => {
 });
 await game.run();
 ```
+
+## Waveforms and playback controls
+
+Web exports `waveformPeaks(buffer, bins, { offset?, duration?, channel? })`. Pass a decoded `AudioBuffer` from a ready audio handle. Each element of the new `Float32Array` is the largest absolute sample in one consecutive bucket. The default considers every channel independently. Select a zero-based channel to isolate it. Values keep the original scale, including peaks above 1. Compute the overview once per buffer or selection.
+
+`bins` is a positive safe integer. The result has at most one bucket per selected frame. Offset defaults to 0 buffer seconds. The optional positive duration ends the selection at `offset + duration`, exclusive. Frame start times outside the buffer contribute nothing. An empty selection gives an empty array. Invalid options and nonfinite selected samples throw `INVALID_VALUE`.
+
+`voice.position` reads the current buffer position in seconds on the audio device clock. It holds during delay and pause, wraps on loops and freezes at termination. Before the buffer is selected it reports the requested offset. Use `voice.timeline` for timestamped input and unwrapped time.
+
+`voice.seek(seconds)` takes a finite, nonnegative buffer position. Invalid values throw `INVALID_VALUE` before any change. A playing voice reschedules the same buffer with a new source node. Pending and paused voices remember the target until scheduling. Offsets at or beyond the end wrap for loops and finish other voices at scheduling. Completed voices stay finished. A seek preserves ownership, speed, remaining delay and the duration budget already consumed. Fades follow elapsed playing time and the updated end. Read a fresh `voice.timeline` after seeking. It starts a new segment anchored at the requested unwrapped position. The original `scheduled` promise still refers to the first schedule.
+
+## Pointer crossings
+
+Pointer, Runtime and Web export `pointerCrossings(from, to, { axis, lines, space? })`. Pass successive snapshots from the same gesture. Use `axis: "x"` for vertical lines or `"y"` for horizontal lines. Coordinates default to `"screen"` in host CSS pixels. Choose `"world"` for world units. Lines must be finite and strictly increasing.
+
+Results follow travel order, including reverse motion. Each crossing has the original line `index`, `pointerId`, `fraction` along the segment, interpolated `screen` and `world` points and an optional `time` in host seconds when both timestamps exist. A segment excludes its start and includes its end. A motion along a line produces no hit. Invalid coordinates, mixed pointer IDs or decreasing timestamps throw `INVALID_VALUE`. These estimates assume straight motion between samples. No events are dispatched. Discard the last sample on cancellation or release.
+
+```ts verify
+import { pointerCrossings, screenPoint, worldPoint } from "@simpludify/web";
+
+const from = { pointerId: 1, screen: screenPoint(0, 0), world: worldPoint(0, 0), time: 1 };
+const to = { pointerId: 1, screen: screenPoint(80, 0), world: worldPoint(40, 0), time: 1.5 };
+const [hit] = pointerCrossings(from, to, { axis: "x", lines: [40] });
+console.log(hit?.world.x, hit?.time); // 20, 1.25
+```

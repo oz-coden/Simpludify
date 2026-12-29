@@ -13,6 +13,8 @@ This directory contains persistent engineering reports, implementation logs, ver
 
 - [2026-12-29 SDK pre-release review](2026-12-29-sdk-review.md)
 
+- [2026-12-29 Audio controls and pointer crossings](2026-12-29-audio-pointer.md)
+
 - [2026-12-29 Portable engine and independent versions](2026-12-29-engine-core.md)
 
 - [2026-12-29 Grid queries](2026-12-29-grid-queries.md)

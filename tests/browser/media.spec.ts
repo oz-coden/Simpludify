@@ -11,7 +11,9 @@ test("plays PCM and shares decoded audio, resumes through a browser gesture and 
   await page.goto("/");
   await expect(page.getByRole("heading")).toBeVisible();
   const setup = await page.evaluate(async (url) => {
-    const { Game } = (await import(url)) as typeof import("@simpludify/web");
+    const { Game, waveformPeaks } = (await import(
+      url
+    )) as typeof import("@simpludify/web");
     window.demo.dispose();
     const game = new Game<"away">({
       logging: { console: false },
@@ -69,7 +71,9 @@ test("plays PCM and shares decoded audio, resumes through a browser gesture and 
       channels: [samples, new Float32Array(8000)],
     });
     samples[0] = 0;
-    const stereo = generated.value?.numberOfChannels;
+    if (!generated.value) throw Error("Missing PCM buffer");
+    const peaks = Array.from(waveformPeaks(generated.value, 2));
+    const stereo = generated.value.numberOfChannels;
     const copied = generated.value?.getChannelData(0)[0];
     const effect = game.audio.play(generated, {
       owner: game.engine.scene,
@@ -83,8 +87,12 @@ test("plays PCM and shares decoded audio, resumes through a browser gesture and 
       mediaResult: async () => {
         const pcm = effect.state;
         const beforePause = music.state;
+        music.seek(0.25);
+        const afterSeek = music.state;
         music.pause();
+        music.seek(0.5);
         const paused = music.state;
+        const position = music.position;
         music.resume();
         const resumed = music.state;
         const resumedRate = music.timeline?.rate;
@@ -98,7 +106,9 @@ test("plays PCM and shares decoded audio, resumes through a browser gesture and 
           effectEnd: await effect.finished,
           resumedRate,
           beforePause,
+          afterSeek,
           paused,
+          position,
           resumed,
           ownerEnd,
           musicContinued,
@@ -110,6 +120,7 @@ test("plays PCM and shares decoded audio, resumes through a browser gesture and 
       },
     });
     return {
+      peaks,
       stereo,
       copied,
       duration: sound.value?.duration,
@@ -121,6 +132,7 @@ test("plays PCM and shares decoded audio, resumes through a browser gesture and 
     };
   }, sdk);
   expect(setup).toMatchObject({
+    peaks: [0.25, 0],
     stereo: 2,
     copied: 0.25,
     duration: 1,
@@ -143,7 +155,9 @@ test("plays PCM and shares decoded audio, resumes through a browser gesture and 
     effectEnd: "stopped",
     resumedRate: 0.5,
     beforePause: "playing",
+    afterSeek: "playing",
     paused: "paused",
+    position: 0.5,
     resumed: "playing",
     ownerEnd: "stopped",
     musicContinued: "playing",
