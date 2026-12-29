@@ -185,6 +185,45 @@ for (const page of pages) {
   }
 }
 
+// The task index must not lose a page or old API entry when topics move.
+for (const prefix of ["", "en/"]) {
+  const html = readFileSync(join(root, `${prefix}index.html`), "utf8");
+  const index = readFileSync(join(root, `${prefix}api.html`), "utf8");
+  const tasks = [...html.matchAll(/<a data-terms="[^"]*" href="([^"]+)"/g)].map(
+    (m) => m[1],
+  );
+  assert.equal(
+    new Set(tasks).size,
+    tasks.length,
+    "Duplicate guide destinations",
+  );
+  for (const page of pages) {
+    if (page.apiIndex === `${prefix}api.html`) {
+      const content = readFileSync(join(root, page.route), "utf8");
+      for (const [, tag, id] of content.matchAll(
+        /<(h[2-6]|div class="code-block") id="([^"]+)"/g,
+      )) {
+        const path = `${manifest.base + page.route}#${id}`;
+        assert(
+          index.includes(`data-api-target id="${id}" href="${path}"`),
+          `Missing API bookmark ${path}`,
+        );
+        if (tag === "h2")
+          assert(tasks.includes(path), `Missing API task ${path}`);
+      }
+    } else if (
+      !page.apiIndex &&
+      !page.route.endsWith("index.html") &&
+      (page.lang === (prefix ? "en" : "ja") || !paired.has(page.route))
+    ) {
+      assert(
+        tasks.includes(manifest.base + page.route),
+        `Missing guide ${page.route}`,
+      );
+    }
+  }
+}
+
 // Check syntax highlighting presence on code-bearing pages
 const sampleCodePage = readFileSync(join(root, "getting-started.html"), "utf8");
 assert(sampleCodePage.includes('class="shiki'), "Shiki code blocks missing");

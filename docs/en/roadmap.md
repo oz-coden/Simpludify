@@ -1,12 +1,8 @@
-# Implementation status
+<div id="implementation-status"></div>
 
-This guide covers **Simpludify 0.11.0**. Check [compatibility](compatibility.md) for published package versions. See [packages](specs/packages.md) and the [independent game guide](npm.md).
+# Development roadmap
 
-The [standalone packages](specs/packages.md) implement versioned JSON saves, message links, participant permissions and revisioned state. Applications select the state to save and handle authentication and server operation.
-
-English | [日本語](../ja/roadmap.md)
-
-Simpludify is an experimental, code-first, 2D-focused TypeScript engine. This document separates shipped capabilities, intended future work, and explicit non-goals. Priorities express product direction, not committed release dates or final API names. Concrete APIs, performance budgets, migration behavior, and target support must be validated in dedicated designs and sample games before implementation.
+This roadmap starts from **Simpludify 0.11.0**. Priorities describe proposals. Release dates and API names remain open. For current behavior, see [limits](limitations.md), [API contracts](api.md) and [package versions](compatibility.md).
 
 ## Product direction and planning rules
 
@@ -24,13 +20,13 @@ Priority labels reflect importance, not necessarily development order. Work in t
 | Priority          | Area                                            | Planned outcomes                                                                                                                                             | Key design/verification questions                                                                                                     |
 | ----------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
 | High              | **Audio**                                       | Evaluate streaming against game requirements                                                                                                                 | Unlock/autoplay policies, host adapter, scene/actor ownership, simultaneous voices and cleanup                                        |
-| High              | **Save and Load**                               | Explicit game-state serialization and restoration, versioned application data and safe failure/migration paths                                               | Keep this distinct from input Replay and generic Engine snapshots; make storage backend optional                                      |
+| High              | **Save and Load** | Validate migrations, recovery from damaged saves and storage adapters in games | Keep this distinct from input Replay and generic Engine snapshots; make storage backend optional                                      |
 | High              | **Assets**                                      | Evaluate manifests and larger loading batches against real games                                                                                             | Resource leases, overlapping scenes, cancellation, eviction and safe URLs; build on existing renderer image sharing                   |
 | High              | **Scene lifecycle and composition**             | Support overlays/modal scenes and composable transition policies                                                                                             | Input focus, pause/update/render policy, async readiness, scene ownership, suspension and failure rollback                            |
 | High              | **Canvas UI components**                        | Reusable modal dialogs, confirmation/alert flows, overlays, focus trapping/restoration and composable settings/menu patterns                                 | Canvas/native focus and accessibility, pointer ownership, cancellation, stacking and nested dialogs                                   |
 | High              | **Particles and effects**                       | Lightweight particle emitters and common visual effects with explicit lifetime/performance controls                                                          | Efficient batching/pooling, scene cleanup, renderer independence and deterministic-vs-visual timing                                   |
 | High              | **Camera system**                               | Camera shake, transitions, bounds/follow improvements, and eventually multi-camera/multi-viewport where supported by use cases                               | Projection/pointer conversion, UI anchoring, resize/DPR and simultaneous views                                                        |
-| High / staged     | **Networking**                                  | Optional transport abstraction and session/message facilities first; add synchronization patterns only after concrete multiplayer games validate them        | Server/P2P separation, authority, security, bandwidth, ordering, reconnects and deterministic limitations; no hosted service implied  |
+| High / staged     | **Networking**                                  | Exercise the existing links and sessions in games before expanding synchronization        | Server/P2P separation, authority, security, bandwidth, ordering, reconnects and deterministic limitations; no hosted service implied  |
 | Medium            | **Advanced state machines**                     | Typed, reusable hierarchical states/transitions, guards, actions, and lifecycle hooks for gameplay and AI                                                    | Integration with Scene/Component lifetime, timed/async transitions and testability; do not impose on simple games                     |
 | Medium / research | **Physics extension**                           | Keep existing lightweight Trigger/Solid position correction; evaluate external 2D rigid-body libraries for gravity, forces, joints, friction and restitution | Optional adapter rather than mandatory rewrite; coordinate/scale conversion, ownership, collision events, fast-body CCD and licensing |
 | Deferred          | **Input configuration UI and complex bindings** | Eventually offer reusable rebind screens, key chords, sequences and advanced capture                                                                         | Defer until existing binding/capture semantics, conflict policy, and UI interaction are mature; avoid premature parallel abstractions |
@@ -43,7 +39,7 @@ Priority labels reflect importance, not necessarily development order. Work in t
 This sequence turns the priority table into incremental work. **It does not commit features to specific version numbers or release dates.** Each deliverable requires tests and representative game acceptance before release.
 
 1. **Improve CI reliability and throughput:** preserve Windows/Linux, external consumer, browser and published-site checks while measuring Playwright dependency setup and investigating flaky live virtual-input assertions. Do not use retries as a substitute for fixing a root cause.
-2. **Exercise the v0.2.0 Audio and Assets APIs in a game:** use music, sound effects, a loading screen and resource ownership across scene changes.
+2. **Exercise the Audio and Assets APIs in a game:** use music, sound effects, a loading screen and resource ownership across scene changes.
 3. **Validate Save/Load, retained scenes and Canvas UI together:** exercise versioned game progress, pause/resume, settings and confirmation dialogs in concrete gameplay.
 4. **Prototype desktop packaging:** build the same Web game with Electron and Tauri in small, separately evaluated prototypes; verify clean startup/shutdown and compare distribution size, memory and startup performance before promising supported targets.
 5. **Validate first-time developer adoption:** test onboarding from published npm packages and guides, and consider an opt-in showcase for games made with Simpludify. Do not introduce undisclosed usage telemetry.
@@ -52,7 +48,7 @@ Audio and Assets integration remains a priority; CI, onboarding and desktop feas
 
 ### CI and SDK consumer validation
 
-Regular CI builds all current SDK archives and tests it in independent npm projects. Linux and Windows verify package contents, public types, builds and the Vite starter. An isolated copy of the pinned Run To Exit checkout builds once with the [candidate archives](npm-publishing.md), then runs Playwright across desktop, 320 px and 390 px in WebGL and Canvas2D. CI creates a lockfile on first install and verifies a clean reinstall with the same archives.
+Keep external package and browser checks representative as the SDK evolves. See [distribution checks](npm-publishing.md) for current coverage.
 
 The [registry acceptance workflow](npm-publishing.md) verifies the exact published version separately. The [CI work report](../work-reports/2026-11-09-ci-sdk-candidates.md) records the coverage, execution times and the limits of CI download attribution.
 
@@ -65,7 +61,7 @@ The [registry acceptance workflow](npm-publishing.md) verifies the exact publish
 
 #### Persistent game state
 
-- Provide a game-defined, versioned save payload and explicit restore entry point. Do not claim universal Component serialization or arbitrary mid-step state restoration.
+- Test game-defined restores with the existing versioned JSON helpers. Do not claim universal Component serialization or arbitrary mid-step state restoration.
 - Separate logical state encoding from browser/desktop/mobile persistence providers. Include schema validation, corrupted-data behavior, migrations and atomicity expectations.
 - Keep input Replay focused on reproducibility from a compatible initial game; do not market it as Save/Load. Prove save/reload with a game featuring multiple Scenes and changed assets/settings.
 
@@ -84,9 +80,9 @@ The [registry acceptance workflow](npm-publishing.md) verifies the exact publish
 
 #### Networking as an optional capability
 
-- Stage 1: explicit transport/session interfaces, typed messages and disconnection/error handling; leave application-defined server infrastructure outside the engine.
-- Stage 2: test real multiplayer use cases to choose state replication, RPC/events, authority and interpolation strategies rather than assuming one universal synchronization model.
-- Stage 3: consider prediction/rollback only with evidence that simulation determinism, replay compatibility and networking constraints permit it. Do not assume existing fixed-step and Replay capabilities guarantee lockstep or rollback safety.
+- Exercise disconnects and recovery with the [existing message and session APIs](specs/packages.md).
+- Test real multiplayer use cases to choose state replication, RPC/events, authority and interpolation strategies rather than assuming one universal synchronization model.
+- Consider prediction/rollback only with evidence that simulation determinism, replay compatibility and networking constraints permit it. Do not assume existing fixed-step and Replay capabilities guarantee lockstep or rollback safety.
 - Document security boundaries, user-controlled identifiers and host requirements. Core must remain usable completely offline.
 
 ### Platform and physics expansion
@@ -112,51 +108,6 @@ The [registry acceptance workflow](npm-publishing.md) verifies the exact publish
 4. Record benchmark environment and limitations; add a release checklist for supported browsers/devices/targets.
 5. Update this roadmap from evidence. Do not mark a planned capability shipped until both implementation and suitable validation exist.
 
-## Included
-
-- v0.2.0 adds scoped Assets, Audio, FontFace registration, retained Scenes and structured diagnostics. See the [migration guide](migrate-0.2.0.md).
-
-- [Physical bindings and single-input capture](./specs/input-bindings.md): common keyboard/mouse/gamepad settings, runtime edits and version-1 persistence, per-device diagnostics, neutral capture and existing input ownership/composition.
-
-- [Virtual sticks and pointer controls](./specs/virtual-input.md): fixed/floating/follow Axis2D sticks, optional-direction Button controls, explicit activation regions, fixed pointer-ID ownership and existing ActionSource composition; independent visibility/enablement and WebGL/Canvas2D presentation. Physical-device and non-Chromium verification remain outside automated coverage.
-
-- Generic numeric Tween, Scene simulation/display clocks, lifetime/channel ownership, sequence/parallel, Actor draw and Canvas/Slider adapters; [contracts and limitations](./specs/tween.md).
-
-- [Portable scroll input](./specs/scrolling.md): touch/mouse content arbitration, per-node momentum, overlay scrollbar controls, nested/multipointer ownership, keyboard commands and cached projection; [measurements](../benchmarks/scroll-performance.md).
-
-- Host-independent Runtime Canvas UI tree/Flex/text policy/pointer routing, dynamic ordering, clipped scrolling and logical focus; Web supplies Pixi/metrics/native focus adapters. [Module and Host boundaries](host-boundary.md), [Canvas API](./specs/canvas-ui.md) and [portable screen](../../examples/canvas-ui/portable-screen.ts).
-
-- Finite Tilemap placements from copied Grid/rows, typed SpriteSheet IDs, camera culling and incremental edits; [API](./specs/tilemap.md), [measurements](../benchmarks/tilemap-performance.md), and [optional terrain collision](./specs/tilemap-collision.md).
-
-- SpriteSheet grid/named/rectangle frames, shared cropped image textures and Actor-owned SpriteAnimation with simulation-time playback; [contracts and sample](./specs/sprites.md).
-
-- Independent fixed-size dense Grid with strict coordinates, shared/factory initialization and full/rectangle traversal; [contracts and data-only example](./specs/grid.md).
-- DOM-free Engine stepping, frozen frame input, managed seeded randomness and generic snapshots.
-- Synchronous Scene states, exclusive ownership, lifecycle hooks and aggregate cleanup.
-- Dynamic Actors/Components with deterministic membership and update rules, dependency diagnostics and enable flags.
-- Transform, Renderable (live validated dimensions/color and explicit Box/Circle/Character/Triangle/Hexagon/image sources), live validated Motion speed/direction, optional scaled ActionMovement and the Character composition preset. Input/Update commands precede Integrate and LateUpdate.
-- Optional typed local/external events with owner-scoped subscriptions and simulation timers.
-- Single Camera/Viewport, logical resolution, pure World/Screen transforms, pointer/DPR handling and optional bounded CameraFollow.
-- Pixi shape/image rendering, dynamic component reconciliation, pending-image cancellation and resource diagnostics.
-- Queued/coalesced asynchronous Web scene readiness with before-commit recovery and prompt disposal cancellation.
-- DOM labels/buttons/panels, two themes, responsive Flexbox/Grid and independent world aspect policies.
-- Scene-owned circle/oriented-box Trigger/Solid contacts, filtering, deterministic events/queries, and bounded inverse-mass position correction through CollisionBody.
-- Typed KeyCode and Scene-owned Button/Axis1D/Axis2D/Axis3D Actions with logical device sources, ordered short-press events, runtime bindings/conflicts/JSON configuration; independent input sources, pause/resume, live depth/opacity/visibility, aspect-preserving images and keyboard/touch hold controls.
-- Character, UI/scenes, headless, Beacon field the complete Signal Run collection/survival game, and Blockfall falling-block puzzle with deterministic grid logic, hold/ghost and keyboard/touch controls; Prism Raid adds Triangle ships, Trigger combat and input-only automatic play.
-- Noninteractive source scaffold/dev/check/test/build/doctor, JSON diagnostics, unit/browser/production-subpath tests, baseline scripts and automatic licensing notices.
-
-- Japanese-first static documentation, English technical reference, isolated playable ten-sample gallery, integrated root/project-base builds and Pages workflow. See site-validation for deployment evidence.
-
-## Pending and limits
-
-Windows/Electron packaging and Windows executable smoke tests are pending. There is no portable executable guarantee or cross-language SDK. The SDK ships compiled ESM and type declarations. External consumers test the packed archives. The npm release includes Core and Web 0.10.0, Graphics, Spatial, Grid and Time 0.2.0, Input, UI and Tilemap 0.2.1, Collision World 0.1.4, Animation, Character and Pointer 0.1.3, four packages at 0.1.2, three at 0.1.1 and seven at 0.1.0. Automated vendored-engine upgrades remain pending. See [npm distribution and publishing](npm-publishing.md).
-
-No impulse/angular rigid-body simulation or continuous collision detection, multiple cameras/viewports, infinite maps, automatic Scene serialization, hosted multiplayer, generic ECS, asset manifests or a visual editor is implemented. Actors/components are destroyed on removal; pooling is application-owned and Scene reactivation requires explicit retention. Dynamic images load asynchronously and can fail independently of logical Actors.
-
-Generic control-right management was reviewed and is not being introduced. Grid does not acquire control handles for stored values, and no control-right API is being added to existing Components. NDArray and sparse/infinite/chunked grids are outside the fixed 2D Grid scope.
-
-Viewport tests cover the supplied examples on Chromium, not arbitrary user layouts or every browser. WebGL context recovery, controlled hardware testing, native/GPU retained-memory instrumentation and multi-hour real-time soak coverage remain open. The Solid response measurements add a bounded five-minute real-time production run and separate simulation/draw CPU proxies. Production Signal Run measurements, forced-GC heap/DOM samples and accelerated simulation/disposal workloads are reproducible with bench:practical. Existing measurements are local observations, not superiority claims.
-
 ## Near-term engineering and quality gates
 
 Product priorities appear in the forward roadmap above. Independent engineering work remains necessary throughout feature delivery:
@@ -169,28 +120,12 @@ Product priorities appear in the forward roadmap above. Independent engineering 
 
 Before comparative performance claims, implement equivalent Godot/Phaser workloads on controlled hardware and preserve versions and raw results.
 
-## Controlled execution
+## Related guides
 
-Implemented: standalone RandomManager, cached named streams, actual automatic seeds, opt-in JSON Action Replay from a fresh Engine/one Scene, auxiliary observations, and optional bounded fixed stepping. Deferred: seek/rewind, arbitrary state restoration, cross-Scene replay, compression, render interpolation and network determinism. See [contracts and validation](./specs/replay.md).
-
-[Live rendering](./specs/rendering.md) preserves Component identity and separates pending image requests from owned display resources. Renderer-local image sharing now coalesces pending loads and holds independently cancellable consumer leases across Visuals and overlapping Scenes. URL sources remain the public reference; TextureRef/Material, idle retention, preloading remain deferred.
-
-
-## Optional Tilemap collision
-
-The finite Tilemap now supports copied ID policies, sparse cell overrides and dedicated TileContactEnter/Stay/Exit through the existing CollisionWorld. Actor Contact stays unchanged. Local candidate queries, optional lazy 16×16 chunk rectangle candidate search, equal-policy exposed-feature response and one shared iteration budget are implemented. Cell events retain their identity across chunk rebuilds. `tileBounds` complements the existing tile/world point conversions. See [API and limits](./specs/tilemap-collision.md). CCD, rigid-body response, streaming, slopes and general deep-embedding recovery remain outside scope.
-
-## Canvas UI and Pointer input
-
-Implemented: Scene-owned Web Canvas nodes, Pixi screen presentation, dirty Flex with min/max freeze/reallocation and width-aware grapheme-safe text wrapping, fixed-owner multi-pointer routing, existing ActionSource integration, native keyboard button mirrors, and Canvas trail integration. Existing DOM UI and Core Action contracts remain. See [API and scope](./specs/canvas-ui.md), [validation](../archive/canvas-ui-implementation.md) and [measurements](../benchmarks/canvas-ui-performance.md). Native Canvas editing and label semantics are implemented with their documented limits. v0.1.4 adds the Web gamepad adapter and source gating. Full CSS layout, general document semantics, OS/device accessibility verification and hardware GPU profiling remain separate work.
-
-## Scene API and UI follow-up notes
-
-The retained-Scene and overlay requirements above supersede the earlier generic deferral of suspend/resume. A clearer `changeScene` name and directly constructed dynamic Scenes remain possible API refinements, subject to compatibility and lifecycle review. Fixed-height [virtual lists](./specs/canvas-ui.md#virtual-lists) bound row creation and leave ownership of persistent values to the application.
-
-- Standard Canvas Checkbox and horizontal Slider provide typed values/events, read-only state and shared pointer/keyboard/focus/lifetime behavior; Canvas trail Settings lab uses Runtime-only definitions. [Control contracts](./specs/canvas-controls.md).
-- Canvas Select/TextInput/NumberInput provide typed selection, accepted values versus text drafts, generation-checked native Host editing, finite numeric validation and shared focus/lifetime. [Native editing contracts](./specs/text-input-design.md) distinguish automated browser/synthetic composition tests from unverified real OS Japanese IME and physical mobile keyboards.
-
-## Tile geometry
-
-Square/triangle/pointy-hex/flat-hex coordinate geometry, finite color layers, picking, edge neighbors, hex distance/disks, local dynamic updates and Actor Hexagon are implemented. See [contracts and validation limits](./specs/tile-geometry.md). Polygon image UV/masks, polygon Colliders and automatic polygon terrain physics are deferred.
+- <a id="included"></a>[Current package capabilities](specs/packages.md) and [release history](../../CHANGELOG.md)
+- <a id="pending-and-limits"></a>[Platform limits and validation scope](limitations.md)
+- <a id="controlled-execution"></a>[Randomness, replay and fixed steps](specs/replay.md)
+- <a id="optional-tilemap-collision"></a>[Terrain collision](specs/tilemap-collision.md)
+- <a id="canvas-ui-and-pointer-input"></a>[Canvas UI and pointer input](specs/canvas-ui.md)
+- <a id="scene-api-and-ui-follow-up-notes"></a>[Retained scenes](scenes-ui.md), [controls](specs/canvas-controls.md) and [native editing](specs/text-input-design.md)
+- <a id="tile-geometry"></a>[Tile geometry](specs/tile-geometry.md)

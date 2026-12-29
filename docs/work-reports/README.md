@@ -1,51 +1,24 @@
 # Work reports
 
-This directory contains persistent engineering reports, implementation logs, verification metrics, and publication audit trails for Simpludify developers and contributors.
+開発時点の設計判断、検証結果、コミットを記録しています。現在の仕様は[文書案内](../README.md)、利用者向けの変更点は[変更履歴](../../CHANGELOG.md)を参照してください。
 
-> [!NOTE]
-> **CHANGELOGとの役割分担 / Role Separation**:
-> - **[CHANGELOG.md](../../CHANGELOG.md)**: 利用者向けの公式変更履歴（バージョン別の機能追加・変更・修正・互換性情報）。
-> - **`docs/work-reports/`**: 開発者・メンテナー向けの技術作業日誌（実装詳細、検証メトリクス、コミットSHA、CI実行ログ、既知の制約）。過去の報告書本文は歴史的記録としてそのまま保持されます。
-
----
+These reports describe their recorded revisions. Consult the [documentation index](../README.md) for current behavior and the [changelog](../../CHANGELOG.md) for release changes.
 
 ## Development checkpoints
 
-- [2026-12-29 Audio and pointer integration review](2026-12-29-audio-pointer-integration.md)
-
-- [2026-12-29 Adaptive 2D workloads](2026-12-29-adaptive-2d.md)
-
-- [2026-12-29 SDK pre-release review](2026-12-29-sdk-review.md)
-
-- [2026-12-29 Audio controls and pointer crossings](2026-12-29-audio-pointer.md)
-
-- [2026-12-29 Portable engine and independent versions](2026-12-29-engine-core.md)
-
-- [2026-12-29 Grid queries](2026-12-29-grid-queries.md)
-
-- [2026-12-29 Board rendering and SDK 0.9.0](2026-12-29-board-rendering.md)
-
-- [2026-12-28 Dependency-aware npm publication](2026-12-28-parallel-publishing.md)
-
-- [2026-12-28 SDK 0.8.0 release and registry verification](2026-12-28-sdk-0.8.0.md)
-
-- [2026-12-28 Fixed audio playback rate](2026-12-28-playback-rate.md)
-
-- [2026-12-28 Diamond tile geometry](2026-12-28-diamond-tiles.md)
-
-- [2026-12-27 Clock mapping, timed controls and playback](2026-12-27-timed-input.md)
-
-- [2026-12-27 Button names and generated audio](2026-12-27-accessible-buttons-pcm.md)
-
-- [2026-12-27 Playground editing and runtime fixes](2026-12-27-playground-fixes.md)
-
-- [2026-12-27 Documentation playground](2026-12-27-docs-playground.md)
-
-- [2026-12-27 Network delivery and snapshot ownership](2026-12-27-network-delivery.md)
-
-- [2026-12-27 v0.5.1 reliability and consumer costs](2026-12-27-v0.5.1-reliability.md)
+- 2026-12-29 · [Bilingual guide navigation and API chapters](2026-12-29-docs-navigation.md)
+- 2026-12-29 · [Audio and pointer integration review](2026-12-29-audio-pointer-integration.md)
+- 2026-12-29 · [Adaptive 2D workloads](2026-12-29-adaptive-2d.md)
+- 2026-12-29 · [SDK pre-release review](2026-12-29-sdk-review.md)
+- 2026-12-29 · [Audio controls and pointer crossings](2026-12-29-audio-pointer.md)
+- 2026-12-29 · [Portable engine and independent versions](2026-12-29-engine-core.md)
+- 2026-12-29 · [Grid queries](2026-12-29-grid-queries.md)
+- 2026-12-29 · [Board rendering and SDK 0.9.0](2026-12-29-board-rendering.md)
 
 ## Release & publication records
+
+<details>
+<summary>Package distribution and registry verification</summary>
 
 | Version    | Publication date (JST) | Report                                                                                  | Status & verification                                                                                                                                                                                              |
 | ---------- | ---------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
@@ -61,9 +34,28 @@ This directory contains persistent engineering reports, implementation logs, ver
 | **v0.1.2** | 2026-11-02             | [v0.1.2 publication and registry adoption](2026-11-02-v0.1.2-publication.md)            | **Complete**: First official npm release via Trusted Publishing OIDC from `8122a6d`; bindViewport and clean registry consumer tests passed. (See also [v0.1.2 release preparation](2026-11-02-v0.1.2-release.md)). |
 | **v0.1.0** | 2026-11-01             | [Experimental npm SDK packaging](2026-11-01-npm-packaging.md)                           | **Complete (Packaging)**: Initial modular packaging and external tarball consumer verification from `b7951e9`; 805 unit tests and 346 browser tests passed.                                                        |
 
----
+</details>
 
 ## Technical implementation reports (by date)
+
+<details>
+<summary>2026-12</summary>
+
+### 2026-12-28
+
+- [Dependency-aware npm publication](2026-12-28-parallel-publishing.md)
+- [SDK 0.8.0 release and registry verification](2026-12-28-sdk-0.8.0.md)
+- [Fixed audio playback rate](2026-12-28-playback-rate.md)
+- [Diamond tile geometry](2026-12-28-diamond-tiles.md)
+
+### 2026-12-27
+
+- [Clock mapping, timed controls and playback](2026-12-27-timed-input.md)
+- [Button names and generated audio](2026-12-27-accessible-buttons-pcm.md)
+- [Playground editing and runtime fixes](2026-12-27-playground-fixes.md)
+- [Documentation playground](2026-12-27-docs-playground.md)
+- [Network delivery and snapshot ownership](2026-12-27-network-delivery.md)
+- [v0.5.1 reliability and consumer costs](2026-12-27-v0.5.1-reliability.md)
 
 ### 2026-12-26
 
@@ -79,19 +71,21 @@ This directory contains persistent engineering reports, implementation logs, ver
 - [Canvas presentation and pointer ownership](2026-12-26-canvas-pointer.md)
 - [Engine boundaries and lifetime review](2026-12-26-engine-boundaries.md)
 
+</details>
+
+<details>
+<summary>2026-11</summary>
+
 ### 2026-11-13
 
-- [v0.3.0 world queries, masks and input activity](2026-11-13-v0.3.0-world-queries.md).
+- [v0.3.0 world queries, masks and input activity](2026-11-13-v0.3.0-world-queries.md)
 
 ### 2026-11-10
 
-- [Independent v0.2.0 code review, fixes and verification](2026-11-10-v0.2.0-independent-review.md): Independent post-release audit of v0.2.0 on `argon/review/v0.2.0` for v0.2.1 incorporation — `AssetHandle.reload()` preemption and failure propagation during fallback retries, `ASSET_TIMEOUT` normalization before fallback commit, immediate `TilemapVisual` sprite texture swap on managed atlas reload, `Logger` deduplication of prototype-getter `Error`/`DOMException` fields, zero-duration looping `AudioBuffer` guard, and `Game.setFont()` Canvas UI re-render.
-
+- [Independent v0.2.0 code review, fixes and verification](2026-11-10-v0.2.0-independent-review.md)
 - [v0.2.0 resource and lifecycle integration](2026-11-10-v0.2.0-assets-audio-logger.md)
-
 - [Independent v0.1.7 review and consumer CI recovery](2026-11-10-v0.1.7-independent-review.md)
-
-- [Comprehensive code review, design audit and quality improvements — v0.1.7](2026-11-10-v0.1.7-quality-review.md): Full Core/Web source audit, `game.goTo()` → `game.changeScene()` API migration, queued scene transition and `onActivate` self-restart fixes, `TilemapLayer` / `GeometryTilemapLayer` visual reconciliation fixes, gamepad button binding deduplication, `CanvasVisual` zero-rect wheel guard, `Tilemap.worldToTile(-0, -0)` normalization, and full verification records.
+- [Comprehensive code review, design audit and quality improvements — v0.1.7](2026-11-10-v0.1.7-quality-review.md)
 
 ### 2026-11-09
 
@@ -99,47 +93,54 @@ This directory contains persistent engineering reports, implementation logs, ver
 
 ### 2026-11-07
 
-- [Documentation cleanup and CHANGELOG establishment](2026-11-07-docs-cleanup-and-changelog.md): Archived initial `SPEC.md` to `docs/archive/initial-spec.md`, created user-facing `CHANGELOG.md`, modernized `README.md`, generalized version numbers and release examples, updated `work-reports/README.md` index, and verified site builds on both `/Simpludify/` and `/` bases.
+- [Documentation cleanup and CHANGELOG establishment](2026-11-07-docs-cleanup-and-changelog.md)
 
 ### 2026-11-06
 
-- [Documentation site syntax highlighting and bilingual navigation separation](2026-11-06-site-improvements.md): Integrated Shiki-based build-time syntax highlighting (dual light/dark theme, copy button), bilingual navigation separation with isolated sidebars, fallback banners, and consolidated site validations into `site:check`.
-- [Documentation reorganization, consolidation and direct docs site build](2026-11-06-docs-reorganization.md): Removed `CODEX-START.md`, reorganized documentation into `docs/ja/` and `docs/en/` mirrors, migrated site assets into `scripts/site-assets`, and verified direct documentation site build.
+- [Documentation site syntax highlighting and bilingual navigation separation](2026-11-06-site-improvements.md)
+- [Documentation reorganization, consolidation and direct docs site build](2026-11-06-docs-reorganization.md)
 
 ### 2026-11-05
 
-- [Input bindings v0.1.6 final review and integration](2026-11-05-input-bindings-final-review-v0.1.6.md): Final integration review for physical input bindings, capture API, persistence schema, 891 unit tests, and 448 browser tests.
+- [Input bindings v0.1.6 final review and integration](2026-11-05-input-bindings-final-review-v0.1.6.md)
 
 ### 2026-11-04
 
-- [Input bindings and single-input capture — v0.1.6](2026-11-04-input-bindings-v0.1.6.md): Implementation of physical keyboard/mouse/gamepad bindings, runtime rebinding, and single-input capture.
-- [Virtual sticks and generic pointer input — v0.1.5](2026-11-04-virtual-input-v0.1.5.md): Implementation of `VirtualStick` (fixed, floating, follow), `VirtualButton`, multi-touch pointer routing, and interactive `virtual-input` lab.
+- [Input bindings and single-input capture — v0.1.6](2026-11-04-input-bindings-v0.1.6.md)
+- [Virtual sticks and generic pointer input — v0.1.5](2026-11-04-virtual-input-v0.1.5.md)
 
 ### 2026-11-03
 
-- [Unified input, gamepads and bilingual documentation — v0.1.4](2026-11-03-unified-input-v0.1.4.md): Implementation of `ActionController`, Gamepad API integration, local multiplayer source gating, and two-player lab.
-- [Security audit integration](2026-11-03-security-integration.md): Integration of security hardening fixes (PR #14, 827 unit / 392 browser tests).
-- [Security audit and input-validation hardening](2026-11-03-security-audit.md): Path traversal boundaries, input sanitization, and style injection prevention.
+- [Unified input, gamepads and bilingual documentation — v0.1.4](2026-11-03-unified-input-v0.1.4.md)
+- [Security audit integration](2026-11-03-security-integration.md)
+- [Security audit and input-validation hardening](2026-11-03-security-audit.md)
 
 ### 2026-11-02
 
-- [Canvas screen consumer integration](2026-11-02-canvas-consumer-ui.md): Canvas UI accessibility (labels, headings, status live regions), numeric keyboard hints, and GPU pooling.
-- [SDK consumer integration](2026-11-02-sdk-consumer-integration.md): Consumer patterns and adoption verification.
-- [npm SDK documentation review](2026-11-02-sdk-docs-review.md): Documentation review for SDK distribution.
+- [Canvas screen consumer integration](2026-11-02-canvas-consumer-ui.md)
+- [SDK consumer integration](2026-11-02-sdk-consumer-integration.md)
+- [npm SDK documentation review](2026-11-02-sdk-docs-review.md)
 
 ### 2026-11-01
 
-- [Tile geometry and polygon rendering](2026-11-01-tilemap-geometry.md): Square, triangle, and axial hexagonal tilemap geometry.
-- [Tilemap collision and rectangle search](2026-11-01-tilemap-collision.md): Terrain collision, Solid walls, and Trigger contacts through spatial indexing.
-- [Tween and animation foundation](2026-11-01-tween-animation.md): Deterministic simulation Tweens, Scene clocks, Easing functions, and Actor/UI adapters.
+- [Tile geometry and polygon rendering](2026-11-01-tilemap-geometry.md)
+- [Tilemap collision and rectangle search](2026-11-01-tilemap-collision.md)
+- [Tween and animation foundation](2026-11-01-tween-animation.md)
+
+</details>
+
+<details>
+<summary>2026-10</summary>
 
 ### 2026-10-31
 
-- [Hover, keyboard and focus](2026-10-31-ui-focus-input.md): Pointer hover routing, keyboard focus navigation, and active element styling.
-- [Select and native text editing](2026-10-31-native-input.md): Canvas `Select`, `TextInput`, and native keyboard editing contracts.
-- [Standard Canvas input controls](2026-10-31-canvas-controls.md): Canvas buttons, checkboxes, sliders, and panel layout.
+- [Hover, keyboard and focus](2026-10-31-ui-focus-input.md)
+- [Select and native text editing](2026-10-31-native-input.md)
+- [Standard Canvas input controls](2026-10-31-canvas-controls.md)
 
 ### 2026-10-30
 
-- [Canvas scroll input](2026-10-30-scroll-input.md): Scrollable viewports, inertia, and draggable overlay scrollbars.
-- [Core modules and host-independent Canvas UI](2026-10-30-core-host-ui.md): Platform-independent scene graph and Canvas UI primitives.
+- [Canvas scroll input](2026-10-30-scroll-input.md)
+- [Core modules and host-independent Canvas UI](2026-10-30-core-host-ui.md)
+
+</details>

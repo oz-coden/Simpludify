@@ -1,3 +1,5 @@
+import "./guides.js";
+
 const root = document.documentElement;
 const theme = document.querySelector("button[data-theme-toggle]");
 const updateThemeButton = () =>

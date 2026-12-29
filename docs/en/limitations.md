@@ -1,25 +1,17 @@
 # Platform limits and implemented scope
 
-This guide covers **Simpludify 0.11.0**. Check [compatibility](compatibility.md) for published package versions. See [packages](specs/packages.md) and the [independent game guide](npm.md).
-
-During the 0.x phase, APIs can evolve before reaching 1.0 stability. Use public package roots and exact versions with a committed lockfile.
+**Simpludify 0.11.0** targets browser games and portable simulations. Confirm [published versions](compatibility.md) before using source features with npm. The [roadmap](roadmap.md) tracks proposed work.
 
 ## Implemented features
 
-- **Finite Tilemap:** Grid/row copy, SpriteSheet frame integration, layer placement, visible-cell culling, cell edits.
-- **TileGeometry / GeometryTilemap:** Square, triangle, and hex (two orientations) solid color layers, coordinate projection, polygon picking, edge neighbors, dynamic updates.
-- **Terrain collision:** Tile ID defaults, per-cell overrides, dedicated `TileContact` events, local candidate query, position correction via `CollisionWorld`.
-- **Standard Runtime:** DOM-free Engine, explicit deterministic stepping, seeded PRNG, snapshot inspection.
-- **Resources (v0.2.0):** Explicit Web image, JSON, AudioBuffer and FontFace loading, media fallback, and an idle cache bounded by entry count. Audio uses Web Audio and browser autoplay policy.
-- **Scene lifecycle:** Synchronous Core states, ownership, Web asynchronous preparation, cancellation, transaction rollback on pre-commit error.
-- **Actor and Components:** Structural dependency validation, immediate disable, reverse-order destruction, lazy typed EventBus, owned simulation timers.
-- **Movement:** Character preset, Motion integrator, live scale modification, custom movement policies.
-- **Live rendering:** Pixi figure and image rendering, zIndex depth ordering, opacity, visibility, single Camera/Viewport, World/Screen projection, CameraFollow, asynchronous image loading and lease sharing.
-- **Collision:** Circles and oriented boxes, layer/mask filtering, Trigger/Solid policies, contact lifecycle events (Enter/Stay/Exit), inverse-mass position correction.
-- **Sprites:** SpriteSheet grid/rect/named frames, SpriteAnimation playback cursor in LateUpdate, shared image leases.
-- **Playable samples:** Character, UI/Scenes, Beacon Field, Signal Run, Blockfall, Prism Raid, Sprite Garden, Tile Trail, Tile Geometry Lab, Canvas UI, Virtual Input, and Input Bindings.
-- **SDK & toolchain:** Typechecking, unit tests, Chromium automated browser tests, bundle build, dev/check/doctor CLI, dependency license notice generation, static documentation site generator.
-- **Input systems:** Physical binding capture and JSON serialization (v0.1.6), virtual pointer sticks and buttons (v0.1.5), gamepad adapters and unified input (v0.1.4).
+| Area | Available now | Boundary |
+| --- | --- | --- |
+| [Runtime](api/runtime.md) | Scene retention, timers and fixed steps | Removal destroys an Actor or Component. The application owns pooling. |
+| [Replay](specs/replay.md) | Play a recorded input stream on a fresh engine | One Scene, no arbitrary state restore or cross-scene rewind |
+| [Rendering](api/rendering.md) | Sprites, shapes, camera follow and display tweens | One camera and viewport. Images can fail after a logical Actor is ready. |
+| [Boards](api/grid.md) | Finite grids, partial refresh, square, diamond, triangle and hex coordinates | Polygon picking does not generate polygon Colliders. |
+| [Audio](api/audio.md) | Buffered sounds, scheduled playback, waveforms and seeking | Audio is decoded in memory. Browsers can require a user gesture. |
+| [Saves and networking](specs/packages.md) | Versioned JSON, message links, permissions and revisions | Games choose what to save, authenticate users and operate servers. |
 
 ## Collision and runtime constraints
 
@@ -32,16 +24,16 @@ Runtime exceptions during updates do not roll back mutated state. Removing an Ac
 | Area                                | Current status                                                                       |
 | ----------------------------------- | ------------------------------------------------------------------------------------ |
 | Infinite maps & streaming           | Unimplemented. Tilemaps are bounded rectangular grids                                |
-| Multiple cameras / viewports        | Unimplemented. A single active camera and viewport is supported                      |
-| Asset manifests and streaming audio | Outside the v0.2.0 API. Audio is decoded into memory.                                |
-| Networking & multiplayer            | Message links and revision checks are available. No hosted server or authentication. |
-| Polygon collision / SAT             | Unimplemented. Polygon tiles do not generate physics Colliders                       |
 | Safari, Firefox, iOS/Android        | Unverified in automated CI. Automated tests target Chromium                          |
 | WebGL context loss recovery         | Unhandled / unverified                                                               |
 | Native desktop / mobile apps        | Unimplemented. No official Electron, Tauri, or native wrapper                        |
+| Streaming audio and asset manifests | No built-in streaming player or manifest loader |
+| Compound shapes | No automatic shape approximation. |
+
+## Canvas UI and devices
+
+[Canvas UI](specs/canvas-ui.md) supports fixed-height virtual lists and native focus mirrors. [Text editing](specs/text-input-design.md) delegates input to native controls. OS IME candidate windows, physical mobile keyboards and assistive technology remain unverified. [Gamepads](specs/gamepads.md) may require a secure context, user activation and browser permission. Device indices are temporary. Synthetic fixtures cannot certify drivers, reconnects or vibration.
 
 ## Performance interpretation and benchmarks
 
-In software-rendered environments, Signal Run demonstrates frame intervals of approximately 33 ms (or 16.7 ms with rendering disabled), with simulation CPU p95 between 0.1 and 0.2 ms. These observations describe the specific benchmark environment, not guaranteed mobile hardware performance.
-
-In synthetic microbenchmarks, 1,000 grid Triggers showed p50 query times increase from 0.71 ms to 1.68 ms when scaling entity counts. During a 5-minute real-time soak test, forced-GC heap measured between 3.36 MB and 4.60 MB. Consult [Performance records](../benchmarks/performance.md) for complete hardware specs, harness details, and command logs.
+[Benchmark records](../benchmarks/performance.md) give workload, revision and environment. Compare matching scenes, renderers and devices. Software-rendered frame intervals do not predict mobile GPU time. A bounded heap sample cannot establish leak freedom or cover multi-hour native and GPU memory use.

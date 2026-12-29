@@ -16,6 +16,7 @@ import { exampleKey, exampleSource } from "./playground/examples.mjs";
 import { catalog } from "./sdk-catalog.mjs";
 import { sdkVersion } from "./sdk-version.mjs";
 import { examples, languagePairs, pages, repository } from "./site-config.mjs";
+import { groups, renderGuides } from "./site-guides.mjs";
 import { renderCatalog } from "./site-sdk-catalog.mjs";
 import { build } from "./workspace-vite.mjs";
 
@@ -85,6 +86,33 @@ const md = new MarkdownIt({ html: true, linkify: true });
 const snippets = [];
 const sourceRoutes = new Map(pages.map((page) => [page.source, page.route]));
 
+const pairs = new Map(languagePairs);
+const byRoute = new Map(pages.map((page) => [page.route, page]));
+const topics = { ja: new Map(), en: new Map() };
+function registerTopic(env, id, level) {
+  if (!env.page.apiIndex) return;
+  const entries = topics[env.lang];
+  if (entries.has(id)) throw Error(`Duplicate API anchor: ${id}`);
+  const topic = {
+    path: `${env.page.route}#${id}`,
+    level,
+    title: env.heading,
+    terms: new Set(),
+  };
+  entries.set(id, topic);
+  if (level === "h2") env.topic = topic;
+}
+
+// Index API names and error codes from inline code. Do not index entire
+// paragraphs or executable fences, which would drown out specific results.
+const inlineCode = md.renderer.rules.code_inline;
+md.renderer.rules.code_inline = (tokens, index, options, env, self) => {
+  const term = tokens[index].content;
+  if (env.topic && /^[a-zA-Z][\w.]+(?:\(\))?$/.test(term))
+    env.topic.terms.add(term);
+  return inlineCode(tokens, index, options, env, self);
+};
+
 md.renderer.rules.fence = (tokens, index, _options, env) => {
   const token = tokens[index];
   const info = token.info ? token.info.trim() : "";
@@ -101,10 +129,13 @@ md.renderer.rules.fence = (tokens, index, _options, env) => {
   const copyAria = isEnglish ? "Copy code" : "コードをコピー";
   if (finalLang === "typescript") {
     const number = ++env.snippet;
-    const key = exampleKey(tokens[index - 1], env.page, token);
+    // Keep the public example ID and its draft key independent of chapter moves.
+    const origin = byRoute.get(env.page.apiIndex) ?? env.page;
+    const key = exampleKey(tokens[index - 1], origin, token);
     const anchor = `example-${key}`;
-    const id = `${env.page.route.slice(0, -5)}-${key}`;
-    const example = exampleSource(env.page, key, token);
+    const id = `${origin.route.slice(0, -5)}-${key}`;
+    const example = exampleSource(origin, key, token);
+    registerTopic(env, anchor, "example");
     snippets.push({
       id,
       route: env.page.route,
@@ -170,6 +201,7 @@ md.renderer.rules.heading_open = (tokens, index, options, env, self) => {
   env.ids.set(slug, count + 1);
   const id = slug + (count ? `-${count}` : "");
   tokens[index].attrSet("id", id);
+  if (tokens[index].tag !== "h1") registerTopic(env, id, tokens[index].tag);
   if (tokens[index].tag === "h2") env.toc.push({ label, id });
   return headingOpen
     ? headingOpen(tokens, index, options, env, self)
@@ -180,6 +212,7 @@ function gallery(lang = "ja") {
   const english = lang === "en";
   return `<div class="example-grid">${examples
     .map((example) => {
+      const { summary, controls } = english ? example.en : example;
       const guideRoute = english
         ? (languagePairs.find((p) => p[0] === example.guide)?.[1] ??
           example.guide)
@@ -191,81 +224,75 @@ function gallery(lang = "ja") {
       const relatedLabel = english ? "Related guide" : "関連ガイド";
       const apiLabel = english ? "API contracts" : "詳細API";
       const sourceLabel = english ? "Source code ↗" : "ソースコード ↗";
-      return `<section class="example-card" id="${example.id}"><span class="eyebrow">${escapeHtml(example.id)}</span><h2>${escapeHtml(example.title)}</h2><p>${escapeHtml(example.summary)}</p><p>${escapeHtml(example.controls)}</p><div class="actions"><button type="button" data-launch="${example.id}">${launchLabel}</button><a href="${url(`play/${example.id}/index.html`)}" target="_blank" rel="noopener">${tabLabel}</a></div><p class="related"><a href="${url(guideRoute)}">${relatedLabel}</a> · <a href="${url(english ? "en/api.html" : "api.html")}">${apiLabel}</a> · <a href="${repository}/tree/main/examples/${example.id}">${sourceLabel}</a></p></section>`;
+      return `<section class="example-card" id="${example.id}"><span class="eyebrow">${escapeHtml(example.id)}</span><h2>${escapeHtml(example.title)}</h2><p>${escapeHtml(summary)}</p><p>${escapeHtml(controls)}</p><div class="actions"><button type="button" data-launch="${example.id}">${launchLabel}</button><a href="${url(`play/${example.id}/index.html`)}" target="_blank" rel="noopener">${tabLabel}</a></div><p class="related"><a href="${url(guideRoute)}">${relatedLabel}</a> · <a href="${url(english ? "en/api.html" : "api.html")}">${apiLabel}</a> · <a href="${repository}/tree/main/examples/${example.id}">${sourceLabel}</a></p></section>`;
     })
     .join(
       "",
     )}</div><section class="playground" hidden aria-labelledby="player-title"><div class="player-toolbar"><h2 id="player-title">${english ? "Sample" : "サンプル"}</h2><button type="button" data-restart>${english ? "Restart" : "再起動"}</button><button type="button" data-stop>${english ? "Stop" : "終了する"}</button></div><p role="status" data-player-status></p><div data-frame-slot></div><p>${english ? "Click or Tab into the game surface to start input. Stopping restores focus to the launch button." : "ゲーム領域をクリック／Tabで選択して入力を開始します。終了すると起動ボタンへフォーカスが戻ります。"}</p></section>`;
 }
 
-function buildSidebar(currentPage, allPages, pairs) {
-  const isEnglish = currentPage.lang === "en";
-  let navItems;
-
-  if (isEnglish) {
-    const sectionOrder = [
-      "Getting started",
-      "Guides",
-      "Examples",
-      "Project",
-      "Engineering records",
-    ];
-    navItems = allPages
-      .filter((p) => p.lang === "en")
-      .map((p) => ({ ...p, isFallback: false }))
-      .sort((a, b) => {
-        const sa = sectionOrder.indexOf(a.section);
-        const sb = sectionOrder.indexOf(b.section);
-        return (sa === -1 ? 99 : sa) - (sb === -1 ? 99 : sb);
-      });
-  } else {
-    const sectionOrder = [
-      "はじめに",
-      "ガイド",
-      "リファレンス",
-      "サンプル",
-      "プロジェクト",
-      "技術資料 (英語)",
-    ];
-    const jaItems = allPages
-      .filter((p) => p.lang === "ja")
-      .map((p) => ({ ...p, isFallback: false }));
-
-    const fallbackRecords = allPages
-      .filter(
-        (p) => p.lang === "en" && !pairs.some((pair) => pair.includes(p.route)),
-      )
-      .map((p) => ({
-        ...p,
-        section: "技術資料 (英語)",
-        isFallback: true,
-      }));
-
-    navItems = [...jaItems, ...fallbackRecords].sort((a, b) => {
-      const sa = sectionOrder.indexOf(a.section);
-      const sb = sectionOrder.indexOf(b.section);
-      return (sa === -1 ? 99 : sa) - (sb === -1 ? 99 : sb);
-    });
+function buildSidebar(current) {
+  const english = current.lang === "en";
+  const reference = english ? "Reference" : "リファレンス";
+  const start = english ? "Getting started" : "はじめに";
+  const records = english ? "Engineering records" : "技術資料 (英語)";
+  const nav = new Map([[start, []]]);
+  const translation = new Map(languagePairs.map(([ja, en]) => [en, ja]));
+  for (const page of pages) {
+    const fallback =
+      !english && page.lang === "en" && !translation.has(page.route);
+    if (page.lang !== current.lang && !fallback) continue;
+    let section = fallback ? records : page.section;
+    if (section === "Guides" || section === "ガイド") {
+      const route = translation.get(page.route) ?? page.route;
+      const group = groups.find((g) => g.links.some(([key]) => key === route));
+      if (group) section = group.labels[Number(english)];
+    }
+    if (!nav.has(section)) nav.set(section, []);
+    const badge = fallback
+      ? '<span class="lang-tag" aria-label="English document">EN</span>'
+      : "";
+    const link = `<a href="${url(page.route)}"${page.route === current.route ? ' aria-current="page"' : ""}>${escapeHtml(page.title)}${badge}</a>`;
+    if (section === reference && !page.apiIndex) nav.get(section).unshift(link);
+    else nav.get(section).push(link);
   }
-
-  const sections = [...new Set(navItems.map((p) => p.section))];
-  return sections
-    .map((section) => {
-      const items = navItems.filter((p) => p.section === section);
-      return `<section><h2>${escapeHtml(section)}</h2>${items
-        .map((p) => {
-          const isCurrent = p.route === currentPage.route;
-          const fallbackBadge = p.isFallback
-            ? `<span class="lang-tag" aria-label="English document">EN</span>`
-            : "";
-          return `<a href="${url(p.route)}"${isCurrent ? ' aria-current="page"' : ""}>${escapeHtml(p.title)}${fallbackBadge}</a>`;
-        })
-        .join("")}</section>`;
-    })
-    .join("");
+  const order = [
+    start,
+    ...groups.filter((g) => g.view === 0).map((g) => g.labels[Number(english)]),
+    reference,
+    english ? "Examples" : "サンプル",
+    english ? "Project" : "プロジェクト",
+  ];
+  const sections = [...new Set([...order, ...nav.keys()])].filter(
+    (section) => nav.has(section) && section !== records,
+  );
+  if (nav.has(records)) sections.push(records);
+  return (
+    `<p class="sidebar-label">${english ? "Guides" : "ガイド"}</p>` +
+    sections
+      .map((section) => {
+        const links = nav.get(section).join("");
+        return `<details${links.includes('aria-current="page"') ? " open" : ""}><summary>${escapeHtml(section)}</summary>${links}</details>`;
+      })
+      .join("")
+  );
 }
 
-for (const page of pages) {
+// Collect the heading and snippet URLs from the same render used for each article.
+const articles = pages.map((page) => {
+  const env = {
+    page,
+    snippet: 0,
+    heading: "",
+    source: page.source,
+    lang: page.lang,
+    ids: new Map(),
+    toc: [],
+  };
+  const content = md.render(readFileSync(page.source, "utf8"), env);
+  return { page, env, content };
+});
+for (const { page, env, content } of articles) {
   const english = page.lang === "en";
   const pair = languagePairs.find((pair) => pair.includes(page.route));
   const alternate = pair?.find((route) => route !== page.route);
@@ -302,30 +329,33 @@ for (const page of pages) {
         docs: "ドキュメント",
         page: "このページ",
       };
-  const env = {
-    page,
-    snippet: 0,
-    heading: "",
-    source: page.source,
-    lang: page.lang,
-    ids: new Map(),
-    toc: [],
-  };
   const fallbackBanner = !pair
     ? english
       ? `<div class="language-fallback-banner" role="note"><p><strong>注記:</strong> この技術資料は英語版のみ提供されています。</p><p lang="en"><strong>Note:</strong> This engineering record is available in English only. <a href="${url("index.html")}">日本語ドキュメントトップへ戻る</a></p></div>`
       : `<div class="language-fallback-banner" role="note"><p><strong>注記:</strong> このサンプル解説は日本語でのみ提供されています。</p><p lang="en"><strong>Note:</strong> This sample walkthrough is available in Japanese only. <a href="${url("en/examples.html")}">View all examples in English</a></p></div>`
     : "";
-  const renderedContent = md
-    .render(readFileSync(page.source, "utf8"), env)
-    .replace("<!--gallery-->", gallery(page.lang))
-    .replace("<!--sdk-catalog-->", () =>
-      renderCatalog(sdkCatalog, english, base, escapeHtml),
-    );
+  const api = topics[page.lang];
+  const redirects =
+    page.route === (english ? "en/api.html" : "api.html")
+      ? Array.from(
+          api,
+          ([id, target]) =>
+            `<a data-api-target id="${id}" href="${url(target.path)}">${escapeHtml(target.title)} →</a>`,
+        ).join("")
+      : "";
+  const renderedContent =
+    content
+      .replace("<!--guides-->", () =>
+        renderGuides({ english, pairs, api, url, escapeHtml }),
+      )
+      .replace("<!--gallery-->", () => gallery(page.lang))
+      .replace("<!--sdk-catalog-->", () =>
+        renderCatalog(sdkCatalog, english, base, escapeHtml),
+      ) + redirects;
   const body = fallbackBanner
     ? `${fallbackBanner}\n${renderedContent}`
     : renderedContent;
-  const sidebar = buildSidebar(page, pages, languagePairs);
+  const sidebar = buildSidebar(page);
   const articleClass =
     page.route === "index.html" || page.route === "en/index.html" ? "home" : "";
   const prefix = "../".repeat(page.route.split("/").length - 1);
@@ -338,7 +368,7 @@ for (const page of pages) {
     ? `Experimental APIs. Current user guides are available in Japanese and English; historical records and sample instructions have partial translation coverage. <a href="${url("index.html")}">日本語版トップ</a>`
     : `実験段階のAPIです。現行の主要ガイドは日英で掲載し、履歴資料・サンプル説明は一部の翻訳です。 <a href="${url("en/index.html")}">English documentation</a>`;
 
-  const html = `<!doctype html><html lang="${page.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Simpludify — TypeScriptでつくる、コード中心の2Dゲームエンジン。設計・API・実行可能なサンプル。">${alternate ? `<link vite-ignore rel="alternate" hreflang="${english ? "ja" : "en"}" href="${url(alternate)}">` : ""}<meta name="color-scheme" content="light dark"><title>${escapeHtml(page.title)} | Simpludify</title><script>${readFileSync("scripts/site-assets/theme-init.js", "utf8")}</script><link rel="stylesheet" href="${prefix}assets/site.css"><script type="module" src="${prefix}assets/site.js"></script></head><body data-base="${base}"><a class="skip" href="#main">本文へスキップ / Skip to content</a><header class="site-header"><a class="brand" href="${url(homeRoute)}"><span class="brand-mark" aria-hidden="true">S</span>Simpludify<span class="badge">v${sdkVersion} · EXPERIMENTAL</span></a><nav aria-label="${label.main}"><a href="${url(startRoute)}">${label.start}</a><a href="${url(examplesRoute)}">${label.samples}</a><a href="${url(english ? "en/playground.html" : "playground.html")}">Playground</a>${languageLink}<a href="${repository}">GitHub ↗</a><button type="button" data-theme-toggle aria-pressed="false" aria-label="${label.theme}">◐</button><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar">${label.menu}</button></nav></header><div class="layout"><aside id="sidebar" aria-label="${label.docs}">${sidebar}</aside><main id="main" tabindex="-1"><article class="${articleClass}">${body}</article><footer><p>${footerNote}</p><a href="${repository}/blob/main/${page.source}">${label.edit}</a><p><a href="${url("LICENSE.txt")}">MIT License</a> · <a href="${url("THIRD-PARTY-NOTICES.txt")}">Third-party notices</a> · <a href="${url("sbom.json")}">Dependency inventory</a></p></footer></main><nav class="on-page" aria-label="${label.page}"><p>${label.page}</p>${env.toc.map((item) => `<a href="#${item.id}">${escapeHtml(item.label)}</a>`).join("")}</nav></div></body></html>`;
+  const html = `<!doctype html><html lang="${page.lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="${escapeHtml(page.title)} — Simpludify ${english ? "2D game engine for TypeScript" : "TypeScript 向け 2D ゲームエンジン"}">${alternate ? `<link vite-ignore rel="alternate" hreflang="${english ? "ja" : "en"}" href="${url(alternate)}">` : ""}<meta name="color-scheme" content="light dark"><title>${escapeHtml(page.title)} | Simpludify</title><script>${readFileSync("scripts/site-assets/theme-init.js", "utf8")}</script><link rel="stylesheet" href="${prefix}assets/site.css"><script type="module" src="${prefix}assets/site.js"></script></head><body data-base="${base}"><a class="skip" href="#main">本文へスキップ / Skip to content</a><header class="site-header"><a class="brand" href="${url(homeRoute)}"><span class="brand-mark" aria-hidden="true">S</span>Simpludify<span class="badge">v${sdkVersion} · EXPERIMENTAL</span></a><nav aria-label="${label.main}"><a href="${url(homeRoute)}">${english ? "Guides" : "目的別ガイド"}</a><a href="${url(startRoute)}">${label.start}</a><a href="${url(examplesRoute)}">${label.samples}</a><a href="${url(english ? "en/api.html" : "api.html")}">API</a><a href="${url(english ? "en/playground.html" : "playground.html")}">Playground</a>${languageLink}<a href="${repository}">GitHub ↗</a><button type="button" data-theme-toggle aria-pressed="false" aria-label="${label.theme}">◐</button><button class="menu-toggle" type="button" aria-expanded="false" aria-controls="sidebar">${label.menu}</button></nav></header><div class="layout${articleClass ? " guide-layout" : ""}"><aside id="sidebar" aria-label="${label.docs}">${sidebar}</aside><main id="main" tabindex="-1"><article class="${articleClass}">${body}</article><footer><p>${footerNote}</p><a href="${repository}/blob/main/${page.source}">${label.edit}</a><p><a href="${url("LICENSE.txt")}">MIT License</a> · <a href="${url("THIRD-PARTY-NOTICES.txt")}">Third-party notices</a> · <a href="${url("sbom.json")}">Dependency inventory</a></p></footer></main><nav class="on-page" aria-label="${label.page}"><p>${label.page}</p>${env.toc.map((item) => `<a href="#${item.id}">${escapeHtml(item.label)}</a>`).join("")}</nav></div></body></html>`;
   const path = `${stage}/${page.route}`;
   mkdirSync(dirname(path), { recursive: true });
   writeFileSync(path, html);
