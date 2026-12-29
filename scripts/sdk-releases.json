@@ -1,5 +1,5 @@
 {
-  "registryCheckedAt": "2026-12-29T08:20:36.382Z",
+  "registryCheckedAt": "2026-12-29T11:53:52.386Z",
   "releases": [
     {
       "name": "foundation",
@@ -147,6 +147,17 @@
     },
     {
       "name": "time",
+      "version": "0.2.2",
+      "channel": "npm",
+      "requires": {
+        "foundation": "^0.1.0"
+      },
+      "external": {},
+      "node": ">=22.12.0",
+      "integrity": "sha512-ITEWQ3y+hkq1qPCQvGFd/cEWt1TbgVQCTGqWW0jvC1Fuuz2Frlh/yJkTVdCHqle0KqRxEGhizhDa9aCrUXaLqQ=="
+    },
+    {
+      "name": "time",
       "version": "0.2.1",
       "channel": "npm",
       "requires": {
@@ -177,6 +188,18 @@
       "external": {},
       "node": ">=22.12.0",
       "integrity": "sha512-bTPDuQamFSY/kDr8xlvtl8ebHS72Ov/BrgYkwQ74b4veI+Ur/091YSDKVJVGGhJ5iamDdpEKWmcRqJA97wEpZA=="
+    },
+    {
+      "name": "scene",
+      "version": "0.1.3",
+      "channel": "npm",
+      "requires": {
+        "time": "^0.2.2",
+        "foundation": "^0.1.0"
+      },
+      "external": {},
+      "node": ">=22.12.0",
+      "integrity": "sha512-gI7Yxs/SQmNgwG3nXGM1aj8OlZvRQCKJneY5glZq0GOXE+MYwp1D4VR7Indxd9DqeeXW4o7C2B3leLtfgaONkA=="
     },
     {
       "name": "scene",
@@ -426,6 +449,19 @@
       "external": {},
       "node": ">=22.12.0",
       "integrity": "sha512-2hKlv9j2Q6gMJ8w1gt/z7lUFHQyS2dqVicKVVXl94JGUQt0Ij/A2S/LcGLqKcRpRjE0E/mLiTDVML2gfPXKDOA=="
+    },
+    {
+      "name": "pointer",
+      "version": "0.1.5",
+      "channel": "npm",
+      "requires": {
+        "ui": "^0.2.2",
+        "input": "^0.2.2",
+        "foundation": "^0.1.0"
+      },
+      "external": {},
+      "node": ">=22.12.0",
+      "integrity": "sha512-V9n7AGC6eCwnseDJ1pt2bb1poqmgyHK1hHjvCoeuWdjhZebdOXtbK+GpCzpk6EIiK4Su7EI+y8yTRUftxq0qKg=="
     },
     {
       "name": "pointer",
@@ -924,6 +960,19 @@
     },
     {
       "name": "core",
+      "version": "0.11.1",
+      "channel": "npm",
+      "requires": {
+        "time": "^0.2.2",
+        "scene": "^0.1.3",
+        "foundation": "^0.1.0"
+      },
+      "external": {},
+      "node": ">=22.12.0",
+      "integrity": "sha512-0WDtsw4lvbtCVI/a6xjLY8fr03CjD9KUp/ocDurp1Ux8Pb3VdXC2mCpu7OvTWd2swbQnWRW0k5AM7F8wcMnBNQ=="
+    },
+    {
+      "name": "core",
       "version": "0.11.0",
       "channel": "npm",
       "requires": {
@@ -1335,6 +1384,39 @@
     },
     {
       "name": "runtime",
+      "version": "0.2.1",
+      "channel": "npm",
+      "requires": {
+        "ui": "^0.2.2",
+        "core": "^0.11.1",
+        "grid": "^0.2.0",
+        "input": "^0.2.2",
+        "scene": "^0.1.3",
+        "motion": "^0.1.3",
+        "random": "^0.1.0",
+        "history": "^0.1.0",
+        "network": "^0.1.2",
+        "pointer": "^0.1.5",
+        "session": "^0.1.1",
+        "spatial": "^0.2.1",
+        "tilemap": "^0.2.2",
+        "gameplay": "^0.1.0",
+        "graphics": "^0.2.1",
+        "animation": "^0.1.4",
+        "character": "^0.1.4",
+        "foundation": "^0.1.0",
+        "simulation": "^0.1.1",
+        "validation": "^0.1.0",
+        "pathfinding": "^0.1.0",
+        "persistence": "^0.1.0",
+        "collision-world": "^0.1.5"
+      },
+      "external": {},
+      "node": ">=22.12.0",
+      "integrity": "sha512-uvwxCf646Ue2nBvjWKfHUhoXnv8JlTSgDIB9uH/HGSBx58kyNpEWmCEgWX1Oxwkx6iP8zM5wtEoWcib6Bwr0Uw=="
+    },
+    {
+      "name": "runtime",
       "version": "0.2.0",
       "channel": "npm",
       "requires": {
@@ -1410,6 +1492,28 @@
       "external": {},
       "node": ">=22.12.0",
       "integrity": "sha512-u+qYME/1JbBnl9lU/YFWUCDzsSrpIQjtvHCTuDhIBFC76rIsiNHXCIoYzBykVOm4d3W/Ej21DmWAv68ddiJU2Q=="
+    },
+    {
+      "name": "web",
+      "version": "0.11.1",
+      "channel": "npm",
+      "requires": {
+        "ui": "^0.2.2",
+        "time": "^0.2.2",
+        "input": "^0.2.2",
+        "scene": "^0.1.3",
+        "pointer": "^0.1.5",
+        "runtime": "^0.2.1",
+        "spatial": "^0.2.1",
+        "tilemap": "^0.2.2",
+        "graphics": "^0.2.1",
+        "foundation": "^0.1.0"
+      },
+      "external": {
+        "pixi.js": "8.22.0"
+      },
+      "node": ">=22.12.0",
+      "integrity": "sha512-1ORt3L0t8ZC7tR2scJ3tk9fvvHRzShRMMNajd2ip/CBm+VWqjNNEce2KlY8IPLS/qahofbX7kFjU3EQ+Zrzdkw=="
     },
     {
       "name": "web",
