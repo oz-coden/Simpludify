@@ -55,7 +55,10 @@ console.log(hit?.world.x, hit?.time); // 20, 1.25
 
 **One-dimensional crossings (unreleased).** Pointer, Runtime and Web export `axisCrossings(from, to, lines)` for positions such as lane numbers. Supply two `AxisSample` values and strictly increasing coordinates. Positions, displacement and coordinates must be finite. Optional timestamps must be finite and nondecreasing. Invalid input throws `INVALID_VALUE`.
 
+<!-- playground: axis-crossings -->
+
 ```ts verify
+// Unreleased. Use an SDK built from source when running the exported ZIP.
 import { axisCrossings } from "@simpludify/runtime";
 
 const hits = axisCrossings(

@@ -55,7 +55,10 @@ console.log(hit?.world.x, hit?.time); // 20, 1.25
 
 **1次元の通過判定（未リリース）**　レーン番号などの移動には Pointer、Runtime、Web の `axisCrossings(from, to, lines)` を使えます。2つの `AxisSample` と、昇順で重複のない通過位置の配列を渡します。位置と移動量は有限値、任意の時刻は前後で逆転しない有限値とし、不正な入力では `INVALID_VALUE` を送出します。
 
+<!-- playground: axis-crossings -->
+
 ```ts verify
+// 未リリースのため、ZIP で動かす場合はソースからビルドした SDK を使います。
 import { axisCrossings } from "@simpludify/runtime";
 
 const hits = axisCrossings(
