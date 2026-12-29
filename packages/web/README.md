@@ -8,7 +8,7 @@ Read `voice.position` in buffer seconds and call `voice.seek(seconds)` to move t
 
 For generated sound effects, pass normalized samples to `game.assets.createPcm({ sampleRate: 32000, channels: [samples] })`. Each channel is a Float32Array. Play the returned handle with `game.audio.play` and release it with its owning scope.
 
-Install after publication. For a development build, use the [source instructions](https://github.com/oz-coden/Simpludify/blob/main/docs/en/npm.md).
+For a local development build, follow the [source instructions](https://github.com/oz-coden/Simpludify/blob/main/docs/en/npm.md).
 
 ```sh
 npm install @simpludify/web@0.11.0
@@ -27,6 +27,4 @@ await game.run();
 
 Use a browser bundler such as Vite, with an HTML module entry and a parent such as `<main id="app" style="height:100dvh"></main>`. The entry automatically imports scoped CSS. It can also be imported explicitly with `import "@simpludify/web/style.css"`. Do not configure CSS as side-effect-free. No repository CLI, example assets or global stylesheet reset is included.
 
-ESM only, ES2022. Tooling requires Node >=22.12; Chromium/WebGL is the automated rendering target. This browser package is not a Node/SSR entry; use `@simpludify/core` for headless execution. Source maps embed original sources. [Complete Vite setup](https://github.oz-coden.com/Simpludify/guides/npm.html) · [Repository/API](https://github.com/oz-coden/Simpludify). MIT.
-
-Registry availability is recorded in the repository release report; a source version alone does not establish publication.
+ESM only, ES2022. Tooling requires Node >=22.12; Chromium/WebGL is the automated rendering target. This browser package is not a Node/SSR entry; use `@simpludify/runtime` for portable gameplay or `@simpludify/core` for a minimal simulation. Source maps embed original sources. [Complete Vite setup](https://github.oz-coden.com/Simpludify/guides/npm.html) · [Repository/API](https://github.com/oz-coden/Simpludify). MIT.

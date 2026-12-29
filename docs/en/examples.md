@@ -30,7 +30,7 @@ Examples exercise the source `@simpludify/web` and `@simpludify/runtime` APIs. A
 
 ## Tile geometry lab
 
-Switch between square, triangle, and two hex orientations to test tap picking, color painting, edge-neighbor highlights, and Camera controls. See [Tile geometry contracts](specs/tile-geometry.md).
+Switch between square, diamond, triangle and both hex orientations to test tap picking, color painting, edge-neighbor highlights, and Camera controls. See [Tile geometry contracts](specs/tile-geometry.md).
 
 ## Unified input lab
 

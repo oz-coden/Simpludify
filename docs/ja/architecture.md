@@ -200,11 +200,13 @@ Canvas Checkbox/Sliderは、既存UIツリー内の小さな任意のコント�
 
 [TileGeometry](./specs/tile-geometry.md)は、ストレージや所有権を持たずに不変のローカルタイリングを計算します。GeometryTilemapはGridカラーデータをコピーして1つの受動的Actor/Componentを配置し、Sceneの寿命とレンダラーの深度順序を再利用します。そのWeb Graphicsプレゼンテーションは変更されたインデックスを購読し、可視セルのみを保持します。既存のテクスチャTilemapおよび任意の衝突インデックスは分離されたままです。
 
-Webの`Game.bindViewport(ui, node)`連動は、解決済みの専用Canvasレイアウトスロットをワールド投影に接続します。Gameはワールド描画およびポインター変換の前にUI幾何形状を読み取ります。RuntimeのレイアウトはカメラやブラウザViewportの知識を持たないままです。UI単位はUI scaleを通じてホストCSSピクセルになり、DPRはプレゼンテーション専用のままです。このAPIはv0.1.2以降公開されています。
+Webの`Game.bindViewport(ui, node)`連動は、解決済みの専用Canvasレイアウトスロットをワールド投影に接続します。Gameはワールド描画およびポインター変換の前にUI幾何形状を読み取ります。RuntimeのレイアウトはカメラやブラウザViewportの知識を持たないままです。UI単位はUI scaleを通じてホストCSSピクセルになり、DPRはプレゼンテーション専用のままです。
 
 Web GamepadInputはDOM非依存のInputAdapterポートをInputSystemに登録します。ライブ入力境界ごとに、すべてのActionフレームを凍結する前にデバイスをサンプリングします。Replayはライブアダプターをスキップします。アダプターのリセットは既存の静的なpause/resume/Sceneクリアに参加し、個別のSourceゲートは通常の解放エッジを保持します。
 
-## 仮想ポインターデバイス（v0.1.5公開）
+<div id="仮想ポインターデバイスv015公開"></div>
+
+## 仮想ポインターデバイス
 
 ScenePointerは1つのVirtualInputターゲットプロバイダを所有できます。これはCanvas UIの後ろ、ワールドルーティングの前に移植可能なVirtualStick/VirtualButtonモデルを供給します。PointerRoutingが単一のキャプチャマップのままです。UIターゲットは既存のスクロール／コントロールセマンティクスを保持し、仮想ターゲットは解放／キャンセルまでDown時の同一性を維持します。モデルはコントローラー所有のActionSourceを使用し、既存のInputAdapterリセットポートを登録します。
 
@@ -212,7 +214,7 @@ ScenePointerは1つのVirtualInputターゲットプロバイダを所有でき�
 
 ## 共通割り当てとキャプチャ
 
-ActionControllerが設定および合成パスを保持します。任意のmouse/gamepadデータがActionBindingを拡張します。Webのゲームパッドソースはこれに従うか、明示的な従来の割り当てを保持します。既存のPointerRoutingがマウスジェスチャーを所有し、割り当てはワールドマスクのみを監視します。移植可能なInputCaptureがセッション状態、結果、寿命を所有します。Game所有のオブザーバーがキー／ボタンをニュートラル化し、パッドのポーリングを共有し、ライブアダプターをゲートします。[契約](./specs/input-bindings.md)を参照してください。
+ActionControllerが設定および合成パスを保持します。任意のmouse/gamepadデータがActionBindingを拡張します。Webのゲームパッドソースはこれに従うか、入力元ごとに指定した割り当てを使います。既存のPointerRoutingがマウスジェスチャーを所有し、割り当てはワールドマスクのみを監視します。移植可能なInputCaptureがセッション状態、結果、寿命を所有します。Game所有のオブザーバーがキー／ボタンをニュートラル化し、パッドのポーリングを共有し、ライブアダプターをゲートします。[契約](./specs/input-bindings.md)を参照してください。
 
 ## 時計の境界
 

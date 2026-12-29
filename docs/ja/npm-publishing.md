@@ -1,10 +1,10 @@
 # npm SDKの公開と運用
 
-このガイドは **Simpludify 0.11.0** の公開手順を扱います。[0.4.0](../work-reports/2026-12-26-v0.4.0-publication.md) からパッケージごとにバージョンを管理しています。公開対象は [SDK の全パッケージ](specs/packages.md) です。依存順と対象名の正本は [sdk-packages.mjs](../../scripts/sdk-packages.mjs) です。最新の公開版は[互換性一覧](compatibility.md)で確認できます。[0.3.0 の記録](../work-reports/2026-11-13-v0.3.0-world-queries.md#publication)も参照できます。
+**Simpludify 0.11.0** の公開手順です。対象と依存順は [sdk-packages.mjs](../../scripts/sdk-packages.mjs)、各パッケージの役割は[パッケージ構成](specs/packages.md)で確認できます。
 
 ## リリース準備と検証手順
 
-開発には Node.js 22.12 以上、CI には Node.js 24 を使います。リリース番号はタグとサイトを識別します。0.10.0 の構成は Core と Web が 0.10.0、Spatial、Time、Graphics、Grid が 0.2.0、Input、UI、Tilemap が 0.2.1、Collision World が 0.1.4、Pointer、Animation、Character が 0.1.3、4個が 0.1.2、3個が 0.1.1、7個が 0.1.0 です。公開処理はリリース単位で各 manifest の版を検証し、既に同じ内容で公開済みの版をスキップします。
+開発には Node.js 22.12 以上、CI には Node.js 24 を使います。リリース番号はタグとドキュメントを識別します。各パッケージの版はそれぞれの `package.json` で管理します。[互換性一覧](compatibility.md)でソースと公開済みの版を比較してください。公開処理は、同じ版が公開済みならアーカイブの SHA-512 を照合し、一致すればスキップし、不一致なら停止します。
 
 変更案は `npm run version:patch -- grid --dry-run` で確認し、適用時に `--dry-run` を外します。0.x では互換修正や後方互換の機能追加に patch、破壊的変更に minor を使います。`^0.2.0` は 0.2 系の修正を許容するため、Grid 0.2.1 を公開しても既存の下限を保てます。既存のロックファイルは利用側で更新してください。
 

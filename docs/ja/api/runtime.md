@@ -2,7 +2,7 @@
 
 [API 一覧](../api.md) · 起動と既定値、イベント、タイマー、Scene の保持、ヘッドレス実行
 
-`@simpludify/core`はDOMに依存しません。[型安全なAction入力](../specs/action-input.md)で論理ボタン／軸、キー割り当て、入力元の合成、更新境界を定義します。`@simpludify/web`はRuntimeを再exportし、Game、PixiRenderer、ブラウザ入力、DOM UI、スコープ付き標準CSSを追加します。すべてのモードオブジェクトに対応するUnion型をexportします。公開版は[互換性一覧](../compatibility.md)で確認できます。
+`@simpludify/runtime` には DOM に依存しない入力処理があります。[型安全なAction入力](../specs/action-input.md)で論理ボタン／軸、キー割り当て、入力元の合成、更新境界を定義します。`@simpludify/web`はRuntimeを再exportし、Game、PixiRenderer、ブラウザ入力、DOM UI、スコープ付き標準CSSを追加します。すべてのモードオブジェクトに対応するUnion型をexportします。公開版は[互換性一覧](../compatibility.md)で確認できます。
 
 `@simpludify/core` が Scene、Actor、Component、タイマー、固定時間更新を扱います。SDK 内の依存は Foundation、Scene、Time のみです。最小構成は `createHeadlessEngine()` または `new Engine()` で起動します。任意で渡す `input` はエンジンが所有し、終了時に破棄します。
 
@@ -56,7 +56,7 @@ await game.run();
 
 `Game.scene(id, setup)`は一意のfactoryを登録します。`Game<'menu' | 'play'>`のように型引数を指定すると、コンパイル時にIDを制限できます。Setupはscene、assets、signal、add、ui、onUpdate、onActivate、onDeactivate、onDisposeを受け取ります。非同期setupも許容されます。キャンセル可能な処理にはsignalを使用し、awaitの前に破棄クリーンアップを登録してください。`run(id?)`は共有の起動Promiseを返し、changeSceneの前にこれをawaitします。`changeScene(id)`は準備完了Promiseを返し、直近の保留中IDと同じ重複リクエストはまとめ、異なるIDはキューに入れ、完了後の再訪問では既定で新しいSceneインスタンスを作成します。保持はSceneの登録時に設定できます。コミット前のsetupやアセットの失敗では現在のSceneが維持されます。ライフサイクルコールバックのエラーは、コミット後に新しいSceneを維持したまま報告されます。`Game.dispose()`は同期的かつ冪等であり、処理待ちの遷移を速やかに中断します。
 
-`Game.bindViewport(ui, node): () => void`（v0.1.2以降公開）は、マウントされたGame所有のCanvas UIの専用レイアウト領域をワールドViewportに連動させます。解決済みbounds × UI scaleをCSSピクセルで適用し、描画とポインター変換の前に反映します。これはDPRや論理解像度から独立しています。既存のaspect/camera投影はそのまま機能します。UIごとに1つの連動が許可され、再割り当ては安全で、返された解除関数は冪等です。UIまたは領域ノードの破棄により連動は解除されます。準備中のUIは現在のSceneに影響を与えません。`setViewport`による手動フォールバックも維持され、連動解除時に復元されます。非表示・無効・サイズ0の領域はワールドの描画と入力を完全にクリップし、その空領域での変換はワールド上の意味を持ちません。スクロールしない専用スロットを使用してください。これは任意の入れ子マスクではありません。[SDK統合ラボ](../../../examples/sdk-integration/README.md)を参照してください。
+`Game.bindViewport(ui, node): () => void`は、マウントされたGame所有のCanvas UIの専用レイアウト領域をワールドViewportに連動させます。解決済みbounds × UI scaleをCSSピクセルで適用し、描画とポインター変換の前に反映します。これはDPRや論理解像度から独立しています。既存のaspect/camera投影はそのまま機能します。UIごとに1つの連動が許可され、再割り当ては安全で、返された解除関数は冪等です。UIまたは領域ノードの破棄により連動は解除されます。準備中のUIは現在のSceneに影響を与えません。`setViewport`による手動フォールバックも維持され、連動解除時に復元されます。非表示・無効・サイズ0の領域はワールドの描画と入力を完全にクリップし、その空領域での変換はワールド上の意味を持ちません。スクロールしない専用スロットを使用してください。これは任意の入れ子マスクではありません。[SDK統合ラボ](../../../examples/sdk-integration/README.md)を参照してください。
 
 `game.dispose()` は画面を取り外し、入力とフレーム要求を停止して、所有するPixi資源を同期的に解放します。WebGL2ではコンテキストの解放要求だけが後から実行される場合があります。`await game.disposeAsync()` は同じ冪等な終了処理を開始し、描画アダプターが提供する任意の `whenReleased()` も待ちます。標準描画では遅れて完了した初期化と解放要求までが対象です。GPUメモリの物理的な回収完了を保証するものではありません。WebGL2は待ち時間0のフェンス確認をイベントループに制御を返しながら繰り返します。フェンスが使えない場合、確認失敗時、10秒の確認期限を過ぎた場合はその時点で解放を要求します。ブラウザのタイマー制限やドライバーによって完了が遅れることがあります。WebGL1とCanvas2DはPixi本来の終了処理を使います。
 

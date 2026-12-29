@@ -61,7 +61,7 @@ scene.events.on(
 ui(Panel([score]));
 ```
 
-In Signal Run, the `Round` model tracks HP, score, remaining time, and victory conditions in Core; the Web Scene connects these values to labels and navigation buttons. No universal global state store is mandated.
+In Signal Run, the `Round` model tracks HP, score, remaining time, and victory conditions using Runtime and Gameplay; the Web Scene connects these values to labels and navigation buttons. No universal global state store is mandated.
 
 ## Layout and styling
 

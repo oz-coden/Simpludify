@@ -1,10 +1,10 @@
 # Experimental npm SDK publishing
 
-This guide covers **Simpludify 0.11.0**. [Release 0.4.0](../work-reports/2026-12-26-v0.4.0-publication.md) introduced independent package versions. The [SDK packages](specs/packages.md) are listed in dependency order in [sdk-packages.mjs](../../scripts/sdk-packages.mjs). A version bump does not publish a package. See the [0.3.0 release record](../work-reports/2026-11-13-v0.3.0-world-queries.md#publication).
+This guide covers **Simpludify 0.11.0**. See [sdk-packages.mjs](../../scripts/sdk-packages.mjs) for the publication order and [SDK packages](specs/packages.md) for each package’s role.
 
 ## Prepare and verify
 
-Use Node.js 22.12 or later for development and Node.js 24 in CI. The release number identifies a tag and documentation snapshot. The 0.10.0 package set includes Core and Web 0.10.0, Spatial, Time, Graphics and Grid 0.2.0, Input, UI and Tilemap 0.2.1, Collision World 0.1.4, Pointer, Animation and Character 0.1.3, four packages at 0.1.2, three at 0.1.1 and seven at 0.1.0. Publication verifies each package at its own manifest version and skips identical published archives.
+Use Node.js 22.12 or later for development and Node.js 24 in CI. The release number identifies the tag and documentation snapshot. Every package has its own version in `package.json`. Compare the source and npm versions on the [compatibility page](compatibility.md). For an existing version, the publisher checks the archive’s SHA-512, skips a match and stops on a mismatch.
 
 Preview with `npm run version:patch -- grid --dry-run`. Remove `--dry-run` to apply. During 0.x use patch for compatible fixes or additions and minor for breaks. A requirement of `^0.2.0` accepts Grid 0.2.1 without changing the minimum. Consumers with existing lockfiles must update them to pick up a patch.
 

@@ -13,12 +13,16 @@ npm run dev -- --example sdk-integration
 - **Scene / Return**: 古いScene・UI・Tween・Viewport連携を破棄し、新しいインスタンスを作ります。
 - DOMフォーム・Canvasボタン・Canvas日本語入力はTab/Shift+Tabで移動できます。フォーム保存では入力行を再構築しないため、フォーカスを保持します。
 
-## Layout-owned viewport (since SDK v0.1.2)
+## Layout-owned viewport
 
-`game.bindViewport(ui, region)` is a Web-host API added after published npm v0.1.1. It does not exist in that immutable release. Use published SDK v0.1.2 or later.
+Inside the Scene factory, pass the dedicated layout region to `game.bindViewport(ui, region)`. The world follows the region as the HUD wraps or the host changes size.
 
 ```ts
-const region = CanvasPanel([], { grow: 1, minHeight: 100 });
+const region = CanvasPanel([], {
+  grow: 1,
+  minHeight: 100,
+  pointerEvents: "none",
+});
 const ui = context.canvasUI(CanvasColumn([hud, region], { height: "100%" }));
 const unbind = game.bindViewport(ui, region);
 ```

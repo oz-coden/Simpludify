@@ -6,6 +6,7 @@ These reports describe their recorded revisions. Consult the [documentation inde
 
 ## Development checkpoints
 
+- 2026-12-29 · [SDK 0.11 documentation audit and release preparation](2026-12-29-sdk-011-docs.md)
 - 2026-12-29 · [Bilingual guide navigation and API chapters](2026-12-29-docs-navigation.md)
 - 2026-12-29 · [Audio and pointer integration review](2026-12-29-audio-pointer-integration.md)
 - 2026-12-29 · [Adaptive 2D workloads](2026-12-29-adaptive-2d.md)

@@ -35,6 +35,6 @@ iframeはページ本体と別の文書です。ゲーム内のキー操作は�
 
 ## Tile geometry lab
 
-四角形・三角形・六角形2方向を切り替えて、タップ選択、色変更、隣接強調とCamera操作を試せます。[タイルGeometryガイド](./specs/tile-geometry.md)を参照してください。
+正方形・ひし形・三角形・六角形の 2 方向を切り替えて、タップ選択、色変更、隣接強調とCamera操作を試せます。[タイルGeometryガイド](./specs/tile-geometry.md)を参照してください。
 
 [2人用の統一入力ラボ](./specs/unified-input.md)：同じActorを維持して、キーボード・複数パッド・タッチ・プログラムを明示的に切り替えます。[入力元の契約](./specs/gamepads.md)も参照できます。

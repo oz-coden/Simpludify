@@ -1,16 +1,6 @@
 # Migrate from Simpludify v0.1.7 to v0.2.0
 
-Install v0.2.1 from npm and commit the updated lockfile. This patch preserves the v0.2.0 API described in this guide. Web installs the matching Core package. Projects that also declare Core directly should update both dependencies together.
-
-```sh
-npm install --save-exact @simpludify/web@0.2.1
-```
-
-If both are direct dependencies, use this command.
-
-```sh
-npm install --save-exact @simpludify/core@0.2.1 @simpludify/web@0.2.1
-```
+> This page records the move from 0.1.7 to the 0.2 series. The examples run on the current SDK. For a new project see [npm setup](npm.md). To update from Core 0.10, see [Core and Runtime](specs/packages.md).
 
 ## 1. Keep existing Scene navigation and image URLs
 
@@ -54,11 +44,13 @@ The default renderer shares the initial URL image resource with implicit consume
 
 Load audio and fonts through the same Asset API. Use the Scene as the playback owner if disposal should stop the voice. Playback remains owned while a retained Scene is inactive. For audio that should pause on exit, call `pause()` and `resume()` from the Scene lifecycle hooks. The browser may defer playback until a trusted gesture.
 
+<!-- playground: 3 -->
 ```ts verify
 import { Game } from "@simpludify/web";
 
 const game = new Game<"stage">();
 const font = game.assets.load({ kind: "font", url: "./ui.woff2" });
+await font.ready;
 game.setFont(font);
 font.release(); // The Game holds its own reference until reset or disposal.
 
@@ -84,7 +76,7 @@ await game.run("stage");
 
 ## 4. Move error reporting to structured diagnostics
 
-Versions 0.2.0 and 0.3.0 retain the deprecated `GameOptions.onError` option. The source tree after v0.3.0 removes it. For new code, subscribe to `game.logger` before starting the game. Catch rejected `run()` and `changeScene()` calls as usual. The Console sink can be disabled independently of subscribers.
+Version 0.4.0 removed `GameOptions.onError`, which was deprecated in the 0.2 and 0.3 series. For new code, subscribe to `game.logger` before starting the game. Catch rejected `run()` and `changeScene()` calls as usual. The Console sink can be disabled independently of subscribers.
 
 ```ts verify
 import { Game, Lifetime } from "@simpludify/web";

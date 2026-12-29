@@ -56,12 +56,12 @@ export const examples = [
   {
     id: "tile-geometry",
     en: {
-      summary: "Inspect tile picking, neighbors and edits",
+      summary: "Pick and edit square, diamond, triangle and hex tiles",
       controls:
         "Change Geometry and tap a tile to recolor it and highlight neighbors. Try Pan, Zoom, visibility and both hex orientations.",
     },
     title: "Tile geometry lab",
-    summary: "四角形・三角形・六角形の描画、選択、隣接と動的更新",
+    summary: "正方形・ひし形・三角形・六角形の描画、選択、隣接と動的更新",
     controls:
       "Geometryを切り替え、タイルをクリック／タップして色変更と隣接セルを確認。Pan・Zoom、非表示切り替え、Scene再生成も操作できます。六角形はPointy/Flat対応。",
     guide: "guides/tile-geometry.html",

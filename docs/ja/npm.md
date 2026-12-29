@@ -1,6 +1,6 @@
 # npm SDKからゲームを始める
 
-**Simpludify 0.11.0** の導入方法を説明します。第1節ではソースから [Vite スターター](../../templates/npm-vite/README.md)を生成し、第2節では公開済みの npm パッケージを使います。複数のパッケージを使う場合は[互換性](compatibility.md)を確認してください。
+**Simpludify 0.11.0** をソースから使う場合は第 1 節で [Vite スターター](../../templates/npm-vite/README.md)を生成します。npm の公開版で始める場合は第 2 節に進んでください。パッケージごとのバージョンは[互換性一覧](compatibility.md)で確認できます。
 
 ## 1. 必要な環境とパッケージ
 
@@ -32,7 +32,9 @@ npm run dev
 
 ブラウザを使わずに一部の機能だけ使う場合は、[パッケージを指定して作成](specs/packages.md)できます。
 
-## 2. 公開済み 0.10.0 で手動作成する場合
+<div id="2-公開済み-0100-で手動作成する場合"></div>
+
+## 2. npm から手動でセットアップする
 
 第1節でスターターを生成した場合はこの節をスキップしてください。
 
@@ -42,11 +44,11 @@ cd my-game
 npm init -y
 npm pkg set type=module
 npm pkg set scripts.dev=vite scripts.build="tsc --noEmit && vite build" scripts.preview="vite preview"
-npm install --save-exact @simpludify/web@0.10.0
+npm install --save-exact @simpludify/web
 npm install --save-dev vite typescript
 ```
 
-> **バージョンの固定について**: 0.xの実験的フェーズにおいて特定のバージョンに固定して導入したい場合は、`npm install --save-exact @simpludify/web` を使用してください。
+> `--save-exact` はインストール時点の公開版を固定します。導入した版は `npm ls @simpludify/web` で確認できます。特定の版を使う場合は `npm view @simpludify/web versions` で公開状況を確認し、パッケージ名の末尾に `@<version>` を付けます。
 
 `index.html`を作成します。親要素の高さはアプリケーション側で指定します。
 

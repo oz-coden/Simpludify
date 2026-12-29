@@ -241,7 +241,9 @@ The 100-enemy/1000-shot contact/removal profile has step p95 about 3.68ms; it is
 Remaining limits: no input-context priority stack or arbitrary game-state save/restore. [Replay and fixed-step scheduling](replay.md) are implemented with their documented single-Scene and reproducibility limits. Axis excursions completed between steps are continuous-state changes rather than queued commands. Browser/OS-reserved keys may not be delivered. Physical mobile devices, Safari/Firefox and cross-platform bitwise reproducibility remain unverified.
 
 
-## Source gating and gamepads (v0.1.4)
+<div id="source-gating-and-gamepads-v014"></div>
+
+## Source gating and gamepads
 
 ActionSource.enabled and KeyboardSource.enabled default true. Setting false clears held contributions and records ordinary logical releases where needed; validated writes while disabled are ignored. Setting true restores no prior values. Controller.keyboardEnabled gates only its automatic keyboard contribution; re-enable blocks already-held keys until they are released and pressed again. The explicit constructor also accepts keyboard:false. Shared keys deliberately feed every enabled matching controller.
 

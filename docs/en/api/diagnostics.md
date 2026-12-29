@@ -2,7 +2,7 @@
 
 [API index](../api.md) · Log subscriptions, renderer ports and error handling
 
-Since v0.4.0, subscribe to `game.logger` before startup in place of `GameOptions.onError`. See the [migration guide](../migrate-0.2.0.md) for earlier changes to assets, scene retention and diagnostics.
+Subscribe to `game.logger` before startup. The [migration guide](../migrate-0.2.0.md) covers the removed error callback and its replacement.
 
 ## Logger and diagnostics
 
@@ -10,7 +10,7 @@ Since v0.4.0, subscribe to `game.logger` before startup in place of `GameOptions
 
 `game.logger.subscribe(handler, owner?)` receives every top-level diagnostic regardless of those settings. It returns an unsubscribe function and can follow a `LifetimeOwner`. Diagnostic callbacks must return promptly. Errors from callbacks and synchronous recursive logging are isolated. The logger retains no history.
 
-Engine diagnostics can include `code`, `source`, `fatal`, `details` and the original `cause`. A fatal Game diagnostic indicates a terminal Game failure. Recoverable reports include failures returned to the caller while the current Scene remains active. Logging at error level leaves execution policy to the caller. Engine Console and alert output use safe summaries. The source tree removes `GameOptions.onError`. Subscribe before startup and handle rejections from `run()`, `changeScene()` and `whenReady()` at their call sites. The following subscription also receives preparation errors. Filter on `source` if those are handled separately.
+Engine diagnostics can include `code`, `source`, `fatal`, `details` and the original `cause`. A fatal Game diagnostic indicates a terminal Game failure. Recoverable reports include failures returned to the caller while the current Scene remains active. Logging at error level leaves execution policy to the caller. Engine Console and alert output use safe summaries. Handle rejections from `run()`, `changeScene()` and `whenReady()` at their call sites. The following subscription also receives preparation errors. Filter on `source` if those are handled separately.
 
 ```ts verify
 import { Game } from "@simpludify/web";

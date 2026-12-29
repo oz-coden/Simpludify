@@ -2,7 +2,7 @@
 
 [API 一覧](../api.md) · ログの購読、Renderer の差し替え、エラー処理
 
-v0.4.0 で廃止された `GameOptions.onError` の代わりに、起動前に `game.logger.subscribe()` で診断を購読します。Asset のスコープ、Scene 保持、構造化診断については[移行ガイド](../migrate-0.2.0.md)を参照してください。
+起動前に `game.logger.subscribe()` で診断を購読します。[旧版からの移行](../migrate-0.2.0.md)では削除されたエラー通知 API と移行例を確認できます。
 
 ## Loggerと診断
 
@@ -10,7 +10,7 @@ v0.4.0 で廃止された `GameOptions.onError` の代わりに、起動前に `
 
 `game.logger.subscribe(handler, owner?)` は出力設定にかかわらず、重複を含む診断を受け取ります。戻り値で購読解除でき、`LifetimeOwner` を指定すると所有者の破棄にも連動します。コールバックの例外と同期的な再帰ログは診断の配信境界で処理します。Loggerは履歴を保存しません。
 
-診断は `code`、`source`、`fatal`、`details`、元の `cause` を保持できます。`fatal` は処理側の停止判断を表し、`logger.error()` 自体はゲームを停止しません。エンジンのConsoleと画面には安全な要約を表示します。ソース版では `GameOptions.onError` を廃止しました。起動前に `game.logger` を購読し、`run()`、`changeScene()`、`whenReady()` のPromiseの拒否は各呼び出し元で処理します。次の例では準備中のエラーも受け取るので、別途処理する場合は `source` で絞り込んでください。
+診断は `code`、`source`、`fatal`、`details`、元の `cause` を保持できます。`fatal` は処理側の停止判断を表し、`logger.error()` 自体はゲームを停止しません。エンジンのConsoleと画面には安全な要約を表示します。`run()`、`changeScene()`、`whenReady()` のPromiseの拒否は各呼び出し元で処理します。次の例では準備中のエラーも受け取るので、別途処理する場合は `source` で絞り込んでください。
 
 ```ts verify
 import { Game } from "@simpludify/web";

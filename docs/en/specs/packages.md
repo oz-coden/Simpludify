@@ -1,12 +1,14 @@
 # SDK packages and dependencies
 
-**Simpludify 0.11.0** is a development snapshot. See [compatibility](../compatibility.md) for published versions.
+This page describes the package graph for **Simpludify 0.11.0**. See [compatibility](../compatibility.md) for published versions.
 
 ## Choose an entry
 
 - Use `@simpludify/web` to import Game, Character and UI together for a browser game.
 - Use `@simpludify/runtime` for the standard portable SDK.
 - Start with `@simpludify/core` and add individual packages for a smaller installation.
+
+**Upgrading from Core 0.10?** If you use `Engine` with actions, random streams or replay, switch both the direct dependency and imports to `@simpludify/runtime`. Web imports stay the same. Existing [replays](replay.md) require `simulationVersion: 2`. Editing a recording’s version number cannot reproduce earlier stepping behavior.
 
 ## Step a simulation with Core alone
 

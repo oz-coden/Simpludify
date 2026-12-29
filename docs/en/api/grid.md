@@ -58,6 +58,6 @@ Tilemap also provides `tileBounds(x,y)` for a fresh world-space cell rectangle. 
 
 ## Polygon tile geometry
 
-Spatial 0.2.0 provides `TileGeometry.diamond({ width: 64 })` and `DiamondProjection` for continuous positions. For the current SDK, import them from Spatial, Runtime or Web.
+Spatial provides `TileGeometry.diamond({ width: 64 })` and `DiamondProjection` for continuous positions. For the current SDK, import them from Spatial, Runtime or Web.
 
-[Tile geometry](../specs/tile-geometry.md) documents TileGeometry.square/triangle/hex, finite GeometryTilemap RGB/null layers, deterministic polygon selection, neighbors/ranges and Actor Shape.Hexagon. Existing square image Tilemap and circle/box Collision remain unchanged; polygon images and physics are not included.
+[Tile geometry](../specs/tile-geometry.md) documents TileGeometry.square/diamond/triangle/hex, finite GeometryTilemap RGB/null layers, deterministic polygon selection, neighbors/ranges and Actor Shape.Hexagon. Existing square image Tilemap and circle/box Collision remain unchanged; polygon images and physics are not included.

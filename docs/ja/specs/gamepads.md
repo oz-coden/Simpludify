@@ -1,6 +1,6 @@
 # ゲームパッドと統一入力
 
-bindings を省略すると Controllerのgamepad設定へ追従します。明示的なbindingsは従来どおり独立します。[共通設定とキャプチャ](input-bindings.md)も参照してください。
+bindings を省略すると Controllerのgamepad設定へ追従します。`bindings` を指定した入力元は独自の設定を使います。引数なしで `source.rebind()` を呼ぶとコントローラーの設定に戻ります。[共通設定とキャプチャ](input-bindings.md)も参照してください。
 
 論理入力は Runtime、ブラウザのデバイス入力は Web から利用できます。[npm 導入ガイド](../npm.md)を参照してください。
 

@@ -60,7 +60,7 @@ scene.events.on(
 ui(Panel([score]));
 ```
 
-Signal Runの`Round`はHP・スコア・残り時間・勝敗をCoreだけで扱い、WebのSceneがラベルと遷移へ結び付けます。全状態を自動シリアライズするストアはありません。
+Signal Runの`Round`はHP・スコア・残り時間・勝敗を Runtime と Gameplay で扱い、WebのSceneがラベルと遷移へ結び付けます。全状態を自動シリアライズするストアはありません。
 
 ## レイアウトと操作
 

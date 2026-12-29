@@ -1,16 +1,6 @@
 # Simpludify v0.1.7からv0.2.0への移行
 
-npmからv0.2.1を導入し、更新したlockfileをコミットします。v0.2.1は、このガイドで説明するv0.2.0のAPIと互換です。Webには同じバージョンのCoreが入ります。Coreも直接依存に指定しているプロジェクトでは、両方を同時に更新してください。
-
-```sh
-npm install --save-exact @simpludify/web@0.2.1
-```
-
-両方が直接依存の場合は、次のコマンドを使います。
-
-```sh
-npm install --save-exact @simpludify/core@0.2.1 @simpludify/web@0.2.1
-```
+> このページは 0.1.7 から 0.2 系への移行記録です。コード例は現行 SDK で実行できます。新規プロジェクトは [npm 導入](npm.md)、Core 0.10 からの更新は [Core と Runtime の選び方](specs/packages.md)を参照してください。
 
 ## 1. Scene遷移と既存の画像URL
 
@@ -54,11 +44,13 @@ await game.run("stage");
 
 音声とフォントも共通のAsset APIでロードします。Sceneの破棄に合わせて音を止める場合は、再生の所有者にSceneを指定します。保持Sceneでは非アクティブ時も再生の所有権が残ります。離脱時に音を止めて再入場で続ける場合は、ライフサイクルのフックから `pause()` と `resume()` を呼びます。ブラウザが自動再生を制限している間は、信頼された操作まで再生が待機することがあります。
 
+<!-- playground: 3 -->
 ```ts verify
 import { Game } from "@simpludify/web";
 
 const game = new Game<"stage">();
 const font = game.assets.load({ kind: "font", url: "./ui.woff2" });
+await font.ready;
 game.setFont(font);
 font.release(); // リセットまたは破棄までGameが独立した参照を保持します。
 
@@ -84,7 +76,7 @@ await game.run("stage");
 
 ## 4. 構造化された診断に移行する
 
-v0.2.0とv0.3.0では非推奨の `GameOptions.onError` が使えます。v0.3.0以降のソース版では削除しました。新しいコードではGameを起動する前に `game.logger` を購読します。`run()` と `changeScene()` が返すPromiseの拒否は従来どおり呼び出し元で処理します。Console出力は購読者と独立して無効にできます。
+0.2 系と 0.3 系で非推奨だった `GameOptions.onError` は 0.4.0 で削除されました。新しいコードではGameを起動する前に `game.logger` を購読します。`run()` と `changeScene()` が返すPromiseの拒否は従来どおり呼び出し元で処理します。Console出力は購読者と独立して無効にできます。
 
 ```ts verify
 import { Game, Lifetime } from "@simpludify/web";

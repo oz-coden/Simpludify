@@ -1,12 +1,14 @@
 # SDK のパッケージ構成
 
-**Simpludify 0.11.0** の開発版を対象とします。公開済みの版は[互換性一覧](../compatibility.md)で確認できます。
+**Simpludify 0.11.0** のパッケージ構成です。公開済みの版は[互換性一覧](../compatibility.md)で確認できます。
 
 ## 入口の選び方
 
 - ブラウザゲームなら `@simpludify/web` から Game、Character、UI をまとめて読み込めます。
 - 標準構成は `@simpludify/runtime` から読み込みます。
 - 最小構成は `@simpludify/core` に必要なパッケージだけを追加します。
+
+**Core 0.10 から更新する場合**、`Engine` に加えて `Action`、`RandomManager`、`ReplayRecorder` などを使うコードは、直接依存と import 先を `@simpludify/runtime` に変更します。Web 経由の import はそのまま使えます。保存済みの [Replay](replay.md) は `simulationVersion: 2` が必要です。形式番号だけを書き換えても同じ挙動は保証できません。
 
 ## Core だけで時間を進める
 
