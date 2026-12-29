@@ -69,6 +69,7 @@ export class GameClock {
     if (this.playback && this.playbackScene !== scene) this.stopReplay();
   }
   playReplay(data: unknown, options: PlaybackOptions): ReplayPlayer {
+    if (this.playback?.disposed) this.stopReplay();
     if (this.playback)
       throw new EngineError("REPLAY_STATE", "Game already has a Replay player");
     const player = new ReplayPlayer(this.engine, data, options);
@@ -94,6 +95,7 @@ export class GameClock {
   }
 
   step(time: number): { elapsed: number; delta: number } {
+    if (this.playback?.disposed) this.stopReplay();
     const elapsed =
       this.previousTime === undefined
         ? 0

@@ -38,7 +38,7 @@ export interface ReplayEvent {
 /** Change when encoded fields or their interpretation change. */
 export const REPLAY_FORMAT_VERSION = 2;
 /** Change when identical inputs can produce a different simulation. */
-export const SIMULATION_VERSION = 1;
+export const SIMULATION_VERSION = 2;
 export interface ReplayData {
   readonly formatVersion: typeof REPLAY_FORMAT_VERSION;
   readonly simulationVersion: number;

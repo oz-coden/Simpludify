@@ -7,6 +7,7 @@ import {
   listOf,
   localPair,
   oneOf,
+  ReplayRecorder,
   SaveCodec,
   SnapshotHistory,
   StepClock,
@@ -500,4 +501,20 @@ it("defers re-subscriptions to the next frame and preserves a single error", () 
   off();
   a.send(3);
   expect(seen).toEqual([2, 3]);
+});
+
+it("returns to live pacing when a Web replay is disposed directly", () => {
+  const source = new Engine({ seed: 7 });
+  const rec = new ReplayRecorder(source, { controllers: {} });
+  source.step(0.01);
+  const engine = new Engine({ seed: 7 });
+  const clock = new GameClock(engine, {});
+  const options = { scene: engine.scene, controllers: {} };
+  const data = rec.finish();
+  clock.playReplay(data, options).dispose();
+  clock.playReplay(data, options).dispose();
+  clock.step(100);
+  expect(engine.stepCount).toBe(1);
+  source.dispose();
+  engine.dispose();
 });

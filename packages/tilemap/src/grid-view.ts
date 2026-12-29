@@ -2,15 +2,17 @@ import { EngineError } from "@simpludify/foundation";
 import { Grid } from "@simpludify/grid";
 import type { Point, TileGeometry, TilePoint } from "@simpludify/spatial";
 
+import type { GridSource } from "./grid-source";
+
 /** One caller-owned view per cell. Geometry and origin apply to both placement and picking. */
-export class GridView<T, V> {
-  readonly grid: Grid<T>;
+export class GridView<T, V, G extends GridSource<T> = GridSource<T>> {
+  readonly grid: G;
   readonly geometry: TileGeometry;
   private readonly views: Grid<V>;
   private readonly origin: Point;
 
   constructor(
-    grid: Grid<T>,
+    grid: GridSource<T> & G,
     geometry: TileGeometry,
     create: (center: Point, x: number, y: number) => V,
     origin: Point = { x: 0, y: 0 },
@@ -35,7 +37,7 @@ export class GridView<T, V> {
       world.x - this.origin.x,
       world.y - this.origin.y,
     );
-    return this.grid.inBounds(cell.x, cell.y) ? cell : undefined;
+    return this.views.inBounds(cell.x, cell.y) ? cell : undefined;
   }
   at(x: number, y: number): V {
     return this.views.get(x, y);

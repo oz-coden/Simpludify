@@ -299,7 +299,13 @@ export class Scene {
     if (this.phase !== SceneState.Active) return;
     this.retained = retain;
     this.phase = SceneState.Inactive;
-    cleanupAll(this.deactivations, "Scene deactivation callbacks failed");
+    // Hooks added by a hook belong to the next deactivation.
+    cleanupAll(
+      [...this.deactivations].map((callback) => () => {
+        if (this.deactivations.has(callback)) callback();
+      }),
+      "Scene deactivation callbacks failed",
+    );
   }
   /** @internal */ beginStep(): void {
     if (this.phase !== SceneState.Active)

@@ -2,6 +2,7 @@ export * from "@simpludify/foundation";
 export * from "@simpludify/scene";
 export * from "@simpludify/time";
 export * from "./engine";
+export type { ExecutionPort } from "./execution";
 export * from "./fixed-step";
 export * from "./version";
 
