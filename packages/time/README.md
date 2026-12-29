@@ -1,11 +1,11 @@
 # @simpludify/time
 
-Clock mappings, simulation timers, easing functions and numeric tweens. Experimental v0.2.1.
+Clock mappings, simulation timers, easing functions and numeric tweens. Experimental v0.2.2.
 
-In the unreleased source build, `scheduler.running` indicates whether the scheduler has a playing tween and a positive speed. Paused handles still count toward `diagnostics.active`.
+`scheduler.running` indicates whether the scheduler has a playing tween and a positive speed. Paused handles still count toward `diagnostics.active`.
 
 ```sh
-npm install @simpludify/time@0.2.1
+npm install @simpludify/time@0.2.2
 ```
 
 The command targets the matching release. For development builds use the [source workspace and SDK archive instructions](https://github.com/oz-coden/Simpludify/blob/main/docs/en/npm.md).

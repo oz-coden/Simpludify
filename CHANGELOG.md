@@ -8,6 +8,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.11.1] - 2026-12-29
+
+- Dependency minimums keep the new scene, tween and crossing APIs available when updating a locked installation.
 - Web event-driven games can request timed updates per scene. Running tweens wake their own clock, so a final display animation can finish after simulation stops.
 - Web hosts accept a CSS `--s-min-height` on their parent. Set it to `0` for compact boards or omit it to keep the `20rem` default.
 - Pointer, Runtime and Web add `axisCrossings` for ordered one-dimensional crossings with optional timestamps.

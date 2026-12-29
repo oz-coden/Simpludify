@@ -8,7 +8,7 @@ Build a 2D game with Simpludify and TypeScript. Pick a task to open a guide or j
 
 ## Start here
 
-For **Simpludify 0.11.0**, check [published packages and compatibility](compatibility.md), then [set up a game with npm](npm.md) or [run your first game](getting-started.md).
+For **Simpludify 0.11.1**, check [published packages and compatibility](compatibility.md), then [set up a game with npm](npm.md) or [run your first game](getting-started.md).
 
 - **Character** — connect [actions](specs/action-input.md) to [movement](specs/movement.md).
 - **Signal Run** — use [collision events](collision.md) to distinguish pickups from walls.

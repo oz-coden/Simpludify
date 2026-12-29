@@ -1,6 +1,6 @@
 # Platform limits and implemented scope
 
-**Simpludify 0.11.0** targets browser games and portable simulations. Confirm [published versions](compatibility.md) before using source features with npm. The [roadmap](roadmap.md) tracks proposed work.
+**Simpludify 0.11.1** targets browser games and portable simulations. Confirm [published versions](compatibility.md) before using source features with npm. The [roadmap](roadmap.md) tracks proposed work.
 
 ## Implemented features
 

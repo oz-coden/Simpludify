@@ -50,7 +50,7 @@ game.pointer.events.on(PointerDown, ({ world, inside, button }) => {
 await game.run();
 ```
 
-## Event-driven boards (unreleased)
+## Event-driven boards
 
 Use `new Game({ renderMode: RenderMode.EventDriven })` for a board that waits for input between moves. After the first presentation in `run()`, an idle Game requests no frames. PixiJS may still run its shared maintenance ticker. Keyboard, pointer, wheel, focus and form events on the game surface share one input step per frame. When simulation is idle that step takes zero seconds. Pointer callbacks still receive individual events. Bind moves to inputs because a focus change can also trigger an update.
 

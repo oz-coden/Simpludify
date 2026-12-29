@@ -79,7 +79,8 @@ function crossings<T>(
     previous = line;
     if (!(start < line && line <= end) && !(end <= line && line < start))
       continue;
-    const fraction = (line - start) / span;
+    // A distinct hit can round to zero when the ratio is subnormal.
+    const fraction = Math.max(Number.MIN_VALUE, (line - start) / span);
     const time =
       fromTime !== undefined && toTime !== undefined
         ? interpolate(fromTime, toTime, fraction)

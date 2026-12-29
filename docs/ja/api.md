@@ -1,6 +1,6 @@
 # APIリファレンス
 
-**Simpludify 0.11.0** の API を機能から探せます。使い方は[最初のゲーム](getting-started.md)、インストールできる版は[互換性一覧](compatibility.md)を参照してください。
+**Simpludify 0.11.1** の API を機能から探せます。使い方は[最初のゲーム](getting-started.md)、インストールできる版は[互換性一覧](compatibility.md)を参照してください。
 
 - [Game・Scene と実行環境](api/runtime.md) — 起動と既定値、イベント、タイマー、Scene の保持、ヘッドレス実行
 - [Actor と Component](api/actors.md) — 追加・削除、標準 Component、独自の動作

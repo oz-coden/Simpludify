@@ -408,9 +408,12 @@ import { SpriteAnimation } from '@simpludify/runtime';
 if (Actor !== SceneActor || Animation!==SpriteAnimation) throw new Error("Duplicate SDK identity");
 const balance=new BoundedValue(2,{max:2});
 if (!tryConsumeWithCooldown(balance,1,new Cooldown(1,()=>0)) || balance.value!==1) throw new Error('Gameplay package');
-import {Engine, Actor, Transform, Grid, TileGeometry, Tween, ENGINE_VERSION, Action, ActionController, defineActions, ScenePointer, VirtualInput, VirtualRegions, PointerRouting, screenPoint, worldPoint, InputCapture, InputCaptureState, InputDevice, MouseButton} from '@simpludify/runtime';
+import {Engine, Actor, Transform, Grid, TileGeometry, Tween, ENGINE_VERSION, axisCrossings, Action, ActionController, defineActions, ScenePointer, VirtualInput, VirtualRegions, PointerRouting, screenPoint, worldPoint, InputCapture, InputCaptureState, InputDevice, MouseButton} from '@simpludify/runtime';
 if (ENGINE_VERSION !== '${packageVersions.core}') throw new Error('Wrong packed engine version');
 const engine = new Engine(); const actor = new Actor(); actor.add(new Transform()); engine.scene.add(actor);
+const [hit] = axisCrossings({position:0,time:1}, {position:8,time:2}, [4]);
+if (hit?.time !== 1.5) throw new Error('Missing packed crossing API');
+if (engine.scene.tweens.running !== false || engine.scene.presentationTweens.running !== false) throw new Error('Missing packed tween activity API');
 const A = defineActions({Move:Action.axis2D()}); const controls = new ActionController(A,{scene:engine.scene,input:engine.input});
 const pointer = new ScenePointer(engine.scene), virtual = new VirtualInput(pointer,engine.input), routing = new PointerRouting();
 const stick = virtual.stick(controls,A.Move,{region:VirtualRegions.Left,position:{space:'screen',x:10,y:10},radius:10,deadZone:0});
@@ -655,7 +658,9 @@ if (typeof Grid !== 'function' || !TileGeometry || !Tween) throw new Error('Miss
       assert(
         output.some(
           (o) =>
-            o.fileName.endsWith(".css") && o.source.includes(".simpludify"),
+            o.fileName.endsWith(".css") &&
+            o.source.includes(".simpludify") &&
+            o.source.includes("--s-min-height"),
         ),
       );
       checks(

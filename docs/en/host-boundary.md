@@ -1,6 +1,6 @@
 # Core modules and Host contracts
 
-This guide covers **Simpludify 0.11.0**. Check [compatibility](compatibility.md) for published package versions. See [packages](specs/packages.md) and the [independent game guide](npm.md).
+This guide covers **Simpludify 0.11.1**. Check [compatibility](compatibility.md) for published package versions. See [packages](specs/packages.md) and the [independent game guide](npm.md).
 
 The [SDK contract](specs/packages.md) and `scripts/sdk-packages.mjs` define package boundaries. The check command validates type-only dependencies and verifies every portable package against ES2022 without browser or Node ambient types.
 
