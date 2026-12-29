@@ -52,11 +52,15 @@ await game.run();
 
 ## Event-driven boards (unreleased)
 
-For a static board, use `new Game({ renderMode: RenderMode.EventDriven })` in the source build. The first presentation happens during `run()`. Once idle, Game requests no frames. This scheduling guarantee applies to the Game loop. PixiJS can still run its own shared ticker for renderer maintenance. Keyboard, pointer, wheel, focus and form events on the game surface are grouped until the next visible frame. A group runs one input and simulation step with a delta of zero seconds, then the same visual checks as on-demand rendering. Pointer callbacks still receive individual events. Handle individual moves in an input callback, since an update can also be caused by focus changes.
+Use `new Game({ renderMode: RenderMode.EventDriven })` for a board that waits for input between moves. After the first presentation in `run()`, an idle Game requests no frames. PixiJS may still run its shared maintenance ticker. Keyboard, pointer, wheel, focus and form events on the game surface share one input step per frame. When simulation is idle that step takes zero seconds. Pointer callbacks still receive individual events. Bind moves to inputs because a focus change can also trigger an update.
 
-After external edits to actors, tiles or the camera, call `game.requestRender()`. Multiple requests share one presentation without advancing simulation. Input can upgrade that request to a step. Resize, asset completion and returning to a visible page can refresh the display. Scene changes and disposal cancel queued work.
+After editing an actor, tile or camera from an external HTML control, call `game.requestRender()`. Repeated calls share a presentation without requesting a simulation step. Resize, asset completion and returning to a visible page can also refresh the display.
 
-Use `Continuous` or `OnDemand` for timers, tweens, scrolling inertia, held movement or gamepad polling. Idle time is never accumulated. With `EventDriven`, constructing with `fixedStep` throws `INVALID_VALUE` and starting replay throws `REPLAY_STATE`.
+- **Playback and timers.** Call `const release = context.requestContinuousFrames()` once when starting a sequence. Call `release()` on pause, completion or cancellation. Each request has its own idempotent release. The last release lets the loop sleep. Use `game.requestContinuousFrames()` for the current scene and the context method during scene setup. Retained scenes keep their requests while inactive and resume them only on return. Disposal ends all requests. Continuous and on-demand games already have a running clock.
+- **Animation.** Playing `scene.tweens` advance simulation. Playing `scene.presentationTweens` can finish a visual transition on their own, even during `game.pause()`. A presentation alone does not drive gameplay updates or simulation timers. `scheduler.running` excludes paused handles and clocks at speed zero. Starting or resuming a tween wakes the host automatically.
+- **Time.** A newly started simulation begins with zero elapsed seconds. The host discards hidden and idle time, caps visible deltas with `maxDelta` and applies `game.speed` only to simulation. Use `game.pause()` and `game.resume()` to control simulation. A queued frame may present the last change after a release.
+
+Hold a request for custom updates such as sprite playback, inertia or gamepad polling, or choose `Continuous` or `OnDemand` for a persistent clock. Event-driven games still reject `fixedStep` at construction (`INVALID_VALUE`) and replay (`REPLAY_STATE`).
 
 ## Tilemap placements
 

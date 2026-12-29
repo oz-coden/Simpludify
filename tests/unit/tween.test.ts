@@ -413,3 +413,31 @@ it("identical explicit step inputs produce identical results across clocks", () 
   };
   expect(runs()).toEqual(runs());
 });
+
+it("separates clock activity from channel ownership across pauses and replacement", () => {
+  const { clock, x, y } = fixture();
+  const owner = new Lifetime();
+  const activity: boolean[] = [];
+  const off = clock.onActivityChange(() => activity.push(clock.running));
+  const a = clock.play(Tween.to(x, 8, { duration: 1 }));
+  const b = clock.play(Tween.to(y, 2, { duration: 1 }), { owner });
+  a.pause();
+  expect(clock.running).toBe(true);
+  b.pause();
+  expect(clock.running).toBe(false);
+  expect(clock.diagnostics.active).toBe(2);
+  b.resume();
+  clock.speed = 0;
+  expect(clock.running).toBe(false);
+  clock.speed = 2;
+  owner.dispose();
+  expect(activity).toEqual([true, true, true, false, true, false, true, false]);
+  off();
+  const next = clock.play(Tween.to(x, 5, { duration: 1 }));
+  expect(a.reason).toBe("replaced");
+  expect(clock.running).toBe(true);
+  next.finish();
+  expect(clock.running).toBe(false);
+  expect(activity).toHaveLength(8);
+  clock.dispose();
+});

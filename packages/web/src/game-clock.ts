@@ -28,6 +28,7 @@ export class GameClock {
   private frame: number | undefined;
   private pending: { step: boolean } | undefined;
   private previousTime: number | undefined;
+  private simulating = false;
   private rate = 1;
   get speed() {
     return this.rate;
@@ -89,7 +90,12 @@ export class GameClock {
   }
   reset(): void {
     this.previousTime = undefined;
+    this.simulating = false;
     this.fixed?.reset();
+  }
+  /** A presentation can keep ticking across a simulation stop and restart. */
+  stopSimulation(): void {
+    this.simulating = false;
   }
   enter(scene: Scene): void {
     if (this.playback && this.playbackScene !== scene) this.stopReplay();
@@ -120,7 +126,11 @@ export class GameClock {
     this.reset();
   }
 
-  step(time: number): { elapsed: number; delta: number } {
+  step(
+    time: number,
+    simulate = true,
+    input = true,
+  ): { elapsed: number; delta: number } {
     if (this.playback?.disposed) this.stopReplay();
     const elapsed =
       this.previousTime === undefined
@@ -128,10 +138,12 @@ export class GameClock {
         : Math.max(0, (time - this.previousTime) / 1000);
     this.previousTime = time;
     const delta = Math.min(this.maxDelta, elapsed);
+    const simulationDelta = simulate && this.simulating ? delta : 0;
+    this.simulating = simulate;
     if (this.playback)
       this.playback.advance(elapsed, this.fixed?.maxSteps ?? 8);
     else if (this.fixed) this.fixed.advance(elapsed * this.speed);
-    else this.engine.step(delta * this.speed);
+    else if (simulate || input) this.engine.step(simulationDelta * this.speed);
     if (!this.engine.disposed && !this.engine.scene.disposed)
       this.engine.scene.advancePresentation(delta);
     // Inertial scrolling detects long interruptions from real time.

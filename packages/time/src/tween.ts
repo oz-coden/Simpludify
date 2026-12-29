@@ -362,10 +362,14 @@ export class TweenPlayback {
     return this.cause;
   }
   pause(): void {
-    if (this.status === "playing") this.status = "paused";
+    if (this.status !== "playing") return;
+    this.status = "paused";
+    this.scheduler?.activityChanged();
   }
   resume(): void {
-    if (this.status === "paused") this.status = "playing";
+    if (this.status !== "paused") return;
+    this.status = "playing";
+    this.scheduler?.activityChanged();
   }
   cancel(): void {
     this.interrupt("cancelled");
@@ -635,6 +639,7 @@ export class TweenPlayback {
 /** Explicit clock. Scene owns automatic clocks; standalone schedulers are advanced by their caller. */
 export class TweenScheduler {
   private readonly entries = new Set<TweenPlayback>();
+  private observers: Set<() => void> | undefined;
   private roster: readonly TweenPlayback[] = [];
   private dirty = true;
   private plan: readonly TweenPlayback[] = [];
@@ -658,6 +663,30 @@ export class TweenScheduler {
   get diagnostics() {
     return { active: this.entries.size };
   }
+  /** A paused handle still owns its channels, but needs no clock. */
+  get running(): boolean {
+    if (this.rate > 0)
+      for (const entry of this.entries)
+        if (entry.state === "playing") return true;
+    return false;
+  }
+  /** @internal Let a host wake its clock without polling sleeping schedulers. */
+  onActivityChange(callback: () => void): () => void {
+    if (this.dead)
+      throw new EngineError(
+        "OWNER_DISPOSED",
+        "Tween scheduler has been disposed",
+      );
+    this.observers ??= new Set();
+    this.observers.add(callback);
+    return () => {
+      this.observers?.delete(callback);
+    };
+  }
+  /** @internal */
+  activityChanged(): void {
+    if (this.observers) for (const notify of this.observers) notify();
+  }
   get speed(): number {
     return this.rate;
   }
@@ -665,7 +694,9 @@ export class TweenScheduler {
     tweenFinite(value, "speed");
     if (value < 0)
       throw new EngineError("INVALID_TWEEN", "speed must be nonnegative");
+    const changed = (this.rate === 0) !== (value === 0);
     this.rate = value;
+    if (changed) this.activityChanged();
   }
   play(definition: TweenRecipe, options: TweenPlayOptions = {}): TweenPlayback {
     if (this.dead || this.owner?.disposed || options.owner?.disposed)
@@ -730,6 +761,7 @@ export class TweenScheduler {
       }
       throw new AggregateError(errors, "Tween replacement failed");
     }
+    this.activityChanged();
     return p;
   }
   /** @internal Eligibility snapshot before the Scene input/update phases. */
@@ -788,9 +820,10 @@ export class TweenScheduler {
     if (errors.length) throw new AggregateError(errors, "Tween updates failed");
   }
   /** @internal */ remove(p: TweenPlayback): void {
-    this.entries.delete(p);
+    if (!this.entries.delete(p)) return;
     this.dirty = true;
     this.roster = [];
+    this.activityChanged();
   }
   dispose(): void {
     if (this.dead) return;
@@ -798,6 +831,7 @@ export class TweenScheduler {
     const plan = [...this.entries],
       errors: unknown[] = [];
     this.entries.clear();
+    this.observers = undefined;
     this.roster = [];
     this.plan = [];
     this.removeOwner?.();

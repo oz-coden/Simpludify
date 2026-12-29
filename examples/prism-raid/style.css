@@ -39,15 +39,13 @@ h1 {
   color: #c8d6e9;
 }
 #stage {
+  --s-min-height: 0;
   height: clamp(260px, 49dvh, 540px);
   max-width: 420px;
   margin: auto;
   border: 1px solid #405c73;
   border-radius: 12px;
   overflow: hidden;
-}
-#stage .simpludify {
-  min-height: 0;
 }
 #stats .s-ui,
 #controls .s-ui {
