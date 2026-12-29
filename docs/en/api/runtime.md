@@ -48,7 +48,7 @@ Click or Tab into the game host to use movement keys. Game does not autofocus. W
 | maxDelta       | 0.05 seconds                  | Elapsed time cap before applying speed in variable-step mode                         |
 | speed          | 1                             | Positive live simulation multiplier. Presentation and replay use separate clocks.    |
 | fixedStep      | omitted (variable)            | Pass `{}` for 1/60 s per step, at most 8 steps and 0.25 s of incoming time per frame |
-| renderMode     | `RenderMode.Continuous`       | [On-demand rendering](grid.md) keeps input and simulation running                    |
+| renderMode     | `RenderMode.Continuous`       | [Render modes](grid.md) include continuous, on-demand and event-driven (unreleased)  |
 | sceneRetention | `"dispose"`                   | Each Scene registration can override this with `retention`                           |
 | assets         | `cacheEntries: 16`            | [Idle resource capacity](audio.md). With 0, the last release evicts the resource.    |
 | renderer       | PixiRenderer factory          | Receives the owned HTMLElement and returns a WebRendererPort                         |

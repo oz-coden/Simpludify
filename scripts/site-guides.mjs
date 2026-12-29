@@ -285,6 +285,12 @@ export const groups = [
         "部分更新 グリッド GridView.refreshAt GridView.refreshCells Box Circle",
       ],
       [
+        ["イベント駆動の盤面未リリース", "event-driven-boards-unreleased"],
+        "盤面の操作を待つ間は更新を止める（未リリース）",
+        "Sleep between board interactions (unreleased)",
+        "イベント駆動 待機 描画 RenderMode.EventDriven game.requestRender idle",
+      ],
+      [
         "guides/tile-geometry.html",
         "ひし形・三角形・六角形のタイルを使う",
         "Use diamond, triangle and hex tiles",

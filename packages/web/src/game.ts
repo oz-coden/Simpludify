@@ -69,6 +69,8 @@ export interface GameLoggingOptions extends Omit<LoggerOptions, "sink"> {
 export const RenderMode = {
   Continuous: "continuous",
   OnDemand: "on-demand",
+  /** Sleep between events. A burst of host input runs one zero-time step. */
+  EventDriven: "event-driven",
 } as const;
 export type RenderMode = (typeof RenderMode)[keyof typeof RenderMode];
 
@@ -102,6 +104,8 @@ export class Game<SceneId extends string = string> {
   private readonly assetStore: AssetStore;
 
   private readonly demand: RenderDemand | undefined;
+  private readonly eventDriven: boolean;
+  private updating = false;
   private readonly renderer: WebRendererPort;
   private readonly clock: GameClock;
   private readonly surface: GameView;
@@ -125,9 +129,16 @@ export class Game<SceneId extends string = string> {
   }
   constructor(options: GameOptions = {}) {
     const mode = options.renderMode ?? RenderMode.Continuous;
-    if (mode !== RenderMode.Continuous && mode !== RenderMode.OnDemand)
+    if (!Object.values(RenderMode).includes(mode))
       throw new EngineError("INVALID_VALUE", "Unknown render mode");
-    this.demand = mode === RenderMode.OnDemand ? new RenderDemand() : undefined;
+    this.eventDriven = mode === RenderMode.EventDriven;
+    if (this.eventDriven && options.fixedStep)
+      throw new EngineError(
+        "INVALID_VALUE",
+        "Event-driven rendering cannot run fixed steps",
+      );
+    this.demand =
+      mode === RenderMode.Continuous ? undefined : new RenderDemand();
     const tokens = resolveTheme(options);
     this.defaultFont = tokens.font;
     this.surface = new GameView(options);
@@ -208,17 +219,21 @@ export class Game<SceneId extends string = string> {
             store: this.assetStore,
             images: this.imagePool,
             invalidate: () => {
-              if (!this.rendering) this.demand?.invalidate();
+              if (!this.rendering) this.invalidate();
             },
           },
         );
 
       resources.add(() => this.renderer.dispose());
       resources.add(() => this.presentation?.dispose());
+      const signal = this.shutdown.signal;
       this.devices = new GameInput(
         {
           element: this.element,
           input: this.engine.input,
+          ...(this.eventDriven && {
+            wake: { signal, step: () => this.wake(true) },
+          }),
           scene: () => this.engine.scene,
           screen: (event) => this.surface.screen(this.element, event),
           view: () => this.view,
@@ -231,8 +246,14 @@ export class Game<SceneId extends string = string> {
       resources.add(() => this.clock.stopReplay());
       resources.add(() => this.clock.cancel());
       document.addEventListener("visibilitychange", () => this.interrupt(), {
-        signal: this.shutdown.signal,
+        signal,
       });
+      if (this.eventDriven) {
+        window.addEventListener("pageshow", () => this.invalidate(), {
+          signal,
+        });
+        window.addEventListener("resize", () => this.wake(false), { signal });
+      }
       const observer = new ResizeObserver(() => {
         try {
           this.resize();
@@ -348,6 +369,8 @@ export class Game<SceneId extends string = string> {
 
   playReplay(data: unknown, options: PlaybackOptions): ReplayPlayer {
     this.assertAlive();
+    if (this.eventDriven)
+      throw new EngineError("REPLAY_STATE", "Replay requires a running clock");
     if (
       options.scene !== this.engine.scene &&
       options.scene !== this.navigation.staging?.scene
@@ -420,7 +443,7 @@ export class Game<SceneId extends string = string> {
         else await this.present(this.active);
         this.assertAlive();
         this.ready = true;
-        this.clock.request(this.tick);
+        if (!this.eventDriven) this.clock.request(this.tick);
       } catch (error) {
         if (!this.dead)
           this.logger.report(error, {
@@ -486,6 +509,7 @@ export class Game<SceneId extends string = string> {
           this.report(error, "engine.scene");
         }
         activated = true;
+        if (this.eventDriven) this.clock.cancel();
         this.assertAlive();
         if (scene.disposed)
           throw new EngineError(
@@ -598,7 +622,24 @@ export class Game<SceneId extends string = string> {
   /** Coalesce custom visual changes into the next visible frame without advancing simulation. */
   requestRender(): void {
     this.assertAlive();
+    this.invalidate();
+  }
+  private invalidate(): void {
     this.demand?.invalidate();
+    // An update is followed by presentation in the same frame.
+    if (!this.updating) this.wake(false);
+  }
+  private wake(step: boolean): void {
+    // A resource may settle after first paint but before run() resolves.
+    if (
+      !this.eventDriven ||
+      !this.presentation ||
+      this.dead ||
+      this.committing ||
+      document.hidden
+    )
+      return;
+    this.clock.requestOnce(this.tick, step);
   }
   private render(force = true): void {
     if (this.dead || this.rendering || this.committing) return;
@@ -621,28 +662,38 @@ export class Game<SceneId extends string = string> {
     }
   }
   private interrupt(): void {
-    this.demand?.invalidate();
+    if (this.eventDriven && document.hidden) this.clock.cancel();
     this.active.canvas?.stopMotion();
     this.clock.reset();
     this.engine.input.clear();
+    this.invalidate();
   }
-  private readonly tick = (time: number): void => {
+  private readonly tick = (time: number, step = true): void => {
     if (this.dead) return;
     try {
       if (document.hidden) this.interrupt();
       else {
-        if (this.active.currentVirtual) this.updateProjection();
-        const { elapsed, delta } = this.clock.step(time);
-        if (this.dead) return;
-        if (this.engine.paused) this.active.canvas?.stopMotion();
-        else this.active.canvas?.advance(elapsed);
-        this.active.currentVirtual?.advance(delta);
+        if (step) {
+          this.updating = true;
+          try {
+            if (this.active.currentVirtual) this.updateProjection();
+            const { elapsed, delta } = this.clock.step(
+              this.eventDriven ? 0 : time,
+            );
+            if (this.dead) return;
+            if (this.engine.paused) this.active.canvas?.stopMotion();
+            else this.active.canvas?.advance(elapsed);
+            this.active.currentVirtual?.advance(delta);
+          } finally {
+            this.updating = false;
+          }
+        }
         const resized =
           this.surface.densityChanged &&
           this.surface.resize(this.element, this.renderer);
         this.render(resized);
       }
-      if (!this.dead) this.clock.request(this.tick);
+      if (!this.dead && !this.eventDriven) this.clock.request(this.tick);
     } catch (error) {
       this.report(error, "engine.frame", true);
       this.dispose();
