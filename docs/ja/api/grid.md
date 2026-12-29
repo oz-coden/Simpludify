@@ -58,6 +58,6 @@ Tilemapは新しいワールド空間セル矩形を取得する`tileBounds(x,y)
 
 ## 多角形タイル幾何（TileGeometry）
 
-Spatial 0.2.0 では `TileGeometry.diamond({ width: 64 })` でひし形のセルを作れます。小数座標の投影と逆変換には `DiamondProjection` を使います。Core と Web の 0.8.0 からも利用できます。
+Spatial 0.2.0 では `TileGeometry.diamond({ width: 64 })` でひし形のセルを作れます。小数座標の投影と逆変換には `DiamondProjection` を使います。現行 SDK では Spatial、Runtime、Web から利用できます。
 
 [幾何タイル](../specs/tile-geometry.md)は、TileGeometry.square/triangle/hex、有限のGeometryTilemap RGB/nullレイヤー、決定論的な多角形選択、隣接／範囲、Actor Shape.Hexagonを規定します。既存の正方形画像Tilemapおよび円／箱Collisionはそのまま機能します。多角形の画像や物理演算は含まれません。

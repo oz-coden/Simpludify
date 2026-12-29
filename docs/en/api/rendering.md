@@ -37,7 +37,7 @@ The view's center follows the target, clamped using camera.zoom so visible edges
 
 ## SpriteSheet and SpriteAnimation
 
-[Sprite contracts and examples](../specs/sprites.md) define grid/named/rectangular image sources, simulation-time playback, Renderable source ownership, deferred bounds checking and shared crop/source cleanup. Both APIs are exported by Core and Web. SpriteAnimation requires Renderable, runs in LateUpdate, and does not add host timers or an asynchronous Core lifecycle.
+[Sprite contracts and examples](../specs/sprites.md) define grid/named/rectangular image sources, simulation-time playback, Renderable source ownership, deferred bounds checking and shared crop/source cleanup. Both APIs are exported by Runtime and Web. SpriteAnimation requires Renderable, runs in LateUpdate, and does not add host timers or an asynchronous Core lifecycle.
 
 ## Tween and display animation
 

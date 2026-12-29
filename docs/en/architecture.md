@@ -159,11 +159,11 @@ The official site is build tooling, not an engine dependency: existing Vite plus
 
 Code-first means coherent, understandable and maintainable composition, not shortest syntax. High-level defaults and low-level access coexist, and typed events remain optional. Blockfall expresses its grid rules with ordinary game logic rather than mandatory physical Colliders. Prism Raid uses circle Triggers beneath Triangle visuals; enemy patterns, firing, damage and waves remain game-owned Components and state. Circle/box approximations are sufficient where game feel permits; exact contours are not a requirement.
 
-Static hosting is independent from network capability. Standalone samples need no external game service after delivery. Future transport, simulation location and state authority must be separate decisions; P2P, player-hosted and dedicated-server designs are candidates, not implemented APIs. DOM-free simulation must remain reusable without committing to a transport.
+Standalone samples need no game service after delivery. [Network and Session](specs/packages.md) provide local message pairs, text socket adapters and permission checks. The game chooses the transport, where its simulation runs and who may commit state changes. It also provides the server and authentication.
 
 ## Controlled execution
 
-Engine owns a standalone RandomManager. Exact named streams derive seeds independently of lookup order; Scene replacement retains consumption and Engine disposal closes every handle. Random snapshots inspect seed/state/calls and do not restore arbitrary game state.
+The standard Runtime Engine owns a RandomManager. Exact named streams derive seeds independently of lookup order; Scene replacement retains consumption and Engine disposal closes every handle. Random snapshots inspect seed/state/calls and do not restore arbitrary game state.
 
 ReplayRecorder/ReplayPlayer attach one optional execution driver. With no driver, Engine does not capture replay frames or random snapshots. Capture occurs after all Action frames are frozen and before any input callback, preserving Button transitions and pause controls. Playback supplies validated logical frames at that same boundary and excludes live contributions. Controller IDs disambiguate repeated Action names. Initial support requires a fresh Engine and one Scene; unsupported replacement is rejected before commit. Data persistence remains outside Runtime.
 

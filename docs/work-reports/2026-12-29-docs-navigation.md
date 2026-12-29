@@ -23,3 +23,9 @@ Tables were formatted, the starter now reads both runtime chapters, and bookmark
 - `npm run check` passed after formatting. `npm test -- --maxWorkers=4` passed 1,105 tests in 90 files. `npm run build -- --target web` passed.
 - The rebuilt project-base site passed `npm run site:check` and the baseline URL, ID and code comparison. In local Chromium, both languages passed search, expand/collapse, category changes, an old heading and an old example URL at 1280 and 390 px. Additional home layout checks covered 320, 768 and 1024 px.
 - The [integration record](https://github.com/oz-coden/Simpludify/pulls?q=is%3Apr+head%3Adocs%2Ftask-guides) contains the final commit, full browser and starter results, merge SHA and main workflow evidence when available. Only Chromium browser behavior is in scope.
+
+## Integration
+
+The [bookmark and starter fix](https://github.com/oz-coden/Simpludify/commit/fdb50d797d0b94fd807dff9c095d1e2687db41ba) passed the local quick-start equality, viewport and movement checks. A final export review checked the built Core and Runtime entry points and the Network and Session sources. The guides now identify the correct current imports for sprites, diamond tiles and time mapping. Hosting and architecture distinguish optional connections and session state from application-managed infrastructure.
+
+See [PR #34](https://github.com/oz-coden/Simpludify/pull/34) for final validation, the integration commit and its main workflow. The PR body is the post-merge portion of this report.
