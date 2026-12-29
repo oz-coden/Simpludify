@@ -63,3 +63,14 @@ it("rejects mixed pointers, reversed time, invalid coordinates and ambiguous lin
   for (const lines of [[1, 1], [4, 2], [NaN], [Infinity]])
     expect(() => pointerCrossings(from, to, { axis: "x", lines })).toThrow();
 });
+
+it("keeps fractional tied timestamps and unchanged coordinates exact across chained segments", () => {
+  const a = { ...from, time: 0.1, screen: screenPoint(0, 0.1) };
+  const b = { ...to, time: 0.1, screen: screenPoint(5, 0.1) };
+  const options = { axis: "x", lines: [1, 4] } as const;
+  const [first] = pointerCrossings(a, b, options);
+  if (!first) throw Error("missing crossing");
+  expect(first.time).toBe(0.1);
+  expect(first.screen.y).toBe(0.1);
+  expect(pointerCrossings(first, b, options).map((h) => h.index)).toEqual([1]);
+});

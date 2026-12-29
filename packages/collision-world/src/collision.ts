@@ -27,6 +27,7 @@ import {
 } from "./collision-targets";
 import { ContactPairs, comparePairs, type Pair } from "./contact-pairs";
 import type { RaycastHit, RaycastOptions, RaycastQuery } from "./raycast";
+import { byX, sortForSweep } from "./sweep";
 import {
   exposedFaces,
   tileGeometry,
@@ -63,6 +64,7 @@ export class CollisionWorld {
   private readonly maps = new Map<Tilemap<string>, MapEntry>();
   private readonly contacts: ContactPairs;
   private readonly sorted: Entry[] = [];
+  private vertical = false;
   private readonly activeMaps: MapEntry[] = [];
   private readonly solving: Pair[] = [];
   private readonly manifold: Manifold = { normalX: 0, normalY: 0, depth: 0 };
@@ -274,30 +276,41 @@ export class CollisionWorld {
     for (const entry of this.entries.values())
       if (eligible(this.scene, entry) && updateGeometry(entry))
         this.sorted.push(entry);
-    this.sorted.sort(
-      (a, b) => a.geometry.minX - b.geometry.minX || a.id - b.id,
-    );
+    this.vertical = sortForSweep(this.sorted, this.tolerance);
     this.activeMaps.length = 0;
     for (const entry of this.maps.values())
       if (collidable(this.scene, entry.layer)) this.activeMaps.push(entry);
   }
   private scanActors(solidOnly: boolean): void {
     for (let i = 0; i < this.sorted.length; i++) {
-      const a = this.sorted[i];
-      if (!a) continue;
+      const first = this.sorted[i];
+      if (!first) continue;
+      const f = first.geometry;
+      const limit = (this.vertical ? f.maxY : f.maxX) + this.tolerance;
       for (let j = i + 1; j < this.sorted.length; j++) {
-        const b = this.sorted[j];
-        if (!b || b.geometry.minX > a.geometry.maxX + this.tolerance) break;
+        const next = this.sorted[j];
+        if (!next) break;
+        const g = next.geometry;
+        if ((this.vertical ? g.minY : g.minX) > limit) break;
         this.candidates++;
-        const solid =
-          pairResponse(a.collider, b.collider) === CollisionResponse.Solid;
         if (
-          (solidOnly && !solid) ||
-          a.geometry.maxY + this.tolerance < b.geometry.minY ||
-          b.geometry.maxY + this.tolerance < a.geometry.minY ||
-          !allowsPair(a.collider, b.collider)
+          this.vertical
+            ? f.maxX + this.tolerance < g.minX ||
+              g.maxX + this.tolerance < f.minX
+            : f.maxY + this.tolerance < g.minY ||
+              g.maxY + this.tolerance < f.minY
         )
           continue;
+        if (!allowsPair(first.collider, next.collider)) continue;
+        const solid =
+          pairResponse(first.collider, next.collider) ===
+          CollisionResponse.Solid;
+        if (solidOnly && !solid) continue;
+        // Keep the old narrow-phase orientation even for coincident shapes
+        // and tied axes. Delivery and correction are sorted by discovery ID.
+        const reverse = this.vertical && byX(first, next) > 0;
+        const a = reverse ? next : first;
+        const b = reverse ? first : next;
         this.tests++;
         if (contactManifold(a, b, this.manifold, this.tolerance)) {
           const pair = this.contacts.actorPair(a, b, this.manifold);

@@ -90,7 +90,9 @@ test("plays PCM and shares decoded audio, resumes through a browser gesture and 
         music.seek(0.25);
         const afterSeek = music.state;
         music.pause();
-        music.seek(0.5);
+        music.loop = false;
+        music.seek(2.5);
+        music.loop = true;
         const paused = music.state;
         const position = music.position;
         music.resume();

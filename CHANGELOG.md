@@ -12,7 +12,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Web adds `waveformPeaks` for decoded buffers and `AudioPlayback.position` and `seek(seconds)` for playback controls.
 - Pointer adds `pointerCrossings` to estimate where and when one pointer segment crossed a set of horizontal or vertical lines.
 - Compatible package updates can ship independently. SDK dependencies support stable caret ranges and historical exact pins.
-- Tilemaps copy structural grid sources. GridView reads fixed-size sources directly on refresh.
+- Tilemaps copy structural grid sources. GridView reads fixed-size sources directly on refresh. Use `refreshAt` and `refreshCells` for known edits.
+- CollisionWorld selects a sweep axis per capture. Headless benchmarks check candidate and cell-read budgets and support local timing comparisons.
+- PixiRenderer skips redundant display writes and culls fully offscreen Renderables. Web preserves internal module boundaries so bundlers can drop unused rendering code.
 - Paused first steps activate the scene before input. Playback requires simulation version 2. The storage format remains 2. Closing playback during catch-up stops further replay steps.
 - The internal execution driver contract moved from Scene to Core. Plugins infer the concrete engine type and cannot step during installation.
 - Web asset declarations no longer load PixiJS types when checking an SDK consumer with exact optional properties.

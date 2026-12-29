@@ -94,7 +94,15 @@ for (const name of targets) {
           id.startsWith("@simpludify/") ||
           id === "pixi.js" ||
           id.startsWith("pixi.js/"),
-        output: name === "web" ? { banner: 'import "./style.css";' } : {},
+        output:
+          name === "web"
+            ? {
+                preserveModules: true,
+                preserveModulesRoot: resolve(directory, "src"),
+                banner: (chunk) =>
+                  chunk.isEntry ? 'import "./style.css";' : "",
+              }
+            : {},
       },
     },
   });

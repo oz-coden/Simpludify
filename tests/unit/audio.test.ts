@@ -704,3 +704,58 @@ it("keeps a seek pending through suspension and freezes the final position on di
     expect(await voice.finished).toBe("stopped");
     expect(voice.position).toBe(2.5);
   }));
+
+it("applies the final loop mode to a paused seek, keeping the requested timeline", () =>
+  withClock(async (audio, asset, device) => {
+    await audio.unlock();
+    const voice = audio.play(asset);
+    await voice.scheduled;
+    voice.pause();
+    voice.seek(9);
+    expect(voice.position).toBe(4);
+    voice.loop = true;
+    expect(voice.position).toBe(1);
+    voice.resume();
+    expect(device.sources[1]?.start).toHaveBeenCalledWith(0, 1);
+    expect(voice.timeline?.localTime).toBe(9);
+    voice.pause();
+    voice.seek(6);
+    voice.loop = false;
+    voice.resume();
+    expect(voice.state).toBe("ended");
+    expect(voice.position).toBe(4);
+    expect(device.sources).toHaveLength(2);
+  }));
+
+it("does not restart or move a finished clip while the end callback is queued", () =>
+  withClock(async (audio, asset, device) => {
+    await audio.unlock();
+    const plain = audio.play(asset, { offset: 3 });
+    const limited = audio.play(asset, {
+      loop: true,
+      duration: 1,
+      playbackRate: 2,
+    });
+    await Promise.all([plain.scheduled, limited.scheduled]);
+    device.currentTime = 1.25;
+    plain.seek(0);
+    limited.seek(2);
+    expect(plain.state).toBe("ended");
+    expect(plain.position).toBe(4);
+    expect(limited.state).toBe("ended");
+    expect(limited.position).toBe(1);
+    expect(device.sources).toHaveLength(2);
+  }));
+
+it("freezes a paused seek at the wrapped position when stopped", () =>
+  withClock(async (audio, asset) => {
+    await audio.unlock();
+    const voice = audio.play(asset, { loop: true });
+    await voice.scheduled;
+    voice.pause();
+    voice.seek(10.5);
+    expect(voice.position).toBe(2.5);
+    voice.stop();
+    voice.loop = false;
+    expect(voice.position).toBe(2.5);
+  }));

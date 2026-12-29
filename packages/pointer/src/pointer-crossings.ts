@@ -76,7 +76,14 @@ export function pointerCrossings(
     if (!(start < line && line <= end) && !(end <= line && line < start))
       continue;
     const fraction = (line - start) / span;
-    const lerp = (a: number, b: number) => a * (1 - fraction) + b * fraction;
+    // Keep tied timestamps exact so a hit can start the next segment.
+    const lerp = (a: number, b: number) => {
+      if (a === b || fraction === 1) return b;
+      const delta = b - a;
+      return Number.isFinite(delta)
+        ? a + delta * fraction
+        : a * (1 - fraction) + b * fraction;
+    };
     const screen = {
       space: "screen" as const,
       x: lerp(from.screen.x, to.screen.x),

@@ -57,3 +57,51 @@ for (const geometry of [
     expect(() => view.at(3, 0)).toThrow();
   });
 }
+
+it("refreshes sparse live cells in caller order without probing other cells", () => {
+  const reads: number[] = [];
+  const grid = {
+    width: 100,
+    height: 100,
+    get(x: number, y: number) {
+      reads.push(y * 100 + x);
+      return reads.length;
+    },
+  };
+  const view = new GridView(grid, TileGeometry.square({ width: 1 }), () => ({
+    value: 0,
+  }));
+  const update = (
+    item: { value: number },
+    value: number,
+    x: number,
+    y: number,
+  ) => {
+    expect(item).toBe(view.at(x, y));
+    item.value = value;
+  };
+  view.refreshAt(99, 99, update);
+  view.refreshCells([], update);
+  view.refreshCells(
+    [
+      { x: 8, y: 1 },
+      { x: 2, y: 0 },
+      { x: 8, y: 1 },
+    ],
+    update,
+  );
+  expect(view.at(8, 1).value).toBe(4);
+  expect(view.at(99, 99).value).toBe(1);
+  expect(view.at(0, 0).value).toBe(0);
+  expect(() => view.refreshAt(100, 0, update)).toThrow();
+  expect(() =>
+    view.refreshCells(
+      [
+        { x: 1, y: 2 },
+        { x: 0.5, y: 1 },
+      ],
+      update,
+    ),
+  ).toThrow();
+  expect(reads).toEqual([9999, 108, 2, 108, 201]);
+});
