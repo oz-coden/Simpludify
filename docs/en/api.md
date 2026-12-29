@@ -1,6 +1,6 @@
 # API
 
-Choose a topic for **Simpludify 0.11.0**. Start with the [first game](getting-started.md) for a walkthrough or check [package compatibility](compatibility.md) before installing.
+Choose a topic for **Simpludify 0.11.1**. Start with the [first game](getting-started.md) for a walkthrough or check [package compatibility](compatibility.md) before installing.
 
 - [Game, Scenes and runtime](api/runtime.md) — Startup, events, timers, retention and headless execution
 - [Actors and Components](api/actors.md) — Attach, remove and implement behaviors

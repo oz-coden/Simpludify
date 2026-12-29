@@ -146,3 +146,17 @@ it("validates both scalar samples and all lines, even outside the segment", () =
     ),
   ).toThrow();
 });
+
+it("keeps distinct crossings in (0, 1] even when the quotient underflows", () => {
+  for (const sign of [-1, 1]) {
+    const line = sign * Number.MIN_VALUE;
+    const end = sign * 2;
+    const hits = axisCrossings(
+      { position: 0 },
+      { position: end },
+      [0, line, end].sort((a, b) => a - b),
+    );
+    expect(hits.map(({ position }) => position)).toEqual([line, end]);
+    expect(hits.map(({ fraction }) => fraction)).toEqual([Number.MIN_VALUE, 1]);
+  }
+});

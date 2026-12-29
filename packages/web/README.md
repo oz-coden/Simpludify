@@ -1,6 +1,6 @@
 # @simpludify/web
 
-Experimental v0.11.0 browser SDK for Simpludify, a code-first TypeScript 2D engine. APIs may change between 0.x releases. Includes Game, PixiJS rendering, browser input and Canvas/DOM UI adapters; re-exports the standard Runtime API. Runtime and PixiJS are installed as runtime dependencies, not bundled into this package.
+Experimental v0.11.1 browser SDK for Simpludify, a code-first TypeScript 2D engine. APIs may change between 0.x releases. Includes Game, PixiJS rendering, browser input and Canvas/DOM UI adapters; re-exports the standard Runtime API. Runtime and PixiJS are installed as runtime dependencies, not bundled into this package.
 
 For timed playback, `game.audio.play(handle, { offset: 1, delay: 0.25, duration: 2, fadeOut: 0.08 })` schedules a clip after the audio device and buffer are ready. Times are in seconds. Use the returned voice’s `timeline` to project live input timestamps into the buffer.
 
@@ -10,12 +10,12 @@ For generated sound effects, pass normalized samples to `game.assets.createPcm({
 
 For a local development build, follow the [source instructions](https://github.com/oz-coden/Simpludify/blob/main/docs/en/npm.md).
 
-In the unreleased source build, set `renderMode: "event-driven"` to sleep between interactions. During playback, call `const release = game.requestContinuousFrames()` once and call `release()` when playback stops. Scene tweens wake automatically. For a small board, size the parent in CSS and set `--s-min-height: 0` on it.
+Set `renderMode: "event-driven"` to sleep between interactions. During playback, call `const release = game.requestContinuousFrames()` once and call `release()` when playback stops. Scene tweens wake automatically. For a small board, size the parent in CSS and set `--s-min-height: 0` on it.
 
-In the unreleased source build, `game.audio.play(handle, { offset: 10, endAt: 15 })` keeps the end at buffer second 15 across seeks. Use `endAt` only for non-looping playback without a `duration` budget.
+`game.audio.play(handle, { offset: 10, endAt: 15 })` keeps the end at buffer second 15 across seeks. Use `endAt` only for non-looping playback without a `duration` budget.
 
 ```sh
-npm install @simpludify/web@0.11.0
+npm install @simpludify/web@0.11.1
 npm install --save-dev vite typescript
 ```
 

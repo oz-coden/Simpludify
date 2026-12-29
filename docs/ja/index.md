@@ -8,7 +8,7 @@ TypeScript で 2D ゲームを作る。やりたいことから解説や API を
 
 ## 小さく始める
 
-**Simpludify 0.11.0** の [Web パッケージ](npm.md)を使い、高さを設定した `<main id="app"></main>` にキャラクターを表示します。導入前に [npm の公開版と互換性](compatibility.md)を確認してください。
+**Simpludify 0.11.1** の [Web パッケージ](npm.md)を使い、高さを設定した `<main id="app"></main>` にキャラクターを表示します。導入前に [npm の公開版と互換性](compatibility.md)を確認してください。
 
 ```ts verify
 import {

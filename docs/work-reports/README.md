@@ -6,6 +6,7 @@ These reports describe their recorded revisions. Consult the [documentation inde
 
 ## Development checkpoints
 
+- 2026-12-29 · [SDK 0.11.1 release review](2026-12-29-sdk-0111-review.md)
 - 2026-12-29 · [Timed Web frames and compact hosts](2026-12-29-web-frame-activity.md)
 - 2026-12-29 · [Scalar crossings and fixed audio endpoints](2026-12-29-scalar-crossings-audio-end.md)
 - 2026-12-29 · [Event-driven Web frames](2026-12-29-event-driven-frames.md)

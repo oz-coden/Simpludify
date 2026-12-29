@@ -2,7 +2,7 @@
 
 # 開発ロードマップ
 
-**Simpludify 0.11.0** 以降の開発候補です。優先度は検討の目安で、公開時期や API 名は未定です。現在の挙動は[対応範囲と制約](limitations.md)、[API 一覧](api.md)、[パッケージ互換性](compatibility.md)で確認できます。
+**Simpludify 0.11.1** 以降の開発候補です。優先度は検討の目安で、公開時期や API 名は未定です。現在の挙動は[対応範囲と制約](limitations.md)、[API 一覧](api.md)、[パッケージ互換性](compatibility.md)で確認できます。
 
 ## 製品方針・実装上の原則
 

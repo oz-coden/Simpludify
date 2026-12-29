@@ -34,7 +34,7 @@ await game.run();
 
 Click or Tab into the game host to use movement keys. Game does not autofocus. Without parent, the host is appended to document.body; give the parent/page a height for full-screen layout. Default host CSS is 100% width/height with a 20rem minimum height. Engine-owned buttons consume activation/navigation keys and permit unrelated gameplay bindings; native text/number/select editing owns its keys and clears browser movement. Tab navigates UI/page order. See [keyboard priority and focus](../specs/canvas-ui.md#keyboard-and-accessibility-scope). Call game.dispose when removing it.
 
-For a compact board in the **unreleased source build**, give the parent a height or an aspect ratio and set `--s-min-height: 0` on it. For example, `#board { width: 100%; aspect-ratio: 10 / 7; --s-min-height: 0; }` allows a 300 px wide board to be 210 px tall even with large text. The host follows the parent's content box. Logical resolution, aspect fitting and pixel density remain independent. Without a height or aspect ratio, removing the minimum can collapse the host.
+For a compact board, give the parent a height or an aspect ratio and set `--s-min-height: 0` on it. For example, `#board { width: 100%; aspect-ratio: 10 / 7; --s-min-height: 0; }` allows a 300 px wide board to be 210 px tall even with large text. The host follows the parent's content box. Logical resolution, aspect fitting and pixel density remain independent. Without a height or aspect ratio, removing the minimum can collapse the host.
 
 | Game option    | Default                       | Meaning                                                                              |
 | -------------- | ----------------------------- | ------------------------------------------------------------------------------------ |
@@ -50,7 +50,7 @@ For a compact board in the **unreleased source build**, give the parent a height
 | maxDelta       | 0.05 seconds                  | Elapsed time cap before applying speed in variable-step mode                         |
 | speed          | 1                             | Positive live simulation multiplier. Presentation and replay use separate clocks.    |
 | fixedStep      | omitted (variable)            | Pass `{}` for 1/60 s per step, at most 8 steps and 0.25 s of incoming time per frame |
-| renderMode     | `RenderMode.Continuous`       | [Render modes](grid.md) include continuous, on-demand and event-driven (unreleased)  |
+| renderMode     | `RenderMode.Continuous`       | [Render modes](grid.md) include continuous, on-demand and event-driven  |
 | sceneRetention | `"dispose"`                   | Each Scene registration can override this with `retention`                           |
 | assets         | `cacheEntries: 16`            | [Idle resource capacity](audio.md). With 0, the last release evicts the resource.    |
 | renderer       | PixiRenderer factory          | Receives the owned HTMLElement and returns a WebRendererPort                         |

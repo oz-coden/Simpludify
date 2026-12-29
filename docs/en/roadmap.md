@@ -2,7 +2,7 @@
 
 # Development roadmap
 
-This roadmap starts from **Simpludify 0.11.0**. Priorities describe proposals. Release dates and API names remain open. For current behavior, see [limits](limitations.md), [API contracts](api.md) and [package versions](compatibility.md).
+This roadmap starts from **Simpludify 0.11.1**. Priorities describe proposals. Release dates and API names remain open. For current behavior, see [limits](limitations.md), [API contracts](api.md) and [package versions](compatibility.md).
 
 ## Product direction and planning rules
 
