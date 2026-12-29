@@ -273,7 +273,15 @@ async function start() {
       input.select();
     }
   };
-  el("zip").onclick = () => project(source.read(), metadata);
+  el("zip").onclick = async () => {
+    const code = source.read();
+    try {
+      project(code, metadata, await source.imports(code));
+    } catch (error) {
+      notice.textContent =
+        t("ZIP の作成に失敗しました。", "ZIP export failed. ") + String(error);
+    }
+  };
   window.addEventListener("hashchange", open);
   window.addEventListener("pagehide", retire);
   open();

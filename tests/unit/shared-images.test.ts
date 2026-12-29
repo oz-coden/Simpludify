@@ -1,9 +1,6 @@
-import type { Texture } from "pixi.js";
 import { expect, it, vi } from "vitest";
-import {
-  type ImageResource,
-  SharedImages,
-} from "../../packages/web/src/shared-images";
+import type { ImageResource } from "../../packages/web/src/assets";
+import { SharedImages } from "../../packages/web/src/shared-images";
 
 function fixture() {
   const requests: Array<{
@@ -18,7 +15,10 @@ function fixture() {
         requests.push({ url, signal, resolve, reject });
       }),
   );
-  const resource = () => ({ texture: {} as Texture, release: vi.fn() });
+  const resource = () => ({
+    texture: { width: 16, height: 16 },
+    release: vi.fn(),
+  });
   const acquire = (url = "hero") => {
     const controller = new AbortController();
     const promise = pool.acquire(url, controller.signal);
@@ -204,6 +204,20 @@ it("handles a synchronous loader error and already-aborted consumers without lea
   expect(load).toHaveBeenCalledTimes(1);
 });
 
+it("rejects dimension-only data when a cropped Pixi texture is needed", async () => {
+  const { SpriteSheet } = await import("@simpludify/graphics");
+  const sheet = SpriteSheet.grid("sheet", { frameWidth: 16, frameHeight: 16 });
+  const image = fixture().resource();
+  const pool = new SharedImages(async () => image);
+  const lease = await pool.acquire("sheet", new AbortController().signal);
+  expect(() => lease.textureFor(sheet.get(0).frame)).toThrow(
+    expect.objectContaining({ code: "ASSET_LOAD_FAILED" }),
+  );
+  lease.release();
+  expect(image.release).toHaveBeenCalledTimes(1);
+  expect(pool.diagnostics).toEqual(empty);
+});
+
 it("shares cropped textures by rectangle and destroys them before their shared source", async () => {
   const { Texture, TextureSource } = await import("pixi.js");
   const source = new TextureSource({ width: 32, height: 16 });
@@ -216,6 +230,7 @@ it("shares cropped textures by rectangle and destroys them before their shared s
   const sheet = SpriteSheet.grid("sheet", { frameWidth: 16, frameHeight: 16 });
   const first = a.textureFor(sheet.get(1).frame);
   expect(b.textureFor(sheet.get(1).frame)).toBe(first);
+  expect.assert(first instanceof Texture);
   expect(first.source).toBe(source);
   expect(first.frame.x).toBe(16);
   const rect = SpriteSheet.rects("sheet", {

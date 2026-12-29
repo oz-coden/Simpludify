@@ -1,6 +1,6 @@
+import type { ExecutionPort } from "@simpludify/core";
 import { EngineError } from "@simpludify/foundation";
 import type { ActionFrame, ActionSchema } from "@simpludify/input";
-import type { ExecutionPort } from "@simpludify/scene";
 import type { Engine } from "./engine";
 import {
   copyJson,
@@ -84,7 +84,7 @@ export class ReplayRecorder implements ExecutionPort {
         inputs?: Readonly<Record<string, ActionFrame>>;
       }
     | undefined;
-  private failure: unknown;
+  private failure = false;
   private closed = false;
   private readonly detach: () => void = () => {};
   constructor(
@@ -181,8 +181,8 @@ export class ReplayRecorder implements ExecutionPort {
     this.completed = this.steps.length;
     this.current = undefined;
   }
-  failed(error: unknown): void {
-    this.failure = error;
+  failed(): void {
+    this.failure = true;
     this.current = undefined;
   }
   record(type: string, payload: JsonValue): void {
@@ -244,7 +244,7 @@ export class ReplayPlayer implements ExecutionPort {
   private advancing = false;
   private scene: Engine["scene"] | undefined;
   private closed = false;
-  private failure: unknown;
+  private failure = false;
   constructor(
     private readonly engine: Engine,
     data: unknown,
@@ -330,7 +330,7 @@ export class ReplayPlayer implements ExecutionPort {
         this.clock + Math.min(seconds, 0.25),
       );
       let count = 0;
-      while (!this.done && count < maxSteps) {
+      while (!this.closed && !this.done && count < maxSteps) {
         const dt = this.data.steps[this.position]?.dt ?? 0;
         if (this.clock + 1e-12 < dt) break;
         this.clock = Math.max(0, this.clock - dt);
@@ -399,8 +399,8 @@ export class ReplayPlayer implements ExecutionPort {
       );
     this.position++;
   }
-  failed(error: unknown): void {
-    this.failure = error;
+  failed(): void {
+    this.failure = true;
   }
   dispose(): void {
     if (this.closed) return;

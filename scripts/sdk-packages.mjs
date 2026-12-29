@@ -48,7 +48,6 @@ export const layers = {
     "simulation",
     "spatial",
     "tilemap",
-    "time",
     "ui",
     "validation",
   ],

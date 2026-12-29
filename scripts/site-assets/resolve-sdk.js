@@ -1,6 +1,6 @@
 // SDK contracts use stable exact or caret requirements only.
 const stable = /^(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)$/;
-const compare = (a, b) => a.localeCompare(b, "en", { numeric: true });
+const compare = new Intl.Collator("en", { numeric: true }).compare;
 export function matchesRequirement(version, spec) {
   if (!stable.test(version) || typeof spec !== "string") return false;
   if (!spec.startsWith("^")) return version === spec;
@@ -20,17 +20,29 @@ export function resolveSdk(records, roots) {
   if (new Set(roots.map((root) => root.channel)).size > 1)
     return { error: { kind: "mixed" }, items: [] };
   const resolved = new Map();
+  // Only a choice on a failed requirement's path can repair that failure.
+  // For a conflict both paths matter, including the earlier selected version.
+  function failure(error, ancestors) {
+    const involved = new Set(ancestors);
+    let earlier = error.previous;
+    while (earlier) {
+      involved.add(earlier.record.name);
+      earlier = earlier.parent && resolved.get(earlier.parent.name);
+    }
+    return { error, involved };
+  }
   function visit(requests) {
     if (!requests.length) return;
     const [{ name, version, channel, parent, ancestors = [] }, ...rest] =
       requests;
     const source = { name, version, channel, parent };
-    if (ancestors.includes(name)) return { kind: "cycle", source };
+    if (ancestors.includes(name))
+      return failure({ kind: "cycle", source }, ancestors);
     const previous = resolved.get(name);
     if (previous)
       return matchesRequirement(previous.record.version, version)
         ? visit(rest)
-        : { kind: "conflict", source, previous };
+        : failure({ kind: "conflict", source, previous }, ancestors);
     const choices = records
       .filter(
         (r) =>
@@ -39,7 +51,9 @@ export function resolveSdk(records, roots) {
           matchesRequirement(r.version, version),
       )
       .sort((a, b) => compare(b.version, a.version));
+    if (!choices.length) return failure({ kind: "missing", source }, ancestors);
     let first;
+    const involved = new Set(ancestors);
     for (const record of choices) {
       resolved.set(name, { record, parent });
       const children = Object.entries(record.requires).map(
@@ -51,13 +65,17 @@ export function resolveSdk(records, roots) {
           ancestors: [...ancestors, record.name],
         }),
       );
-      const error = visit([...children, ...rest]);
-      if (!error) return;
-      first ??= error;
+      const issue = visit([...children, ...rest]);
+      if (!issue) return;
       resolved.delete(name);
+      if (!issue.involved.has(name)) return issue;
+      first ??= issue.error;
+      for (const dep of issue.involved) if (dep !== name) involved.add(dep);
     }
-    return first ?? { kind: "missing", source };
+    return { error: first, involved };
   }
-  const error = visit(roots);
-  return error ? { error, items: [] } : { items: [...resolved.values()] };
+  const issue = visit(roots);
+  return issue
+    ? { error: issue.error, items: [] }
+    : { items: [...resolved.values()] };
 }

@@ -1,6 +1,6 @@
 # Tween and animation
 
-Tween interpolates **numbers** using explicit seconds. Foundation supplies recipes, easing, playback and schedulers; it has no renderer, browser clock or DOM dependency. Actor, Canvas UI and application records use the same machinery. Try the [Tween lab](../../../examples/tween/README.md).
+Tween interpolates **numbers** using explicit seconds. `@simpludify/time` supplies recipes, easing, playback and schedulers; it has no renderer, browser clock or DOM dependency. Actor, Canvas UI and application records use the same machinery. Try the [Tween lab](../../../examples/tween/README.md).
 
 ## Start with a Scene clock
 

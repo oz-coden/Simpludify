@@ -501,3 +501,33 @@ it("rejects expectedMetadata keys inherited from Object.prototype when absent fr
   a.engine.dispose();
   b.engine.dispose();
 });
+
+it("stops catch-up immediately when a callback closes the player", () => {
+  const engine = new Engine({ seed: 1 });
+  const recorder = new ReplayRecorder(engine, { controllers: {} });
+  engine.step(0.01);
+  engine.step(0.01);
+  const target = new Engine({ seed: 1 });
+  const player = new ReplayPlayer(target, recorder.finish(), {
+    controllers: {},
+  });
+  target.scene.onUpdate(() => player.dispose());
+  expect(player.advance(0.1)).toBe(1);
+  expect(target.stepCount).toBe(1);
+  target.step(0);
+  target.dispose();
+  engine.dispose();
+});
+it("invalidates recording even when a callback throws a falsey value", () => {
+  const engine = new Engine({ seed: 7 });
+  const recorder = new ReplayRecorder(engine, { controllers: {} });
+  engine.step(0);
+  const off = engine.scene.onUpdate(() => {
+    throw null;
+  });
+  expect(() => engine.step(0)).toThrow();
+  off();
+  expect(() => recorder.finish()).toThrow();
+  recorder.dispose();
+  engine.dispose();
+});

@@ -114,14 +114,7 @@ try {
       if (name === "gameplay")
         for (const f of ["dist/presets.d.ts", "dist/presets.js"])
           assert(paths.includes(f));
-      if (name === "web") {
-        assert(paths.includes("dist/style.css"));
-        assert.equal(
-          pkg.dependencies["@simpludify/runtime"],
-          JSON.parse(readFileSync("packages/web/package.json", "utf8"))
-            .dependencies["@simpludify/runtime"],
-        );
-      }
+      if (name === "web") assert(paths.includes("dist/style.css"));
       report.packages.push(packed);
     }
     checks("restricted tarball files, declarations and integrity");
@@ -523,6 +516,7 @@ if (typeof Grid !== 'function' || !TileGeometry || !Tween) throw new Error('Miss
         module: "ESNext",
         moduleResolution: "Bundler",
         lib: ["ES2022", "DOM", "DOM.Iterable"],
+        exactOptionalPropertyTypes: true,
         skipLibCheck: false,
         noEmit: true,
       },

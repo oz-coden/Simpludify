@@ -8,7 +8,8 @@ import {
 import type { Actor, Scene } from "@simpludify/scene";
 import { Transform } from "@simpludify/spatial";
 import { type Container, Graphics, Sprite } from "pixi.js";
-import type { ImageLease } from "./shared-images";
+import type { ImageLease } from "./assets";
+import { pixiTexture } from "./pixi-texture";
 
 export interface VisualHost {
   readonly scene: Scene;
@@ -170,7 +171,7 @@ export class RenderableVisual {
   private commitImage(resource: ImageLease, source: VisualSource): void {
     if (source.kind !== "image") return;
     // Resolve and validate before mutating the retained Sprite or releasing its lease.
-    const texture = resource.textureFor(source.frame);
+    const texture = pixiTexture(resource.textureFor(source.frame));
     resource.useFrames?.(() => (source.frame ? [source.frame] : []));
     const previous = this.image;
     const sprite =

@@ -155,6 +155,9 @@ export function editor({ parent, dir, onEdit, onRun, onCheck, onError }) {
     read() {
       return view.state.doc.toString();
     },
+    imports(code) {
+      return ask("imports", code);
+    },
     async compile() {
       const source = view.state.doc;
       const result = await ask("emit", source.toString());

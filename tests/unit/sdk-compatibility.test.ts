@@ -196,3 +196,40 @@ it("selects compatible patches and respects explicit pins", () => {
   expect(resolveSdk(records, [a, b]).items[1].record.version).toBe("0.2.1");
   expect(resolveSdk(records, [a, records[3]]).error.kind).toBe("conflict");
 });
+
+it("skips unrelated alternatives on a conflicting pin", () => {
+  let reads = 0;
+  const requires: Record<string, string> = {};
+  const web = record("web", "1.0.0", requires);
+  const grid = record("grid", "0.1.0");
+  const records = [web, grid, record("grid", "0.2.0")];
+  for (let i = 0; i < 7; i++) {
+    const name = `optional-${i}`;
+    requires[name] = "^0.1.0";
+    for (let j = 0; j < 3; j++) {
+      records.push({
+        ...record(name, `0.1.${j}`),
+        get requires() {
+          reads++;
+          return {};
+        },
+      });
+    }
+  }
+  requires.grid = "^0.2.0";
+  expect(resolveSdk(records, [web, grid]).error.kind).toBe("conflict");
+  expect(reads).toBe(7);
+});
+it("retries a parent when its newest child has incompatible transitive requirements", () => {
+  const root = record("r", "1.0.0", { a: "^1.0.0", b: "^1.0.0" });
+  const pin = record("c", "1.0.0");
+  const records = [
+    root,
+    pin,
+    record("c", "2.0.0"),
+    record("a", "1.1.0", { c: "2.0.0" }),
+    record("a", "1.0.0", { c: "1.0.0" }),
+    record("b", "1.0.0", { c: "1.0.0" }),
+  ];
+  expect(resolveSdk(records, [root]).items[1].record.version).toBe("1.0.0");
+});

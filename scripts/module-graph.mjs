@@ -17,6 +17,7 @@ const pixiModules = new Set([
   "renderer",
   "asset-loaders",
   "shared-images",
+  "pixi-texture",
   "pixi-ui-cleanup",
   "canvas-paint",
   "canvas-measure",

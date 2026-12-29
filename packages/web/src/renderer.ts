@@ -14,7 +14,7 @@ import {
   type Sprite,
 } from "pixi.js";
 import { createImagePool, loadImageResource } from "./asset-loaders";
-import { type AssetStore, isAssetImage } from "./assets";
+import { type AssetStore, type ImageLease, isAssetImage } from "./assets";
 import { CanvasVisual } from "./canvas-visual";
 import { GeometryTilemapVisual } from "./geometry-tilemap-visual";
 import {
@@ -28,7 +28,7 @@ import type {
   VirtualInputPresentation,
   WebRendererPort,
 } from "./renderer-port";
-import type { ImageLease, SharedImages } from "./shared-images";
+import type { SharedImages } from "./shared-images";
 import { TilemapVisual } from "./tilemap-visual";
 import { VirtualInputVisual } from "./virtual-input-visual";
 import { retireContext } from "./webgl-retirement";

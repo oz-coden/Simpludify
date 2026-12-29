@@ -98,7 +98,7 @@ replay.engine.dispose();
 
 ## JSONフォーマットと補助観測点
 
-記録を確定すると `ReplayData` が返ります。保存形式は `formatVersion: 2`、同じ入力から同じ結果を再現するための規約は `simulationVersion: 1` です。データ構造を変更する場合は `REPLAY_FORMAT_VERSION`、更新順など再生結果が変わる場合は `SIMULATION_VERSION` を更新します。形式 1 は読み込めません。`ENGINE_VERSION` は Core の版を示し、再生可否には使いません。
+記録を確定すると `ReplayData` が返ります。保存形式は `formatVersion: 2`、同じ入力から同じ結果を再現するための規約は `simulationVersion: 2` です。一時停止中の初回ステップでも、入力処理の前に Scene を有効化します。規約 1 の記録は再生できません。データ構造を変更する場合は `REPLAY_FORMAT_VERSION`、更新順など再生結果が変わる場合は `SIMULATION_VERSION` を更新します。形式 1 は読み込めません。`ENGINE_VERSION` は Core の版を示し、再生可否には使いません。
 
 `parseReplayData` は記録形式と乱数方式などを検証します。再生時はシミュレーションの版、初期シード、入力定義などを照合します。ゲーム独自の版やステージは `metadata` に記録し、`expectedMetadata` で照合してください。`recorder.record(type, payload)` は観測用で、再生時にコマンドとして実行されません。
 

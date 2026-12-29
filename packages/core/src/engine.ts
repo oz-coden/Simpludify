@@ -1,6 +1,6 @@
 import { cleanupAll, EngineError, Lifetime } from "@simpludify/foundation";
-import type { ExecutionPort } from "@simpludify/scene";
 import { Scene, type SceneRetention, SceneState } from "@simpludify/scene";
+import type { ExecutionPort } from "./execution";
 /** A host can provide logical input without importing a particular device backend. */
 export interface EngineInput {
   beginStep(captured?: () => void): void;
@@ -9,7 +9,7 @@ export interface EngineInput {
 }
 
 /** Synchronous setup. Return a teardown callback to bind a resource to the engine. */
-export type EnginePlugin = (engine: Engine) => () => void;
+export type EnginePlugin<T extends Engine = Engine> = (engine: T) => () => void;
 
 export class Engine {
   readonly input: EngineInput;
@@ -17,6 +17,7 @@ export class Engine {
   private active = new Scene("default");
   private dead = false;
   private readonly retained = new Map<Scene, () => void>();
+  private installing = false;
   private stepping = false;
   private transitioning = false;
   private suspended = false;
@@ -58,14 +59,21 @@ export class Engine {
       scene: this.active,
     };
   }
-  use(install: EnginePlugin): this {
+  use(install: EnginePlugin<this>): this {
     this.assertAlive();
     if (this.stepping || this.transitioning || this.count !== 0)
       throw new EngineError(
         "INVALID_VALUE",
         "Install plugins before the first step",
       );
-    const uninstall = install(this);
+    const outer = this.installing;
+    this.installing = true;
+    let uninstall: () => void;
+    try {
+      uninstall = install(this);
+    } finally {
+      this.installing = outer;
+    }
     if (typeof uninstall !== "function")
       throw new EngineError(
         "INVALID_VALUE",
@@ -164,19 +172,18 @@ export class Engine {
         "INVALID_DELTA",
         "Delta seconds must be finite and nonnegative",
       );
-    if (this.stepping || this.transitioning)
+    if (this.stepping || this.transitioning || this.installing)
       throw new EngineError(
         "STEP_REENTRANT",
-        "Cannot step during an update or transition",
+        "Cannot step during plugin setup, an update or a transition",
       );
     if (this.active.disposed)
       throw new EngineError("SCENE_STATE", "Only active scenes can update", {
         sceneId: this.active.id,
       });
     if (
-      !this.suspended &&
-      (this.active.state === SceneState.Preparing ||
-        this.active.state === SceneState.Ready)
+      this.active.state === SceneState.Preparing ||
+      this.active.state === SceneState.Ready
     ) {
       try {
         this.activate(this.active);
@@ -192,8 +199,8 @@ export class Engine {
     try {
       execution?.beforeStep(seconds);
       this.count++;
-      if (!this.suspended || this.active.state === SceneState.Active)
-        this.active.beginStep();
+      // A paused input pump may resume simulation in this same step.
+      this.active.beginStep();
       this.context.delta = seconds;
       this.input.beginStep(execution?.captured);
       this.context.scene = this.active;

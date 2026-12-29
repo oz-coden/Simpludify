@@ -1,4 +1,4 @@
-import { dependencyOrder } from "./sdk-packages.mjs";
+import { dependencyOrder, layers, sdkSource } from "./sdk-packages.mjs";
 import "./sdk-version.mjs";
 import "./check-package-readmes.mjs";
 import { execFileSync } from "node:child_process";
@@ -24,16 +24,24 @@ execFileSync(
   ["node_modules/typescript/bin/tsc", "-p", "tsconfig.build.json"],
   { stdio: "inherit" },
 );
-function declarations(directory) {
+function declarations(directory, owner) {
   for (const entry of readdirSync(directory, { withFileTypes: true })) {
     const path = join(directory, entry.name);
-    if (entry.isDirectory()) declarations(path);
+    if (entry.isDirectory()) declarations(path, owner);
     else if (path.endsWith(".d.ts")) {
       const source = readFileSync(path, "utf8");
       // Emitted declarations contain only static from/import-type specifiers.
       const result = source.replace(
-        /(\bfrom\s*|\bimport\s*\(\s*)(["'])(\.[^"']+)\2/g,
+        /(\bfrom\s*|\bimport\s*\(\s*)(["'])((?:\.|@simpludify\/)[^"']+)\2/g,
         (match, prefix, quote, specifier) => {
+          // Inferred public types can introduce an import absent from the source.
+          if (specifier.startsWith("@simpludify/")) {
+            if (!layers[owner].includes(sdkSource(specifier)))
+              throw new Error(
+                `Undeclared SDK type dependency: ${path}: ${specifier}`,
+              );
+            return match;
+          }
           if (specifier.endsWith(".js")) return match;
           const suffix = existsSync(resolve(dirname(path), `${specifier}.d.ts`))
             ? ".js"
@@ -60,7 +68,7 @@ for (const name of targets) {
   const directory = `packages/${name}`;
   rmSync(`${directory}/dist`, { recursive: true, force: true });
   cpSync(`${types}/${name}/src`, `${directory}/dist`, { recursive: true });
-  declarations(`${directory}/dist`);
+  declarations(`${directory}/dist`, name);
   await build({
     configFile: false,
     build: {

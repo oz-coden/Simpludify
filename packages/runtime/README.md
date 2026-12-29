@@ -1,6 +1,6 @@
 # @simpludify/runtime
 
-Standard portable SDK. Engine extends the Core engine with input, seeded random streams and transform snapshots. Use createDefaultEngine() for this preset or createHeadlessEngine() for the minimal engine. Experimental v0.2.0.
+Standard portable SDK. Engine extends the Core engine with input, seeded random streams and transform snapshots. Use `createDefaultEngine()` for this preset. For a minimal installation, import `createHeadlessEngine()` directly from `@simpludify/core`. Playback requires simulation version 2. Experimental v0.2.0.
 
 ```sh
 npm install @simpludify/runtime@0.2.0

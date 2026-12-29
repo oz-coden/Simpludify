@@ -1,4 +1,4 @@
-/** Read-only input copied at construction, including grids from another installation. */
+/** Fixed-size model. Tilemaps copy cells at construction. GridView reads them on refresh. */
 export interface GridSource<T> {
   readonly width: number;
   readonly height: number;

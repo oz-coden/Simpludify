@@ -2,7 +2,8 @@ import { cleanupAll } from "@simpludify/foundation";
 import type { ViewTransform } from "@simpludify/spatial";
 import type { Tilemap } from "@simpludify/tilemap";
 import { Container, Sprite, type Texture } from "pixi.js";
-import type { ImageLease } from "./shared-images";
+import type { ImageLease } from "./assets";
+import { pixiTexture } from "./pixi-texture";
 
 /** Renderer-owned sparse visible set; sheet pixels are owned by SharedImages. */
 export class TilemapVisual {
@@ -112,7 +113,7 @@ export class TilemapVisual {
           this.stats.validatedFrames++;
           this.textures.set(
             id,
-            this.lease.textureFor(this.map.sheet.get(id).frame),
+            pixiTexture(this.lease.textureFor(this.map.sheet.get(id).frame)),
           );
         }
       }

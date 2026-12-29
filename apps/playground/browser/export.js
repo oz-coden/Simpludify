@@ -1,14 +1,15 @@
 import { strToU8, zipSync } from "fflate";
 
-export function project(code, { assets, versions, vite, typescript }) {
+export function projectFiles(
+  code,
+  { assets, versions, vite, typescript },
+  specifiers,
+) {
+  const imports = new Set(specifiers);
   const dependencies = {};
-  for (const [name, version] of Object.entries(versions)) {
-    if (
-      code.includes(`${name}"`) ||
-      code.includes(`${name}'`) ||
-      code.includes(`${name}/`)
-    )
-      dependencies[name] = version;
+  for (const specifier of imports) {
+    const name = specifier.split("/", 2).join("/");
+    if (Object.hasOwn(versions, name)) dependencies[name] = versions[name];
   }
   const pkg = {
     name: "simpludify-playground",
@@ -25,6 +26,7 @@ export function project(code, { assets, versions, vite, typescript }) {
         {
           compilerOptions: {
             module: "ESNext",
+            moduleDetection: "force",
             moduleResolution: "Bundler",
             target: "ES2022",
             types: ["vite/client"],
@@ -51,11 +53,16 @@ export function project(code, { assets, versions, vite, typescript }) {
 `),
   };
   for (const [path, data] of Object.entries(assets)) {
-    if (code.includes(`./${path}?url`))
+    if (imports.has(`./${path}?url`))
       files[path] = Uint8Array.from(atob(data.split(",")[1]), (ch) =>
         ch.charCodeAt(0),
       );
   }
+  return files;
+}
+
+export function project(code, metadata, specifiers) {
+  const files = projectFiles(code, metadata, specifiers);
   const blob = new Blob([zipSync(files)], { type: "application/zip" });
   const link = document.createElement("a");
   link.href = URL.createObjectURL(blob);

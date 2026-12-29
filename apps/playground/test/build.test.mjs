@@ -74,6 +74,26 @@ test("worker checks SDK declarations, offers completions and emits module JS", a
     assert.equal(message.error, undefined);
     return message.result;
   };
+  const imports = await request(
+    "imports",
+    `
+    // import "@simpludify/graphics";
+    const text = "@simpludify/web";
+    import type { Actor } from "@simpludify/core";
+    export { Cooldown } from "@simpludify/gameplay/presets";
+    const grid = await import(\`@simpludify/grid\`);
+    import "./hero.svg?url";
+  `,
+  );
+  assert.deepEqual(
+    [...imports],
+    [
+      "@simpludify/core",
+      "@simpludify/gameplay/presets",
+      "@simpludify/grid",
+      "./hero.svg?url",
+    ],
+  );
   const asset = 'import hero from "./hero.svg?url";console.log(hero)';
   const result = await request("emit", asset);
   assert.deepEqual(JSON.parse(result.map).sources, ["main.ts"]);

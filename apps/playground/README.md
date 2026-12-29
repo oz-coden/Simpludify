@@ -9,11 +9,11 @@ Simpludify のドキュメントに掲載された TypeScript をブラウザで
 - エディタは CodeMirror、補完と型検査はブラウザ用 TypeScript 6 の Worker を使用します。
 - プレビューは実行ごとに独立した iframe で起動します。標準の Game は描画の一時停止と 1 コマ送りに対応します。インスペクタでは先頭の 50 Actor までを確認できます。
 - 通常の下書きは例ごとにブラウザに保存します。共有リンクの編集内容はタブ内で個別に保存し、コード例の一覧から開き直せます。「元に戻す」は共有時の内容に戻します。共有リンクにはコード全文が含まれます。リンク経由のコードと編集済みの下書きは自動実行しません。
-- 編集できるのは main.ts 1 ファイルです。対象は本体が用意した SDK とサンプル素材です。ZIP で保存してローカルの Vite プロジェクトに移せます。
+- 編集できるのは main.ts 1 ファイルです。対象は本体が用意した SDK とサンプル素材です。ZIP は import した SDK の版を固定し、使用するサンプル素材を同梱します。サイトと同じ版が npm に公開された後、ローカルの Vite プロジェクトとして起動できます。
 
 ## English
 
-This package provides the editor, browser TypeScript worker, isolated game preview, read-only inspector and ZIP export for the Simpludify documentation. The [site adapter](../../scripts/playground) and [documentation builder](../../scripts/site-build.mjs) own the Markdown examples, any required setup code, SDK sources, fixtures, bilingual guide routes and final site deployment. Both language routes and the SDK are built together. This private npm workspace is built and deployed with the documentation. Only the SDK packages in `packages/` participate in SDK releases.
+This package provides the editor, browser TypeScript worker, isolated game preview, read-only inspector and ZIP export for the Simpludify documentation. The [site adapter](../../scripts/playground) and [documentation builder](../../scripts/site-build.mjs) own the Markdown examples, any required setup code, SDK sources, fixtures, bilingual guide routes and final site deployment. Both language routes and the SDK are built together. This private npm workspace is built and deployed with the documentation. Only the SDK packages in `packages/` participate in SDK releases. ZIP projects pin the SDK packages imported by the draft and include the demo assets it imports. Local installation from npm requires those versions to be published.
 
 ### Development
 

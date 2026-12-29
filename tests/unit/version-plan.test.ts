@@ -47,3 +47,22 @@ it("rejects ambiguous or decreasing assignments before writing", () => {
   ])
     expect(() => planVersions(current, args)).toThrow();
 });
+it("propagates incompatible transitions for opt-in dependent releases", () => {
+  expect(planVersions(current, ["minor", "grid", "--dependents"])).toEqual({
+    ...current,
+    grid: "0.2.0",
+    tilemap: "0.2.0",
+    "collision-world": "0.2.0",
+    runtime: "0.2.0",
+    web: "0.5.0",
+  });
+  expect(
+    planVersions({ ...current, web: "1.2.3" }, [
+      "runtime=0.2.0",
+      "--dependents",
+    ]).web,
+  ).toBe("2.0.0");
+  expect(
+    planVersions(current, ["runtime=0.2.0", "web=0.4.1", "--dependents"]).web,
+  ).toBe("0.4.1");
+});

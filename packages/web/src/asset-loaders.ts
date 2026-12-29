@@ -1,11 +1,13 @@
 import { EngineError } from "@simpludify/foundation";
 import { Texture } from "pixi.js";
-import type { AssetAdapter, AssetKind, AssetResource } from "./assets";
-import {
-  type ImageLease,
-  type ImageResource,
-  SharedImages,
-} from "./shared-images";
+import type {
+  AssetAdapter,
+  AssetKind,
+  AssetResource,
+  ImageLease,
+  ImageResource,
+} from "./assets";
+import { SharedImages } from "./shared-images";
 
 const missing = "simpludify:missing-image";
 
