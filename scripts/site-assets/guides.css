@@ -240,6 +240,8 @@
   color: var(--accent);
 }
 .guide-badge {
+  flex: none;
+  white-space: nowrap;
   border-radius: 0.3rem;
   font:
     600 0.68rem / 1.6 ui-monospace,

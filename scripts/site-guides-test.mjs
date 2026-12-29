@@ -7,6 +7,18 @@ export async function testGuides(page, site) {
     const search = page.getByRole("searchbox");
     await search.waitFor();
     assert.equal(await cards.count(), 6);
+    assert(
+      await cards
+        .locator(".guide-badge:visible")
+        .evaluateAll((badges) =>
+          badges.every(
+            (badge) =>
+              badge.clientHeight <
+              2 * Number.parseFloat(getComputedStyle(badge).lineHeight),
+          ),
+        ),
+      "A guide badge wrapped",
+    );
     const first = cards.first();
     assert.equal(await first.locator("a:visible").count(), 3);
     await first.locator("button").click();
