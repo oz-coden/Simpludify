@@ -630,9 +630,10 @@ export class Game<SceneId extends string = string> {
     if (!this.updating) this.wake(false);
   }
   private wake(step: boolean): void {
+    // A resource may settle after first paint but before run() resolves.
     if (
       !this.eventDriven ||
-      (!this.ready && !this.rendering) ||
+      !this.presentation ||
       this.dead ||
       this.committing ||
       document.hidden

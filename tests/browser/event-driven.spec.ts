@@ -2,13 +2,21 @@ import { expect, test } from "@playwright/test";
 
 const sdk = `/@fs/${process.cwd()}/packages/web/src/index.ts`;
 
+// Isolate frame counts from the example game's renderer and input listeners.
+test.beforeEach(async ({ page }) => {
+  await page.route("/board.html", (route) =>
+    route.fulfill({
+      contentType: "text/html",
+      body: "<!doctype html><title>Board</title><body></body>",
+    }),
+  );
+  await page.goto("/board.html");
+});
+
 test("event-driven input and presentation sleep between bursts", async ({
   page,
 }) => {
-  await page.goto("/");
-  await expect(page.getByRole("heading")).toBeVisible();
   const result = await page.evaluate(async (url) => {
-    window.demo.dispose();
     const { Game, Box, RenderMode, Action, defineActions, KeyCode } =
       (await import(url)) as typeof import("@simpludify/web");
     const queue = new Map<number, FrameRequestCallback>();
@@ -154,10 +162,7 @@ test("event-driven input and presentation sleep between bursts", async ({
 test("event-driven games reject clock-dependent playback and fixed steps", async ({
   page,
 }) => {
-  await page.goto("/");
-  await expect(page.getByRole("heading")).toBeVisible();
   const codes = await page.evaluate(async (url) => {
-    window.demo.dispose();
     const { Game, EngineError, RenderMode } = (await import(
       url
     )) as typeof import("@simpludify/web");
@@ -179,4 +184,59 @@ test("event-driven games reject clock-dependent playback and fixed steps", async
     return { fixed, playback };
   }, sdk);
   expect(codes).toEqual({ fixed: "INVALID_VALUE", playback: "REPLAY_STATE" });
+});
+
+test("a resource can request a redraw as the first presentation finishes", async ({
+  page,
+}) => {
+  const counts = await page.evaluate(async (url) => {
+    const { Game, RenderMode } = (await import(
+      url
+    )) as typeof import("@simpludify/web");
+    let draws = 0,
+      frames = 0,
+      updates = 0;
+    const game = new Game({
+      renderMode: RenderMode.EventDriven,
+      frames: {
+        request(fn) {
+          frames++;
+          return requestAnimationFrame(fn);
+        },
+        cancel(id) {
+          cancelAnimationFrame(id);
+        },
+      },
+      renderer: () => ({
+        async init() {},
+        resize() {},
+        async prepare() {
+          return {
+            render() {
+              if (++draws === 1) queueMicrotask(() => game.requestRender());
+            },
+            dispose() {},
+          };
+        },
+        dispose() {},
+      }),
+    });
+    game.engine.scene.onUpdate(() => {
+      updates++;
+    });
+    await game.run();
+    await new Promise(requestAnimationFrame);
+    await new Promise(requestAnimationFrame);
+    const ready = { draws, frames, updates };
+    window.dispatchEvent(
+      new PageTransitionEvent("pageshow", { persisted: true }),
+    );
+    await new Promise(requestAnimationFrame);
+    game.dispose();
+    return { ready, restored: { draws, frames, updates } };
+  }, sdk);
+  expect(counts).toEqual({
+    ready: { draws: 2, frames: 1, updates: 0 },
+    restored: { draws: 3, frames: 2, updates: 0 },
+  });
 });

@@ -52,7 +52,7 @@ await game.run();
 
 ## Event-driven boards (unreleased)
 
-For a static board, use `new Game({ renderMode: RenderMode.EventDriven })` in the source build. The first presentation happens during `run()`. Once idle, Game requests no frames. Keyboard, pointer, wheel, focus and form events on the game surface are grouped until the next visible frame. A group runs one input and simulation step with a delta of zero seconds, then the same visual checks as on-demand rendering. Pointer callbacks still receive individual events. Handle individual moves in an input callback, since an update can also be caused by focus changes.
+For a static board, use `new Game({ renderMode: RenderMode.EventDriven })` in the source build. The first presentation happens during `run()`. Once idle, Game requests no frames. This scheduling guarantee applies to the Game loop. PixiJS can still run its own shared ticker for renderer maintenance. Keyboard, pointer, wheel, focus and form events on the game surface are grouped until the next visible frame. A group runs one input and simulation step with a delta of zero seconds, then the same visual checks as on-demand rendering. Pointer callbacks still receive individual events. Handle individual moves in an input callback, since an update can also be caused by focus changes.
 
 After external edits to actors, tiles or the camera, call `game.requestRender()`. Multiple requests share one presentation without advancing simulation. Input can upgrade that request to a step. Resize, asset completion and returning to a visible page can refresh the display. Scene changes and disposal cancel queued work.
 
