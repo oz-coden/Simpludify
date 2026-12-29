@@ -101,7 +101,7 @@ try {
       for (const file of [
         "dist/index.js",
         "dist/index.d.ts",
-        "dist/index.js.map",
+        name === "web" ? "dist/game.js.map" : "dist/index.js.map",
         "LICENSE",
         "README.md",
       ])
@@ -464,23 +464,32 @@ if (typeof Grid !== 'function' || !TileGeometry || !Tween) throw new Error('Miss
       : {}),
   });
   for (const name of sdkNames) {
-    const map = JSON.parse(
-      readFileSync(
-        join(web, `node_modules/@simpludify/${name}/dist/index.js.map`),
-        "utf8",
-      ),
-    );
-    if (name === "core") {
-      assert(map.sources.some((path) => path.endsWith("/engine.ts")));
-      assert(map.sources.some((path) => path.endsWith("/fixed-step.ts")));
+    const dir = join(web, `node_modules/@simpludify/${name}/dist`);
+    // The Web facade only imports CSS and re-exports bindings. Rolldown
+    // emits maps for the implementation modules, not the empty facade.
+    const files = readdirSync(dir).filter((file) => file.endsWith(".js"));
+    for (const file of files) {
+      if (
+        name === "web" &&
+        file === "index.js" &&
+        files.length > 1 &&
+        !existsSync(join(dir, `${file}.map`))
+      )
+        continue;
+      const map = JSON.parse(readFileSync(join(dir, `${file}.map`), "utf8"));
+      if (name === "core") {
+        assert(map.sources.some((path) => path.endsWith("/engine.ts")));
+        assert(map.sources.some((path) => path.endsWith("/fixed-step.ts")));
+      }
+      assert.equal(map.sources.length, map.sourcesContent.length);
+      assert(map.sourcesContent.every((source) => typeof source === "string"));
+      assert(
+        map.sources.every(
+          (source) =>
+            !source.startsWith("/") && !source.includes("node_modules"),
+        ),
+      );
     }
-    assert.equal(map.sources.length, map.sourcesContent.length);
-    assert(map.sourcesContent.every((source) => typeof source === "string"));
-    assert(
-      map.sources.every(
-        (source) => !source.startsWith("/") && !source.includes("node_modules"),
-      ),
-    );
   }
   await run(npm, ["ls", "@simpludify/core", "pixi.js", "--all"], web);
   checks(

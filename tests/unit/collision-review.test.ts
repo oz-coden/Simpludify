@@ -205,15 +205,39 @@ describe("reviewed Actor collision boundary contracts", () => {
     ).toBe(true);
     engine.dispose();
   });
-  it("exposes quadratic X candidates independently from Y rejection", () => {
+  it("prunes separated columns on Y", () => {
     const { engine, world, add } = setup();
     for (let i = 0; i < 100; i++) add(0, i * 40);
     engine.step(0);
     expect(world.diagnostics).toMatchObject({
-      candidates: 4950,
+      candidates: 0,
       narrowTests: 0,
       contacts: 0,
     });
     engine.dispose();
   });
+});
+
+it("changes axes between captures and preserves tolerance and discovery order", () => {
+  const { engine, world, add } = setup();
+  const a = add(0, 0),
+    b = add(0, -32 - 5e-8),
+    c = add(0, 32),
+    far = add(0, 1000);
+  const hits: unknown[] = [];
+  a.collider.events.on(ContactEnter, (e) => hits.push(e.other));
+  engine.step(0);
+  expect(hits).toEqual([b.collider, c.collider]);
+  expect(world.diagnostics.candidates).toBe(2);
+  far.transform.x = 2000;
+  far.transform.y = 0;
+  engine.step(0);
+  expect(world.diagnostics.candidates).toBe(3);
+  expect(world.contactsFor(a.collider)).toHaveLength(2);
+  c.transform.y = 32.001;
+  far.transform.x = 0;
+  far.transform.y = 1000;
+  engine.step(0);
+  expect(world.diagnostics.contacts).toBe(1);
+  engine.dispose();
 });

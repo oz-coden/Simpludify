@@ -29,6 +29,56 @@ for (const fallback of [false, true]) {
       await page.goto("/");
       await page.waitForFunction(() => !!window.demo);
     });
+    test("culls outside the clip and restores live transforms without replacing displays", async ({
+      page,
+    }) => {
+      const result = await page.evaluate(async (url) => {
+        const { fixture, Transform, imageURL } = (await import(
+          url
+        )) as typeof import("./renderable-fixture");
+        const f = await fixture();
+        const t = f.actor.require(Transform.type);
+        const d = f.display();
+        let writes = 0;
+        const set = d.position.set.bind(d.position);
+        d.position.set = (x, y) => {
+          writes++;
+          return set(x, y);
+        };
+        f.game.setViewport();
+        t.x = 900;
+        f.game.setViewport();
+        const hidden = !d.visible;
+        const skipped = writes;
+        t.x = 440;
+        t.scaleY = -4;
+        t.rotation = Math.PI / 2;
+        const edge = f.pixel(380, 150);
+        const same = f.display() === d;
+        t.x = 900;
+        f.view.source = { kind: "image", url: imageURL("white") };
+        f.view.color = 0x00ff00;
+        await f.game.whenReady();
+        f.game.setViewport();
+        const sprite = f.display();
+        const loadedOutside = !sprite.visible;
+        f.view.offsetX = -100;
+        f.game.camera.x = 600;
+        const back = f.pixel(800, 150);
+        const restored = sprite.visible && sprite === f.display();
+        f.game.dispose();
+        return { hidden, skipped, edge, same, loadedOutside, back, restored };
+      }, fixtureURL);
+      expect(result).toEqual({
+        hidden: true,
+        skipped: 0,
+        edge: [255, 0, 0],
+        same: true,
+        loadedOutside: true,
+        back: [0, 255, 0],
+        restored: true,
+      });
+    });
     test("updates real pixels while retaining Renderable, dependencies and display objects", async ({
       page,
     }) => {
