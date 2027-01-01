@@ -1,6 +1,6 @@
 # 設計思想とアーキテクチャ
 
-このガイドは **Simpludify 0.11.1** を対象にしています。npm の公開状況は[互換性一覧](compatibility.md)で確認できます。[パッケージ一覧](specs/packages.md)と[独立したゲームの作成方法](npm.md)も参照してください。
+このガイドは **Simpludify 0.12.0** を対象にしています。npm の公開状況は[互換性一覧](compatibility.md)で確認できます。[パッケージ一覧](specs/packages.md)と[独立したゲームの作成方法](npm.md)も参照してください。
 
 0.11 系のソースでは、`@simpludify/core` が Scene、Actor、Component、タイマー、固定時間更新を扱います。SDK 内の依存は Foundation、Scene、Time のみです。最小構成は `createHeadlessEngine()` または `new Engine()` で起動します。任意で渡す `input` はエンジンが所有し、終了時に破棄します。
 

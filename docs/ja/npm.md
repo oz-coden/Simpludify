@@ -1,6 +1,6 @@
 # npm SDKからゲームを始める
 
-**Simpludify 0.11.1** をソースから使う場合は第 1 節で [Vite スターター](../../templates/npm-vite/README.md)を生成します。npm の公開版で始める場合は第 2 節に進んでください。パッケージごとのバージョンは[互換性一覧](compatibility.md)で確認できます。
+**Simpludify 0.12.0** をソースから使う場合は第 1 節で [Vite スターター](../../templates/npm-vite/README.md)を生成します。npm の公開版で始める場合は第 2 節に進んでください。パッケージごとのバージョンは[互換性一覧](compatibility.md)で確認できます。
 
 ## 1. 必要な環境とパッケージ
 

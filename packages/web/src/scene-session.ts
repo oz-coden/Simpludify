@@ -8,6 +8,7 @@ import {
   VirtualInput,
 } from "@simpludify/input";
 import type { Actor, Scene, SceneRetention } from "@simpludify/scene";
+import type { ViewTransform } from "@simpludify/spatial";
 import type { TweenScheduler } from "@simpludify/time";
 import {
   type CanvasNode,
@@ -15,6 +16,7 @@ import {
   type CanvasUIOptions,
 } from "@simpludify/ui";
 import type { AssetScope } from "./assets";
+import { RenderHooks } from "./render-hooks";
 import type { UINode } from "./ui";
 
 export interface SceneContext {
@@ -34,6 +36,8 @@ export interface SceneContext {
     actions: A,
     bindings?: ActionBindings<A>,
   ): ActionController<A>;
+  onBeforeRender(callback: () => void): () => void;
+  onAfterRender(callback: (view: ViewTransform) => void): () => void;
   onUpdate(callback: (seconds: number) => void): () => void;
   onActivate(callback: () => void): () => void;
   onDeactivate(callback: () => void): () => void;
@@ -43,6 +47,7 @@ export type SceneSetup = (context: SceneContext) => void | Promise<void>;
 
 /** Models survive retention. DOM and renderer resources belong to a presentation. */
 export class SceneSession {
+  readonly hooks = new RenderHooks();
   readonly signal: AbortSignal;
   readonly nodes: UINode[] = [];
   readonly pointer: ScenePointer;
@@ -67,6 +72,7 @@ export class SceneSession {
     }
     scene.onDispose(() => {
       // An application may still hold a release function after the scene is gone.
+      this.hooks.clear();
       this.activityChanged = undefined;
       this.requests = 0;
       controller.abort(
@@ -143,6 +149,14 @@ export class SceneSession {
       },
       canvasUI: (root, options) => session.canvasUI(root, options),
       actions: (actions, bindings) => session.actions(actions, bindings),
+      onBeforeRender: (callback) => {
+        session.signal.throwIfAborted();
+        return session.hooks.before.subscribe(callback);
+      },
+      onAfterRender: (callback) => {
+        session.signal.throwIfAborted();
+        return session.hooks.after.subscribe(callback);
+      },
       onUpdate: (callback) => scene.onUpdate(callback),
       onActivate: (callback) => scene.onActivate(callback),
       onDeactivate: (callback) => scene.onDeactivate(callback),

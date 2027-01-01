@@ -14,7 +14,7 @@ Graphics の Box と Circle は中心座標を指定する図形です。幅、�
 
 1マスの変更には `refreshAt(x, y, update)`、複数マスにはグリッド座標 `{ x, y }` の反復可能な列を渡す `refreshCells(cells, update)` を使います。コールバックは全件更新の `refresh(update)` と共通の `update(view, value, x, y)` です。指定順に1回ずつ読み取り、重複もそのまま処理します。不正な座標ではそのマスを読み取る前に例外が発生し、反映済みの更新は残ります。変更箇所が不明なときは全件更新を使います。
 
-Web は既定で連続描画します。必要時描画では各フレームで図形の変更、座標、カメラ、タイル、Actor の増減を確認します。入力、シミュレーション、タイマー、アニメーションは継続します。Canvas UI と仮想入力の使用中は連続描画します。独自の描画データが変わったら game.requestRender() を呼びます。複数の要求は次の可視フレームでまとめて処理します。リサイズ、シーンの有効化や読み込み完了でも描画します。変化が多い場面では状態比較の負担が増える場合があります。
+Web は既定で連続描画します。必要時描画では各フレームで図形の変更、座標、カメラ、タイル、Actor の増減を確認します。入力、シミュレーション、タイマー、アニメーションは継続します。Canvas UI や表示中の仮想操作部品がある場合は連続描画します。最後の部品を隠すと一度再描画してから静止します。非表示でも入力は受け付けます。独自の描画データが変わったら game.requestRender() を呼びます。複数の要求は次の可視フレームでまとめて処理します。リサイズ、シーンの有効化や読み込み完了でも描画します。変化が多い場面では状態比較の負担が増える場合があります。
 
 <!-- playground: grid-view -->
 
@@ -73,3 +73,20 @@ Tilemapは新しいワールド空間セル矩形を取得する`tileBounds(x,y)
 Spatial では `TileGeometry.diamond({ width: 64 })` でひし形のセルを作れます。小数座標の投影と逆変換には `DiamondProjection` を使います。現行 SDK では Spatial、Runtime、Web から利用できます。
 
 [幾何タイル](../specs/tile-geometry.md)は、TileGeometry.square/diamond/triangle/hex、有限のGeometryTilemap RGB/nullレイヤー、決定論的な多角形選択、隣接／範囲、Actor Shape.Hexagonを規定します。既存の正方形画像Tilemapおよび円／箱Collisionはそのまま機能します。多角形の画像や物理演算は含まれません。
+
+## 等コストのグリッド経路探索
+
+一度だけなら `findGridRoute(grid, start, goal, { walkable })`、繰り返しなら `new GridRouter(grid)` の `find(start, goal, options)` を使います。後者は型付き配列と優先度別のキューを再利用します。盤面は幅と高さが正の整数で固定、最大16,777,216セル、`get(x, y)` を持つものです。通行判定 `walkable(tile, x, y)` にはセル値と0始まりの座標が渡ります。地形の更新は探索の合間に行います。
+
+```ts verify
+import { Grid, GridRouter } from "@simpludify/runtime";
+const router = new GridRouter(new Grid(8, 8, 0));
+const path = router.find({ x: 0, y: 1 }, { x: 4, y: 3 }, {
+  walkable: tile => tile !== 3,
+});
+console.log(path?.steps);
+```
+
+既定はマンハッタン距離の A* で、上・左・右・下の順に調べ、同じ優先度なら先着順です。`diagonal: true` はチェビシェフ距離を使い、両脇が通れる場合に左上・右上・左下・右下も調べます。全方向とも1歩のコストは1です。幅優先順は `algorithm: "bfs"`、重み付きグラフには `findRoute` を使います。
+
+両端のいずれかが通行不可、または到達できない場合は `null`、成功時は `{ steps, cost, visits }` を返します。始点は含まず、通行可能な同一地点間の経路は空です。不正な寸法・座標・訪問上限と `maxVisits`（既定はセル数）の超過は RangeError、同じ探索器への再入は Error です。

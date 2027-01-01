@@ -12,7 +12,7 @@ An experimental TypeScript engine for 2D games. Compose actors from reusable beh
 [![License](https://img.shields.io/github/license/oz-coden/Simpludify)](https://github.com/oz-coden/Simpludify/blob/main/LICENSE)
 [![Stars](https://img.shields.io/github/stars/oz-coden/Simpludify)](https://github.com/oz-coden/Simpludify/stargazers)
 
-**Simpludify 0.11.1** · [目的別ガイド](https://github.oz-coden.com/Simpludify/) · [Find a guide](https://github.oz-coden.com/Simpludify/en/index.html) · [Documentation index / 文書一覧](docs/README.md) · [Changelog](CHANGELOG.md)
+**Simpludify 0.12.0** · [目的別ガイド](https://github.oz-coden.com/Simpludify/) · [Find a guide](https://github.oz-coden.com/Simpludify/en/index.html) · [Documentation index / 文書一覧](docs/README.md) · [Changelog](CHANGELOG.md)
 
 | 目的 · Task                        | 日本語                                                                                                                                    | English                                                                                                                                      |
 | ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |

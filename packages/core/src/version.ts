@@ -1,2 +1,2 @@
 /** Core package version; checked against package.json by the build validator. */
-export const ENGINE_VERSION = "0.11.1";
+export const ENGINE_VERSION = "0.12.0";

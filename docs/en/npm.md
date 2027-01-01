@@ -1,6 +1,6 @@
 # Start an independent npm SDK project
 
-For **Simpludify 0.11.1** from source, generate a [Vite starter](../../templates/npm-vite/README.md) in section 1. To start with a published package, go straight to section 2. See [package compatibility](compatibility.md) for the individual versions.
+For **Simpludify 0.12.0** from source, generate a [Vite starter](../../templates/npm-vite/README.md) in section 1. To start with a published package, go straight to section 2. See [package compatibility](compatibility.md) for the individual versions.
 
 ## 1. Requirements and packages
 
