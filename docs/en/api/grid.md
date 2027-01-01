@@ -78,12 +78,18 @@ Spatial provides `TileGeometry.diamond({ width: 64 })` and `DiamondProjection` f
 
 Use `findGridRoute(grid, start, goal, { walkable })` for a single search. For repeated searches, reuse a `GridRouter` and its two typed arrays and three priority queues. The grid needs fixed positive integer dimensions (up to 16,777,216 cells) and a `get(x, y)` method. Change tiles between searches only. The predicate receives the tile and zero-based x and y.
 
+<!-- playground: grid-route -->
+
 ```ts verify
 import { Grid, GridRouter } from "@simpludify/runtime";
 const router = new GridRouter(new Grid(8, 8, 0));
-const path = router.find({ x: 0, y: 1 }, { x: 4, y: 3 }, {
-  walkable: tile => tile !== 3,
-});
+const path = router.find(
+  { x: 0, y: 1 },
+  { x: 4, y: 3 },
+  {
+    walkable: (tile) => tile !== 3,
+  },
+);
 console.log(path?.steps);
 ```
 

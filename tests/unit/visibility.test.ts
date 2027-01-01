@@ -1,6 +1,7 @@
 import {
   Actor,
   Collider,
+  CollisionResponse,
   CollisionWorld,
   Scene,
   Transform,
@@ -15,7 +16,9 @@ it("clips rays at a real wall, respects filters and samples both sides of the an
     world = new CollisionWorld(scene);
   const wall = scene.add(new Actor());
   wall.add(new Transform({ x: 5, y: 0 }));
-  wall.add(new Collider({ width: 2, height: 4 }));
+  wall.add(
+    new Collider({ width: 2, height: 4, response: CollisionResponse.Solid }),
+  );
   const options = {
     samples: 4,
     corners: [

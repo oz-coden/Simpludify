@@ -78,12 +78,18 @@ Spatial では `TileGeometry.diamond({ width: 64 })` でひし形のセルを作
 
 一度だけなら `findGridRoute(grid, start, goal, { walkable })`、繰り返しなら `new GridRouter(grid)` の `find(start, goal, options)` を使います。後者は型付き配列と優先度別のキューを再利用します。盤面は幅と高さが正の整数で固定、最大16,777,216セル、`get(x, y)` を持つものです。通行判定 `walkable(tile, x, y)` にはセル値と0始まりの座標が渡ります。地形の更新は探索の合間に行います。
 
+<!-- playground: grid-route -->
+
 ```ts verify
 import { Grid, GridRouter } from "@simpludify/runtime";
 const router = new GridRouter(new Grid(8, 8, 0));
-const path = router.find({ x: 0, y: 1 }, { x: 4, y: 3 }, {
-  walkable: tile => tile !== 3,
-});
+const path = router.find(
+  { x: 0, y: 1 },
+  { x: 4, y: 3 },
+  {
+    walkable: (tile) => tile !== 3,
+  },
+);
 console.log(path?.steps);
 ```
 
