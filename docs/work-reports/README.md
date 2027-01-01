@@ -7,7 +7,6 @@ These reports describe their recorded revisions. Consult the [documentation inde
 ## Development checkpoints
 
 - 2027-01-01 · [SDK 0.12.0 navigation, visibility and rendering](2027-01-01-sdk-012.md)
-
 - 2026-12-29 · [SDK 0.11.1 release review](2026-12-29-sdk-0111-review.md)
 - 2026-12-29 · [Timed Web frames and compact hosts](2026-12-29-web-frame-activity.md)
 - 2026-12-29 · [Scalar crossings and fixed audio endpoints](2026-12-29-scalar-crossings-audio-end.md)
@@ -29,6 +28,7 @@ These reports describe their recorded revisions. Consult the [documentation inde
 
 | Version     | Publication date (JST) | Report                                                                                  | Status & verification                                                                                                                                                                                              |
 | ----------- | ---------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **v0.12.0** | 2027-01-01             | [Grid routes, visibility and render hooks](2027-01-01-v0.12.0-publication.md)           | Five new versions and 22 unchanged archives verified on npm.                                                                                                                                                       |
 | **v0.11.1** | 2026-12-29             | [Event-driven Web and compact hosts](2026-12-29-v0.11.1-publication.md)                 | Six new versions and 21 unchanged archives verified on npm.                                                                                                                                                        |
 | **v0.11.0** | 2026-12-29             | [Core, Runtime and Web](2026-12-29-v0.11.0-publication.md)                              | 16 new versions and 11 unchanged archives verified on npm.                                                                                                                                                         |
 | **v0.5.2**  | 2026-12-27             | [Network delivery](2026-12-27-v0.5.2-publication.md)                                    | Network 0.1.2 and Core and Web 0.5.2 from `92f3ec8`. 24 packages retained their published versions.                                                                                                                |
