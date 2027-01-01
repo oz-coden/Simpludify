@@ -1,6 +1,6 @@
 # npm SDKの公開と運用
 
-**Simpludify 0.11.1** の公開手順です。対象と依存順は [sdk-packages.mjs](../../scripts/sdk-packages.mjs)、各パッケージの役割は[パッケージ構成](specs/packages.md)で確認できます。
+**Simpludify 0.12.0** の公開手順です。対象と依存順は [sdk-packages.mjs](../../scripts/sdk-packages.mjs)、各パッケージの役割は[パッケージ構成](specs/packages.md)で確認できます。
 
 ## リリース準備と検証手順
 

@@ -14,7 +14,7 @@ Graphics exports Box and Circle. Both return a centered Actor with transform and
 
 Use `refreshAt(x, y, update)` for one changed cell or `refreshCells(cells, update)` for an iterable of grid coordinates `{ x, y }`. Both use the same `update(view, value, x, y)` callback as `refresh(update)`. Each requested cell is read once per occurrence, in the supplied order, including duplicates. An invalid coordinate throws before reading that cell. Earlier updates remain applied. Use full refresh when the changed coordinates are unknown.
 
-Web defaults to continuous rendering. On-demand mode compares world state each visible frame, including Renderable revisions, transforms, camera, tile layers and actor membership. Input, simulation, timers and animation continue. Canvas UI and virtual controls keep continuous rendering. Call game.requestRender() for external renderer data. Multiple requests coalesce at the next visible frame. Resize, scene activation and readiness can also force presentation. This mode saves unchanged draws but still polls visual state and can cost more for a busy scene.
+Web defaults to continuous rendering. On-demand mode compares world state each visible frame, including Renderable revisions, transforms, camera, tile layers and actor membership. Input, simulation, timers and animation continue. Canvas UI and visible virtual controls keep continuous rendering. Hiding the last control triggers one final repaint. Invisible controls still accept input. Call game.requestRender() for external renderer data. Multiple requests coalesce at the next visible frame. Resize, scene activation and readiness can also force presentation. This mode saves unchanged draws but still polls visual state and can cost more for a busy scene.
 
 <!-- playground: grid-view -->
 
@@ -73,3 +73,26 @@ Tilemap also provides `tileBounds(x,y)` for a fresh world-space cell rectangle. 
 Spatial provides `TileGeometry.diamond({ width: 64 })` and `DiamondProjection` for continuous positions. For the current SDK, import them from Spatial, Runtime or Web.
 
 [Tile geometry](../specs/tile-geometry.md) documents TileGeometry.square/diamond/triangle/hex, finite GeometryTilemap RGB/null layers, deterministic polygon selection, neighbors/ranges and Actor Shape.Hexagon. Existing square image Tilemap and circle/box Collision remain unchanged; polygon images and physics are not included.
+
+## Unit-cost routes
+
+Use `findGridRoute(grid, start, goal, { walkable })` for a single search. For repeated searches, reuse a `GridRouter` and its two typed arrays and three priority queues. The grid needs fixed positive integer dimensions (up to 16,777,216 cells) and a `get(x, y)` method. Change tiles between searches only. The predicate receives the tile and zero-based x and y.
+
+<!-- playground: grid-route -->
+
+```ts verify
+import { Grid, GridRouter } from "@simpludify/runtime";
+const router = new GridRouter(new Grid(8, 8, 0));
+const path = router.find(
+  { x: 0, y: 1 },
+  { x: 4, y: 3 },
+  {
+    walkable: (tile) => tile !== 3,
+  },
+);
+console.log(path?.steps);
+```
+
+A* defaults to Manhattan distance and visits neighbors up, left, right, down. Equal priorities keep insertion order. With `diagonal: true`, append NW, NE, SW, SE, use Chebyshev distance and require both side cells to be walkable. Each move costs one. Select `algorithm: "bfs"` for breadth-first order. Use `findRoute` for weighted graphs.
+
+Blocked endpoints and unreachable goals return `null`. Success yields `{ steps, cost, visits }`. Steps exclude the start. A walkable start equal to the goal costs zero. Invalid coordinates, dimensions or visit limits and exceeding `maxVisits` (default cell count) throw RangeError. Re-entering a router during a search throws Error.

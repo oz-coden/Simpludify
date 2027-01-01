@@ -114,6 +114,12 @@ export const groups = [
         "当たり判定 衝突判定 CollisionWorld.raycast raycastAll",
       ],
       [
+        ["視界の輪郭", "visibility-outlines"],
+        "障害物に沿って視界の輪郭を描く",
+        "Trace a visibility outline",
+        "visibilityPolygon VisibilityCache raycast 視野",
+      ],
+      [
         ["sceneの保持と再開", "retained-scenes"],
         "Scene を保持・再開する",
         "Retain and resume a Scene",
@@ -246,6 +252,12 @@ export const groups = [
         "CameraFollow WorldPoint ScreenPoint worldToScreen pointerToWorld",
       ],
       [
+        ["描画前後のコールバック", "render-callbacks"],
+        "描画に合わせて表示を更新する",
+        "Synchronize overlays with rendering",
+        "onBeforeRender onAfterRender on-demand",
+      ],
+      [
         ["spritesheetとspriteanimation", "spritesheet-and-spriteanimation"],
         "SpriteSheet と SpriteAnimation",
         "SpriteSheet and SpriteAnimation",
@@ -283,6 +295,12 @@ export const groups = [
         "GridView で変更したマスだけ更新する",
         "Refresh changed GridView cells",
         "部分更新 グリッド GridView.refreshAt GridView.refreshCells Box Circle",
+      ],
+      [
+        ["等コストのグリッド経路探索", "unit-cost-routes"],
+        "グリッドで最短経路を探す",
+        "Find shortest paths on a grid",
+        "GridRouter findGridRoute A* BFS 経路探索",
       ],
       [
         ["イベント駆動の盤面", "event-driven-boards"],

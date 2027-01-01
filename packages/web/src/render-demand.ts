@@ -1,4 +1,5 @@
 import { Renderable } from "@simpludify/graphics";
+import type { VirtualInput } from "@simpludify/input";
 import type { Scene } from "@simpludify/scene";
 import { Transform, type ViewTransform } from "@simpludify/spatial";
 import { GeometryTilemapLayer, TilemapLayer } from "@simpludify/tilemap";
@@ -20,10 +21,16 @@ export class RenderDemand {
     }
     this.cursor++;
   }
-  changed(scene: Scene, view: ViewTransform): boolean {
+  changed(scene: Scene, view: ViewTransform, virtual?: VirtualInput): boolean {
     this.cursor = 0;
     if (this.view !== view) this.dirty = true;
     this.view = view;
+    // Keep live control visuals updating. Remember the transition to hidden
+    // so the last visible frame is erased exactly once.
+    const visible =
+      !!virtual?.visible && virtual.controls.some((control) => control.visible);
+    this.track(visible);
+    if (visible) this.dirty = true;
     this.track(scene.revision);
     for (const actor of scene.actorsWith(Renderable.type)) {
       const visual = actor.require(Renderable.type);

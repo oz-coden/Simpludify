@@ -51,6 +51,7 @@ import { HostLifetime, waitFor } from "./host-lifetime";
 import { Navigation, type SceneOptions } from "./navigation";
 import { ScenePresentation } from "./presentation";
 import { RenderDemand } from "./render-demand";
+import { RenderHooks } from "./render-hooks";
 import { PixiRenderer } from "./renderer";
 import type { WebRendererPort } from "./renderer-port";
 import { SceneSession, type SceneSetup } from "./scene-session";
@@ -103,6 +104,7 @@ export class Game<SceneId extends string = string> {
   private readonly imagePool = createImagePool();
   private readonly assetStore: AssetStore;
 
+  private readonly hooks = new RenderHooks();
   private readonly demand: RenderDemand | undefined;
   private readonly eventDriven: boolean;
   private updating = false;
@@ -203,6 +205,7 @@ export class Game<SceneId extends string = string> {
     );
     const resources = new HostLifetime(this.report);
     this.resources = resources;
+    resources.add(() => this.hooks.clear());
     resources.add(() => this.imagePool.dispose());
     resources.add(() => this.assetStore.dispose());
     resources.add(() => this.fontUse?.release());
@@ -681,22 +684,38 @@ export class Game<SceneId extends string = string> {
       return;
     this.clock.requestOnce(this.tick, step);
   }
+  /** Runs synchronously before projection, including frames that may skip paint. */
+  onBeforeRender(callback: () => void): () => void {
+    this.assertAlive();
+    return this.hooks.before.subscribe(callback);
+  }
+  /** Runs once per submitted draw, with the projection used for that draw. */
+  onAfterRender(callback: (view: ViewTransform) => void): () => void {
+    this.assertAlive();
+    return this.hooks.after.subscribe(callback);
+  }
   private render(force = true): void {
     if (this.dead || this.rendering || this.committing) return;
+    if (!this.presentation || this.active.scene.disposed) return;
     this.rendering = true;
     try {
+      this.hooks.before.run();
+      if (this.dead || this.active.scene.disposed) return;
+      this.active.hooks.before.run();
+      if (this.dead || this.active.scene.disposed) return;
       const view = this.updateProjection();
       if (this.demand) {
-        const changed = this.demand.changed(this.engine.scene, view);
-        if (
-          !force &&
-          !changed &&
-          !this.active.canvas &&
-          !this.active.currentVirtual
-        )
-          return;
+        const changed = this.demand.changed(
+          this.engine.scene,
+          view,
+          this.active.currentVirtual,
+        );
+        if (!force && !changed && !this.active.canvas) return;
       }
-      this.presentation?.render(view);
+      this.presentation.render(view);
+      if (this.dead || this.active.scene.disposed) return;
+      this.active.hooks.after.run(view);
+      if (!this.dead && !this.active.scene.disposed) this.hooks.after.run(view);
     } finally {
       this.rendering = false;
     }

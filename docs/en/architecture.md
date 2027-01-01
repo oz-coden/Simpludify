@@ -1,6 +1,6 @@
 # Architecture
 
-This guide covers **Simpludify 0.11.1**. Check [compatibility](compatibility.md) for published package versions. See [packages](specs/packages.md) and the [independent game guide](npm.md).
+This guide covers **Simpludify 0.12.0**. Check [compatibility](compatibility.md) for published package versions. See [packages](specs/packages.md) and the [independent game guide](npm.md).
 
 In the 0.11 source tree, `@simpludify/core` runs scenes, actors, components, timers and fixed steps. Its only SDK dependencies are Foundation, Scene and Time. Use `createHeadlessEngine()` or `new Engine()` for a minimal simulation. The optional `input` port belongs to the engine and is disposed with it.
 

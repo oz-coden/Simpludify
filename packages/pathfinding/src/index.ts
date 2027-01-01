@@ -122,3 +122,5 @@ export function findRoute<T>(
     for (const next of options.neighbors(current.node)) enqueue(next, current);
   }
 }
+
+export * from "./grid-route";

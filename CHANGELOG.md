@@ -8,6 +8,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [0.12.0] - 2027-01-01
+
+- Pathfinding adds deterministic unit-cost grid routes with reusable search storage.
+- Collision World adds sampled visibility polygons and per-observer caching.
+- Web supports Game and scene render callbacks. On-demand rendering skips unchanged worlds when all virtual controls are hidden.
+- Runtime 0.3.0 re-exports the portable additions and uses Core 0.12.0. Web 0.12.0 includes Runtime 0.3.0.
+
 ## [0.11.1] - 2026-12-29
 
 [Published versions and verification](docs/work-reports/2026-12-29-v0.11.1-publication.md)

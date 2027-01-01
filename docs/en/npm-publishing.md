@@ -1,6 +1,6 @@
 # Experimental npm SDK publishing
 
-This guide covers **Simpludify 0.11.1**. See [sdk-packages.mjs](../../scripts/sdk-packages.mjs) for the publication order and [SDK packages](specs/packages.md) for each package’s role.
+This guide covers **Simpludify 0.12.0**. See [sdk-packages.mjs](../../scripts/sdk-packages.mjs) for the publication order and [SDK packages](specs/packages.md) for each package’s role.
 
 ## Prepare and verify
 

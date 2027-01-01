@@ -1,6 +1,6 @@
 # SDK packages and dependencies
 
-This page describes the package graph for **Simpludify 0.11.1**. See [compatibility](../compatibility.md) for published versions.
+This page describes the package graph for **Simpludify 0.12.0**. See [compatibility](../compatibility.md) for published versions.
 
 ## Choose an entry
 
